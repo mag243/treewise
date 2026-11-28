@@ -142,6 +142,32 @@ import TreewiseUI
         #expect(history.limits.last == FileHistoryModel.diffLimit)
     }
 
+    @Test func changesReadForAnEarlierChoiceAreNotShown() async {
+        let older = GitDiff(files: [
+            GitFileDiff(path: "Sources/main.swift", change: .added, isBinary: false, hunks: [])
+        ])
+        history.setChanges(older, of: "c1")
+        history.setChanges(Self.edit, of: "c2")
+        history.hold("c1")
+        let model = model()
+        model.start()
+        defer { model.stop() }
+        #expect(await settles { history.running == 1 })
+        history.send(Self.commits(1...2))
+        #expect(await settles { model.diff == Self.edit })
+
+        model.selection = .commit("c1")
+        #expect(await settles { history.isWaiting(for: "c1") })
+        model.selection = .commit("c2")
+        #expect(await settles { model.diff == Self.edit })
+        let reads = history.limits.count
+        history.release("c1")
+
+        #expect(await settles { history.limits.count == reads + 1 })
+        for _ in 0..<100 { await Task.yield() }
+        #expect(model.diff == Self.edit)
+    }
+
     @Test func showAllReadsTheWholeDiff() async {
         let model = model()
         model.start()

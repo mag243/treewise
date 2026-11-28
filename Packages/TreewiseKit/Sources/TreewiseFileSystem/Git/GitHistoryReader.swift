@@ -55,7 +55,9 @@
                         if !last.isEmpty { continuation.yield(last) }
                         continuation.finish()
                     } catch {
-                        continuation.finish(throwing: error)
+                        // A repository without commits has no history: git log fails there.
+                        let hasCommits = await Self.hasCommits(tool, in: repository)
+                        continuation.finish(throwing: hasCommits ? error : nil)
                     }
                 }
                 continuation.onTermination = { _ in reading.cancel() }
@@ -102,6 +104,14 @@
                 data = data.prefix(cut)
             }
             return GitDiff(files: GitDiff(unified: data).files, isComplete: isComplete)
+        }
+
+        /// Whether HEAD points at a commit, unlike in a repository just made.
+        private static func hasCommits(_ tool: GitTool, in repository: GitRepository) async
+            -> Bool
+        {
+            let check = ["rev-parse", "--verify", "--quiet", "HEAD"]
+            return (try? await GitProcess.run(tool, in: repository.top.rawValue, check)) != nil
         }
 
         /// The top folder's empty path as git takes it.

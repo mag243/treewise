@@ -176,6 +176,16 @@ struct GitHistoryReaderTests {
         #expect(count > 0 && count < 5_000)
     }
 
+    @Test func aRepositoryWithoutCommitsHasAnEmptyHistory() async throws {
+        let path = try directory.makeFolder("empty").path
+        try git(["init", "-q", "-b", "main"], in: path)
+        try directory.makeFile("empty/Notes.md")
+        let repository = try #require(
+            await GitStatusReader().repository(holding: FileItem.ID(path)))
+
+        #expect(try await history("Notes.md", in: repository).isEmpty)
+    }
+
     @Test func withoutGitTheHistoryCannotBeRead() async throws {
         let repository = try await makeRepository()
         let none = GitHistoryReader(tool: nil)

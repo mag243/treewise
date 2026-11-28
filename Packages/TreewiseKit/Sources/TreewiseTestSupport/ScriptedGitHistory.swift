@@ -15,6 +15,8 @@ public final class ScriptedGitHistory: GitHistoryReading {
         var uncommitted = GitDiff()
         var uncommittedFailure: FileSystemError?
         var limits: [Int?] = []
+        var held: Set<GitCommit.ID> = []
+        var waiting: [GitCommit.ID: [CheckedContinuation<Void, Never>]] = [:]
     }
 
     private let script = Mutex(Script())
@@ -60,6 +62,25 @@ public final class ScriptedGitHistory: GitHistoryReading {
         }
     }
 
+    /// Holds back the changes of `commit` until `release(_:)`, as a slow git would.
+    public func hold(_ commit: GitCommit.ID) {
+        script.withLock { _ = $0.held.insert(commit) }
+    }
+
+    /// Gives the changes of `commit` held back to whoever asked for them.
+    public func release(_ commit: GitCommit.ID) {
+        let waiting = script.withLock {
+            $0.held.remove(commit)
+            return $0.waiting.removeValue(forKey: commit) ?? []
+        }
+        for continuation in waiting { continuation.resume() }
+    }
+
+    /// Whether someone waits for the changes of `commit` held back.
+    public func isWaiting(for commit: GitCommit.ID) -> Bool {
+        script.withLock { !($0.waiting[commit] ?? []).isEmpty }
+    }
+
     public func history(of path: String, isFolder: Bool, in repository: GitRepository)
         -> AsyncThrowingStream<[GitCommit], any Error>
     {
@@ -81,7 +102,15 @@ public final class ScriptedGitHistory: GitHistoryReading {
     public func changes(
         of path: String, in commit: GitCommit, repository: GitRepository, limit: Int?
     ) async throws -> GitDiff {
-        script.withLock {
+        await withCheckedContinuation { continuation in
+            let isHeld = script.withLock {
+                guard $0.held.contains(commit.id) else { return false }
+                $0.waiting[commit.id, default: []].append(continuation)
+                return true
+            }
+            if !isHeld { continuation.resume() }
+        }
+        return script.withLock {
             $0.limits.append(limit)
             return $0.changes[commit.id] ?? GitDiff()
         }
