@@ -14,4 +14,11 @@ extension BrowserState {
         guard let gitStatus, let folder = content(of: tab).readFolder else { return nil }
         return gitStatus.status(of: folder)
     }
+
+    /// What the history of an item a tab shows is of; `nil` where no history is offered:
+    /// outside a repository, without git, or while git status is not shown (ADR 0153).
+    public func historySubject(of item: FileItem, in tab: TabModel.ID) -> FileHistorySubject? {
+        guard let gitStatus, let folder = content(of: tab).readFolder else { return nil }
+        return gitStatus.historySubject(of: item, in: folder)
+    }
 }

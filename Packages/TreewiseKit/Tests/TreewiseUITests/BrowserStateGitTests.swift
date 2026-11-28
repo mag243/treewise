@@ -80,4 +80,51 @@ import TreewiseUI
         #expect(browser.gitState(of: notes, in: tab(browser)) == nil)
         #expect(browser.gitRepositoryStatus(of: tab(browser)) == nil)
     }
+
+    @Test func anItemInARepositoryHasAHistoryUnderItsPathThere() async throws {
+        let (browser, repository) = await browser()
+        defer { browser.stop() }
+        let items = browser.visibleItems(of: tab(browser))
+        let notes = try #require(items.first { $0.id == "doc2" })
+        let invoices = try #require(items.first { $0.id == "invoices" })
+
+        #expect(await settles { browser.historySubject(of: notes, in: tab(browser)) != nil })
+        #expect(
+            browser.historySubject(of: notes, in: tab(browser))
+                == FileHistorySubject(
+                    repository: repository, path: "Notes.md", isFolder: false, name: notes.name))
+        #expect(browser.historySubject(of: invoices, in: tab(browser))?.isFolder == true)
+    }
+
+    @Test func anItemOutsideARepositoryHasNoHistory() async throws {
+        let (browser, _) = await browser()
+        defer { browser.stop() }
+        await browser.navigate(pane: 0, to: "projects")
+        let item = try #require(browser.visibleItems(of: tab(browser)).first)
+        #expect(await settles { reader.lookups >= 2 })
+
+        #expect(browser.historySubject(of: item, in: tab(browser)) == nil)
+    }
+
+    @Test func withGitStatusTurnedOffNoHistoryIsOffered() async throws {
+        let (browser, _) = await browser()
+        defer { browser.stop() }
+        let notes = try #require(browser.visibleItems(of: tab(browser)).first { $0.id == "doc2" })
+        #expect(await settles { browser.historySubject(of: notes, in: tab(browser)) != nil })
+
+        browser.gitStatus?.isEnabled = false
+
+        #expect(browser.historySubject(of: notes, in: tab(browser)) == nil)
+    }
+
+    @Test func withoutGitNoHistoryIsOffered() async throws {
+        let browser = BrowserState(
+            fileSystem: Fixture.standard, watcher: ManualFolderWatcher(), startFolder: "documents",
+            gitStatus: GitStatusModel(reader: ScriptedGitReader(hasGit: false), pause: .zero))
+        await browser.start()
+        defer { browser.stop() }
+        let notes = try #require(browser.visibleItems(of: tab(browser)).first { $0.id == "doc2" })
+
+        #expect(browser.historySubject(of: notes, in: tab(browser)) == nil)
+    }
 }

@@ -106,6 +106,16 @@ public final class GitStatusModel {
         return status.state(of: path)
     }
 
+    /// What the history of `item`, which a tab shows in `folder`, is of (ADR 0153); `nil`
+    /// outside a repository, without git or while turned off, where no history is offered.
+    public func historySubject(of item: FileItem, in folder: FileItem.ID) -> FileHistorySubject? {
+        guard isEnabled, hasGit, let repository = repositories[folder],
+            let path = reader.relativePath(of: item.id, in: repository)
+        else { return nil }
+        return FileHistorySubject(
+            repository: repository, path: path, isFolder: item.kind != .file, name: item.name)
+    }
+
     /// The state of a folder the sidebar tree shows, in whichever followed repository holds
     /// it, by the list's folder rules; `nil` for a repository's top folder, which the tree
     /// marks instead, outside a followed repository, or while turned off. The tree follows
