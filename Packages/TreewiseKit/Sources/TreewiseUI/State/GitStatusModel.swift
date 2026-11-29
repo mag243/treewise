@@ -97,6 +97,14 @@ public final class GitStatusModel {
         repositories[folder].flatMap { statuses[$0] }
     }
 
+    /// The top folder of the repository that holds `folder`, which a tab shows, for a
+    /// command's `{repo}` (ADR 0155); `nil` outside one, before it is found, or while turned
+    /// off.
+    public func repositoryTop(of folder: FileItem.ID) -> FileItem.ID? {
+        guard isEnabled else { return nil }
+        return repositories[folder]?.top
+    }
+
     /// The state of `item`, which a tab shows in `folder`; `nil` when it is unchanged or
     /// its state is not known.
     public func state(of item: FileItem.ID, in folder: FileItem.ID) -> GitItemState? {
