@@ -4,9 +4,9 @@ extension GitDiff {
     /// Reads the output of `git diff` or `git show` with `--no-color` and `-M`.
     ///
     /// A file starts at its `diff --git` heading; its `---` and `+++` lines, its rename
-    /// lines and its `Binary files … differ` line say what it is, and each `@@` heading
-    /// starts a hunk, whose counts say how many lines belong to it, so a removed line
-    /// that starts with `--` is not read as a heading. A line that is no UTF-8 is read as
+    /// lines, its `index` line and its `Binary files … differ` line say what it is, and
+    /// each `@@` heading starts a hunk, whose counts say how many lines belong to it, so
+    /// a removed line that starts with `--` is not read as a heading. A line that is no UTF-8 is read as
     /// well as it can be.
     public init(unified data: Data) {
         var reader = UnifiedDiffReader()
@@ -32,6 +32,8 @@ private struct UnifiedDiffReader {
         var isAdded = false
         var isDeleted = false
         var isBinary = false
+        var oldObject: String?
+        var newObject: String?
         var hunks: [GitDiffHunk] = []
         /// Whether a `---` line was read, after which a `/dev/null` stands for no file.
         var hasOldLine = false
@@ -85,7 +87,18 @@ private struct UnifiedDiffReader {
             file?.isDeleted = true
         } else if line.hasPrefix("Binary files ") {
             file?.isBinary = true
+        } else if line.hasPrefix("index ") {
+            readObjects(line.dropFirst("index ".count))
         }
+    }
+
+    /// `old..new [mode]`, an object of only zeros standing for no file.
+    private mutating func readObjects(_ text: Substring) {
+        let range = text.prefix { $0 != " " }.components(separatedBy: "..")
+        guard range.count == 2 else { return }
+        let object = { (id: String) in id.allSatisfy { $0 == "0" } ? nil : id }
+        file?.oldObject = object(range[0])
+        file?.newObject = object(range[1])
     }
 
     /// Reads a line of the current hunk; `false` for a line that is not one.
@@ -161,7 +174,7 @@ private struct UnifiedDiffReader {
         files.append(
             GitFileDiff(
                 path: path, change: Self.change(of: file), isBinary: file.isBinary,
-                hunks: file.hunks))
+                hunks: file.hunks, oldObject: file.oldObject, newObject: file.newObject))
     }
 
     private static func change(of file: File) -> GitFileDiff.Change {

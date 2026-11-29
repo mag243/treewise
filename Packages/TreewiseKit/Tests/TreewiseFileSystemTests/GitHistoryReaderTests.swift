@@ -176,6 +176,38 @@ struct GitHistoryReaderTests {
         #expect(count > 0 && count < 5_000)
     }
 
+    @Test func aBinaryFileInACommitHasItsSizesBeforeAndAfter() async throws {
+        let repository = try await makeRepository()
+        let top = repository.top.rawValue
+        try directory.makeFile("repo/Plan.bin", contents: "a\0b")
+        try commitAll("Add the plan", in: top)
+        try directory.makeFile("repo/Plan.bin", contents: "a\0bcdef")
+        try commitAll("Change the plan", in: top)
+        let commits = try await history("Plan.bin", in: repository)
+        let changed = try await reader.changes(
+            of: "Plan.bin", in: try #require(commits.first), repository: repository, limit: nil)
+        let added = try await reader.changes(
+            of: "Plan.bin", in: try #require(commits.last), repository: repository, limit: nil)
+
+        let file = try #require(changed.files.first)
+        #expect(file.isBinary)
+        #expect(file.oldSize == 3 && file.newSize == 7)
+        #expect(added.files.first?.oldSize == nil && added.files.first?.newSize == 3)
+    }
+
+    @Test func aBinaryFileNotCommittedHasItsSizeOnDisk() async throws {
+        let repository = try await makeRepository()
+        try directory.makeFile("repo/Plan.bin", contents: "a\0b")
+        try commitAll("Add the plan", in: repository.top.rawValue)
+        try directory.makeFile("repo/Plan.bin", contents: "a\0bcdefgh")
+
+        let diff = try await reader.uncommittedChanges(
+            of: "Plan.bin", in: repository, limit: nil)
+
+        let file = try #require(diff.files.first)
+        #expect(file.oldSize == 3 && file.newSize == 9)
+    }
+
     @Test func aRepositoryWithoutCommitsHasAnEmptyHistory() async throws {
         let path = try directory.makeFolder("empty").path
         try git(["init", "-q", "-b", "main"], in: path)

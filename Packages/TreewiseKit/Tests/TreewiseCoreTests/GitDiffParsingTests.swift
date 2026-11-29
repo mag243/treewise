@@ -117,6 +117,26 @@ import TreewiseCore
         #expect(file.hunks.isEmpty)
     }
 
+    @Test func readsTheObjectsBeforeAndAfter() throws {
+        let file = try only(
+            diff(
+                "diff --git a/Plan.pdf b/Plan.pdf",
+                "index 4c7442b7a1e2f0c9d8b6a5e4f3d2c1b0a9f8e7d6..8fe8312c0b1a2d3e4f5a6b7c8d9e0f1a2b3c4d5e 100644",
+                "Binary files a/Plan.pdf and b/Plan.pdf differ"))
+        #expect(file.oldObject == "4c7442b7a1e2f0c9d8b6a5e4f3d2c1b0a9f8e7d6")
+        #expect(file.newObject == "8fe8312c0b1a2d3e4f5a6b7c8d9e0f1a2b3c4d5e")
+    }
+
+    @Test func anAddedFileHasNoObjectBefore() throws {
+        let file = try only(
+            diff(
+                "diff --git a/Plan.pdf b/Plan.pdf", "new file mode 100644",
+                "index 0000000000000000000000000000000000000000..8fe8312c0b1a2d3e4f5a6b7c8d9e0f1a2b3c4d5e",
+                "Binary files /dev/null and b/Plan.pdf differ"))
+        #expect(file.oldObject == nil)
+        #expect(file.newObject == "8fe8312c0b1a2d3e4f5a6b7c8d9e0f1a2b3c4d5e")
+    }
+
     @Test func aLineWithoutANewlineAtTheEndIsMarked() throws {
         let lines = try #require(
             try only(

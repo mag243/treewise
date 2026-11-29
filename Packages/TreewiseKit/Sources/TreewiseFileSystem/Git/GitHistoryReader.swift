@@ -13,11 +13,12 @@
         public let tool: GitTool?
 
         /// Before the command: names as UTF-8, not octal, and paths never as patterns.
-        private static let global = ["-c", "core.quotePath=false", "--literal-pathspecs"]
-        /// What a diff is read with, whatever the user's settings.
+        static let global = ["-c", "core.quotePath=false", "--literal-pathspecs"]
+        /// What a diff is read with, whatever the user's settings; `--full-index` names each
+        /// file's objects whole, so their sizes can be found.
         private static let diffOptions = [
             "--no-color", "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/",
-            "-M",
+            "-M", "--full-index",
         ]
 
         /// Creates a reader that runs `tool`, by default the git `GitTool.find` finds.
@@ -69,16 +70,21 @@
         ) async throws -> GitDiff {
             // A renamed file under both names, so git finds the rename.
             let paths = [commit.renamedFrom, commit.path ?? path].compactMap { $0 }
+            let parent = commit.parents.first
             let range =
-                commit.parents.first.map { ["diff", $0, commit.id] }
+                parent.map { ["diff", $0, commit.id] }
                 ?? ["show", "--format=", "--root", commit.id]
-            return try await diff(range, paths: paths, in: repository, limit: limit)
+            let read = try await diff(range, paths: paths, in: repository, limit: limit)
+            return await withSizes(
+                read, before: parent, after: commit.id, paths: paths, in: repository)
         }
 
         public func uncommittedChanges(of path: String, in repository: GitRepository, limit: Int?)
             async throws -> GitDiff
         {
-            try await diff(["diff", "HEAD"], paths: [path], in: repository, limit: limit)
+            let read = try await diff(
+                ["diff", "HEAD"], paths: [path], in: repository, limit: limit)
+            return await withSizes(read, before: "HEAD", after: nil, paths: [path], in: repository)
         }
 
         /// Runs a diff command and reads its output, up to `limit` bytes; a part cut short
@@ -115,7 +121,7 @@
         }
 
         /// The top folder's empty path as git takes it.
-        private static func pathspec(_ path: String) -> String {
+        static func pathspec(_ path: String) -> String {
             path.isEmpty ? "." : path
         }
 
