@@ -1,0 +1,72 @@
+import Foundation
+import Testing
+import TreewiseCore
+import TreewiseTestSupport
+
+@testable import TreewiseFileSystem
+
+/// The user's commands in sync between two devices (ADR 0144, ADR 0155), handed to the
+/// other device's app as the saved patterns are.
+@Suite struct SyncCommandsTests {
+    private static func commands(_ names: String...) -> CustomCommands {
+        var commands = CustomCommands()
+        for name in names { _ = commands.add(name: name, command: name.lowercased()) }
+        return commands
+    }
+
+    @Test func theCommandsChangedOnOneDeviceAreHandedToTheOthersApp() async throws {
+        let pair = try SyncTestPair.make()
+        let (mac, other, drive) = (pair.mac, pair.ipad, pair.drive)
+        _ = await mac.session.start(drives: [drive.url], patterns: nil, commands: CustomCommands())
+        let theirs = await other.session.start(
+            drives: [drive.url], patterns: nil, commands: CustomCommands())
+        #expect(theirs.isEmpty, "no commands on either: nothing to take over")
+
+        let changed = Self.commands("Claude", "Lazygit")
+        mac.clock.advance()
+        await mac.session.commandsChanged(from: CustomCommands(), to: changed)
+
+        #expect(await other.session.refresh() == [.customCommands(changed)])
+    }
+
+    @Test func aDevicesOwnCommandsFromBeforeSyncingAreHandedToTheOther() async throws {
+        let pair = try SyncTestPair.make()
+        let (mac, other, drive) = (pair.mac, pair.ipad, pair.drive)
+        _ = await other.session.start(drives: [drive.url], patterns: nil, commands: nil)
+        let own = Self.commands("Claude")
+
+        _ = await mac.session.start(drives: [drive.url], patterns: nil, commands: own)
+
+        #expect(await other.session.refresh() == [.customCommands(own)])
+    }
+
+    @Test func aCommandRemovedOnOneDeviceIsRemovedOnTheOther() async throws {
+        let pair = try SyncTestPair.make()
+        let (mac, other, drive) = (pair.mac, pair.ipad, pair.drive)
+        let both = Self.commands("Claude", "Lazygit")
+        _ = await mac.session.start(drives: [drive.url], patterns: nil, commands: both)
+        _ = await other.session.start(drives: [drive.url], patterns: nil, commands: nil)
+        await other.session.refresh()
+
+        var fewer = both
+        fewer.remove(both.commands[0].id)
+        mac.clock.advance()
+        await mac.session.commandsChanged(from: both, to: fewer)
+
+        let taken = await other.session.refresh()
+        #expect(taken == [.customCommands(fewer)])
+        #expect(fewer.defaultCommand?.name == "Lazygit")
+    }
+
+    @Test func aDeviceWithoutCommandsRecordsNone() async throws {
+        let pair = try SyncTestPair.make()
+        let (mac, other, drive) = (pair.mac, pair.ipad, pair.drive)
+        let own = Self.commands("Claude")
+        _ = await mac.session.start(drives: [drive.url], patterns: nil, commands: own)
+        _ = await other.session.start(drives: [drive.url], patterns: nil, commands: nil)
+        _ = await other.session.refresh()
+
+        mac.clock.advance()
+        #expect(await mac.session.refresh().isEmpty, "the other device changed nothing")
+    }
+}

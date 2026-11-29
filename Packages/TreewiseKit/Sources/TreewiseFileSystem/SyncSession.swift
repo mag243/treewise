@@ -22,9 +22,12 @@ public actor SyncSession {
     /// Starts syncing through the drives at `drives`: gives the templates' folders their
     /// ids, reads what the files hold, records the settings this device had from before for
     /// elements no file knows, and from then on records every change. `patterns` are the
-    /// saved patterns as the app keeps them. Returns another device's saved patterns for the
-    /// app to take over, if any.
-    public func start(drives: [URL], patterns: SavedPatterns?) async -> [SettingsSync.Change] {
+    /// saved patterns and `commands` the user's commands as the app keeps them; a device
+    /// without commands, as the iPad, gives none. Returns another device's saved patterns and
+    /// commands for the app to take over, if any.
+    public func start(
+        drives: [URL], patterns: SavedPatterns?, commands: CustomCommands? = nil
+    ) async -> [SettingsSync.Change] {
         await sync.setDrives(drives)
         for template in await templates.templates() {
             let withIDs = template.withFolderIDs()
@@ -34,7 +37,8 @@ public actor SyncSession {
         let untouched = patterns.map { $0.isExamples() } ?? true
         await sync.seed(
             folders: await folders.allSettings(), patterns: untouched ? nil : patterns,
-            templates: await templates.templates())
+            templates: await templates.templates(),
+            commands: commands?.commands.isEmpty == false ? commands : nil)
         let sync = sync
         let templates = templates
         await folders.tellChanges { await sync.handle($0) }
@@ -99,7 +103,7 @@ public actor SyncSession {
                 await folders.takeOver(settings, forFolderAt: path)
             case .template(let id, let template):
                 await templates.takeOver(template, id: id)
-            case .savedPatterns:
+            case .savedPatterns, .customCommands:
                 forTheApp.append(change)
             }
         }
@@ -143,6 +147,12 @@ public actor SyncSession {
     public func patternsChanged(from before: SavedPatterns, to after: SavedPatterns) async {
         guard isRunning else { return }
         await sync.patternsChanged(from: before, to: after)
+    }
+
+    /// The user changed their commands from `before` to `after` (ADR 0155).
+    public func commandsChanged(from before: CustomCommands, to after: CustomCommands) async {
+        guard isRunning else { return }
+        await sync.commandsChanged(from: before, to: after)
     }
 
     /// Returns once every change the stores told so far is recorded and written.

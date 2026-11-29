@@ -47,6 +47,20 @@ import TreewiseUI
         #expect(ipad.settings.savedPatterns.patterns.map(\.name).contains("Tax"))
     }
 
+    @Test func commandsMadeOnOneDeviceReachTheOther() async throws {
+        let drive = try TempDirectory()
+        let mac = try Device("a-mac") { 0 }
+        let other = try Device("b-mac") { 1 }
+        await mac.controller.start(drives: [drive.url])
+        await other.controller.start(drives: [drive.url])
+
+        _ = mac.settings.customCommands.add(name: "Claude Code", command: "claude")
+        await mac.controller.settle()
+        await other.controller.refresh()
+
+        #expect(other.settings.customCommands == mac.settings.customCommands)
+    }
+
     @Test func withTheSwitchOffNothingIsWrittenInTheDrive() async throws {
         let drive = try TempDirectory()
         let mac = try Device("a-mac") { 0 }

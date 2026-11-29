@@ -4,7 +4,8 @@ import TreewiseCore
 import TreewiseFileSystem
 
 /// The app's side of syncing through the cloud drives (ADR 0144): starts and stops the
-/// sync with the switch, hands the saved patterns between the settings and the sync, reads
+/// sync with the switch, hands the saved patterns and the user's commands (ADR 0155) between
+/// the settings and the sync, reads
 /// the drives again when asked, and keeps the safety net: this device's changes another
 /// device's replaced without seeing them, with Restore.
 @MainActor
@@ -25,7 +26,7 @@ public final class SyncController {
     @ObservationIgnored private let conflicts: SyncConflictStore
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private var isRunning = false
-    /// The saved patterns' changes, told to the sync one after another.
+    /// The saved patterns' and the commands' changes, told to the sync one after another.
     @ObservationIgnored private var patternChanges: Task<Void, Never>?
 
     /// A controller of `session` for `settings`, keeping the safety net in `conflicts`.
@@ -54,9 +55,15 @@ public final class SyncController {
             return
         }
         isRunning = true
-        take(await session.start(drives: drives, patterns: settings.savedPatterns))
+        take(
+            await session.start(
+                drives: drives, patterns: settings.savedPatterns,
+                commands: settings.customCommands))
         settings.savedPatternsChanged = { [weak self] before, after in
-            self?.tell(from: before, to: after)
+            self?.tell { await $0.patternsChanged(from: before, to: after) }
+        }
+        settings.customCommandsChanged = { [weak self] before, after in
+            self?.tell { await $0.commandsChanged(from: before, to: after) }
         }
         await keepConflicts()
     }
@@ -68,6 +75,7 @@ public final class SyncController {
             await start(drives: drives)
         } else {
             settings.savedPatternsChanged = nil
+            settings.customCommandsChanged = nil
             await session.stop()
             isRunning = false
         }
@@ -106,17 +114,24 @@ public final class SyncController {
         replaced = []
     }
 
-    private func tell(from before: SavedPatterns, to after: SavedPatterns) {
+    /// Tells the sync a change of the settings, after the ones told before.
+    private func tell(_ change: @escaping @Sendable (SyncSession) async -> Void) {
         let previous = patternChanges
         let session = session
         patternChanges = Task {
             await previous?.value
-            await session.patternsChanged(from: before, to: after)
+            await change(session)
         }
     }
 
     private func take(_ changes: [SettingsSync.Change]) {
-        for case .savedPatterns(let patterns) in changes { settings.takeOver(patterns) }
+        for change in changes {
+            switch change {
+            case .savedPatterns(let patterns): settings.takeOver(patterns)
+            case .customCommands(let commands): settings.takeOver(commands)
+            case .folder, .template: break
+            }
+        }
     }
 
     private func keepConflicts() async {

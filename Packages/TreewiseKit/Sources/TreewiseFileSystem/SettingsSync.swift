@@ -16,6 +16,8 @@ public actor SettingsSync {
         case savedPatterns(SavedPatterns)
         /// A template, nil when it was removed.
         case template(id: String, template: FolderTemplate?)
+        /// The user's commands, as their parts make them (ADR 0155).
+        case customCommands(CustomCommands)
     }
 
     /// What a refresh brought: the changes to take over, and this device's changes that
@@ -38,7 +40,8 @@ public actor SettingsSync {
     public private(set) var visibleDrives: Set<String> = []
     private var drives: [URL] = []
     private var folderBooks: [String: SyncBook] = [:]
-    private var shared: SyncBook
+    /// The records of what is not a folder's, merged across all drives.
+    var shared: SyncBook
     private var written: [String: Set<SyncRecord>] = [:]
     /// The name of each device whose file was read, by its id.
     public private(set) var deviceNames: [String: String] = [:]
@@ -120,17 +123,19 @@ public actor SettingsSync {
             SyncParts.changes(from: before?.syncElements ?? [:], to: after.syncElements))
     }
 
-    private func recordShared(_ changes: [SyncKey: JSONValue]) async {
+    func recordShared(_ changes: [SyncKey: JSONValue]) async {
         guard !changes.isEmpty else { return }
         shared.record(changes, now: now())
         for root in drives { await write(root.path) }
     }
 
     /// Records the device's settings from before syncing, for elements no device's file
-    /// knows; a saved pattern of the same name and text as one known is left out. Call after
-    /// a first `refresh()`, so what the files hold is known.
+    /// knows; a saved pattern of the same name and text as one known is left out, and so is
+    /// a command of the same name and command. Call after a first `refresh()`, so what the
+    /// files hold is known.
     public func seed(
-        folders: [String: FolderSettings], patterns: SavedPatterns?, templates: [FolderTemplate]
+        folders: [String: FolderSettings], patterns: SavedPatterns?, templates: [FolderTemplate],
+        commands: CustomCommands? = nil
     ) async {
         for (path, settings) in folders {
             guard let (root, relative) = place(of: path) else { continue }
@@ -149,6 +154,7 @@ public actor SettingsSync {
                 elements[element] = parts
             }
         }
+        if let commands { elements.merge(freshElements(of: commands)) { $1 } }
         shared.seed(SyncParts.changes(from: [:], to: elements))
         for root in drives { await write(root.path) }
     }
@@ -248,6 +254,10 @@ public actor SettingsSync {
         var changes: [Change] = []
         let elements = Set(taken.map(\.key.element))
         let all = Self.elements(of: shared.merged)
+        if elements.contains(where: \.isCommand) {
+            let commands = all.filter(\.key.isCommand).compactMapValues(SyncParts.values)
+            changes.append(.customCommands(CustomCommands(syncElements: commands)))
+        }
         if elements.contains(where: \.isPattern) {
             let patterns = all.filter(\.key.isPattern).compactMapValues(SyncParts.values)
             changes.append(.savedPatterns(SavedPatterns(syncElements: patterns)))
@@ -304,7 +314,7 @@ extension SettingsSync {
         return parts
     }
 
-    fileprivate static func elements(of merged: [SyncKey: SyncRecord])
+    static func elements(of merged: [SyncKey: SyncRecord])
         -> [SyncElement: [String: SyncRecord]]
     {
         var elements: [SyncElement: [String: SyncRecord]] = [:]
@@ -331,6 +341,14 @@ extension SyncElement {
     var isPattern: Bool {
         switch self {
         case .pattern, .patternList: true
+        default: false
+        }
+    }
+
+    /// Whether the element is one of the user's commands or their list (ADR 0155).
+    var isCommand: Bool {
+        switch self {
+        case .command, .commandList: true
         default: false
         }
     }

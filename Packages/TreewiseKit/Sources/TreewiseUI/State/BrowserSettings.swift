@@ -28,6 +28,7 @@ public final class BrowserSettings {
         /// is no list yet (ADR 0068).
         static let defaultNamePattern = "defaultNamePattern"
         static let savedPatterns = "savedPatterns"
+        static let customCommands = "customCommands"
         static let addOns = "addOns"
         static let licenceKeys = "licenceKeys"
         static let licenceTrialStarts = "licenceTrialStarts"
@@ -126,6 +127,29 @@ public final class BrowserSettings {
         isTakingOver = true
         defer { isTakingOver = false }
         savedPatterns = patterns
+    }
+
+    /// The user's own commands, run in the terminal, one of them the default (ADR 0155). A
+    /// change the user makes is told to `customCommandsChanged`; one taken over from another
+    /// device is not.
+    public var customCommands: CustomCommands {
+        didSet {
+            store.setSetting(Self.json(customCommands), for: Key.customCommands)
+            if !isTakingOver, oldValue != customCommands {
+                customCommandsChanged?(oldValue, customCommands)
+            }
+        }
+    }
+    /// Told each change the user makes to the commands, with what they were, for the sync to
+    /// record (ADR 0144).
+    @ObservationIgnored public var customCommandsChanged:
+        ((CustomCommands, CustomCommands) -> Void)?
+
+    /// Takes over commands another device changed, without telling them back.
+    public func takeOver(_ commands: CustomCommands) {
+        isTakingOver = true
+        defer { isTakingOver = false }
+        customCommands = commands
     }
 
     /// Whether folder settings, saved patterns and templates sync through the cloud drives
@@ -255,10 +279,9 @@ public final class BrowserSettings {
         showsNameReviewAddOns = Self.isOn(store.setting(Key.showsNameReviewAddOns))
         terminalApp = store.setting(Key.terminalApp)
         checksSpellingWhileTyping = store.setting(Key.checksSpellingWhileTyping) == "true"
-        savedPatterns =
-            Self.decoded(SavedPatterns.self, at: Key.savedPatterns, in: store)
-            ?? store.setting(Key.defaultNamePattern).map { SavedPatterns(keeping: $0) }
-            ?? .examples()
+        savedPatterns = Self.storedPatterns(in: store)
+        customCommands =
+            Self.decoded(CustomCommands.self, at: Key.customCommands, in: store) ?? CustomCommands()
         licenceKeys = Self.decoded([String].self, at: Key.licenceKeys, in: store) ?? []
         licenceTrialStarts =
             Self.decoded([String: String].self, at: Key.licenceTrialStarts, in: store) ?? [:]
@@ -282,38 +305,16 @@ public final class BrowserSettings {
         syncStartedHere = Self.names(at: Key.syncStartedHere, in: store)
     }
 
-    /// A setting kept as a JSON list of names, empty when there is none.
-    private static func names(at key: String, in store: any SettingsStoring) -> Set<String> {
-        Set(decoded([String].self, at: key, in: store) ?? [])
-    }
-
-    /// A setting kept as one of a choice's raw values, or nil when there is none or it is
-    /// not one of them.
-    private static func choice<Value: RawRepresentable<String>>(
-        at key: String, in store: any SettingsStoring
-    ) -> Value? {
-        store.setting(key).flatMap { Value(rawValue: $0) }
-    }
-
-    /// A setting that is on unless turned off, kept as `false`, or as `0` by a boolean.
-    private static func isOn(_ text: String?) -> Bool {
-        text != "false" && text != "0"
+    /// The saved patterns kept, or a list made from the one default pattern kept before
+    /// there were saved patterns, or the examples.
+    private static func storedPatterns(in store: any SettingsStoring) -> SavedPatterns {
+        decoded(SavedPatterns.self, at: Key.savedPatterns, in: store)
+            ?? store.setting(Key.defaultNamePattern).map { SavedPatterns(keeping: $0) }
+            ?? .examples()
     }
 
     private func decoded<Value: Decodable>(_ type: Value.Type, at key: String) -> Value? {
         Self.decoded(type, at: key, in: store)
-    }
-
-    /// A setting kept as JSON, or nil when there is none or it cannot be read.
-    private static func decoded<Value: Decodable>(
-        _ type: Value.Type, at key: String, in store: any SettingsStoring
-    ) -> Value? {
-        store.setting(key).flatMap { try? JSONDecoder().decode(type, from: Data($0.utf8)) }
-    }
-
-    /// A value as the JSON text a setting keeps.
-    private static func json<Value: Encodable>(_ value: Value) -> String? {
-        (try? JSONEncoder().encode(value)).flatMap { String(data: $0, encoding: .utf8) }
     }
 
     /// The folder a new window starts at: the chosen one when `lookUp` finds
