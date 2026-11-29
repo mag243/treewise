@@ -2,7 +2,7 @@ import XCTest
 
 /// The UI review's walk through Settings (ADR 0103): `tools/build.sh uireview settings`.
 extension UIReviewTests {
-    private static let tabs = ["General", "Names", "Templates", "Add-ons"]
+    private static let tabs = ["General", "Names", "Templates", "Commands", "Add-ons"]
 
     /// Starts each paid add-on's trial from its card in Settings, as the user does, and
     /// closes Settings again: the walks that show what an add-on adds need it working.
@@ -46,6 +46,7 @@ extension UIReviewTests {
             review(
                 window, as: "settings-\(slug(tab))", appearance: appearance, isSettingsPane: true)
         }
+        reviewCommands(in: window, appearance: appearance)
         try reviewCards(in: window, appearance: appearance, startingTrials: false)
         hoverFirstCard(in: window, appearance: appearance)
         try dragCardsByHeaderOnly(in: window)
@@ -64,6 +65,22 @@ extension UIReviewTests {
         settleScreen()
         review(
             window, as: "settings-templates-trial", appearance: appearance, isSettingsPane: true)
+    }
+
+    /// Settings › Commands with two commands, the second with a keyword that is no keyword,
+    /// so its problem shows under the command (ADR 0155).
+    @MainActor
+    private func reviewCommands(in window: XCUIElement, appearance: String?) {
+        open("Commands", in: window)
+        for command in ["claude --continue", "zip -r {folder}.zip {selection} {name}"] {
+            press(window.buttons["Add Command"])
+            let field = window.textFields["Command"]
+            press(field)
+            field.typeText(command + "\r")
+        }
+        settleScreen()
+        review(
+            window, as: "settings-commands-problem", appearance: appearance, isSettingsPane: true)
     }
 
     /// Opens each card of the Add-ons tab in turn, and the first again after the last.

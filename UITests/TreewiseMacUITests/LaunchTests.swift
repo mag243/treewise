@@ -31,12 +31,12 @@ final class LaunchTests: XCTestCase {
     /// Starts the app in the temporary root without restoring windows, so the
     /// "reopen windows?" question after an earlier crash cannot block the test.
     @MainActor
-    func launchApp() throws -> XCUIApplication {
+    func launchApp(_ arguments: [String] = []) throws -> XCUIApplication {
         let app = XCUIApplication()
         let root = try XCTUnwrap(root)
         app.launchArguments =
             ["-TreewiseRoot", root.path, "-ApplePersistenceIgnoreState", "YES"]
-            + OpenedLog.arguments(for: root)
+            + OpenedLog.arguments(for: root) + arguments
         app.launch()
         return app
     }

@@ -1,0 +1,123 @@
+import XCTest
+
+/// The user's own commands (ADR 0155): made in Settings › Commands and run from Commands ▸
+/// and ⌥⌃⌘T. The app runs confined, so `-TreewiseCommandLog` makes it note each command
+/// with its folder instead of opening a terminal, and offer the commands while confined.
+extension LaunchTests {
+    /// The log beside the test's root that the app notes commands in.
+    private func commandLog() throws -> URL {
+        let root = try XCTUnwrap(self.root)
+        return root.deletingLastPathComponent().appendingPathComponent(
+            root.lastPathComponent + ".commands")
+    }
+
+    private func noted() throws -> String {
+        (try? String(contentsOf: try commandLog(), encoding: .utf8)) ?? ""
+    }
+
+    /// Starts the app noting commands, and makes one in Settings: `name` running `command`.
+    @MainActor
+    private func launchWithCommand(_ name: String, _ command: String) throws -> XCUIApplication {
+        let log = try commandLog()
+        addTeardownBlock { try? FileManager.default.removeItem(at: log) }
+        let app = try launchApp(["-TreewiseCommandLog", log.path])
+        XCTAssertTrue(app.tables.staticTexts["Notes.md"].appeared(timeout: Self.launchTimeout))
+        app.typeKey(",", modifierFlags: .command)
+        let settings = app.windows[Self.settingsWindow]
+        let tab = settings.toolbars.buttons["Commands"]
+        XCTAssertTrue(tab.appeared(timeout: Self.launchTimeout), "Settings has a Commands tab")
+        tab.click()
+        settings.buttons["Add Command"].click()
+        let nameField = settings.textFields["Name"]
+        nameField.doubleClick()
+        nameField.typeKey("a", modifierFlags: .command)
+        nameField.typeText(name)
+        let commandField = settings.textFields["Command"]
+        commandField.click()
+        commandField.typeText(command + "\r")
+        return app
+    }
+
+    @MainActor
+    func testACommandRunsFromTheContextMenuWithTheSelection() throws {
+        let app = try launchWithCommand("Checksums", "shasum {selection}")
+        app.windows[Self.settingsWindow].typeKey("w", modifierFlags: .command)
+        let window = app.windows.firstMatch
+        let notes = window.tables.staticTexts["Notes.md"]
+
+        notes.rightClick()
+        let commands = window.tables.menus.firstMatch.menuItems["Commands"]
+        XCTAssertTrue(commands.waitForExistence(timeout: Self.launchTimeout), "Commands ▸")
+        commands.hover()
+        let checksums = commands.menuItems["Checksums"]
+        XCTAssertTrue(checksums.waitForExistence(timeout: Self.launchTimeout))
+        checksums.click()
+
+        let root = try XCTUnwrap(self.root)
+        XCTAssertTrue(
+            app.eventually { (try? self.noted()) == root.path + "\tshasum Notes.md\n" },
+            "it runs in the folder shown, with the item's name")
+    }
+
+    @MainActor
+    func testTheDefaultCommandRunsWithItsKey() throws {
+        let app = try launchWithCommand("Here", "ls {folder:path}")
+        app.windows[Self.settingsWindow].typeKey("w", modifierFlags: .command)
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.tables.staticTexts["Notes.md"].appeared(timeout: Self.launchTimeout))
+
+        window.typeKey("t", modifierFlags: [.command, .control, .option])
+
+        let root = try XCTUnwrap(self.root)
+        XCTAssertTrue(
+            app.eventually { (try? self.noted())?.hasSuffix("\tls \(root.path)\n") == true },
+            "the first command made is the default, on ⌥⌃⌘T")
+    }
+
+    @MainActor
+    func testEditCommandsOpensSettingsAtCommands() throws {
+        let app = try launchWithCommand("Claude Code", "claude")
+        app.windows[Self.settingsWindow].typeKey("w", modifierFlags: .command)
+        let window = app.windows.firstMatch
+        window.tables.staticTexts["Notes.md"].rightClick()
+        let commands = window.tables.menus.firstMatch.menuItems["Commands"]
+        XCTAssertTrue(commands.waitForExistence(timeout: Self.launchTimeout))
+        commands.hover()
+        commands.menuItems["Edit Commands…"].click()
+
+        let settings = app.windows[Self.settingsWindow]
+        XCTAssertTrue(
+            settings.staticTexts["Commands"].appeared(timeout: Self.launchTimeout),
+            "Settings opens at Commands")
+    }
+
+    @MainActor
+    func testACommandWithAnUnknownKeywordIsMarkedAndNotOffered() throws {
+        let app = try launchWithCommand("Broken", "echo {name}")
+        let settings = app.windows[Self.settingsWindow]
+        XCTAssertTrue(
+            settings.staticTexts["{name} isn't a keyword. Choose one from Insert Keyword."]
+                .appeared(timeout: Self.launchTimeout), "the problem is said")
+        settings.typeKey("w", modifierFlags: .command)
+        let window = app.windows.firstMatch
+        window.tables.staticTexts["Notes.md"].rightClick()
+        let commands = window.tables.menus.firstMatch.menuItems["Commands"]
+        XCTAssertTrue(commands.waitForExistence(timeout: Self.launchTimeout))
+        commands.hover()
+        XCTAssertTrue(commands.menuItems["No Commands Here"].waitForExistence(timeout: 2))
+        XCTAssertFalse(commands.menuItems["Broken"].exists)
+        app.typeKey(.escape, modifierFlags: [])
+    }
+
+    @MainActor
+    func testTheContextMenuOffersNoCommandsWhileConfined() throws {
+        let app = try launchApp()
+        let notes = app.tables.staticTexts["Notes.md"]
+        XCTAssertTrue(notes.appeared(timeout: Self.launchTimeout))
+        notes.rightClick()
+        let menu = app.tables.menus.firstMatch
+        XCTAssertTrue(menu.menuItems["Open"].waitForExistence(timeout: Self.launchTimeout))
+        XCTAssertFalse(menu.menuItems["Commands"].exists, "a shell is not offered (ADR 0019)")
+        app.typeKey(.escape, modifierFlags: [])
+    }
+}
