@@ -41,6 +41,8 @@ public struct SyncConflictText: Sendable {
         case .patternList: text("Saved Patterns")
         case .template: names(element) ?? text("A template")
         case .templateFolder(let template, _): names(.template(template)) ?? text("A template")
+        case .command: names(element) ?? text("A command")
+        case .commandList: text("Commands")
         }
     }
 
@@ -50,13 +52,14 @@ public struct SyncConflictText: Sendable {
         "place": "Place in the list", "default": "Default pattern", "parent": "Folder it is in",
         "names": "Name settings", "enabledModules": "Add-ons that are on",
         "moduleOrder": "Order of the add-ons", "newFolders": "New folders are offered",
-        "madeFrom": "Made from",
+        "madeFrom": "Made from", "command": "Command", "scope": "Applies to",
     ]
 
     private static func part(
         _ part: String, of element: SyncElement, text: (String.LocalizationValue) -> String
     ) -> String {
         if case .templateFolder = element, part == "name" { return text("Folder name") }
+        if case .commandList = element, part == "default" { return text("Default command") }
         if let name = partNames[part] { return text(name) }
         if let module = part.after("module/") { return text("Pattern of \(module)") }
         if let name = part.after("alwaysSkipped/") { return text("Always skips \(name)") }
