@@ -12,7 +12,7 @@ enum TerminalOpener {
         let name: String
     }
 
-    private static let defaultApp = "com.apple.Terminal"
+    static let defaultApp = "com.apple.Terminal"
     private static let knownApps = [
         App(id: defaultApp, name: "Terminal"),
         App(id: "com.googlecode.iterm2", name: "iTerm"),
@@ -51,15 +51,20 @@ enum TerminalOpener {
                     [folder], withApplicationAt: app,
                     configuration: NSWorkspace.OpenConfiguration())
             } catch {
-                // On the window it was asked from, as Treewise's other alerts are.
-                let alert = NSAlert(error: error)
-                alert.alertStyle = .warning
-                if let window = NSApp.keyWindow {
-                    alert.beginSheetModal(for: window) { _ in }
-                } else {
-                    alert.runModal()
-                }
+                showFailure(error)
             }
+        }
+    }
+
+    /// Shows why a terminal did not open, on the window it was asked from, as Treewise's
+    /// other alerts are.
+    static func showFailure(_ error: any Error) {
+        let alert = NSAlert(error: error)
+        alert.alertStyle = .warning
+        if let window = NSApp.keyWindow {
+            alert.beginSheetModal(for: window) { _ in }
+        } else {
+            alert.runModal()
         }
     }
 }

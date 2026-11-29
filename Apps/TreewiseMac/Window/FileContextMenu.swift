@@ -39,7 +39,7 @@ struct FileContextMenu {
             subjectItems(for: items),
             [
                 favoriteItem(for: items), historyItem(for: items), terminalItem(for: items),
-                showInFinderItem(for: items),
+                CommandsMenu.item(for: items, browser: browser), showInFinderItem(for: items),
             ].compactMap(\.self),
         ]
         add(groups, to: menu)
@@ -59,8 +59,9 @@ struct FileContextMenu {
             [
                 suggestNamesForFolderItem(title: "Suggest Names…"),
                 terminalItem(for: []),
+                CommandsMenu.item(for: [], browser: browser),
                 showInFinderItem(for: []),
-            ],
+            ].compactMap(\.self),
         ]
         add(groups, to: menu)
     }

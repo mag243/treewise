@@ -1,8 +1,8 @@
 import AppKit
 
 /// The Settings window (⌘,), as Mac apps have it (ADR 0081): a tab view in the
-/// window's toolbar with General, Names (ADR 0057), Templates (ADR 0091, ADR 0099) and
-/// Add-ons (ADR 0070),
+/// window's toolbar with General, Names (ADR 0057), Templates (ADR 0091, ADR 0099),
+/// Commands (ADR 0155) and Add-ons (ADR 0070),
 /// laid out as Mac apps lay out settings. It opens on General each time, and
 /// changes apply at once.
 @MainActor
@@ -14,6 +14,8 @@ enum SettingsWindow {
     static let identifier = NSUserInterfaceItemIdentifier("TreewiseSettings")
 
     private static var controller: NSWindowController?
+    /// Where Commands is among the tabs.
+    private static let commandsTab = 3
 
     /// Shows the window, made the first time.
     static func show() {
@@ -24,6 +26,13 @@ enum SettingsWindow {
         controller.showWindow(nil)
         // Settings shows synced settings: the newest, even if a change was not heard.
         Task { await SyncWatcher.refresh() }
+    }
+
+    /// Shows the window at Commands, as Edit Commands… does (ADR 0155).
+    static func showCommands() {
+        show()
+        let tabs = controller?.contentViewController as? NSTabViewController
+        tabs?.selectedTabViewItemIndex = commandsTab
     }
 
     private static func make() -> NSWindowController {
@@ -41,6 +50,8 @@ enum SettingsWindow {
             pane(
                 TemplatesSettingsTab(model: FolderTemplatesService.templates), "Templates",
                 "folder.badge.gearshape"))
+        tabs.addTabViewItem(
+            pane(CommandsSettingsTab(settings: settings), "Commands", "apple.terminal"))
         tabs.addTabViewItem(
             pane(
                 AddOnsSettingsTab(

@@ -34,12 +34,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             FolderSettingsCleaner.start(with: AppServices.folderSettings)
             FileOperationRunner.removeLeftoverArchiveCopies(in: LaunchOptions.locations)
             SyncWatcher.start()
+            CommandChecks.start()
         }
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
         Task { @MainActor in await SyncWatcher.refresh() }
-        MainActor.assumeIsolated { Self.findGitInstalledSince() }
+        MainActor.assumeIsolated {
+            Self.findGitInstalledSince()
+            CommandChecks.checkAgain()
+        }
     }
 
     /// Uses git once it is there, as after Install… in Settings, without a restart
