@@ -195,7 +195,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, auf der Festplatte"
+            "value" : "%@, auf dem Datenträger"
           }
         },
         "nl" : {
@@ -7541,7 +7541,7 @@
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Niet-gecommitte wijzigingen"
+            "value" : "Wijzigingen zonder commit"
           }
         }
       }
@@ -7733,7 +7733,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Was %@ auf der Festplatte enthält, verglichen mit dem letzten Commit"
+            "value" : "Was %@ auf dem Datenträger enthält, verglichen mit dem letzten Commit"
           }
         },
         "nl" : {
