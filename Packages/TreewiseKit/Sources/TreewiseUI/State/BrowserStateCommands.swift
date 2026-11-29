@@ -17,8 +17,9 @@ extension BrowserState {
     /// The commands that apply to `items`, the items clicked or, with none, the folder shown,
     /// in the order of Settings, filled in for `day`. Left out are a command with a problem;
     /// one whose scope does not match; one whose program is in `missing`; one with
-    /// `{selection}` with nothing clicked; one with `{repo}` outside a repository or while git
-    /// status is off; and every command where Open in Terminal has no folder, as This Mac.
+    /// `{selection}` with nothing clicked or in This Mac; one with `{repo}` where the folder
+    /// it runs in is in no repository, or while git status is off; and every command where
+    /// Open in Terminal has no folder, as This Mac without a volume selected.
     public func offeredCommands(
         for items: [FileItem], missing: Set<String> = [], on day: FolderTemplateValues.Day
     ) -> [OfferedCommand] {
@@ -29,16 +30,20 @@ extension BrowserState {
             items.isEmpty
             ? [CommandScope.Item(name: Self.name(of: shownPath), isFolder: true)]
             : items.map { CommandScope.Item(name: $0.name, isFolder: $0.isContainer) }
-        let repository = gitStatus?.repositoryTop(of: shown)?.diskPath
         let commands = settings.customCommands
         return commands.commands.compactMap { command in
             let text = command.text
             guard command.scope.applies(to: scoped),
-                text.programs.allSatisfy({ !missing.contains($0) })
+                text.programs.allSatisfy({ !missing.contains($0) }),
+                !(text.usesSelection && shown == .computer)
             else { return nil }
+            let folder = text.usesSelection ? shownPath : openFolder
+            let repository =
+                text.usesRepository
+                ? gitStatus?.repositoryTop(holding: FileItem.ID(folder))?.diskPath : nil
             let values = CommandValues(
-                folder: text.usesSelection ? shownPath : openFolder,
-                selection: items.compactMap(\.id.diskPath), repository: repository, day: day)
+                folder: folder, selection: items.compactMap(\.id.diskPath),
+                repository: repository, day: day)
             guard let line = text.filled(with: values) else { return nil }
             return OfferedCommand(
                 command: command, folder: values.folder, line: line,

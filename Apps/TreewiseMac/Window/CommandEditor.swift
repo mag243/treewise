@@ -4,9 +4,10 @@ import TreewiseUI
 
 /// The name, the command and the scope of the command chosen in Settings › Commands
 /// (ADR 0155): the command with its keywords in their colours and Insert Keyword, Applies to
-/// with its two lines, and what is wrong with either. The command and the patterns are kept
-/// when the user commits them, with Return, by leaving the field or the command, so the
-/// shell is not asked about every key.
+/// with its two lines, and what is wrong with either. The command is kept when the user
+/// commits it, with Return, by leaving the field or the command, so a half-typed program is
+/// not looked for; the name and the patterns are kept as they are typed, which asks the
+/// shell nothing (`CommandAvailability`). With no command chosen, everything is off.
 @MainActor
 final class CommandEditor: NSObject, NSTextFieldDelegate {
     private static let patternWidth: CGFloat = 260
@@ -29,6 +30,8 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
     private let fileNames = NSTextField(string: "")
     private let scopeProblem = NSTextField(labelWithString: "")
     private var editing: CustomCommand.ID?
+    /// Whether a command, or none, was shown yet: the first `edit` always shows.
+    private var hasShown = false
     private var text = ""
 
     init(settings: BrowserSettings) {
@@ -91,7 +94,8 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
     /// Shows `shown`, keeping the one shown before.
     func edit(_ shown: CustomCommand?, missingPrograms: [String]) {
         showMissing(missingPrograms)
-        guard shown?.id != editing else { return }
+        guard !hasShown || shown?.id != editing else { return }
+        hasShown = true
         commit()
         editing = shown?.id
         name.stringValue = shown?.name ?? ""
@@ -135,10 +139,10 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
     }
 
     private func showProblems() {
-        let found = CommandText(text).problem
+        let found = editing == nil ? nil : CommandText(text).problem
         problem.stringValue = found.map(CommandEditor.text(for:)) ?? ""
         problem.isHidden = found == nil
-        let scoped = scope.problem
+        let scoped = editing == nil ? nil : scope.problem
         scopeProblem.stringValue = scoped.map(CommandEditor.text(for:)) ?? ""
         scopeProblem.isHidden = scoped == nil
         folderNames.isEnabled = editing != nil && folders.state == .on

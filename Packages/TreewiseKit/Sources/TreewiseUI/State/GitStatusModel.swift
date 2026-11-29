@@ -97,12 +97,18 @@ public final class GitStatusModel {
         repositories[folder].flatMap { statuses[$0] }
     }
 
-    /// The top folder of the repository that holds `folder`, which a tab shows, for a
-    /// command's `{repo}` (ADR 0155); `nil` outside one, before it is found, or while turned
-    /// off.
-    public func repositoryTop(of folder: FileItem.ID) -> FileItem.ID? {
-        guard isEnabled else { return nil }
-        return repositories[folder]?.top
+    /// The top folder of the innermost repository that holds `folder`, for a command's
+    /// `{repo}` (ADR 0155): the folder itself or the nearest one above it that is a
+    /// repository's top, found without running git; `nil` outside one, without git or while
+    /// turned off.
+    public func repositoryTop(holding folder: FileItem.ID) -> FileItem.ID? {
+        guard isEnabled, hasGit, var path = folder.diskPath else { return nil }
+        while true {
+            if reader.isRepositoryTop(FileItem.ID(path)) { return FileItem.ID(path) }
+            let parent = (path as NSString).deletingLastPathComponent
+            guard !parent.isEmpty, parent != path else { return nil }
+            path = parent
+        }
     }
 
     /// The state of `item`, which a tab shows in `folder`; `nil` when it is unchanged or

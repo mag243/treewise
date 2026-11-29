@@ -33,6 +33,31 @@ import TreewiseUI
         #expect(availability.missing.isEmpty)
     }
 
+    @Test func theSameProgramsAreNotAskedAgain() async {
+        let asked = AskedPrograms()
+        let availability = CommandAvailability { programs in
+            await asked.note(programs)
+            return []
+        }
+        await availability.check(commands("claude"))
+        var renamed = commands("claude")
+        renamed.rename(renamed.commands[0].id, to: "Claude Code")
+        await availability.check(renamed)
+        #expect(await asked.all.count == 1, "a new name or scope asks the shell nothing")
+        #expect(availability.missing == ["claude"])
+    }
+
+    @Test func askingAgainOnPurposeAsksTheShell() async {
+        let asked = AskedPrograms()
+        let availability = CommandAvailability { programs in
+            await asked.note(programs)
+            return Set(programs)
+        }
+        await availability.check(commands("claude"))
+        await availability.check(commands("claude"), again: true)
+        #expect(await asked.all.count == 2, "as when Treewise becomes active")
+    }
+
     @Test func noCommandsAsksNothing() async {
         let asked = AskedPrograms()
         let availability = CommandAvailability { programs in

@@ -11,7 +11,7 @@ import TreewiseUI
 
     private func browser(
         at folder: FileItem.ID = "documents", inRepository: Bool = false,
-        commands: [(String, String)], scope: CommandScope? = nil
+        repository: FileItem.ID? = nil, commands: [(String, String)], scope: CommandScope? = nil
     ) async -> BrowserState {
         let settings = BrowserSettings(store: MemorySettingsStore())
         for (name, command) in commands {
@@ -21,6 +21,9 @@ import TreewiseUI
             settings.customCommands.change(first.id, scope: scope)
         }
         if inRepository { _ = reader.addRepository(at: folder, porcelain: "# branch.head main") }
+        if let repository {
+            _ = reader.addRepository(at: repository, porcelain: "# branch.head main")
+        }
         let browser = BrowserState(
             fileSystem: Fixture.standard, watcher: ManualFolderWatcher(), startFolder: folder,
             settings: settings, gitStatus: GitStatusModel(reader: reader, pause: .zero))
@@ -80,6 +83,20 @@ import TreewiseUI
         defer { browser.stop() }
         #expect(await settles { !browser.offeredCommands(for: [], on: day).isEmpty })
         #expect(browser.offeredCommands(for: [], on: day).first?.line == "cd documents && claude")
+    }
+
+    @Test func aCommandOnTheRepositoryTakesTheRepositoryOfTheFolderItRunsIn() async throws {
+        let browser = await browser(
+            at: "home", repository: "projects", commands: [("Claude", "cd {repo:path} && claude")])
+        defer { browser.stop() }
+        #expect(browser.offeredCommands(for: [], on: day).isEmpty, "home is in none")
+        let offered = browser.offeredCommands(for: try await items("projects"), on: day)
+        #expect(offered.first?.line == "cd projects && claude")
+    }
+
+    @Test func aCommandOnTheSelectionIsLeftOutInThisMac() async throws {
+        let browser = await browser(at: .computer, commands: [("Sizes", "du -sh {selection}")])
+        #expect(browser.offeredCommands(for: try await items("usb"), on: day).isEmpty)
     }
 
     @Test func aCommandIsLeftOutWhereItsScopeDoesNotApply() async throws {

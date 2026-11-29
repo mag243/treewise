@@ -58,6 +58,31 @@ import TreewiseTestSupport
         #expect(fewer.defaultCommand?.name == "Lazygit")
     }
 
+    @Test func aCommandRemovedElsewhereStaysRemovedWhenADeviceStartsWithItsOldList()
+        async throws
+    {
+        let pair = try SyncTestPair.make()
+        let (mac, other, drive) = (pair.mac, pair.ipad, pair.drive)
+        let both = Self.commands("Claude", "Lazygit")
+        _ = await mac.session.start(drives: [drive.url], patterns: nil, commands: both)
+        let first = await other.session.start(drives: [drive.url], patterns: nil, commands: nil)
+        #expect(first == [.customCommands(both)])
+        await other.session.stop()
+
+        var fewer = both
+        fewer.remove(both.commands[0].id)
+        mac.clock.advance()
+        await mac.session.commandsChanged(from: both, to: fewer)
+
+        mac.clock.advance()
+        let restarted = SyncTestDevice("b-ipad", support: other.support, clock: other.clock)
+        let taken = await restarted.session.start(
+            drives: [drive.url], patterns: nil, commands: both)
+        let again = await restarted.session.refresh()
+        #expect(taken == [.customCommands(fewer)], "what the others hold is taken over")
+        #expect(again.isEmpty, "and the old list from before did not bring Claude back")
+    }
+
     @Test func aDeviceWithoutCommandsRecordsNone() async throws {
         let pair = try SyncTestPair.make()
         let (mac, other, drive) = (pair.mac, pair.ipad, pair.drive)
