@@ -10,7 +10,7 @@ extension UIReviewTests {
         let notes = window.tables.staticTexts["Notes.md"]
         XCTAssertTrue(notes.waitForExistence(timeout: Self.timeout))
         press(notes, .rightClick)
-        let item = app.menuItems["Show History…"]
+        let item = window.tables.menus.firstMatch.menuItems["Show History…"]
         XCTAssertTrue(item.waitForExistence(timeout: Self.timeout), "Show History… is offered")
         item.click()
         let history = app.windows.matching(identifier: "historyWindow").firstMatch
@@ -27,7 +27,7 @@ extension UIReviewTests {
         review(history, as: "git-history-commit", appearance: appearance)
         history.typeKey("w", modifierFlags: .command)
         XCTAssertTrue(history.waitForNonExistence(timeout: Self.timeout), "closed")
-        press(notes)
+        // Notes.md is still selected; a click on its name would start renaming it.
         app.typeKey("p", modifierFlags: [.command, .shift])
         let lastChanges = window.groups["Details"].staticTexts["Last Changes"]
         XCTAssertTrue(lastChanges.waitForExistence(timeout: Self.timeout), "Last Changes shows")

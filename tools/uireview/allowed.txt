@@ -16,3 +16,4 @@ about | listMargin | text "_NS:111"  # AppKit's copyright field, drawn as AppKit
 # finding names the icon, which has no label of its own.
 git-list | overlap | image ""  # the badge belongs on the icon
 git-icons | overlap | image ""  # the badge belongs on the icon
+git-details | overlap | image ""  # the badge belongs on the icon

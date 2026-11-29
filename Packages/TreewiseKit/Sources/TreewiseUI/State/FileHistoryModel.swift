@@ -68,6 +68,8 @@ public final class FileHistoryModel {
     /// Reads the history and follows the repository's changes until `stop()`.
     public func start() {
         guard following == nil else { return }
+        // Reading from now on, so nothing says there are no commits before git has run.
+        isReading = true
         requestReading()
         guard let watcher else { return }
         let changes = watcher.changes(of: subject.repository)

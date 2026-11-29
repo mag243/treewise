@@ -20,7 +20,7 @@ extension LaunchTests {
             "the repository is found")
 
         notes.rightClick()
-        let item = app.menuItems["Show History…"]
+        let item = window.tables.menus.firstMatch.menuItems["Show History…"]
         XCTAssertTrue(item.waitForExistence(timeout: Self.launchTimeout), "offered")
         item.click()
 
@@ -41,8 +41,9 @@ extension LaunchTests {
 
         notes.rightClick()
 
-        XCTAssertTrue(app.menuItems["Open"].waitForExistence(timeout: Self.launchTimeout))
-        XCTAssertFalse(app.menuItems["Show History…"].exists)
+        let menu = window.tables.menus.firstMatch
+        XCTAssertTrue(menu.menuItems["Open"].waitForExistence(timeout: Self.launchTimeout))
+        XCTAssertFalse(menu.menuItems["Show History…"].exists)
         app.typeKey(.escape, modifierFlags: [])
     }
 }

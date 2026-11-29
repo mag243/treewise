@@ -36,6 +36,10 @@ final class HistoryCommitCell: NSTableCellView {
         lines.alignment = .leading
         lines.spacing = Self.lineSpacing
         place(lines)
+        // Each line as wide as the row, so a long one is cut at the row's side.
+        for field in [titleField, detailField] {
+            field.widthAnchor.constraint(equalTo: lines.widthAnchor).isActive = true
+        }
     }
 
     /// A line of its own, such as a rename's band or "Reading older commits…".
@@ -56,7 +60,7 @@ final class HistoryCommitCell: NSTableCellView {
         NSLayoutConstraint.activate([
             content.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.sidePadding),
             content.trailingAnchor.constraint(
-                lessThanOrEqualTo: trailingAnchor, constant: -Self.sidePadding),
+                equalTo: trailingAnchor, constant: -Self.sidePadding),
             content.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
     }

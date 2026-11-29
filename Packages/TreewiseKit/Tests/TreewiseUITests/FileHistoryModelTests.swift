@@ -76,6 +76,14 @@ import TreewiseUI
         #expect(model.commits.map(\.id) == ["c5", "c4", "c3", "c2", "c1"])
     }
 
+    @Test func isReadingFromTheStart() {
+        let model = model()
+        model.start()
+        defer { model.stop() }
+
+        #expect(model.isReading, "no empty history shows before git has run")
+    }
+
     @Test func stoppingEndsTheReading() async {
         let model = model()
         model.start()

@@ -1,4 +1,5 @@
 import AppKit
+import Observation
 import TreewiseCore
 import TreewiseUI
 
@@ -16,7 +17,13 @@ final class DetailsHistorySection: NSStackView {
     private let empty = NSTextField(labelWithString: String(localized: "No commits yet"))
     private let button = NSButton()
     private var subject: FileHistorySubject?
-    private var model: FileHistoryModel?
+    /// The history read, held where observation sees it change, so the section follows
+    /// each new one.
+    private let reading = Reading()
+    private var model: FileHistoryModel? {
+        get { reading.model }
+        set { reading.model = newValue }
+    }
     private var shownCommits: [GitCommit] = []
 
     init() {
@@ -81,13 +88,11 @@ final class DetailsHistorySection: NSStackView {
             limit: FileHistoryModel.recentCount)
         self.model = model
         model.start()
-        showModel()
     }
 
     private func stopReading() {
         model?.stop()
         model = nil
-        showModel()
     }
 
     private func showModel() {
@@ -134,6 +139,13 @@ final class DetailsHistorySection: NSStackView {
     }
 }
 
+/// The history Last Changes reads, observed with what it holds.
+@MainActor
+@Observable
+private final class Reading {
+    var model: FileHistoryModel?
+}
+
 /// A commit in Last Changes: a click opens the history window on it.
 @MainActor
 private final class LastChangeRow: NSStackView {
@@ -152,6 +164,9 @@ private final class LastChangeRow: NSStackView {
     required init?(coder: NSCoder) { nil }
 
     @objc private func clicked() { open() }
+
+    /// One button to VoiceOver, named by the commit's message, without its lines apart.
+    override func accessibilityChildren() -> [Any]? { [] }
 
     override func accessibilityPerformPress() -> Bool {
         open()
