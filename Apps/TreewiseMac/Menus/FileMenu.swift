@@ -26,6 +26,7 @@ enum FileMenu {
                 MenuItem.make(
                     "Open in Terminal", #selector(Window.openInTerminal(_:)), key: "t",
                     modifiers: [.command, .control]),
+                MenuItem.make("Show History…", #selector(Window.showHistory(_:))),
                 .separator(),
                 MenuItem.make("Go to Address", #selector(Window.goToAddress(_:)), key: "l"),
                 .separator(),

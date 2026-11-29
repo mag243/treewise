@@ -16,6 +16,10 @@ enum AppServices {
     /// The git state of the folders every window shows (ADR 0149).
     static let gitStatus = GitStatusModel(
         reader: GitStatusReader(), isEnabled: settings.showsGitStatus)
+    /// Reads an item's history, and follows its repository for the history windows and
+    /// the details pane (ADR 0153); made for each, so a git installed since is used.
+    static var gitHistory: GitHistoryReader { GitHistoryReader() }
+    static var gitWatcher: GitStatusReader { GitStatusReader() }
     static let updater = AppUpdater()
     static let windows = WindowTabs()
     /// One connection to the add-ons' service, for every review and template.

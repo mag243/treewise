@@ -4,8 +4,9 @@ import TreewiseUI
 
 /// Explorer's details pane at the right of the window (M5b): a preview of the
 /// selected item and its name, kind, size, date and folder, or the count and
-/// total size of several (`ItemDetails`), and for a folder made from templates, which
-/// ones, each with Forget (ADR 0141).
+/// total size of several (`ItemDetails`), for a folder made from templates, which
+/// ones, each with Forget (ADR 0141), and for an item in a git repository its last
+/// changes (ADR 0153).
 @MainActor
 final class DetailsPane: NSView {
     static let width: CGFloat = 260
@@ -20,6 +21,7 @@ final class DetailsPane: NSView {
     private let icon = NSImageView()
     private let title = NSTextField(wrappingLabelWithString: "")
     private let rows = NSGridView()
+    private let history = DetailsHistorySection()
     private var shownRows: [ItemDetails.Row] = []
     /// The templates the one folder selected was made from, once read.
     private var madeFrom: (folder: FileItem.ID, templates: [FolderTemplate])?
@@ -35,7 +37,7 @@ final class DetailsPane: NSView {
         title.isSelectable = true
         title.preferredMaxLayoutWidth = Self.width - Self.padding * 2
         rows.rowSpacing = Self.rowSpacing
-        let stack = NSStackView(views: [previewArea(), title, rows])
+        let stack = NSStackView(views: [previewArea(), title, rows, history])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = Self.padding
@@ -50,6 +52,7 @@ final class DetailsPane: NSView {
             stack.topAnchor.constraint(equalTo: topAnchor),
             stack.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor),
             title.widthAnchor.constraint(equalToConstant: Self.width - Self.padding * 2),
+            history.widthAnchor.constraint(equalToConstant: Self.width - Self.padding * 2),
         ])
         Observing.follow(self) { $0.update() }
         NotificationCenter.default.addObserver(
@@ -99,6 +102,7 @@ final class DetailsPane: NSView {
         show(details.rows)
         if let folder, madeFrom == nil { readTemplates(of: folder) }
         showPreview(of: details.previewItem, selected: selected.first)
+        history.show(browser.selectionHistorySubject)
     }
 
     private func showPreview(of item: FileItem.ID?, selected: FileItem?) {

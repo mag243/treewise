@@ -127,4 +127,20 @@ import TreewiseUI
 
         #expect(browser.historySubject(of: notes, in: tab(browser)) == nil)
     }
+
+    @Test func oneSelectedItemInARepositoryHasAHistory() async throws {
+        let (browser, repository) = await browser()
+        defer { browser.stop() }
+        browser.setSelection(["doc2"], in: tab(browser))
+
+        #expect(
+            await settles {
+                browser.selectionHistorySubject?.path == "Notes.md"
+                    && browser.selectionHistorySubject?.repository == repository
+            })
+
+        browser.setSelection(["doc2", "doc1"], in: tab(browser))
+
+        #expect(browser.selectionHistorySubject == nil, "two items have no one history")
+    }
 }

@@ -24,6 +24,7 @@ extension BrowserWindowController: NSMenuItemValidation, NSToolbarItemValidation
     @objc func renameWithSuggestions(_ sender: Any?) { actions.renameWithSuggestions() }
     @objc func ejectSelection(_ sender: Any?) { actions.eject() }
     @objc func openInTerminal(_ sender: Any?) { actions.openTerminal() }
+    @objc func showHistory(_ sender: Any?) { actions.showHistory() }
     @objc func goToAddress(_ sender: Any?) { actions.editAddress() }
 
     // MARK: Edit
@@ -116,6 +117,7 @@ extension BrowserWindowController: NSMenuItemValidation, NSToolbarItemValidation
         #selector(renameWithSuggestions(_:)): { $0.canRenameWithSuggestions },
         #selector(ejectSelection(_:)): { !$0.ejectableSelection.isEmpty },
         #selector(openInTerminal(_:)): { $0.canOpenTerminal },
+        #selector(showHistory(_:)): { $0.canShowHistory },
     ]
 
     private static let editRules: [Selector: Rule] = [

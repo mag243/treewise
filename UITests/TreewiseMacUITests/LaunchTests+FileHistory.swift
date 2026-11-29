@@ -1,0 +1,48 @@
+import XCTest
+
+/// Show History… opens a window with an item's commits and their changes (ADR 0153), in a
+/// repository the test makes in its root; outside one it is not offered.
+extension LaunchTests {
+    @MainActor
+    func testShowHistoryShowsAFilesCommits() throws {
+        let root = try XCTUnwrap(self.root)
+        try TestGit.run(["init", "-q", "-b", "main"], in: root)
+        try TestGit.run(["add", "-A"], in: root)
+        try TestGit.run(["commit", "-q", "-m", "First notes"], in: root)
+        try Data("changed".utf8).write(to: root.appendingPathComponent("Notes.md"))
+        try TestGit.run(["commit", "-q", "-am", "Change the notes"], in: root)
+        let app = try launchApp()
+        let window = app.windows.firstMatch
+        let notes = window.tables.staticTexts["Notes.md"]
+        XCTAssertTrue(notes.appeared(timeout: Self.launchTimeout))
+        XCTAssertTrue(
+            window.staticTexts["gitBranch"].appeared(timeout: Self.launchTimeout),
+            "the repository is found")
+
+        notes.rightClick()
+        let item = app.menuItems["Show History…"]
+        XCTAssertTrue(item.waitForExistence(timeout: Self.launchTimeout), "offered")
+        item.click()
+
+        let history = app.windows.matching(identifier: "historyWindow").firstMatch
+        XCTAssertTrue(history.appeared(timeout: Self.launchTimeout), "the history window opens")
+        let commits = history.tables["historyCommits"]
+        XCTAssertTrue(commits.staticTexts["Change the notes"].appeared(timeout: Self.launchTimeout))
+        XCTAssertTrue(commits.staticTexts["First notes"].exists, "the older commit follows")
+        XCTAssertEqual(history.title, "History of Notes.md — \(root.lastPathComponent)")
+    }
+
+    @MainActor
+    func testShowHistoryIsNotOfferedOutsideARepository() throws {
+        let app = try launchApp()
+        let window = app.windows.firstMatch
+        let notes = window.tables.staticTexts["Notes.md"]
+        XCTAssertTrue(notes.appeared(timeout: Self.launchTimeout))
+
+        notes.rightClick()
+
+        XCTAssertTrue(app.menuItems["Open"].waitForExistence(timeout: Self.launchTimeout))
+        XCTAssertFalse(app.menuItems["Show History…"].exists)
+        app.typeKey(.escape, modifierFlags: [])
+    }
+}

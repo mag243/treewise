@@ -2,7 +2,7 @@ import XCTest
 
 /// The UI review's walk through git status (ADR 0149): `tools/build.sh uireview git`. The
 /// review's root made a repository with an item in each state: the list with its Git
-/// column, the branch and the sidebar's mark, and the icon view.
+/// column, the branch and the sidebar's mark, the icon view, and a file's history.
 extension UIReviewTests {
     @MainActor
     func testGit() throws {
@@ -24,6 +24,7 @@ extension UIReviewTests {
         settleScreen()
         review(window, as: "git-icons", appearance: appearance)
         app.typeKey("2", modifierFlags: .command)
+        reviewHistory(in: app, appearance: appearance)
     }
 
     /// Shows the Git column from the headers' menu, unless an earlier walk showed it.

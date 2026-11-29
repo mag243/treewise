@@ -37,8 +37,10 @@ struct FileContextMenu {
             renameAndTrashItems(for: items),
             clipboardItems(for: items) + moveToItems() + otherWindowItems(),
             subjectItems(for: items),
-            [favoriteItem(for: items), terminalItem(for: items), showInFinderItem(for: items)]
-                .compactMap(\.self),
+            [
+                favoriteItem(for: items), historyItem(for: items), terminalItem(for: items),
+                showInFinderItem(for: items),
+            ].compactMap(\.self),
         ]
         add(groups, to: menu)
     }
@@ -188,6 +190,18 @@ struct FileContextMenu {
         Task {
             await AppServices.windows.sendToOtherSide(
                 selectionOf: browser, mode: mode, from: window, undoManager: undoManager)
+        }
+    }
+
+    /// Show History…, for one item in a repository (ADR 0153).
+    private func historyItem(for items: [FileItem]) -> NSMenuItem? {
+        guard items.count == 1,
+            let subject = browser.historySubject(
+                of: items[0], in: browser.layout.focusedPane.activeTabID)
+        else { return nil }
+        return ClosureMenuItem(String(localized: "Show History…"), symbol: "clock.arrow.circlepath")
+        {
+            HistoryWindows.show(subject)
         }
     }
 

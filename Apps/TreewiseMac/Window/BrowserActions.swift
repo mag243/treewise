@@ -61,6 +61,12 @@ struct BrowserActions {
         browser.renameSuggests = true
         browser.renameRequest = browser.selectedItems.first?.id
     }
+    /// Whether the one item selected has a history to show (ADR 0153).
+    var canShowHistory: Bool { browser.selectionHistorySubject != nil }
+    func showHistory() {
+        guard let subject = browser.selectionHistorySubject else { return }
+        HistoryWindows.show(subject)
+    }
     /// Whether a terminal can open for the selection (ADR 0052).
     var canOpenTerminal: Bool { TerminalOpener.isAvailable && browser.terminalFolder != nil }
     func openTerminal() { TerminalOpener.open(browser.terminalFolder, settings: browser.settings) }
