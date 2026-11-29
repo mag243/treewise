@@ -1366,6 +1366,22 @@
         }
       }
     },
+    "Binary file added: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binärdatei hinzugefügt: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binair bestand toegevoegd: %@"
+          }
+        }
+      }
+    },
     "Binary file changed" : {
       "localizations" : {
         "de" : {
@@ -1378,6 +1394,44 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Binair bestand gewijzigd"
+          }
+        }
+      }
+    },
+    "Binary file changed: %@ → %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binärdatei geändert: %1$@ → %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Binary file changed: %1$@ → %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binair bestand gewijzigd: %1$@ → %2$@"
+          }
+        }
+      }
+    },
+    "Binary file deleted: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binärdatei gelöscht: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binair bestand verwijderd: %@"
           }
         }
       }

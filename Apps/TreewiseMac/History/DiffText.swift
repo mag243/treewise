@@ -28,7 +28,7 @@ enum DiffText {
         of file: GitFileDiff, width: Int, to text: NSMutableAttributedString
     ) {
         if file.isBinary {
-            append(String(localized: "Binary file changed"), to: text, color: .secondaryLabelColor)
+            append(binary(file), to: text, color: .secondaryLabelColor)
             return
         }
         if file.hunks.isEmpty, case .renamed(let old) = file.change {
@@ -41,6 +41,24 @@ enum DiffText {
             append(heading, to: text, color: .secondaryLabelColor, fill: .secondarySystemFill)
             for line in hunk.lines { append(line, width: width, to: text) }
         }
+    }
+
+    /// A binary file's line, with its sizes before and after as far as they are known.
+    private static func binary(_ file: GitFileDiff) -> String {
+        let size = { (bytes: Int64) in
+            ItemSizeFormatter.bytes(bytes, locale: .autoupdatingCurrent)
+        }
+        let old = file.oldSize.map(size)
+        let new = file.newSize.map(size)
+        switch file.change {
+        case .added:
+            if let new { return String(localized: "Binary file added: \(new)") }
+        case .deleted:
+            if let old { return String(localized: "Binary file deleted: \(old)") }
+        case .modified, .renamed:
+            if let old, let new { return String(localized: "Binary file changed: \(old) → \(new)") }
+        }
+        return String(localized: "Binary file changed")
     }
 
     private static func heading(_ file: GitFileDiff) -> String {
