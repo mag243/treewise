@@ -65,12 +65,15 @@ FEATURES
 • Back, forward and the enclosing folder, and the path above the list, to go to any folder in it
 • Drag files onto a folder in the list, the sidebar or the path: on the same drive they move, to another drive they are copied
 • Cut, copy and paste, rename, new folder, Move to… and move to the trash, from the context menu or after Select
+• Swipe a row: left for Move to Trash and More…, right for Cut and Copy
+• Move to… and Copy to… offer the last five folders you moved or copied into, then your favorites
 • When a name is already taken: replace, keep both or stop, for one file or for all of them
 • Undo and redo for all of it, with ⌘Z on a keyboard or a three-finger swipe
 • Drag files to and from other apps, such as Files and Mail
 • Quick Look to look at a file, and Share from there
 • Search the folder, and show hidden files and file extensions
 • Favorites for the folders you use most
+• File icons that show each file's type at a glance, red for PDF, green for spreadsheets, blue for documents; or the system's own icons
 • On the iPad, two folders side by side in two windows
 • On the iPhone, a list as in the Files app, each file with its date and size beneath its name; on iPhone Duo, the table with its columns when you open it
 
@@ -100,12 +103,15 @@ KENMERKEN
 • Terug, vooruit en de bovenliggende map, en het pad boven de lijst, om naar elke map daarin te gaan
 • Sleep bestanden op een map in de lijst, de navigatiekolom of het pad: op dezelfde schijf worden ze verplaatst, naar een andere schijf gekopieerd
 • Knippen, kopiëren en plakken, de naam wijzigen, een nieuwe map, Verplaats naar… en verplaatsen naar de prullenmand, vanuit het contextmenu of na Selecteer
+• Veeg over een rij: naar links voor Verplaats naar Prullenmand en Meer…, naar rechts voor Knip en Kopieer
+• Verplaats naar… en Kopieer naar… bieden de laatste vijf mappen waar je iets naartoe verplaatste of kopieerde, en daarna je favorieten
 • Als een naam al bestaat: vervangen, beide bewaren of stoppen, voor één bestand of voor allemaal
 • Ongedaan maken en opnieuw voor alles, met ⌘Z op een toetsenbord of een veeg met drie vingers
 • Sleep bestanden van en naar andere apps, zoals Bestanden en Mail
 • Snel bekijken om een bestand te zien, en delen vanuit daar
 • Zoek in de map, en toon verborgen bestanden en extensies
 • Favorieten voor de mappen die je het meest gebruikt
+• Bestandsiconen die de soort van elk bestand meteen tonen, rood voor pdf, groen voor spreadsheets, blauw voor documenten; of de iconen van het systeem
 • Op de iPad twee mappen naast elkaar in twee vensters
 • Op de iPhone een lijst zoals in Bestanden, met bij elk bestand de datum en de grootte onder de naam; op de iPhone Duo de tabel met kolommen als je hem openvouwt
 
@@ -135,12 +141,15 @@ FUNKTIONEN
 • Zurück, vorwärts und der übergeordnete Ordner, und der Pfad über der Liste, um zu jedem Ordner darin zu gehen
 • Ziehe Dateien auf einen Ordner in der Liste, der Seitenleiste oder dem Pfad: auf demselben Laufwerk werden sie bewegt, auf ein anderes kopiert
 • Ausschneiden, Kopieren und Einsetzen, Umbenennen, neuer Ordner, Bewegen nach… und In den Papierkorb legen, aus dem Kontextmenü oder nach Auswählen
+• Wische über eine Zeile: nach links für In den Papierkorb legen und Mehr…, nach rechts für Ausschneiden und Kopieren
+• Bewegen nach… und Kopieren nach… bieten die letzten fünf Ordner, in die du etwas bewegt oder kopiert hast, danach deine Favoriten
 • Wenn ein Name schon vergeben ist: ersetzen, beide behalten oder stoppen, für eine Datei oder für alle
 • Widerrufen und Wiederholen für alles, mit ⌘Z auf einer Tastatur oder einem Wischen mit drei Fingern
 • Ziehe Dateien zu und aus anderen Apps, etwa Dateien und Mail
 • Übersicht, um eine Datei anzusehen, und Teilen von dort
 • Suche im Ordner, und zeige unsichtbare Dateien und Dateiendungen
 • Favoriten für die Ordner, die du am meisten nutzt
+• Dateisymbole, die die Art jeder Datei auf einen Blick zeigen, rot für PDF, grün für Tabellen, blau für Dokumente; oder die Symbole des Systems
 • Auf dem iPad zwei Ordner nebeneinander in zwei Fenstern
 • Auf dem iPhone eine Liste wie in der Dateien-App, bei jeder Datei Datum und Größe unter dem Namen; auf dem iPhone Duo die Tabelle mit ihren Spalten, wenn du es aufklappst
 
@@ -178,37 +187,6 @@ bestanden,mappen,kopiëren,verplaatsen,hernoemen,slepen,usb,icloud,dropbox,docum
 
 ```
 Dateien,Ordner,kopieren,verschieben,umbenennen,ziehen,USB,iCloud,Dropbox,Dokumente,Vorlagen
-```
-
-## What's new
-
-What this version brings to the iPad and the iPhone; the Mac's news stays out.
-
-### en-US
-
-```
-• Swipe a row: left for Move to Trash and More…, right for Cut and Copy. A full swipe trashes or cuts at once.
-• Move to… and Copy to… offer the last five folders you moved or copied into, then your favorites. On the iPad at every width, as on the iPhone.
-• Clearer file icons: each file shows its type as a page with a coloured label, red for PDF, green for spreadsheets, blue for documents. Settings > General > File Icons offers two other looks and the system's own icons.
-• Fixed: swiping away a favorite whose location was added again no longer ends the app; a deleted folder structure template stays deleted; Move to Trash in On My iPad no longer hangs on iPadOS 27.
-```
-
-### nl-NL
-
-```
-• Veeg over een rij: naar links voor Verplaats naar Prullenmand en Meer…, naar rechts voor Knip en Kopieer. Helemaal doorvegen gooit weg of knipt meteen.
-• Verplaats naar… en Kopieer naar… bieden de laatste vijf mappen waar je iets naartoe verplaatste of kopieerde, en daarna je favorieten. Op de iPad bij elke breedte, net als op de iPhone.
-• Duidelijkere bestandsiconen: elk bestand toont zijn soort als een pagina met een gekleurd label, rood voor pdf, groen voor spreadsheets, blauw voor documenten. Instellingen > Algemeen > Bestandsiconen biedt twee andere stijlen en de iconen van het systeem.
-• Opgelost: een favoriet wegvegen waarvan de locatie opnieuw was toegevoegd, sluit de app niet meer af; een verwijderd sjabloon voor een mapstructuur blijft verwijderd; Verplaats naar Prullenmand in Op mijn iPad loopt niet meer vast op iPadOS 27.
-```
-
-### de-DE
-
-```
-• Wische über eine Zeile: nach links für In den Papierkorb legen und Mehr…, nach rechts für Ausschneiden und Kopieren. Ganz durchwischen legt sofort in den Papierkorb oder schneidet aus.
-• Bewegen nach… und Kopieren nach… bieten die letzten fünf Ordner, in die du etwas bewegt oder kopiert hast, danach deine Favoriten. Auf dem iPad in jeder Breite, wie auf dem iPhone.
-• Klarere Dateisymbole: Jede Datei zeigt ihre Art als Seite mit farbigem Etikett, rot für PDF, grün für Tabellen, blau für Dokumente. Einstellungen > Allgemein > Dateisymbole bietet zwei andere Stile und die Symbole des Systems.
-• Behoben: Einen Favoriten wegwischen, dessen Ort erneut hinzugefügt wurde, beendet die App nicht mehr; eine gelöschte Ordnerstruktur-Vorlage bleibt gelöscht; In den Papierkorb legen in „Auf meinem iPad“ hängt unter iPadOS 27 nicht mehr.
 ```
 
 ## Support URL
