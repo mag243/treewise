@@ -35,6 +35,7 @@ import TreewiseCore
         ("./run.sh && claude", ["claude"]),
         ("~/bin/tool", []),
         ("tool$(touch x)", []),
+        ("-rf now", []),
     ])
     func leavesOutAWordItCannotCheckWithoutRunningIt(text: String, programs: [String]) {
         #expect(CommandText(text).programs == programs)

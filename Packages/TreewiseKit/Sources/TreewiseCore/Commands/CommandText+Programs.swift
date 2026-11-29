@@ -4,8 +4,9 @@ extension CommandText {
     /// The words where a command starts, as the shell reads them, each once: the first, and
     /// the first after `&&`, `||`, `;`, `|`, `&`, a new line or a parenthesis, past
     /// `NAME=value` settings and words such as `if`. A word that holds a keyword, `$`, a
-    /// backtick or a parenthesis, or a path that is not absolute, is left out: checking it
-    /// would mean running part of the command, or depends on the folder it runs in.
+    /// backtick or a parenthesis, starts with `-` or `~`, or is a path that is not absolute,
+    /// is left out: checking it would mean running part of the command, or depends on the
+    /// folder it runs in.
     public var programs: [String] {
         var words = CommandWords(text: text, keywords: marks.map(\.range))
         words.read()
@@ -114,7 +115,8 @@ private struct CommandWords {
         atCommand = false
         let holdsKeyword = keywords.contains { $0.overlaps(start..<end) }
         let relativePath = word.contains("/") && !word.hasPrefix("/")
-        if uncheckable || holdsKeyword || relativePath || word.hasPrefix("~") || word.isEmpty {
+        let unusual = word.isEmpty || word.hasPrefix("~") || word.hasPrefix("-")
+        if uncheckable || holdsKeyword || relativePath || unusual {
             return
         }
         programs.append(word)
