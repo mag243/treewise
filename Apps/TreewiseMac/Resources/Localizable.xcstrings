@@ -190,6 +190,22 @@
         }
       }
     },
+    "%@, on disk" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, auf der Festplatte"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, op schijf"
+          }
+        }
+      }
+    },
     "%lld files already fit" : {
       "localizations" : {
         "de" : {
@@ -1350,6 +1366,22 @@
         }
       }
     },
+    "Binary file changed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binärdatei geändert"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binair bestand gewijzigd"
+          }
+        }
+      }
+    },
     "Bring All to Front" : {
       "localizations" : {
         "de" : {
@@ -1749,6 +1781,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kopieer mapstructuur"
+          }
+        }
+      }
+    },
+    "Copy Hash" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hash kopieren"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieer hash"
+          }
+        }
+      }
+    },
+    "Copy Message" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht kopieren"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieer bericht"
           }
         }
       }
@@ -3324,6 +3388,28 @@
         }
       }
     },
+    "History of %@ — %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf von %1$@ — %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "History of %1$@ — %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geschiedenis van %1$@ — %2$@"
+          }
+        }
+      }
+    },
     "Home" : {
       "localizations" : {
         "de" : {
@@ -3531,6 +3617,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Groot"
+          }
+        }
+      }
+    },
+    "Last Changes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Änderungen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laatste wijzigingen"
           }
         }
       }
@@ -4394,6 +4496,22 @@
         }
       }
     },
+    "No commits yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Commits"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog geen commits"
+          }
+        }
+      }
+    },
     "No folders are missing" : {
       "localizations" : {
         "de" : {
@@ -5028,6 +5146,22 @@
         }
       }
     },
+    "Reading older commits…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ältere Commits werden gelesen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oudere commits lezen…"
+          }
+        }
+      }
+    },
     "Reading the file…" : {
       "localizations" : {
         "de" : {
@@ -5040,6 +5174,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bestand lezen…"
+          }
+        }
+      }
+    },
+    "Reading…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gelesen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezen…"
           }
         }
       }
@@ -5491,6 +5641,22 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Renamed from %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umbenannt von %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hernoemd van %@"
           }
         }
       }
@@ -6042,6 +6208,22 @@
         }
       }
     },
+    "Show History…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf anzeigen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon geschiedenis…"
+          }
+        }
+      }
+    },
     "Show Next Tab" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -6267,6 +6449,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toon twee panelen naast elkaar"
+          }
+        }
+      }
+    },
+    "Showing the first part of this change." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der erste Teil dieser Änderung wird angezeigt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het eerste deel van deze wijziging wordt getoond."
           }
         }
       }
@@ -7278,6 +7476,22 @@
         }
       }
     },
+    "Uncommitted changes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht committete Änderungen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet-gecommitte wijzigingen"
+          }
+        }
+      }
+    },
     "Undo" : {
       "localizations" : {
         "de" : {
@@ -7456,6 +7670,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Website"
+          }
+        }
+      }
+    },
+    "What %@ holds on disk against the last commit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was %@ auf der Festplatte enthält, verglichen mit dem letzten Commit"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat %@ op schijf bevat tegenover de laatste commit"
           }
         }
       }
