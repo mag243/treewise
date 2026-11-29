@@ -35,6 +35,8 @@ The specification of the app's keys (ADR 0022).
 | ⌘⇧N | New folder |
 | ⌘⌫ | Move to Trash |
 | ⌘E | Eject the selected volumes; volumes also have an eject button in the sidebar and Eject in their context menu |
+| ⌃⌘T | Open in Terminal: a shell in the folder, in the terminal chosen in Settings |
+| ⌥⌃⌘T | Run the default of your own commands, set up in Settings > Commands, in the terminal in the folder |
 | ⌘X, ⌘C, ⌘V | Cut, copy, paste |
 | ⌥⌘V | Move the copied items here |
 | ⌘A | Select all |
