@@ -39,8 +39,9 @@ extension UIReviewTests {
         XCTAssertTrue(table.buttons["Git"].waitForExistence(timeout: Self.timeout), "shown")
     }
 
-    /// Makes the root a repository: Notes.md modified, Ideas.md new, debug.log ignored, and
-    /// a merge that left a scan in Documents/Taxes in conflict, on main without upstream.
+    /// Makes the root a repository: Notes.md modified, Ideas.md new, debug.log ignored,
+    /// Plan.md renamed and changed at length, and a merge that left a scan in
+    /// Documents/Taxes in conflict, on main without upstream.
     private func makeRepository() throws {
         let root = try XCTUnwrap(self.root)
         let scan = root.appendingPathComponent("Documents/Taxes/scan0001.pdf")
@@ -48,6 +49,7 @@ extension UIReviewTests {
         try Data("*.log\n".utf8).write(to: root.appendingPathComponent(".gitignore"))
         try TestGit.run(["add", "-A"], in: root)
         try TestGit.run(["commit", "-q", "-m", "first"], in: root)
+        try makePlan(in: root)
         try TestGit.run(["switch", "-q", "-c", "other"], in: root)
         try Data("theirs".utf8).write(to: scan)
         try TestGit.run(["commit", "-q", "-am", "theirs"], in: root)
@@ -59,4 +61,20 @@ extension UIReviewTests {
         try Data("invented".utf8).write(to: root.appendingPathComponent("Ideas.md"))
         try Data("invented".utf8).write(to: root.appendingPathComponent("debug.log"))
     }
+
+    /// Plan.md's history: Draft.md committed, renamed to Plan.md, then written out at more
+    /// length than a diff shows at first, so its history has a rename band and Show All.
+    private func makePlan(in root: URL) throws {
+        try Data("a draft\n".utf8).write(to: root.appendingPathComponent("Draft.md"))
+        try TestGit.run(["add", "Draft.md"], in: root)
+        try TestGit.run(["commit", "-q", "-m", "draft"], in: root)
+        try TestGit.run(["mv", "Draft.md", "Plan.md"], in: root)
+        try TestGit.run(["commit", "-q", "-m", "rename the draft"], in: root)
+        let lines = (1...Self.planLines).map { "Line \($0) of the plan\n" }.joined()
+        try Data(lines.utf8).write(to: root.appendingPathComponent("Plan.md"))
+        try TestGit.run(["commit", "-q", "-am", "write the plan out"], in: root)
+    }
+
+    /// Lines enough for a diff beyond the part the history window shows at first.
+    private static let planLines = 30_000
 }

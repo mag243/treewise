@@ -17,3 +17,5 @@ about | listMargin | text "_NS:111"  # AppKit's copyright field, drawn as AppKit
 git-list | overlap | image ""  # the badge belongs on the icon
 git-icons | overlap | image ""  # the badge belongs on the icon
 git-details | overlap | image ""  # the badge belongs on the icon
+# The diff is a text view as long as the change, scrolled in its own scroll view.
+git-history-part | outsideWindow | element 52 "historyDiff"  # scrolls
