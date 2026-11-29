@@ -8,6 +8,7 @@ the smallest, is in the commits.
 
 ### New
 - **Split View on the Mac:** show two folders side by side in one window with View > Show Split View or ⌃⌘\, or the command bar's Split View button. Each half has its own view and sort order, the toolbar, the address bar and the command bar act on the half you clicked last, and a window that was split comes back split. Open, Copy and Move on Other Side go to the other half, or to the other window when the window is not split. Window Beside (⌥⌘N) still opens a second window.
+- **File history on the Mac:** in a git repository, Show History… in the File menu or the context menu opens a window with the commits of a file or folder, newest first, and what each one changed, line by line. Changes you have not committed yet come first, a file's history goes on past a rename, and a large change shows its first part with Show All for the rest. Copy a commit's hash or message from its context menu, or the hash with ⌘C. The details pane shows the last three changes under Last Changes; click one to open the history on it.
 
 ### Improved
 - **Git status in the sidebar on the Mac:** folders in the tree inside a git repository show their state on their icons, as in the list, so you can follow a change or a conflict down the tree.
