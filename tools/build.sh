@@ -1072,6 +1072,18 @@ sandbox_attach() {
 # Fills a folder with `count` clips of `size` MiB each: one written, the rest
 # APFS clones of it, so seeding stays fast while a copy to another volume
 # still moves every byte and takes long enough to show progress.
+# A text file at `$1` of about `$2` KiB: numbered lines, so git reads it as text and
+# a history shows its lines, where a file of zeros would be binary.
+sandbox_text_file() {
+  awk -v name="${1##*/}" -v bytes="$(( ${2%k} * 1024 ))" 'BEGIN {
+    for (i = 1; total < bytes; i++) {
+      line = sprintf("Treewise sandbox: line %d of %s\n", i, name)
+      printf "%s", line
+      total += length(line)
+    }
+  }' >"$1"
+}
+
 # A demo picture at `$1`: a landscape drawn by make_image.py, as PNG, JPEG
 # or HEIC after the name's extension.
 sandbox_image_file() {
@@ -1108,6 +1120,7 @@ sandbox_seed() {
       hidden) mkdir -p "$target"; chflags hidden "$target" ;;
       app) mkdir -p "$target/Contents"; printf "APPL????" >"$target/Contents/PkgInfo" ;;
       image) sandbox_image_file "$target" ;;
+      text) sandbox_text_file "$target" "$size" ;;
       file)
         if [[ "$size" == *k ]]; then
           dd if=/dev/zero of="$target" bs=1k count="${size%k}" status=none

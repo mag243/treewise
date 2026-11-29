@@ -1,8 +1,9 @@
 # The prototype's demo tree (seedFs) on the two sandbox volumes (ADR 0019).
 # Columns, tab-separated: path (HD/ or T7/ first), kind (folder, hidden folder,
-# app package, file, image, clips), modified (YYYY-MM-DD HH:MM), and for a
+# app package, file, text, image, clips), modified (YYYY-MM-DD HH:MM), and for a
 # file optionally its size in MiB, or in KiB with a k (48k); other files hold
-# one line of text. An image is a picture made by tools/sandbox/make_image.py,
+# one line of text. A text file holds numbered lines up to its size in KiB, so
+# git reads it as text. An image is a picture made by tools/sandbox/make_image.py,
 # so the icon view and the details pane show a thumbnail. A clips row is
 # a folder of equal clips, with the size of each in MiB and their count: copying
 # it to the other volume takes long enough to see progress and to cancel.
@@ -101,11 +102,11 @@ HD/Users/Home/Pictures/Holiday 2026/IMG_0431.heic	image	2026-08-16 19:48
 HD/Users/Home/Projects	folder	2026-10-25 18:58
 HD/Users/Home/Projects/Treewise	folder	2026-10-25 18:58
 HD/Users/Home/Projects/Treewise/Treewise.xcodeproj	file	2026-10-25 18:56	36k
-HD/Users/Home/Projects/Treewise/README.md	file	2026-10-25 18:57	5k
+HD/Users/Home/Projects/Treewise/README.md	text	2026-10-25 18:57	5k
 HD/Users/Home/Projects/Treewise/Sources	folder	2026-10-25 18:58
-HD/Users/Home/Projects/Treewise/Sources/TreewiseApp.swift	file	2026-10-25 18:58	2k
-HD/Users/Home/Projects/Treewise/Sources/FileTreeView.swift	file	2026-10-25 18:58	9k
-HD/Users/Home/Projects/Treewise/Sources/DetailsListView.swift	file	2026-10-25 18:58	7k
+HD/Users/Home/Projects/Treewise/Sources/TreewiseApp.swift	text	2026-10-25 18:58	2k
+HD/Users/Home/Projects/Treewise/Sources/FileTreeView.swift	text	2026-10-25 18:58	9k
+HD/Users/Home/Projects/Treewise/Sources/DetailsListView.swift	text	2026-10-25 18:58	7k
 HD/Users/Home/Projects/website	folder	2026-10-24 22:30
 HD/Users/Home/Projects/website/index.html	file	2026-10-24 22:30	11k
 HD/Users/Home/Projects/website/style.css	file	2026-10-24 22:12	4k
