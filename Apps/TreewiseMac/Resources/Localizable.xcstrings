@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ Can't Run Commands" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kann keine Befehle ausführen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kan geen opdrachten uitvoeren"
+          }
+        }
+      }
+    },
     "%@ Folder Template" : {
       "localizations" : {
         "de" : {
@@ -56,6 +72,38 @@
         }
       }
     },
+    "%@ can't run a command it is given. Choose Terminal or iTerm in General to use these." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kann keinen Befehl ausführen, den es erhält. Wähle Terminal oder iTerm unter „Allgemein“, um sie zu verwenden."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kan geen opdracht uitvoeren die het krijgt. Kies Terminal of iTerm bij Algemeen om deze te gebruiken."
+          }
+        }
+      }
+    },
+    "%@ doesn't take this format." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kennt dieses Format nicht."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kent deze opmaak niet."
+          }
+        }
+      }
+    },
     "%@ has every folder of %@." : {
       "localizations" : {
         "de" : {
@@ -96,6 +144,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ is leeg. Wil je hier de mappen van %2$@ maken?"
+          }
+        }
+      }
+    },
+    "%@ isn't a keyword. Choose one from Insert Keyword." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist kein Schlüsselwort. Wähle eines unter „Schlüsselwort einfügen“."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is geen trefwoord. Kies er een bij Voeg trefwoord in."
+          }
+        }
+      }
+    },
+    "%@ isn't found on this Mac. The command is left out of the menus." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wurde auf diesem Mac nicht gefunden. Der Befehl erscheint nicht in den Menüs."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is niet gevonden op deze Mac. De opdracht staat niet in de menu's."
           }
         }
       }
@@ -634,6 +714,22 @@
         }
       }
     },
+    "A name pattern is empty. Use * for every name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Namensmuster ist leer. Verwende * für jeden Namen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een naampatroon is leeg. Gebruik * voor elke naam."
+          }
+        }
+      }
+    },
     "A proposed name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not." : {
       "localizations" : {
         "de" : {
@@ -646,6 +742,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een voorgestelde naam met een e-mailadres, telefoonnummer, bankrekening- of betaalkaartnummer wordt gemarkeerd. Een naam die je zelf typt niet."
+          }
+        }
+      }
+    },
+    "A quote isn't closed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Anführungszeichen ist nicht geschlossen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een aanhalingsteken is niet gesloten."
           }
         }
       }
@@ -810,6 +922,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg toch toe"
+          }
+        }
+      }
+    },
+    "Add Command" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehl hinzufügen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg opdracht toe"
           }
         }
       }
@@ -1215,6 +1343,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een ander sjabloon heet al ‘%@’."
+          }
+        }
+      }
+    },
+    "Applies to:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gilt für:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geldt voor:"
           }
         }
       }
@@ -1759,6 +1903,54 @@
         }
       }
     },
+    "Command" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehl"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opdracht"
+          }
+        }
+      }
+    },
+    "Command:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehl:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opdracht:"
+          }
+        }
+      }
+    },
+    "Commands" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehle"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opdrachten"
+          }
+        }
+      }
+    },
     "Compress" : {
       "localizations" : {
         "de" : {
@@ -2017,7 +2209,6 @@
       }
     },
     "Date" : {
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2505,6 +2696,22 @@
         }
       }
     },
+    "Each runs in a new window of the terminal chosen in General, in the folder, as Open in Terminal does. ✓ marks the default, which ⌥⌃⌘T runs. They show under Commands in the context menu and the File menu." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Befehl läuft in einem neuen Fenster des unter „Allgemein“ gewählten Terminals, im Ordner, wie „In Terminal öffnen“. ✓ markiert den Standard, den ⌥⌃⌘T ausführt. Sie erscheinen unter „Befehle“ im Kontextmenü und im Menü „Ablage“."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke opdracht draait in een nieuw venster van de terminal die bij Algemeen is gekozen, in de map, zoals Open in Terminal. ✓ markeert de standaard, die ⌥⌃⌘T uitvoert. Ze staan onder Opdrachten in het contextmenu en het menu Archief."
+          }
+        }
+      }
+    },
     "Edit" : {
       "localizations" : {
         "de" : {
@@ -2517,6 +2724,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wijzig"
+          }
+        }
+      }
+    },
+    "Edit Commands…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehle bearbeiten …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig opdrachten…"
           }
         }
       }
@@ -2733,6 +2956,38 @@
         }
       }
     },
+    "File names" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateinamen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestandsnamen"
+          }
+        }
+      }
+    },
+    "Files named" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien mit Namen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestanden met naam"
+          }
+        }
+      }
+    },
     "Fill in the gap to approve" : {
       "localizations" : {
         "de" : {
@@ -2846,6 +3101,22 @@
         }
       }
     },
+    "Folder names" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordnernamen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mapnamen"
+          }
+        }
+      }
+    },
     "Folder settings, saved patterns and templates are kept in a hidden .treewise folder in iCloud Drive, Dropbox and your other cloud drives, so your other Macs and your iPad have them too." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2895,6 +3166,38 @@
         }
       }
     },
+    "Folder's Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Ordners"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naam van de map"
+          }
+        }
+      }
+    },
+    "Folder's Path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfad des Ordners"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pad van de map"
+          }
+        }
+      }
+    },
     "Folders" : {
       "localizations" : {
         "de" : {
@@ -2939,6 +3242,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mappen in %@"
+          }
+        }
+      }
+    },
+    "Folders named" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner mit Namen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mappen met naam"
           }
         }
       }
@@ -3540,6 +3859,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg veld in"
+          }
+        }
+      }
+    },
+    "Insert Keyword" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlüsselwort einfügen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg trefwoord in"
           }
         }
       }
@@ -4369,6 +4704,22 @@
         }
       }
     },
+    "New Command" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Befehl"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe opdracht"
+          }
+        }
+      }
+    },
     "New Folder" : {
       "comment" : "The label of a button that creates a new folder.",
       "isCommentAutoGenerated" : true,
@@ -4530,6 +4881,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volgende"
+          }
+        }
+      }
+    },
+    "No Commands Here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Befehle hier"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen opdrachten hier"
           }
         }
       }
@@ -5409,6 +5776,22 @@
         }
       }
     },
+    "Remove Command" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehl entfernen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder opdracht"
+          }
+        }
+      }
+    },
     "Remove Name Settings" : {
       "localizations" : {
         "de" : {
@@ -5780,6 +6163,38 @@
         }
       }
     },
+    "Repository's Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Repositorys"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naam van de repository"
+          }
+        }
+      }
+    },
+    "Repository's Path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfad des Repositorys"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pad van de repository"
+          }
+        }
+      }
+    },
     "Required" : {
       "localizations" : {
         "de" : {
@@ -6114,6 +6529,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Selecteer alles"
+          }
+        }
+      }
+    },
+    "Selected Items' Names" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namen der ausgewählten Objekte"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namen van de geselecteerde onderdelen"
+          }
+        }
+      }
+    },
+    "Selected Items' Paths" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfade der ausgewählten Objekte"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paden van de geselecteerde onderdelen"
           }
         }
       }
@@ -6519,6 +6966,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het eerste deel van deze wijziging wordt getoond."
+          }
+        }
+      }
+    },
+    "Shown when every selected item matches; with nothing selected, the folder shown. * is any characters; several patterns are divided by commas." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angezeigt, wenn jedes ausgewählte Objekt passt; ohne Auswahl zählt der angezeigte Ordner. * steht für beliebige Zeichen; trenne mehrere Muster mit Kommas."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getoond als elk geselecteerd onderdeel past; zonder selectie telt de getoonde map. * staat voor willekeurige tekens; scheid meerdere patronen met komma's."
           }
         }
       }
@@ -7305,6 +7768,22 @@
         }
       }
     },
+    "Tick Folders, Files or both, or the command shows nowhere." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle Ordner, Dateien oder beides, sonst erscheint der Befehl nirgends."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vink Mappen, Bestanden of beide aan, anders verschijnt de opdracht nergens."
+          }
+        }
+      }
+    },
     "Tile Windows Side by Side" : {
       "localizations" : {
         "de" : {
@@ -7381,6 +7860,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treewise kan “%@” niet vinden. Controleer de spelling en probeer het opnieuw."
+          }
+        }
+      }
+    },
+    "Treewise quotes %@ itself. Take away the quotes around it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise setzt %@ selbst in Anführungszeichen. Entferne die Anführungszeichen darum."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise zet %@ zelf tussen aanhalingstekens. Haal de aanhalingstekens eromheen weg."
           }
         }
       }
@@ -7777,7 +8272,6 @@
       }
     },
     "Year" : {
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
