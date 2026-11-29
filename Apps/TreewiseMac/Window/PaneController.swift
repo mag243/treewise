@@ -42,6 +42,9 @@ final class PaneController: NSViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
+    /// How firmly the template bar and the status bar keep their own height.
+    private static let barHugging = NSLayoutConstraint.Priority(999)
+
     override func loadView() {
         message.alignment = .center
         message.isSelectable = false
@@ -58,8 +61,9 @@ final class PaneController: NSViewController {
             row.widthAnchor.constraint(equalTo: rows.widthAnchor).isActive = true
         }
         folderArea.setContentHuggingPriority(.defaultLow, for: .vertical)
+        // Above any other wish for height in the half, so a bar never stretches by chance.
         for bar in [templateBar, statusBar] as [NSStackView] {
-            bar.setHuggingPriority(.defaultHigh, for: .vertical)
+            bar.setHuggingPriority(Self.barHugging, for: .vertical)
         }
         view = rows
         Observing.follow(self) { $0.update() }
