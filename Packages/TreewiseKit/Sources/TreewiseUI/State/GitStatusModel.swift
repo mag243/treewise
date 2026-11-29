@@ -107,10 +107,12 @@ public final class GitStatusModel {
     }
 
     /// What the history of `item`, which a tab shows in `folder`, is of (ADR 0153); `nil`
-    /// outside a repository, without git or while turned off, where no history is offered.
+    /// outside a repository, for an item git ignores, which has no commits, without git or
+    /// while turned off, where no history is offered.
     public func historySubject(of item: FileItem, in folder: FileItem.ID) -> FileHistorySubject? {
         guard isEnabled, hasGit, let repository = repositories[folder],
-            let path = reader.relativePath(of: item.id, in: repository)
+            let path = reader.relativePath(of: item.id, in: repository),
+            statuses[repository]?.state(of: path) != .ignored
         else { return nil }
         return FileHistorySubject(
             repository: repository, path: path, isFolder: item.kind != .file, name: item.name)

@@ -9,11 +9,12 @@ import TreewiseUI
 @Suite struct BrowserStateGitTests {
     let reader = ScriptedGitReader()
 
-    private func browser() async -> (BrowserState, GitRepository) {
+    private func browser(ignoring ignored: String = "") async -> (BrowserState, GitRepository) {
         let repository = reader.addRepository(
             at: "documents",
             porcelain:
-                "# branch.head main\n1 .M N... 100644 100644 100644 a b Notes.md\n? Invoices/",
+                "# branch.head main\n1 .M N... 100644 100644 100644 a b Notes.md\n? Invoices/"
+                + ignored,
             paths: ["doc2": "Notes.md", "invoices": "Invoices", "doc1": "Budget 2026.xlsx"])
         let browser = BrowserState(
             fileSystem: Fixture.standard, watcher: ManualFolderWatcher(), startFolder: "documents",
@@ -104,6 +105,27 @@ import TreewiseUI
         #expect(await settles { reader.lookups >= 2 })
 
         #expect(browser.historySubject(of: item, in: tab(browser)) == nil)
+    }
+
+    @Test func anItemGitIgnoresHasNoHistory() async throws {
+        let (browser, _) = await browser(ignoring: "\n! Budget 2026.xlsx")
+        defer { browser.stop() }
+        let items = browser.visibleItems(of: tab(browser))
+        let budget = try #require(items.first { $0.id == "doc1" })
+        #expect(await settles { browser.gitState(of: budget, in: tab(browser)) == .ignored })
+
+        #expect(browser.historySubject(of: budget, in: tab(browser)) == nil)
+    }
+
+    @Test func aSelectedItemGitIgnoresHasNoHistoryInTheDetails() async throws {
+        let (browser, _) = await browser(ignoring: "\n! Budget 2026.xlsx")
+        defer { browser.stop() }
+        let budget = try #require(browser.visibleItems(of: tab(browser)).first { $0.id == "doc1" })
+        #expect(await settles { browser.gitState(of: budget, in: tab(browser)) == .ignored })
+
+        browser.setSelection(["doc1"], in: tab(browser))
+
+        #expect(browser.selectionHistorySubject == nil)
     }
 
     @Test func withGitStatusTurnedOffNoHistoryIsOffered() async throws {
