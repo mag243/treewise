@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Treewise: a file manager for Mac that works like Windows Explorer</title>
-<meta name="description" content="A folder tree, an address bar, cut and paste, and two windows side by side, in a native Mac app. Free and open source.">
+<meta name="description" content="A folder tree, an address bar, cut and paste, and two folders side by side, in a native Mac app. Free and open source.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="images/icon.png">
 <style>
@@ -128,7 +128,7 @@ details[open] > summary .chevron { transform: translateY(-2px) rotate(45deg); }
 
   <section class="hero">
     <h1>Windows Explorer’s way of working, in a real Mac app.</h1>
-    <p>A folder tree you can open to any depth, an address bar, cut and paste, and two windows side by side. Made for people who learned files on Windows and now work on a Mac.</p>
+    <p>A folder tree you can open to any depth, an address bar, cut and paste, and two folders side by side. Made for people who learned files on Windows and now work on a Mac.</p>
     <div class="actions">
       <a class="download" data-download href="https://github.com/mag243/treewise/releases/download/v1.2.0/Treewise-1.2.0-2026.1129.184501.dmg">Download for Mac</a>
       <span class="needs">Free and open source. Needs macOS 15 or later.</span>
@@ -142,7 +142,7 @@ details[open] > summary .chevron { transform: translateY(-2px) rotate(45deg); }
         <li><a href="#find"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="2"/><path d="M4 14h4M10 14h4M16 14h4M4 19h16"/></svg>Address bar and command bar</a></li>
         <li><a href="#find"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M16.5 9h2M16.5 12h2"/></svg>A details pane with a preview</a></li>
         <li><a href="#move"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8.2 15 18 4M15.8 15 6 4"/></svg>Cut, copy and paste files</a></li>
-        <li><a href="#move"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="8.5" height="14" rx="1.5"/><rect x="13" y="5" width="8.5" height="14" rx="1.5"/></svg>Two windows side by side</a></li>
+        <li><a href="#move"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="8.5" height="14" rx="1.5"/><rect x="13" y="5" width="8.5" height="14" rx="1.5"/></svg>Two folders side by side</a></li>
         <li><a href="#move"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h13M13 7l5 5-5 5"/><path d="M4 6v12"/></svg>Dragging that says copy or move</a></li>
         <li><a href="#move"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4 10l5 5"/><path d="M4 10h10a5 5 0 0 1 0 10h-4"/></svg>Undo and tabs in every window</a></li>
         <li><a href="#names"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M4 12h7M4 17h9"/><path d="M17 10v8M15 10h4M15 18h4"/></svg>Names suggested from a pattern</a></li>
@@ -179,14 +179,14 @@ details[open] > summary .chevron { transform: translateY(-2px) rotate(45deg); }
       <summary><span class="chevron"></span><svg class="folder"><use href="#folder"/></svg><h2>Move your files</h2></summary>
       <div class="body"><ul class="rows">
         <li><b>Cut, copy and paste</b> with <kbd>⌘X</kbd>, <kbd>⌘C</kbd> and <kbd>⌘V</kbd>, also between windows and Finder.</li>
-        <li><b>Two windows side by side</b> with <kbd>⌥⌘N</kbd>: open a folder in the other window, drag between them, or send the selection across.</li>
+        <li><b>Two folders side by side.</b> In one window with Split View, <kbd>⌃⌘\</kbd>, or in two windows with Window Beside, <kbd>⌥⌘N</kbd>. Drag between them, or send the selection to the other side.</li>
         <li><b>Dragging that says what it will do.</b> On the same disk it moves, to another disk it copies; <kbd>⌥</kbd> always copies, <kbd>⌘</kbd> always moves.</li>
         <li><b>Undo</b> with <kbd>⌘Z</kbd> for move, copy, rename, new folder and Move to Trash, in any window.</li>
         <li><b>Tabs</b> as in Finder, and every window and tab comes back after a restart.</li>
       </ul>
       <picture>
-        <source srcset="images/04-beside-dark.webp" media="(prefers-color-scheme: dark)">
-        <img class="shot" loading="lazy" src="images/04-beside-light.webp" width="3456" height="2028" alt="Two Treewise windows side by side, each on half of the screen.">
+        <source srcset="images/09-split-dark.webp" media="(prefers-color-scheme: dark)">
+        <img class="shot" loading="lazy" src="images/09-split-light.webp" width="2000" height="1250" alt="One Treewise window with Split View: Documents as a list on the left, Pictures as icons in the right half.">
       </picture></div>
     </details></li>
 
@@ -226,6 +226,7 @@ details[open] > summary .chevron { transform: translateY(-2px) rotate(45deg); }
         <li><b>Open in Terminal</b> with <kbd>⌃⌘T</kbd>, in Terminal, iTerm, Ghostty, Warp, kitty or Alacritty.</li>
         <li><b>Git status</b> on every file and folder in a repository: a dot for modified, a ring for new, a diamond for a conflict, and ignored items dimmed. A folder shows what it holds, so you can follow a change down the tree.</li>
         <li><b>A Git column</b> that says it in words, the branch in the status bar with the commits to push and to pull, and each repository marked in the folder tree. Treewise only reads your repositories, with the git already on your Mac.</li>
+        <li><b>File history:</b> Show History… on a file or folder shows its commits, newest first, and what each one changed, line by line, with the changes not committed yet on top. The details pane shows its last three changes.</li>
       </ul>
       <picture>
         <source srcset="images/08-git-dark.webp" media="(prefers-color-scheme: dark)">

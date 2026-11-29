@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Help: names, folder templates and git status: Treewise</title>
-<meta name="description" content="How Treewise proposes file names, how to write a name pattern with its fields, and how folder templates make a structure of folders again, and what git status shows on the Mac.">
+<meta name="description" content="How Treewise proposes file names, how to write a name pattern with its fields, and how folder templates make a structure of folders again, and what git status and a file’s history show on the Mac.">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="images/icon.png">
 <style>
@@ -440,6 +440,8 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
     </table>
     </div>
     <p class="small">Treewise uses the git of Apple’s Command Line Tools or of Homebrew. Without one, Settings › General offers Install…, which asks macOS to install the Command Line Tools; nothing is asked before you click it. Show Git status in the same place turns it all off.</p>
+    <h3>A file’s history</h3>
+    <p class="small">Show History…, in a file’s or folder’s context menu or the File menu, opens a window with its commits, newest first, and what each one changed, line by line, as <code>git log -p --follow</code> would show it. The changes not committed yet come first, a file is followed past a rename, and a long change shows its first part, with Show All for the rest. Copy a commit’s hash or message from its context menu. The details pane lists the last three changes under Last Changes; click one to open the history on it. An item git ignores has no history.</p>
   </section>
 
   <a class="back" href="index.html">Everything Treewise does</a>
