@@ -9,8 +9,13 @@ import UIKit
 /// where iPadOS keeps it short over the home indicator, its keys are lower.
 @MainActor
 final class KeywordBar: UIInputView {
-    /// A key's height, as the keyboard's letters, and its height at the screen's foot.
-    private static let keyHeight: CGFloat = 44
+    /// A key's height: as the iPhone keyboard's letters, or the iPad keyboard's top row; and
+    /// its height at the screen's foot.
+    private static let phoneKeyHeight: CGFloat = 44
+    private static let padKeyHeight: CGFloat = 58
+    private static var keyHeight: CGFloat {
+        UIDevice.current.userInterfaceIdiom == .pad ? padKeyHeight : phoneKeyHeight
+    }
     private static let compactKeyHeight: CGFloat = 36
     /// The room above and below the keys, as between the keyboard's rows.
     private static let rowGap: CGFloat = 6
