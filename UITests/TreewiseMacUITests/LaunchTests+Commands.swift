@@ -166,9 +166,12 @@ extension LaunchTests {
 
         choose("Here", in: window)
         XCTAssertTrue(
-            sheet.buttons["Remove Command"].appeared(timeout: Self.launchTimeout),
+            sheet.buttons["Remove Command…"].appeared(timeout: Self.launchTimeout),
             "after Cancel it asks again")
-        sheet.buttons["Remove Command"].click()
+        sheet.buttons["Remove Command…"].click()
+        let confirm = window.sheets.firstMatch.buttons["Remove"]
+        XCTAssertTrue(confirm.appeared(timeout: Self.launchTimeout), "it asks once more")
+        confirm.click()
 
         XCTAssertEqual(try noted(), "")
         window.tables.staticTexts["Notes.md"].rightClick()
@@ -178,6 +181,27 @@ extension LaunchTests {
         XCTAssertTrue(commands.menuItems["Edit Commands…"].waitForExistence(timeout: 2))
         XCTAssertFalse(commands.menuItems["Here"].exists, "Remove Command removed it")
         app.typeKey(.escape, modifierFlags: [])
+    }
+
+    @MainActor
+    func testApprovingInSettingsRunsWithoutAsking() throws {
+        let app = try launchWithSyncedCommand("Here: ls {folder:path}")
+        app.typeKey(",", modifierFlags: .command)
+        let settings = app.windows[Self.settingsWindow]
+        let tab = settings.toolbars.buttons["Commands"]
+        XCTAssertTrue(tab.appeared(timeout: Self.launchTimeout))
+        tab.click()
+        XCTAssertTrue(
+            settings.staticTexts["Added outside this Mac. Treewise asks before it runs."]
+                .appeared(timeout: Self.launchTimeout), "Settings says it")
+        settings.buttons["Approve"].click()
+        settings.typeKey("w", modifierFlags: .command)
+
+        let window = app.windows.firstMatch
+        choose("Here", in: window)
+        let root = try XCTUnwrap(self.root)
+        XCTAssertTrue(app.eventually { (try? self.noted()) == root.path + "\tls \(root.path)\n" })
+        XCTAssertFalse(window.sheets.firstMatch.exists, "approved, it runs without asking")
     }
 
     @MainActor

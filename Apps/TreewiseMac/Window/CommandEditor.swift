@@ -8,7 +8,7 @@ import TreewiseUI
 /// commits it, with Return, by leaving the field or the command, so a half-typed program is
 /// not looked for; the name and the patterns are kept as they are typed, which asks the
 /// shell nothing (`CommandAvailability`). A command whose text came from outside this Mac
-/// says so, with Restore Previous or Remove Command; a text that sync changes while it is
+/// says so, with what this Mac knew, Approve, and Restore Previous or Remove Command; a text that sync changes while it is
 /// shown replaces the one shown unless the user typed in it. With no command chosen,
 /// everything is off.
 @MainActor
@@ -24,6 +24,9 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
     private let problem = NSTextField(labelWithString: "")
     private let missing = NSTextField(labelWithString: "")
     private let outside = NSTextField(labelWithString: "")
+    private lazy var approve = SettingsForm.button("Approve") { [weak self] in
+        self?.approveShown()
+    }
     private lazy var settle = SettingsForm.button("Restore Previous") { [weak self] in
         self?.settleShown()
     }
@@ -67,7 +70,9 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
             label.font = .preferredFont(forTextStyle: .caption1)
             label.textColor = .secondaryLabelColor
         }
-        settle.controlSize = .small
+        outside.lineBreakMode = .byTruncatingMiddle
+        outside.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        for button in [approve, settle] { button.controlSize = .small }
         makeInsertKeyword(in: insertKeyword) { [weak self] in self?.command.insert($0) }
     }
 
@@ -77,7 +82,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         form.row("Command:", Self.line([command.field, insertKeyword]))
         form.row(nil, problem)
         form.row(nil, missing)
-        form.row(nil, Self.line([outside, settle]))
+        form.row(nil, Self.line([outside, approve, settle]))
         form.row("Applies to:", Self.line([folders, folderNames]))
         form.row(nil, Self.line([files, fileNames]))
         form.row(nil, scopeProblem)
@@ -159,11 +164,23 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
     private func showOutside(_ standing: ApprovedCommands.Standing) {
         self.standing = standing
         outside.superview?.isHidden = standing == .approved
-        outside.stringValue =
-            standing == .new
-            ? String(localized: "Added outside this Mac. Treewise asks before it runs.")
-            : String(localized: "Changed outside this Mac. Treewise asks before it runs.")
-        settle.title = CommandApproval.settleTitle(for: standing)
+        switch standing {
+        case .changed(let previous):
+            outside.stringValue = String(
+                localized: "Changed outside this Mac. This Mac knew: \(previous)")
+            settle.title = String(localized: "Restore Previous")
+        case .new, .approved:
+            outside.stringValue = String(
+                localized: "Added outside this Mac. Treewise asks before it runs.")
+            settle.title = String(localized: "Remove Command")
+        }
+    }
+
+    private func approveShown() {
+        guard let editing,
+            let shown = settings.customCommands.commands.first(where: { $0.id == editing })
+        else { return }
+        settings.approve(shown)
     }
 
     private func settleShown() {

@@ -1135,6 +1135,22 @@
         }
       }
     },
+    "Added outside this Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Außerhalb dieses Mac hinzugefügt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegevoegd buiten deze Mac"
+          }
+        }
+      }
+    },
     "Added outside this Mac. Treewise asks before it runs." : {
       "localizations" : {
         "de" : {
@@ -1660,7 +1676,40 @@
         }
       }
     },
+    "Changed outside this Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Außerhalb dieses Mac geändert"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewijzigd buiten deze Mac"
+          }
+        }
+      }
+    },
+    "Changed outside this Mac. This Mac knew: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Außerhalb dieses Mac geändert. Dieser Mac kannte: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewijzigd buiten deze Mac. Deze Mac kende: %@"
+          }
+        }
+      }
+    },
     "Changed outside this Mac. Treewise asks before it runs." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3943,6 +3992,22 @@
         }
       }
     },
+    "It is removed here and, through sync, on your other Macs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er wird hier und über die Synchronisierung auf deinen anderen Macs entfernt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hij wordt hier verwijderd en, via synchronisatie, op je andere Macs."
+          }
+        }
+      }
+    },
     "Keep Both" : {
       "comment" : "Conflict dialog button",
       "localizations" : {
@@ -5840,6 +5905,22 @@
         }
       }
     },
+    "Remove Command…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehl entfernen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder opdracht…"
+          }
+        }
+      }
+    },
     "Remove Name Settings" : {
       "localizations" : {
         "de" : {
@@ -5884,6 +5965,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijder uit Favorieten"
+          }
+        }
+      }
+    },
+    "Remove “%@” from All Your Macs?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ von allen deinen Macs entfernen?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ verwijderen van al je Macs?"
           }
         }
       }

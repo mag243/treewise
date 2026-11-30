@@ -5,7 +5,8 @@ import TreewiseUI
 /// Settings › Commands (ADR 0155), in the style of Name Patterns (ADR 0068): the user's
 /// commands, the default marked, put in order by dragging; + and − below them, Make
 /// Default, and the chosen one's name, command and scope beneath. A command whose program
-/// this Mac lacks is dimmed, and a terminal that runs no command says so.
+/// this Mac lacks is dimmed, one whose text came from outside this Mac has an orange dot at
+/// the end of its row, and a terminal that runs no command says so.
 @MainActor
 final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTableViewDelegate {
     private static let listHeight: CGFloat = 150
@@ -29,6 +30,7 @@ final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTabl
     private var shown: [CustomCommand] = []
     private var shownDefault: CustomCommand.ID?
     private var shownMissing: Set<String> = []
+    private var shownStandings: [ApprovedCommands.Standing] = []
     private var selection: CustomCommand.ID?
 
     init(settings: BrowserSettings) {
@@ -90,12 +92,14 @@ final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTabl
 
     private func update() {
         let missing = AppServices.commandAvailability.missing
+        let standings = commands.commands.map(settings.standing(of:))
         if commands.commands != shown || commands.defaultCommand?.id != shownDefault
-            || missing != shownMissing
+            || missing != shownMissing || standings != shownStandings
         {
             shown = commands.commands
             shownDefault = commands.defaultCommand?.id
             shownMissing = missing
+            shownStandings = standings
             table.reloadData()
         }
         let selected = selected
@@ -164,7 +168,9 @@ final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTabl
         line.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
         line.textColor = .secondaryLabelColor
         line.lineBreakMode = .byTruncatingTail
-        let cell = NSStackView(views: [check, name, line])
+        line.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let cell = CommandRow(views: [check, name, line])
+        cell.showsOutside(shownStandings[row])
         cell.spacing = Self.cellSpacing
         let isMissing = command.text.programs.contains(where: shownMissing.contains)
         cell.alphaValue = isMissing ? Self.dimmed : 1
