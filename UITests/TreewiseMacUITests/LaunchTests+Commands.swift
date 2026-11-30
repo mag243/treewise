@@ -60,6 +60,19 @@ extension LaunchTests {
     }
 
     @MainActor
+    func testAnotherCommandAddedStartsEmpty() throws {
+        let app = try launchWithCommand("First", "claude --continue")
+        let settings = app.windows[Self.settingsWindow]
+        settings.buttons["Add Command"].click()
+        let field = settings.textFields["Command"]
+        XCTAssertTrue(
+            app.eventually { (field.value as? String)?.isEmpty == true },
+            "the new command does not take the text of the one before")
+        field.typeText("lazygit\r")
+        XCTAssertEqual(field.value as? String, "lazygit")
+    }
+
+    @MainActor
     func testTheDefaultCommandRunsWithItsKey() throws {
         let app = try launchWithCommand("Here", "ls {folder:path}")
         app.windows[Self.settingsWindow].typeKey("w", modifierFlags: .command)

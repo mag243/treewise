@@ -54,7 +54,7 @@ enum UIReviewChecks {
     static let settingsMargin: CGFloat = 20
 
     /// The elements that show something of their own, which are checked one by one.
-    private static let leafTypes: Set<XCUIElement.ElementType> = [
+    static let leafTypes: Set<XCUIElement.ElementType> = [
         .staticText, .button, .checkBox, .radioButton, .textField, .secureTextField,
         .popUpButton, .menuButton, .image, .switch, .slider, .stepper, .link, .comboBox,
         .searchField, .textView, .toggle,
@@ -101,7 +101,10 @@ enum UIReviewChecks {
         found += offTitleLine(placed)
         found += withoutScroller(lists)
         found += twiceInAList(lists)
-        if isSettingsPane { found += notSpanning(lists, window: window.frame) }
+        if isSettingsPane {
+            found += notSpanning(lists, window: window.frame)
+            found += emptyBands(placed, window: window.frame)
+        }
         if readableLines { found += overlongLines(placed) }
         return found
     }

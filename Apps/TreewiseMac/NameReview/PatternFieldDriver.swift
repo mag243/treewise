@@ -36,6 +36,17 @@ final class PatternFieldDriver: NSObject, NSTextFieldDelegate {
         field.mark(marks(text))
     }
 
+    /// Shows `text` even while the field is being edited, as when it shows another item;
+    /// the cursor goes to its end.
+    func replace(with text: String) {
+        field.stringValue = text
+        if let editor = field.currentEditor() {
+            editor.string = text
+            editor.selectedRange = NSRange(location: (text as NSString).length, length: 0)
+        }
+        field.mark(marks(text))
+    }
+
     /// Puts `token` in place of the remembered selection.
     func insert(_ token: String) {
         field.insert(token)

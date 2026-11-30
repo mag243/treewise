@@ -181,4 +181,24 @@ extension LaunchTests {
             app.eventually { name.value as? String == "New Pattern" }, "a new one is chosen at once"
         )
     }
+
+    @MainActor
+    func testAPatternAddedWhileTypingShowsItsOwnText() throws {
+        let app = try launchApp()
+        XCTAssertTrue(
+            app.tables.staticTexts["Notes.md"].appeared(timeout: Self.launchTimeout))
+        app.typeKey(",", modifierFlags: .command)
+        let settings = app.windows[Self.settingsWindow]
+        let names = settings.toolbars.buttons["Names"]
+        XCTAssertTrue(names.appeared(timeout: Self.launchTimeout))
+        names.click()
+        let field = settings.textFields["Pattern"]
+        XCTAssertTrue(field.appeared(timeout: Self.launchTimeout))
+        field.click()
+        field.typeText("\r")
+        settings.buttons["Add Pattern"].click()
+        XCTAssertTrue(
+            app.eventually { field.value as? String == "{date:yyyy.MM.dd} {text}" },
+            "the new pattern's text, not the one typed in before")
+    }
 }

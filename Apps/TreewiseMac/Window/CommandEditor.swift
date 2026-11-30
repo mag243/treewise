@@ -31,6 +31,8 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         self?.settleShown()
     }
     private var standing: ApprovedCommands.Standing = .approved
+    /// The form, whose rows under the command hide with what they say, so no gap stays.
+    private weak var grid: NSGridView?
     private lazy var folders = SettingsForm.checkbox("Folders named") { [weak self] _ in
         self?.commitScope()
     }
@@ -94,6 +96,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
                         "Shown when every selected item matches; with nothing selected, the folder shown. * is any characters; several patterns are divided by commas."
                 ), width: Self.noteWidth))
         form.grid.widthAnchor.constraint(equalToConstant: SettingsList.width).isActive = true
+        grid = form.grid
         for field in [name, command.field] {
             field.trailingAnchor.constraint(
                 lessThanOrEqualTo: form.grid.trailingAnchor
@@ -127,7 +130,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         name.stringValue = shown?.name ?? ""
         text = shown?.command ?? ""
         kept = text
-        command.show(text)
+        command.replace(with: text)
         let scope = shown?.scope ?? .anything
         folders.state = scope.folders ? .on : .off
         files.state = scope.files ? .on : .off
@@ -157,13 +160,13 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         guard let shown, shown.command != kept, text == kept else { return }
         text = shown.command
         kept = text
-        command.show(text)
+        command.replace(with: text)
         showProblems()
     }
 
     private func showOutside(_ standing: ApprovedCommands.Standing) {
         self.standing = standing
-        outside.superview?.isHidden = standing == .approved
+        show(outside.superview, standing != .approved)
         switch standing {
         case .changed(let previous):
             outside.stringValue = String(
@@ -210,10 +213,10 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
     private func showProblems() {
         let found = editing == nil ? nil : CommandText(text).problem
         problem.stringValue = found.map(CommandEditor.text(for:)) ?? ""
-        problem.isHidden = found == nil
+        show(problem, found != nil)
         let scoped = editing == nil ? nil : scope.problem
         scopeProblem.stringValue = scoped.map(CommandEditor.text(for:)) ?? ""
-        scopeProblem.isHidden = scoped == nil
+        show(scopeProblem, scoped != nil)
         folderNames.isEnabled = editing != nil && folders.state == .on
         fileNames.isEnabled = editing != nil && files.state == .on
     }
@@ -225,7 +228,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
                     localized:
                         "\($0) isn't found on this Mac. The command is left out of the menus.")
             } ?? ""
-        missing.isHidden = programs.isEmpty
+        show(missing, !programs.isEmpty)
     }
 
     /// A name left empty is not taken: the last one given stays. The patterns are kept as
@@ -237,6 +240,13 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         } else {
             commitScope()
         }
+    }
+
+    /// Shows or hides `view` with its row of the form.
+    private func show(_ view: NSView?, _ isShown: Bool) {
+        guard let view else { return }
+        view.isHidden = !isShown
+        grid?.cell(for: view)?.row?.isHidden = !isShown
     }
 
     private static func line(_ views: [NSView]) -> NSStackView {
