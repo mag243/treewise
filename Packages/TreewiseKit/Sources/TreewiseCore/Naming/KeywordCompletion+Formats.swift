@@ -36,12 +36,9 @@ extension CompletionFormat {
         }
     }
 
-    /// A year's formats: four digits and two, for `day`'s year.
+    /// A year's formats, for `day`'s year: two digits, as `{year}` itself writes four.
     public static func years(on day: FolderTemplateValues.Day) -> [CompletionFormat] {
-        [
-            CompletionFormat("yyyy", example: String(day.year)),
-            CompletionFormat(twoDigitYear, example: TwoDigitYear.write(day.year)),
-        ]
+        [CompletionFormat(twoDigitYear, example: TwoDigitYear.write(day.year))]
     }
 
     /// A text's formats, its cases, each shown on `sample`.

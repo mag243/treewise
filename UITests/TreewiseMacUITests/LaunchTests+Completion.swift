@@ -5,7 +5,7 @@ import XCTest
 extension LaunchTests {
     /// Opens Settings at `tab`.
     @MainActor
-    private func settings(at tab: String) throws -> (XCUIApplication, XCUIElement) {
+    private func openSettings(at tab: String) throws -> (XCUIApplication, XCUIElement) {
         let app = try launchApp()
         XCTAssertTrue(app.tables.staticTexts["Notes.md"].appeared(timeout: Self.launchTimeout))
         app.typeKey(",", modifierFlags: .command)
@@ -19,7 +19,7 @@ extension LaunchTests {
     /// A new command's field in Settings › Commands, focused.
     @MainActor
     private func commandField() throws -> (XCUIApplication, XCUIElement) {
-        let (app, settings) = try settings(at: "Commands")
+        let (app, settings) = try openSettings(at: "Commands")
         settings.buttons["Add Command"].click()
         let field = settings.textFields["Command"]
         field.click()
@@ -81,7 +81,7 @@ extension LaunchTests {
 
     @MainActor
     func testASavedPatternCompletesTreewisesFields() throws {
-        let (app, settings) = try settings(at: "Names")
+        let (app, settings) = try openSettings(at: "Names")
         let field = settings.textFields["Pattern"]
         XCTAssertTrue(field.appeared(timeout: Self.launchTimeout))
         field.click()

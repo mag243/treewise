@@ -50,9 +50,11 @@ final class PatternFieldDriver: NSObject, NSTextFieldDelegate {
     }
 
     /// Completes `keywords` under `{` as the field is typed in; they are read each time the
-    /// list opens (ADR 0156).
-    func completes(_ keywords: @escaping @MainActor () -> [CompletionKeyword]) {
-        completer = KeywordCompleter(keywords: keywords, marks: marks)
+    /// list opens (ADR 0156). In a shell command, `isShell`, `${` is the shell's.
+    func completes(
+        _ keywords: @escaping @MainActor () -> [CompletionKeyword], isShell: Bool = false
+    ) {
+        completer = KeywordCompleter(keywords: keywords, marks: marks, isShell: isShell)
     }
 
     /// Puts `token` in place of the remembered selection.

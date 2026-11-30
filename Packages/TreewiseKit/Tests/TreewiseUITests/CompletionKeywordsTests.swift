@@ -71,4 +71,44 @@ import TreewiseUI
         #expect(keywords.first { $0.name == "half" }?.letter == "H")
         #expect(keywords.first { $0.name == "month" }?.formats.first?.format == "MM MMMM")
     }
+
+    /// Every text a row of the list can write for `keyword`: as it is, and with each format.
+    private static func writings(of keyword: CompletionKeyword) -> [String] {
+        [keyword.letter + "{\(keyword.name)}"]
+            + keyword.formats.map { keyword.letter + "{\(keyword.name):\($0.format)}" }
+    }
+
+    @Test func everyCommandRowRuns() {
+        for keyword in CompletionKeywords.command(on: Self.day) {
+            for written in Self.writings(of: keyword) {
+                #expect(CommandText("echo " + written).problem == nil, "\(written)")
+            }
+        }
+    }
+
+    @Test func everyPatternRowReads() {
+        let fields = Self.invoices + Self.builtIn + NameTemplate.Field.suppliedByTreewise
+        for keyword in CompletionKeywords.pattern(
+            fields: Self.invoices + Self.builtIn, on: Self.day)
+        {
+            for written in Self.writings(of: keyword) {
+                let read = NameTemplate.parse("Scan " + written, fields: fields)
+                #expect((try? read.get()) != nil, "\(written)")
+            }
+        }
+    }
+
+    @Test(arguments: [true, false])
+    func everyTemplateRowIsAFoldersName(atRoot: Bool) {
+        for keyword in CompletionKeywords.template(atRoot: atRoot, on: Self.day) {
+            for written in Self.writings(of: keyword) {
+                let name = "Archive " + written
+                let tree =
+                    atRoot
+                    ? FolderTree(name: name)
+                    : FolderTree(name: "Household", folders: [FolderTree(name: name)])
+                #expect(throws: Never.self, "\(written)") { try tree.checkTemplate() }
+            }
+        }
+    }
 }

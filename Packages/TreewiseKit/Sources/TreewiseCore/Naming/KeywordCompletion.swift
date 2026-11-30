@@ -70,6 +70,8 @@ public struct KeywordCompletion: Hashable, Sendable {
     private static let openBrace = UInt16(UInt8(ascii: "{"))
     private static let closeBrace = UInt16(UInt8(ascii: "}"))
     private static let space = UInt16(UInt8(ascii: " "))
+    private static let bar = UInt16(UInt8(ascii: "|"))
+    private static let dollar = UInt16(UInt8(ascii: "$"))
 
     /// The rows, never empty.
     public let rows: [Row]
@@ -77,9 +79,11 @@ public struct KeywordCompletion: Hashable, Sendable {
     public let start: Int
 
     /// The list for `text` with the cursor at `cursor`, from `keywords`; nil when the cursor
-    /// is in no keyword being typed or no keyword fits.
-    public init?(text: String, cursor: Int, keywords: [CompletionKeyword]) {
+    /// is in no keyword being typed or no keyword fits. In a command, `isShell`, a brace
+    /// after `$` is the shell's (ADR 0155).
+    public init?(text: String, cursor: Int, keywords: [CompletionKeyword], isShell: Bool = false) {
         guard let (open, typed) = Self.typed(in: text, cursor: cursor) else { return nil }
+        if isShell, open > 0, Array(text.utf16)[open - 1] == Self.dollar { return nil }
         let rows = Self.rows(for: typed, keywords: keywords)
         guard !rows.isEmpty else { return nil }
         self.rows = rows
@@ -91,7 +95,7 @@ public struct KeywordCompletion: Hashable, Sendable {
     public func writing(_ row: Row, in text: String) -> (text: String, cursor: Int) {
         let units = Array(text.utf16)
         let end: Int
-        let written: String
+        var written: String
         switch row {
         case .choosingFormat(let keyword):
             end = Self.typedEnd(in: units, from: start, closing: false)
@@ -103,16 +107,26 @@ public struct KeywordCompletion: Hashable, Sendable {
             end = Self.typedEnd(in: units, from: start, closing: true)
             written = row.shown
         }
+        // Before a choice's next field, the choice keeps its own closing brace.
+        if end < units.count, units[end] == Self.bar, written.hasSuffix("}") {
+            written.removeLast()
+        }
         let before = String(decoding: Array(units[..<start]), as: UTF16.self)
         let after = String(decoding: Array(units[end...]), as: UTF16.self)
         return (before + written + after, start + written.utf16.count)
     }
 
     /// `text` with the format being typed taken away and the keyword closed as it is, as
-    /// when the list of formats is closed; nil when the cursor is in no format.
-    public static func leavingFormat(in text: String, cursor: Int) -> (text: String, cursor: Int)? {
+    /// when the list of formats is closed; nil when the cursor is in no format, as after the
+    /// colon of `{folder:path}`, which is a keyword of `keywords` and no format.
+    public static func leavingFormat(in text: String, cursor: Int, keywords: [CompletionKeyword])
+        -> (text: String, cursor: Int)?
+    {
         guard let (open, typed) = typed(in: text, cursor: cursor),
-            let colon = typed.firstIndex(of: ":")
+            let colon = typed.firstIndex(of: ":"),
+            keywords.contains(where: {
+                $0.name.lowercased() == typed[..<colon].lowercased() && !$0.formats.isEmpty
+            })
         else { return nil }
         let units = Array(text.utf16)
         let keyword = open + 1 + typed[..<colon].utf16.count
@@ -131,7 +145,7 @@ public struct KeywordCompletion: Hashable, Sendable {
         while index >= 0 {
             let unit = units[index]
             if unit == Self.openBrace { break }
-            if unit == Self.closeBrace || unit == Self.space { return nil }
+            if unit == Self.closeBrace || unit == Self.space || unit == Self.bar { return nil }
             index -= 1
         }
         guard index >= 0 else { return nil }
@@ -168,7 +182,7 @@ public struct KeywordCompletion: Hashable, Sendable {
         while index < units.count {
             let unit = units[index]
             if unit == Self.closeBrace { return closing ? index + 1 : index }
-            if unit == Self.openBrace || unit == Self.space { return index }
+            if unit == Self.openBrace || unit == Self.space || unit == Self.bar { return index }
             index += 1
         }
         return index

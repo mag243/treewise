@@ -92,14 +92,45 @@ import TreewiseCore
 
     @Test func leavingTheFormatsKeepsTheKeywordAsItIs() {
         let (text, cursor) = Self.split("{date:yy| tax")
-        let left = KeywordCompletion.leavingFormat(in: text, cursor: cursor)
+        let left = KeywordCompletion.leavingFormat(
+            in: text, cursor: cursor, keywords: Self.keywords)
         #expect(left?.text == "{date} tax")
         #expect(left?.cursor == "{date}".utf16.count)
     }
 
     @Test func leavingWhereNoFormatIsChosenChangesNothing() {
         let (text, cursor) = Self.split("{dat|")
-        #expect(KeywordCompletion.leavingFormat(in: text, cursor: cursor) == nil)
+        #expect(
+            KeywordCompletion.leavingFormat(in: text, cursor: cursor, keywords: Self.keywords)
+                == nil)
+    }
+
+    @Test func leavingAKeywordWhoseColonIsItsOwnChangesNothing() {
+        let (text, cursor) = Self.split("cd {folder:pa|")
+        #expect(
+            KeywordCompletion.leavingFormat(in: text, cursor: cursor, keywords: Self.keywords)
+                == nil, "the list of keywords only closes")
+    }
+
+    @Test func aShellsDollarBraceListsNothingInACommand() {
+        let (text, cursor) = Self.split("echo ${|")
+        #expect(
+            KeywordCompletion(text: text, cursor: cursor, keywords: Self.keywords, isShell: true)
+                == nil)
+        #expect(KeywordCompletion(text: text, cursor: cursor, keywords: Self.keywords) != nil)
+    }
+
+    @Test func aChoiceOfFieldsListsNothingAfterItsBar() {
+        // `|` is the choice's own bar here, so the cursor is given as a number.
+        #expect(KeywordCompletion(text: "{date|te", cursor: 8, keywords: Self.keywords) == nil)
+    }
+
+    @Test func takingAKeywordBeforeAChoicesBarKeepsTheChoice() throws {
+        let completion = try #require(
+            KeywordCompletion(text: "{dat|text}", cursor: 2, keywords: Self.keywords))
+        let written = completion.writing(completion.rows[0], in: "{dat|text}")
+        #expect(written.text == "{date|text}")
+        #expect(written.cursor == "{date".utf16.count)
     }
 
     @Test func countsTheCursorInUTF16AsAFieldDoes() {
@@ -128,7 +159,7 @@ import TreewiseCore
     }
 
     @Test func aYearsFormatsShowTheYear() {
-        #expect(CompletionFormat.years(on: Self.day).map(\.example) == ["2026", "26"])
+        #expect(CompletionFormat.years(on: Self.day).map(\.example) == ["26"])
     }
 
     @Test func aTextsFormatsAreItsCases() {

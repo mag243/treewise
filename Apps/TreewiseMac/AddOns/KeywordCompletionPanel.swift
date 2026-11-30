@@ -132,7 +132,7 @@ final class KeywordCompletionPanel: NSPanel, NSTableViewDataSource, NSTableViewD
         let field: NSTextField
         switch tableColumn?.identifier.rawValue {
         case "token":
-            field = NSTextField(labelWithAttributedString: token(shown.shown))
+            field = NSTextField(labelWithAttributedString: token(of: shown))
         case "what":
             field = NSTextField(labelWithString: Self.what(of: shown))
             field.textColor = .secondaryLabelColor
@@ -145,13 +145,23 @@ final class KeywordCompletionPanel: NSPanel, NSTableViewDataSource, NSTableViewD
         return field
     }
 
-    private func token(_ text: String) -> NSAttributedString {
+    /// The row's keyword in the colour the field gives that keyword as it is, so a row to
+    /// choose a format, `{date:…}`, is not marked as a problem.
+    private func token(of row: KeywordCompletion.Row) -> NSAttributedString {
         let font = NSFont.monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
-        let token = NSMutableAttributedString(string: text, attributes: [.font: font])
-        for mark in marks(text) where NSMaxRange(mark.range) <= token.length {
-            token.addAttribute(.backgroundColor, value: mark.color, range: mark.range)
+        let token = NSMutableAttributedString(string: row.shown, attributes: [.font: font])
+        if let color = marks(Self.plain(of: row)).first?.color {
+            token.addAttribute(
+                .backgroundColor, value: color, range: NSRange(location: 0, length: token.length))
         }
         return token
+    }
+
+    private static func plain(of row: KeywordCompletion.Row) -> String {
+        switch row {
+        case .keyword(let keyword), .choosingFormat(let keyword), .format(let keyword, _):
+            "{\(keyword.name)}"
+        }
     }
 
     private static func what(of row: KeywordCompletion.Row) -> String {
