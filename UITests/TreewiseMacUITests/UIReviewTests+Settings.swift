@@ -67,11 +67,18 @@ extension UIReviewTests {
             window, as: "settings-templates-trial", appearance: appearance, isSettingsPane: true)
     }
 
-    /// Settings › Commands with two commands, the second with a keyword that is no keyword,
-    /// so its problem shows under the command (ADR 0155).
+    /// Settings › Commands (ADR 0155): first with the command that came through sync, its
+    /// dot and what it says under the command; then with two more, the last with a keyword
+    /// that is no keyword, so its problem shows under the command.
     @MainActor
     private func reviewCommands(in window: XCUIElement, appearance: String?) {
         open("Commands", in: window)
+        XCTAssertTrue(
+            window.buttons["Approve"].waitForExistence(timeout: Self.timeout),
+            "the command from sync can be approved")
+        settleScreen()
+        review(
+            window, as: "settings-commands-outside", appearance: appearance, isSettingsPane: true)
         for command in ["claude --continue", "zip -r {folder}.zip {selection} {name}"] {
             press(window.buttons["Add Command"])
             let field = window.textFields["Command"]

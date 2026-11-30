@@ -166,6 +166,8 @@ final class UIReviewTests: XCTestCase {
         app.launchArguments =
             [
                 "-TreewiseRoot", root.path, "-ApplePersistenceIgnoreState", "YES",
+                // A command as if it came through sync, for Settings › Commands (ADR 0155).
+                "-TreewiseSyncedCommand", "Lazygit: lazygit",
             ] + (appearance.map { ["-TreewiseAppearance", $0] } ?? [])
         app.launch()
         XCTAssertTrue(
