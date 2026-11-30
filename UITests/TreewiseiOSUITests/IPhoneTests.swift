@@ -179,4 +179,32 @@ final class IPhoneTests: XCTestCase {
         XCTAssertTrue(app.eventually { item.isEnabled }, "\(button) below")
         item.tap()
     }
+
+    /// The keyword bar above a template folder's name (ADR 0157): { } Keyword writes a brace,
+    /// a chip its keyword.
+    @MainActor
+    func testTheKeywordBarWritesAFieldInAFoldersName() {
+        let app = openDocuments()
+        app.navigationBars["Documents"].buttons.firstMatch.tap()
+        app.buttons["settings"].firstMatch.tap()
+        app.buttons["Templates"].firstMatch.tap()
+        let template = app.staticTexts["Household Year"].firstMatch
+        XCTAssertTrue(template.waitForExistence(timeout: Self.timeout))
+        template.tap()
+        let receipts = app.buttons["Receipts"].firstMatch
+        XCTAssertTrue(receipts.waitForExistence(timeout: Self.timeout))
+        receipts.tap()
+        let name = app.textFields["templateFolderName"]
+        XCTAssertTrue(name.waitForExistence(timeout: Self.timeout))
+        name.tap()
+        name.typeText(" ")
+        let start = app.buttons["keyword start"]
+        XCTAssertTrue(
+            start.waitForExistence(timeout: Self.timeout), "the bar is above the keyboard")
+        start.tap()
+        let year = app.buttons["keyword {year}"]
+        XCTAssertTrue(year.waitForExistence(timeout: Self.timeout), "the fields are chips")
+        year.tap()
+        XCTAssertEqual(name.value as? String, "Receipts {year}")
+    }
 }

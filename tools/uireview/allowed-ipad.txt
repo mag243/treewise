@@ -211,3 +211,12 @@ template-folder-keywords-portrait-11inch | overlap | *  # iPadOS's floating keyb
 # measures it in; seen whole in the screenshots (2026-11-30). The date changes daily.
 template-folder-keywords-landscape | cutShort | *  # a chip's example, measured in another font
 template-folder-keywords-portrait | cutShort | *  # a chip's example, measured in another font
+# The same bar on the iPhone, above the on-screen keyboard.
+template-folder-keywords-landscape-iphone | outsideWindow | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-landscape-iphone | listMargin | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-landscape-iphone | cutByList | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-landscape-iphone | cutShort | *  # a chip's example, measured in another font
+template-folder-keywords-portrait-iphone | outsideWindow | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-portrait-iphone | listMargin | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-portrait-iphone | cutByList | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-portrait-iphone | cutShort | *  # a chip's example, measured in another font

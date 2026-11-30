@@ -39,6 +39,26 @@ final class SettingsAndFavoritesTests: XCTestCase {
     }
 
     @MainActor
+    func testTheKeywordBarWritesAFieldInASavedPattern() {
+        let app = openDocuments()
+        app.buttons["settings"].firstMatch.tap()
+        app.buttons["Names"].firstMatch.tap()
+        app.buttons["savedPatterns"].firstMatch.tap()
+        app.buttons["Add Pattern"].firstMatch.tap()
+        let field = app.textFields["pattern"]
+        XCTAssertTrue(field.waitForExistence(timeout: Self.timeout))
+        field.tap()
+        let start = app.buttons["keyword start"]
+        XCTAssertTrue(
+            start.waitForExistence(timeout: Self.timeout), "the bar is above the keyboard")
+        start.tap()
+        let folder = app.buttons["keyword {folder}"]
+        XCTAssertTrue(folder.waitForExistence(timeout: Self.timeout), "the fields are chips")
+        folder.tap()
+        XCTAssertTrue((field.value as? String)?.contains("{folder}") == true)
+    }
+
+    @MainActor
     func testAFavoriteSwipedAwayIsRemoved() {
         let app = openDocuments()
         row("Projects", in: app).press(forDuration: 1)

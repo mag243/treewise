@@ -39,4 +39,35 @@ final class DuoTests: XCTestCase {
             app.keyboards.firstMatch.waitForExistence(timeout: Self.keyboardTimeout),
             "no keyboard with the menu")
     }
+
+    /// The keyword bar above a template folder's name (ADR 0157), on the outer display's narrow width: { } Keyword writes a brace,
+    /// a chip its keyword.
+    @MainActor
+    func testTheKeywordBarWritesAFieldInAFoldersName() {
+        let app = launch(state: UUID().uuidString)
+        XCTAssertTrue(row("Notes.md", in: app).waitForExistence(timeout: Self.timeout))
+        // Back to the locations, where the gear is; on iOS 27 the bar holds the back button
+        // apart from the navigation bar.
+        app.buttons["BackButton"].firstMatch.tap()
+        app.buttons["settings"].firstMatch.tap()
+        app.buttons["Templates"].firstMatch.tap()
+        let template = app.staticTexts["Household Year"].firstMatch
+        XCTAssertTrue(template.waitForExistence(timeout: Self.timeout))
+        template.tap()
+        let receipts = app.buttons["Receipts"].firstMatch
+        XCTAssertTrue(receipts.waitForExistence(timeout: Self.timeout))
+        receipts.tap()
+        let name = app.textFields["templateFolderName"]
+        XCTAssertTrue(name.waitForExistence(timeout: Self.timeout))
+        name.tap()
+        name.typeText(" ")
+        let start = app.buttons["keyword start"]
+        XCTAssertTrue(
+            start.waitForExistence(timeout: Self.timeout), "the bar is above the keyboard")
+        start.tap()
+        let year = app.buttons["keyword {year}"]
+        XCTAssertTrue(year.waitForExistence(timeout: Self.timeout), "the fields are chips")
+        year.tap()
+        XCTAssertEqual(name.value as? String, "Receipts {year}")
+    }
 }

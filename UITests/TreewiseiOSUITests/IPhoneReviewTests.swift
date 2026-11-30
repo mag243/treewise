@@ -159,9 +159,16 @@ final class IPhoneReviewTests: XCTestCase {
         XCTAssertTrue(receipts.waitForExistence(timeout: Self.timeout))
         review(app, as: "template-tree", variant: variant)
         receipts.tap()
-        XCTAssertTrue(
-            app.textFields["templateFolderName"].waitForExistence(timeout: Self.timeout))
+        let name = app.textFields["templateFolderName"]
+        XCTAssertTrue(name.waitForExistence(timeout: Self.timeout))
         review(app, as: "template-folder-name", variant: variant)
+        // The keywords above the keyboard (ADR 0157), with a brace typed.
+        name.tap()
+        name.typeText(" {")
+        XCTAssertTrue(
+            app.buttons["keyword {year}"].waitForExistence(timeout: Self.timeout),
+            "the bar shows the keywords")
+        review(app, as: "template-folder-keywords", variant: variant)
     }
 
     /// Move to… with a recent folder above the favorites and the locations (ADR 0132).
