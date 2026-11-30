@@ -1,7 +1,8 @@
 import XCTest
 
 /// The UI review's walk through proposed names (ADR 0103): `tools/build.sh uireview
-/// names`. The overview of a folder's names, with its add-ons header open.
+/// names`. The overview of a folder's names, with its add-ons header open, and an add-on's
+/// pattern being changed with the list of its fields.
 extension UIReviewTests {
     @MainActor
     func testNames() throws {
@@ -31,6 +32,30 @@ extension UIReviewTests {
             settleScreen()
             review(overview, as: "names-add-ons", appearance: appearance)
         }
+        reviewPatternCompletion(in: overview, appearance: appearance)
+    }
+
+    /// An add-on's pattern being changed, with the list of its fields under a brace
+    /// (ADR 0156).
+    @MainActor
+    private func reviewPatternCompletion(in overview: XCUIElement, appearance: String?) {
+        let change = overview.links["Change"].firstMatch
+        guard change.waitForExistence(timeout: Self.timeout) else {
+            return XCTFail("the add-on's pattern can be changed")
+        }
+        press(change)
+        let field = overview.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: Self.timeout))
+        press(field)
+        field.typeKey(.rightArrow, modifierFlags: .command)
+        field.typeText(" {")
+        let list = XCUIApplication().tables["Keywords"]
+        XCTAssertTrue(list.waitForExistence(timeout: Self.timeout), "the fields are listed")
+        settleScreen()
+        review(
+            overview, as: "names-pattern-completion", appearance: appearance,
+            also: Self.outsideItsWindow(list, overview))
+        field.typeKey(.escape, modifierFlags: [])
     }
 
     /// How far below a heading the first of what it heads may start.

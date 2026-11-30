@@ -91,4 +91,33 @@ extension LaunchTests {
         field.typeKey(.return, modifierFlags: [])
         XCTAssertTrue((field.value as? String)?.hasSuffix(" {folder}") == true)
     }
+
+    @MainActor
+    func testAnAddOnsPatternCompletesItsFieldsByAClick() throws {
+        _ = try makeHolidayFolder()
+        let app = try launchApp()
+        let review = try openReview(of: Self.oddName, in: app)
+        let header = review.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons'"))
+            .firstMatch
+        XCTAssertTrue(header.appeared(timeout: Self.launchTimeout))
+        if header.label.hasPrefix("Add-ons:") { header.click() }
+        let change = review.links["Change"].firstMatch
+        XCTAssertTrue(change.appeared(timeout: Self.launchTimeout))
+        change.click()
+        let field = review.textFields.firstMatch
+        XCTAssertTrue(field.appeared(timeout: Self.launchTimeout))
+        field.click()
+        field.typeKey(.rightArrow, modifierFlags: .command)
+        field.typeText(" {fo")
+        let list = app.tables["Keywords"]
+        XCTAssertTrue(list.appeared(timeout: Self.launchTimeout), "the add-on's fields are listed")
+        // The list is a panel that never takes the focus, which XCUITest counts as not
+        // hittable; the click goes to the row's own place, as the pointer's would.
+        list.tableRows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+            .click()
+        XCTAssertTrue(
+            app.eventually { (field.value as? String)?.hasSuffix(" {folder}") == true },
+            "a click takes the row")
+        XCTAssertFalse(list.exists)
+    }
 }

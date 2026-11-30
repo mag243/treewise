@@ -105,7 +105,7 @@ extension UIReviewTests {
     /// A panel over a window, as the list of keywords, that reaches past the window's sides,
     /// where it hides what is beside the window and is cut off in its screenshot.
     @MainActor
-    private static func outsideItsWindow(_ panel: XCUIElement, _ window: XCUIElement)
+    static func outsideItsWindow(_ panel: XCUIElement, _ window: XCUIElement)
         -> [UIReviewFinding]
     {
         let (inner, outer) = (panel.frame, window.frame)

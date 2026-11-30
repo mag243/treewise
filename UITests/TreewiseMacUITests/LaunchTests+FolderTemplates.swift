@@ -144,6 +144,34 @@ extension LaunchTests {
         XCTAssertTrue(field("Contract", in: tree).exists, "the template's own folders stay")
     }
 
+    @MainActor
+    func testAFoldersNameCompletesTheFieldsItTakes() throws {
+        try makeClientFolder()
+        let app = try launchApp()
+        try saveClientTemplate(in: app)
+        let templates = openTemplatesTab(in: app)
+        let tree = templates.outlines["templateTreeEditor"]
+        let root = tree.outlineRows.containing(
+            NSPredicate(format: "value == %@", Self.client)
+        ).firstMatch
+        XCTAssertTrue(root.appeared(timeout: Self.launchTimeout))
+        root.click()
+        templates.buttons["Add Folder"].click()
+        let added = field("untitled folder", in: tree)
+        XCTAssertTrue(
+            app.eventually { (added.value(forKey: "hasKeyboardFocus") as? Bool) == true })
+        app.typeKey("a", modifierFlags: .command)
+        for key in "Receipts {q" { app.typeKey(String(key), modifierFlags: []) }
+        XCTAssertTrue(
+            app.tables["Keywords"].appeared(timeout: Self.launchTimeout),
+            "a folder below the root offers the repeats")
+        app.typeKey(.return, modifierFlags: [])
+        app.typeKey(.return, modifierFlags: [])
+        XCTAssertTrue(
+            field("Receipts Q{quarter}", in: tree).appeared(timeout: Self.launchTimeout),
+            "the quarter is written with its letter")
+    }
+
     /// A folder made to repeat with Insert Field ▸ Each Month makes one folder per month
     /// (ADR 0100), without the add-on.
     @MainActor
