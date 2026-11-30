@@ -3,6 +3,23 @@
     <channel>
         <title>Treewise</title>
         <item>
+            <title>1.3.0</title>
+            <pubDate>Mon, 30 Nov 2026 17:46:55 +0100</pubDate>
+            <sparkle:version>2026.1130.174402</sparkle:version>
+            <sparkle:shortVersionString>1.3.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[Your own commands in the terminal, and keywords that complete as you type.
+
+### New
+- **Your own commands on the Mac:** in Settings > Commands, keep commands such as `claude` or `zip -r {folder}.zip {selection}`, and run one from Commands in the context menu or the File menu, or the default one with ⌥⌃⌘T. Each opens a new window of your terminal in the folder, with your own shell, and keeps it open afterwards. Keywords fill in the folder, the selected items, the repository and the date, each quoted, so a name with spaces or quotes stays one word. A command shows only where it applies: for the folders and files whose names match its patterns, such as `*.png, *.jpg`, and only when its program is installed on this Mac. The commands sync between your Macs with your other settings; one that was added or changed on another Mac asks once before it runs, and Settings > Commands marks it with an orange dot, to approve it or put back the version this Mac knew. The terminal shows each command before it runs. For now they run in Terminal and iTerm.
+- **Keywords complete as you type on the Mac:** type `{` in a command, a name pattern or a template's folder name, and a list shows the keywords that field takes, with what each is and today's example. Type to narrow it and press Return to take one; `{date}` comes as it is, and the row below it lets you choose a format.
+
+### Improved
+- **Sync tells you when it can't read another device's file:** Settings > General names the device, so you know its changes don't arrive. A damaged change from another device no longer removes a saved pattern or command here.
+]]></description>
+            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.3.0/Treewise-1.3.0-2026.1130.174402.zip" length="7833121" type="application/octet-stream" sparkle:edSignature="RLFfWEW5WGyRbtvjRhfGnf1TUA+gyNlbmaDGfUsd1wvNH2Dw86u/plmXRfRRsaxggVv/f1VSliaAVN+Cjwz5AA=="/>
+        </item>
+        <item>
             <title>1.2.0</title>
             <pubDate>Sun, 29 Nov 2026 18:47:36 +0100</pubDate>
             <sparkle:version>2026.1129.184501</sparkle:version>
@@ -185,28 +202,6 @@
 - The Settings window is titled by the tab chosen, instead of Untitled.
 ]]></description>
             <enclosure url="https://github.com/mag243/treewise/releases/download/v0.8.5/Treewise-0.8.5-2026.1113.195502.zip" length="5016456" type="application/octet-stream" sparkle:edSignature="X/jCsTmvucvOiGPXFksogDC0UQ8RsAGU0cKAVp3inqrjnnuaj47dCsTsZxxzjC5lu3uE9ONsc/skhWecK9A3Cg=="/>
-        </item>
-        <item>
-            <title>0.8.0</title>
-            <pubDate>Fri, 13 Nov 2026 13:13:14 +0100</pubDate>
-            <sparkle:version>2026.1113.131101</sparkle:version>
-            <sparkle:shortVersionString>0.8.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[### Added
-- The Advanced Folder Pattern add-on comes with Treewise. It recognizes more in a folder's names than the free add-on: years, quarters after a Q and months after a year that continue a series, and names that follow one of several patterns. Try it for 14 days with Try for 14 Days in Settings > Add-ons or in the overview of proposed names; after that it works with a licence key, entered with Enter Licence Key…. It is not for sale yet.
-- A licence key can have an end date; Settings then says until when it counts, and how many days are left in its last week.
-- Settings > Add-ons says what each add-on does and what it recognizes in a folder's names.
-- `{seq}` takes a range, a list or an open end: `{seq:2-4}`, `{seq:2,4,6,8}`, `{seq:5-}`, and its width by leading zeros or a second colon: `{seq:001-}`, `{seq:5-:3}`.
-- `{year:yy}` writes the year in two digits, `{folder:2}` is the folder above the one that holds the file, and `:lower`, `:upper` and `:title` write a field's text in small letters, capitals or with a capital at each word.
-
-### Changed
-- A name fits a pattern with `{seq}` only when its number is one the series can give, so `Q5` no longer fits `Q{seq:4}`.
-- The overview says when a folder has too few names to recognize a pattern in: it needs at least 3.
-
-### Fixed
-- The buttons at the foot of the overview of proposed names have room around them again, instead of touching the window's edge.
-]]></description>
-            <enclosure url="https://github.com/mag243/treewise/releases/download/v0.8.0/Treewise-0.8.0-2026.1113.131101.zip" length="4914239" type="application/octet-stream" sparkle:edSignature="58lpppPxHkNFfpJ3ssRhhDrNIvnO78meVIe64p8s6Oy8taEiyc8dycSnTt5DxN/JmJnZqVNSqT5/wnCSJfNKBg=="/>
         </item>
     </channel>
 </rss>
