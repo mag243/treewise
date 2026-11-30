@@ -1,0 +1,109 @@
+import Testing
+import TreewiseCore
+
+/// Completing a keyword while typing a pattern (ADR 0156): which rows the list holds for
+/// the text before the cursor, and what taking one writes. `|` in a text marks the cursor.
+@Suite struct KeywordCompletionTests {
+    private static let date = CompletionKeyword(
+        name: "date", formats: [CompletionFormat("yyyy-MM-dd"), CompletionFormat("yyyy.MM.dd")])
+    private static let keywords = [
+        CompletionKeyword(name: "folder"), CompletionKeyword(name: "folder:path"),
+        CompletionKeyword(name: "selection"), CompletionKeyword(name: "selection:path"), date,
+    ]
+    private static let quarter = CompletionKeyword(name: "quarter", letter: "Q")
+
+    /// The text without its `|` and the cursor's place, in UTF-16 units as a field gives it.
+    private static func split(_ marked: String) -> (String, Int) {
+        let index = marked.firstIndex(of: "|") ?? marked.endIndex
+        var text = marked
+        if index < marked.endIndex { text.remove(at: index) }
+        return (text, marked[..<index].utf16.count)
+    }
+
+    private static func rows(_ marked: String, _ keywords: [CompletionKeyword] = keywords)
+        -> [String]?
+    {
+        let (text, cursor) = split(marked)
+        return KeywordCompletion(text: text, cursor: cursor, keywords: keywords)?.rows.map(\.shown)
+    }
+
+    private static func taking(
+        _ row: Int, in marked: String, _ keywords: [CompletionKeyword] = keywords
+    ) -> String? {
+        let (text, cursor) = split(marked)
+        guard let completion = KeywordCompletion(text: text, cursor: cursor, keywords: keywords)
+        else { return nil }
+        let written = completion.writing(completion.rows[row], in: text)
+        var result = written.text
+        result.insert("|", at: String.Index(utf16Offset: written.cursor, in: result))
+        return result
+    }
+
+    @Test(arguments: [
+        (
+            "cd {|",
+            ["{folder}", "{folder:path}", "{selection}", "{selection:path}", "{date}", "{date:…}"]
+        ),
+        ("cd {f|", ["{folder}", "{folder:path}"]),
+        ("cd {pa|", ["{folder:path}", "{selection:path}"]),
+        ("cd {D|", ["{date}", "{date:…}"]),
+        ("cd {folder:|", ["{folder:path}"]),
+        ("{date:|", ["{date:yyyy-MM-dd}", "{date:yyyy.MM.dd}"]),
+        ("{date:yyyy.|", ["{date:yyyy.MM.dd}"]),
+    ])
+    func listsTheRowsForTheTextBeforeTheCursor(marked: String, expected: [String]) {
+        #expect(Self.rows(marked) == expected)
+    }
+
+    @Test(arguments: [
+        "cd |", "cd {folder}|", "{x|", "{date:dd|", "{fo lder|", "awk '{print}'|", "{ |",
+    ])
+    func listsNothingOutsideAKeyword(marked: String) {
+        #expect(Self.rows(marked) == nil)
+    }
+
+    @Test func takingAKeywordWritesItWithItsBrace() {
+        #expect(Self.taking(1, in: "cd {fo|") == "cd {folder:path}|")
+    }
+
+    @Test func takingAKeywordWithFormatsAsItIsWritesItWithoutAFormat() {
+        #expect(Self.taking(0, in: "{d|") == "{date}|")
+    }
+
+    @Test func takingTheRowToChooseAFormatWritesItsColon() {
+        #expect(Self.taking(1, in: "{d| tax") == "{date:| tax")
+    }
+
+    @Test func takingAFormatWritesTheWholeKeyword() {
+        #expect(Self.taking(1, in: "{date:y|") == "{date:yyyy.MM.dd}|")
+    }
+
+    @Test func takingAKeywordInsideOneReplacesItWhole() {
+        #expect(Self.taking(0, in: "{sel|ection} done") == "{selection}| done")
+    }
+
+    @Test func aKeywordWithALetterIsWrittenWithIt() {
+        #expect(Self.taking(0, in: "{q|", [Self.quarter]) == "Q{quarter}|")
+    }
+
+    @Test func aKeywordWithALetterAfterItsLetterIsWrittenOnce() {
+        #expect(Self.taking(0, in: "Q{q|", [Self.quarter]) == "Q{quarter}|")
+    }
+
+    @Test func leavingTheFormatsKeepsTheKeywordAsItIs() {
+        let (text, cursor) = Self.split("{date:yy| tax")
+        let left = KeywordCompletion.leavingFormat(in: text, cursor: cursor)
+        #expect(left?.text == "{date} tax")
+        #expect(left?.cursor == "{date}".utf16.count)
+    }
+
+    @Test func leavingWhereNoFormatIsChosenChangesNothing() {
+        let (text, cursor) = Self.split("{dat|")
+        #expect(KeywordCompletion.leavingFormat(in: text, cursor: cursor) == nil)
+    }
+
+    @Test func countsTheCursorInUTF16AsAFieldDoes() {
+        #expect(Self.rows("😀 {f|") == ["{folder}", "{folder:path}"])
+        #expect(Self.taking(0, in: "😀 {f|") == "😀 {folder}|")
+    }
+}
