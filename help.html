@@ -214,6 +214,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
       <li><a href="#numbers"><b>Numbers that run</b><span>Per year, quarter or month</span></a></li>
       <li><a href="#templates"><b>Folder templates</b><span>Save a structure, make it again</span></a></li>
       <li><a href="#git"><b>Git status</b><span>What the badges and the branch say</span></a></li>
+      <li><a href="#commands"><b>Your own commands</b><span>Your tools in the terminal, a click away</span></a></li>
     </ul>
   </section>
 
@@ -302,6 +303,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
       </tbody>
     </table>
     </div>
+    <p class="small">Type <code>{</code> in a pattern and a list shows the fields it can take, with today’s example; type on to narrow it, and press Return to take one. A field with formats, such as <code>{date}</code>, comes as it is, and the row below it, <code>{date:…}</code>, lists its formats. On the Mac.</p>
 
     <h3>Date forms</h3>
     <div class="wrap">
@@ -442,6 +444,38 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
     <p class="small">Treewise uses the git of Apple’s Command Line Tools or of Homebrew. Without one, Settings › General offers Install…, which asks macOS to install the Command Line Tools; nothing is asked before you click it. Show Git status in the same place turns it all off.</p>
     <h3>A file’s history</h3>
     <p class="small">Show History…, in a file’s or folder’s context menu or the File menu, opens a window with its commits, newest first, and what each one changed, line by line, as <code>git log -p --follow</code> would show it. The changes not committed yet come first, a file is followed past a rename, and a long change shows its first part, with Show All for the rest. Copy a commit’s hash or message from its context menu. The details pane lists the last three changes under Last Changes; click one to open the history on it. An item git ignores has no history.</p>
+  </section>
+
+  <section id="commands">
+    <h2 class="section"><svg class="folder" aria-hidden="true"><use href="#folder"/></svg>Your own commands <span class="tag">Mac only</span></h2>
+    <p class="lead">Keep the commands you type in the terminal again and again, such as <code>claude</code>, <code>lazygit</code> or <code>zip -r {folder}.zip {selection}</code>, and run one on what you clicked. Each opens a new window of your terminal in the folder, with your own shell, and keeps it open afterwards.</p>
+
+    <h3>Making a command</h3>
+    <p class="small">In Settings › Commands, + adds a command: give it a name and type the command, with Insert Keyword or by typing <code>{</code> for the keywords below. The first command you make is the default, marked ✓; Make Default chooses another. Drag the list to put the commands in the order of the menu.</p>
+
+    <h3>Keywords</h3>
+    <div class="wrap">
+    <table class="grid">
+      <thead><tr><th scope="col">Keyword</th><th scope="col">Fills in</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>{folder}</code>, <code>{folder:path}</code></th><td>The folder the command runs in: its name, or its full path</td></tr>
+        <tr><th scope="row"><code>{selection}</code>, <code>{selection:path}</code></th><td>The selected items’ names, or their full paths, one after the other</td></tr>
+        <tr><th scope="row"><code>{repo}</code>, <code>{repo:path}</code></th><td>The git repository the folder is in: its name, or the path of its top folder, as in <code>cd {repo:path} &amp;&amp; claude</code></td></tr>
+        <tr><th scope="row"><code>{date}</code>, <code>{date:dd-MM-yyyy}</code></th><td>Today, as <code>2026-11-30</code> or in the format you write, as in patterns</td></tr>
+        <tr><th scope="row"><code>{year}</code>, <code>{year:yy}</code></th><td>This year, in four digits or two</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small">Treewise quotes each value for the shell, so a name with a space, a quote or a <code>;</code> stays one word, and a name that starts with <code>-</code> is written <code>./-name</code>. Write a keyword without quotes of your own around it. Braces that are no keyword, such as <code>${HOME}</code> or <code>awk '{print}'</code>, stay as you wrote them.</p>
+
+    <h3>Where a command shows</h3>
+    <p class="small">Commands ▸ in the context menu and the File menu lists the commands that apply to what you clicked, or with nothing selected to the folder shown. Applies to, under the command in Settings, has two lines, Folders named and Files named, each with its own name patterns, such as <code>*.png, *.jpg</code> or <code>*.xcodeproj</code>; <code>*</code> is any name. A command with <code>{selection}</code> needs something selected, one with <code>{repo}</code> a repository, and a command whose tool your shell does not find on this Mac is left out until you install it.</p>
+
+    <h3>Running it</h3>
+    <p class="small">Choose a command in Commands ▸, or press <kbd>⌥⌃⌘T</kbd> for the default one. The terminal shows the command, its keywords filled in, after <code>▸</code>, then runs it in your login shell, with your PATH and aliases. The window stays open with a shell in that folder; add <code>&amp;&amp; exit</code> to the command to end it, and the terminal’s own setting decides whether the window then closes. Commands run in Terminal and iTerm, chosen in Settings › General.</p>
+
+    <h3>Commands from your other Macs</h3>
+    <p class="small">With “Sync settings through cloud drives” on, your commands reach your other Macs. A command added or changed on another Mac has an orange dot in Settings › Commands, and asks once before it runs, showing the command and the one this Mac knew: Run, Cancel, or Restore Previous, which puts back the version this Mac knew on all your Macs. Approve in Settings does the same as Run without running it.</p>
   </section>
 
   <a class="back" href="index.html">Everything Treewise does</a>
