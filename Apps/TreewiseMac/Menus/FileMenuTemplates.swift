@@ -11,7 +11,10 @@ final class FileMenuTemplates: NSObject, NSMenuDelegate {
     private static let tag = 0x7E3D
 
     func menuNeedsUpdate(_ menu: NSMenu) {
-        menu.items = menu.items.filter { $0.tag != Self.tag }
+        // Only its own items are taken out, one by one: setting the whole list would make the
+        // menu's other items anew each time, which a reader of the menu, as VoiceOver or a UI
+        // test, can then see twice.
+        for item in menu.items where item.tag == Self.tag { menu.removeItem(item) }
         guard let window = NSApp.keyWindow?.windowController as? BrowserWindowController,
             let newFolder = menu.items.firstIndex(where: {
                 $0.action == #selector(BrowserWindowController.newFolder(_:))

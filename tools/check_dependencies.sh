@@ -12,6 +12,8 @@
 #     one place that removes a user's file without the Trash (ADR 0004, 0018),
 #     and for folders Treewise made itself (ADR 0020, 0074), such as the iPad app's
 #     fixture for a UI test, in a Debug build's temporary directory (ADR 0114).
+#     The File menu's template items call NSMenu.removeItem, which takes a menu item
+#     out of a menu and touches no file (owner, 2026-11-30).
 # Package.swift already enforces the dependency direction between the modules.
 set -euo pipefail
 # shellcheck source=tools/lib.sh
@@ -86,7 +88,8 @@ removals="$(grep -rn --include='*.swift' 'removeItem(' "$SOURCES" "$ROOT_DIR/App
   grep -v "$SOURCES/TreewiseFileSystem/FolderTemplateStore.swift:" |
   grep -v "$SOURCES/TreewiseFileSystem/Archives/ArchiveWorkspace.swift:" |
   grep -v "$SOURCES/TreewiseTestSupport/" |
-  grep -v "$ROOT_DIR/Apps/TreewiseiOS/TestRun.swift:" | sed "s|^$ROOT_DIR/||" || true)"
+  grep -v "$ROOT_DIR/Apps/TreewiseiOS/TestRun.swift:" |
+  grep -v "$ROOT_DIR/Apps/TreewiseMac/Menus/FileMenuTemplates.swift:.*menu\.removeItem(item)" | sed "s|^$ROOT_DIR/||" || true)"
 report "Only FileOperationRunner, its FileCopier, PromiseInbox, FolderTemplateStore's deleted templates, ArchiveWorkspace and the iPad's TestRun may call removeItem (ADR 0004, 0020, 0074, 0114); use TrashService" \
   "$removals"
 

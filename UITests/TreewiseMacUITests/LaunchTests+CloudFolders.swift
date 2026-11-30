@@ -32,6 +32,23 @@ extension LaunchTests {
             app.eventually { rename.isEnabled == enabled && trash.isEnabled == enabled }, message)
     }
 
+    /// How often the File menu is read in a row, each read making it update its own items.
+    private static let menuReads = 40
+
+    /// The File menu adds its template items each time it is read; the other items stay the
+    /// same, so a read never sees an item twice, as one replaced while it is read.
+    @MainActor
+    func testTheFileMenuShowsRenameOnceWhileReadAgainAndAgain() throws {
+        let app = try launchWithCloudFolder()
+        let file = app.menuBarItems["File"]
+        // The selection changes between reads, between a plain folder and a cloud folder.
+        for read in 1...Self.menuReads {
+            app.tables.staticTexts[read.isMultiple(of: 2) ? "Documents" : "Nextcloud"].click()
+            let renames = file.menuItems.matching(NSPredicate(format: "title == 'Rename'"))
+            XCTAssertEqual(renames.count, 1, "read \(read)")
+        }
+    }
+
     @MainActor
     func testTheMenusOfferNoRenameOrTrashForACloudFolder() throws {
         let app = try launchWithCloudFolder()
