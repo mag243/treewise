@@ -319,8 +319,8 @@ public final class BrowserSettings {
             ?? .examples()
     }
 
-    /// The commands kept and the texts seen of them; with none kept, every one counts as
-    /// seen.
+    /// The commands kept and the texts seen of them; with none kept, or none that can be
+    /// read, none is seen, so a damaged record asks rather than runs.
     private static func storedCommands(
         in store: any SettingsStoring
     ) -> (CustomCommands, ApprovedCommands) {
@@ -328,7 +328,7 @@ public final class BrowserSettings {
             decoded(CustomCommands.self, at: Key.customCommands, in: store) ?? CustomCommands()
         let approved =
             decoded(ApprovedCommands.self, at: Key.approvedCommands, in: store)
-            ?? ApprovedCommands(approving: commands)
+            ?? ApprovedCommands()
         return (commands, approved)
     }
 

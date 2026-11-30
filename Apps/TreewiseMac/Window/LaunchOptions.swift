@@ -16,7 +16,9 @@ import TreewiseUI
 /// and `-TreewiseOpenedLog <file>`, which UI tests give so a file Treewise would open in
 /// another app is noted in the file instead, and no app starts on the Mac they run on, and
 /// `-TreewiseCommandLog <file>`, so a user's command is noted there with its folder instead
-/// of run in a terminal, and offered while confined (ADR 0155).
+/// of run in a terminal, and offered while confined (ADR 0155), and
+/// `-TreewiseSyncedCommand "<name>: <command>"`, a command taken over as if through sync, so
+/// it asks before it runs.
 enum LaunchOptions {
     private static let rootArgument = "TreewiseRoot"
     private static let sandboxArgument = "TreewiseSandbox"
@@ -26,6 +28,7 @@ enum LaunchOptions {
     private static let trialStartArgument = "TreewiseTrialStart"
     private static let openedLogArgument = "TreewiseOpenedLog"
     private static let commandLogArgument = "TreewiseCommandLog"
+    private static let syncedCommandArgument = "TreewiseSyncedCommand"
     /// The keychain service of the sandbox's licence dates, apart from the real ones.
     private static let sandboxKeychainService = KeychainStore.appService + ".sandbox"
     /// Where the demo tree has its home folder on the first sandbox volume.
@@ -199,6 +202,21 @@ enum LaunchOptions {
             }
         #else
             nil
+        #endif
+    }
+
+    /// Adds the command given with `-TreewiseSyncedCommand` to `settings` as sync would, in
+    /// a Debug build only, so UI tests can try what a command from outside this Mac asks.
+    @MainActor static func takeOverSyncedCommand(in settings: BrowserSettings) {
+        #if DEBUG
+            guard let given = UserDefaults.standard.string(forKey: syncedCommandArgument),
+                let divider = given.range(of: ": ")
+            else { return }
+            var commands = settings.customCommands
+            _ = commands.add(
+                name: String(given[..<divider.lowerBound]),
+                command: String(given[divider.upperBound...]))
+            settings.takeOver(commands)
         #endif
     }
 

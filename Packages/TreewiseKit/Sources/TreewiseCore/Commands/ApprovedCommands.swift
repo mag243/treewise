@@ -17,10 +17,10 @@ public struct ApprovedCommands: Codable, Hashable, Sendable {
 
     private var texts: [CustomCommand.ID: String]
 
-    /// Every command of `commands` seen, as when this Mac kept no approvals yet.
-    public init(approving commands: CustomCommands) {
-        texts = Dictionary(
-            commands.commands.map { ($0.id, $0.command) }, uniquingKeysWith: { first, _ in first })
+    /// None seen, as on a Mac that kept none or whose record cannot be read, so every command
+    /// asks once.
+    public init() {
+        texts = [:]
     }
 
     /// Whether `command` may run without asking.

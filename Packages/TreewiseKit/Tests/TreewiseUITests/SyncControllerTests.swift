@@ -59,6 +59,29 @@ import TreewiseUI
         await other.controller.refresh()
 
         #expect(other.settings.customCommands == mac.settings.customCommands)
+        let command = try #require(other.settings.customCommands.commands.first)
+        #expect(other.settings.standing(of: command) == .new, "it asks there before it runs")
+        #expect(mac.settings.standing(of: command) == .approved)
+    }
+
+    @Test func aCommandChangedOnOneDeviceAsksOnTheOther() async throws {
+        let drive = try TempDirectory()
+        let mac = try Device("a-mac") { 0 }
+        let other = try Device("b-mac") { 1 }
+        await mac.controller.start(drives: [drive.url])
+        await other.controller.start(drives: [drive.url])
+        _ = other.settings.customCommands.add(name: "Claude Code", command: "claude")
+        await other.controller.settle()
+        await mac.controller.refresh()
+        let id = try #require(mac.settings.customCommands.commands.first?.id)
+
+        mac.settings.customCommands.change(id, command: "claude --resume")
+        await mac.controller.settle()
+        await other.controller.refresh()
+
+        let command = try #require(other.settings.customCommands.commands.first)
+        #expect(command.command == "claude --resume")
+        #expect(other.settings.standing(of: command) == .changed(previous: "claude"))
     }
 
     @Test func withTheSwitchOffNothingIsWrittenInTheDrive() async throws {

@@ -72,12 +72,21 @@ import TreewiseUI
         #expect(told == [settings.customCommands], "so the other Macs get it back too")
     }
 
-    @Test func commandsKeptBeforeApprovalsRunWithoutAsking() {
+    @Test func commandsKeptWithoutApprovalsAsk() {
         let store = MemorySettingsStore()
         store.setSetting(
             BrowserSettingsApprovalsTests.storedList(theirs("claude")), for: "customCommands")
         let settings = BrowserSettings(store: store)
-        #expect(settings.standing(of: settings.customCommands.commands[0]) == .approved)
+        #expect(settings.standing(of: settings.customCommands.commands[0]) == .new)
+    }
+
+    @Test func approvalsThatCannotBeReadAsk() {
+        let store = MemorySettingsStore()
+        let settings = BrowserSettings(store: store)
+        _ = settings.customCommands.add(name: "Claude Code", command: "claude")
+        store.setSetting("not json", for: "approvedCommands")
+        let again = BrowserSettings(store: store)
+        #expect(again.standing(of: again.customCommands.commands[0]) == .new)
     }
 
     private static func storedList(_ commands: CustomCommands) -> String? {

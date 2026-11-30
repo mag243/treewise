@@ -109,6 +109,77 @@ extension LaunchTests {
         app.typeKey(.escape, modifierFlags: [])
     }
 
+    /// Starts the app noting commands, with `command` as if it came through sync.
+    @MainActor
+    private func launchWithSyncedCommand(_ command: String) throws -> XCUIApplication {
+        let log = try commandLog()
+        addTeardownBlock { try? FileManager.default.removeItem(at: log) }
+        let app = try launchApp([
+            "-TreewiseCommandLog", log.path, "-TreewiseSyncedCommand", command,
+        ])
+        XCTAssertTrue(app.tables.staticTexts["Notes.md"].appeared(timeout: Self.launchTimeout))
+        return app
+    }
+
+    /// Chooses `name` in Commands ▸ of Notes.md's context menu.
+    @MainActor
+    private func choose(_ name: String, in window: XCUIElement) {
+        window.tables.staticTexts["Notes.md"].rightClick()
+        let commands = window.tables.menus.firstMatch.menuItems["Commands"]
+        XCTAssertTrue(commands.waitForExistence(timeout: Self.launchTimeout))
+        commands.hover()
+        let item = commands.menuItems[name]
+        XCTAssertTrue(item.waitForExistence(timeout: Self.launchTimeout))
+        item.click()
+    }
+
+    @MainActor
+    func testACommandFromSyncAsksOnceBeforeItRuns() throws {
+        let app = try launchWithSyncedCommand("Here: ls {folder:path}")
+        let window = app.windows.firstMatch
+        choose("Here", in: window)
+
+        let sheet = window.sheets.firstMatch
+        XCTAssertTrue(
+            sheet.staticTexts["“Here” Was Added Outside This Mac"]
+                .appeared(timeout: Self.launchTimeout), "it asks first")
+        XCTAssertEqual(try noted(), "", "nothing runs while it asks")
+        sheet.buttons["Run"].click()
+        let root = try XCTUnwrap(self.root)
+        XCTAssertTrue(app.eventually { (try? self.noted()) == root.path + "\tls \(root.path)\n" })
+
+        choose("Here", in: window)
+        XCTAssertTrue(
+            app.eventually { (try? self.noted())?.components(separatedBy: "\n").count == 3 },
+            "once run, it runs without asking")
+        XCTAssertFalse(window.sheets.firstMatch.exists)
+    }
+
+    @MainActor
+    func testCancelRunsNothingAndRemoveCommandTakesItAway() throws {
+        let app = try launchWithSyncedCommand("Here: ls {folder:path}")
+        let window = app.windows.firstMatch
+        choose("Here", in: window)
+        let sheet = window.sheets.firstMatch
+        XCTAssertTrue(sheet.buttons["Cancel"].appeared(timeout: Self.launchTimeout))
+        sheet.buttons["Cancel"].click()
+
+        choose("Here", in: window)
+        XCTAssertTrue(
+            sheet.buttons["Remove Command"].appeared(timeout: Self.launchTimeout),
+            "after Cancel it asks again")
+        sheet.buttons["Remove Command"].click()
+
+        XCTAssertEqual(try noted(), "")
+        window.tables.staticTexts["Notes.md"].rightClick()
+        let commands = window.tables.menus.firstMatch.menuItems["Commands"]
+        XCTAssertTrue(commands.waitForExistence(timeout: Self.launchTimeout))
+        commands.hover()
+        XCTAssertTrue(commands.menuItems["Edit Commands…"].waitForExistence(timeout: 2))
+        XCTAssertFalse(commands.menuItems["Here"].exists, "Remove Command removed it")
+        app.typeKey(.escape, modifierFlags: [])
+    }
+
     @MainActor
     func testTheContextMenuOffersNoCommandsWhileConfined() throws {
         let app = try launchApp()

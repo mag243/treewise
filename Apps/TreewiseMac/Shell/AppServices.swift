@@ -10,7 +10,11 @@ import TreewiseUI
 /// thumbnails (ADR 0025), and which programs of the user's commands are found (ADR 0155).
 @MainActor
 enum AppServices {
-    static let settings = BrowserSettings(store: LaunchOptions.settingsStore)
+    static let settings: BrowserSettings = {
+        let settings = BrowserSettings(store: LaunchOptions.settingsStore)
+        LaunchOptions.takeOverSyncedCommand(in: settings)
+        return settings
+    }()
     static let clipboard = SharedClipboard()
     static let folderChanges = FolderChanges()
     /// The git state of the folders every window shows (ADR 0149).
