@@ -7,7 +7,10 @@ import TreewiseUI
 /// with its two lines, and what is wrong with either. The command is kept when the user
 /// commits it, with Return, by leaving the field or the command, so a half-typed program is
 /// not looked for; the name and the patterns are kept as they are typed, which asks the
-/// shell nothing (`CommandAvailability`). With no command chosen, everything is off.
+/// shell nothing (`CommandAvailability`). A command whose text came from outside this Mac
+/// says so, with Restore Previous or Remove Command; a text that sync changes while it is
+/// shown replaces the one shown unless the user typed in it. With no command chosen,
+/// everything is off.
 @MainActor
 final class CommandEditor: NSObject, NSTextFieldDelegate {
     private static let patternWidth: CGFloat = 260
@@ -20,6 +23,11 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
     private let insertKeyword = NSPopUpButton(frame: .zero, pullsDown: true)
     private let problem = NSTextField(labelWithString: "")
     private let missing = NSTextField(labelWithString: "")
+    private let outside = NSTextField(labelWithString: "")
+    private lazy var settle = SettingsForm.button("Restore Previous") { [weak self] in
+        self?.settleShown()
+    }
+    private var standing: ApprovedCommands.Standing = .approved
     private lazy var folders = SettingsForm.checkbox("Folders named") { [weak self] _ in
         self?.commitScope()
     }
@@ -33,6 +41,8 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
     /// Whether a command, or none, was shown yet: the first `edit` always shows.
     private var hasShown = false
     private var text = ""
+    /// The command's text as last shown or kept, to tell what the user typed from it.
+    private var kept = ""
 
     init(settings: BrowserSettings) {
         self.settings = settings
@@ -53,8 +63,11 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
             label.font = .preferredFont(forTextStyle: .caption1)
             label.textColor = Tint.problem
         }
-        missing.font = .preferredFont(forTextStyle: .caption1)
-        missing.textColor = .secondaryLabelColor
+        for label in [missing, outside] {
+            label.font = .preferredFont(forTextStyle: .caption1)
+            label.textColor = .secondaryLabelColor
+        }
+        settle.controlSize = .small
         makeInsertKeyword(in: insertKeyword) { [weak self] in self?.command.insert($0) }
     }
 
@@ -64,6 +77,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         form.row("Command:", Self.line([command.field, insertKeyword]))
         form.row(nil, problem)
         form.row(nil, missing)
+        form.row(nil, Self.line([outside, settle]))
         form.row("Applies to:", Self.line([folders, folderNames]))
         form.row(nil, Self.line([files, fileNames]))
         form.row(nil, scopeProblem)
@@ -91,15 +105,23 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         return form.grid
     }
 
-    /// Shows `shown`, keeping the one shown before.
-    func edit(_ shown: CustomCommand?, missingPrograms: [String]) {
+    /// Shows `shown`, keeping the one shown before; `standing` says whether its text came
+    /// from outside this Mac.
+    func edit(
+        _ shown: CustomCommand?, missingPrograms: [String], standing: ApprovedCommands.Standing
+    ) {
         showMissing(missingPrograms)
-        guard !hasShown || shown?.id != editing else { return }
+        showOutside(standing)
+        guard !hasShown || shown?.id != editing else {
+            showChanged(shown)
+            return
+        }
         hasShown = true
         commit()
         editing = shown?.id
         name.stringValue = shown?.name ?? ""
         text = shown?.command ?? ""
+        kept = text
         command.show(text)
         let scope = shown?.scope ?? .anything
         folders.state = scope.folders ? .on : .off
@@ -117,8 +139,38 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
     /// Keeps the command typed and the scope.
     func commit() {
         guard let editing else { return }
-        settings.customCommands.change(editing, command: text)
+        if text != kept {
+            settings.customCommands.change(editing, command: text)
+            kept = text
+        }
         commitScope()
+    }
+
+    /// Shows the text of `shown` that changed since it was shown, as through sync, unless
+    /// the user typed in it.
+    private func showChanged(_ shown: CustomCommand?) {
+        guard let shown, shown.command != kept, text == kept else { return }
+        text = shown.command
+        kept = text
+        command.show(text)
+        showProblems()
+    }
+
+    private func showOutside(_ standing: ApprovedCommands.Standing) {
+        self.standing = standing
+        outside.superview?.isHidden = standing == .approved
+        outside.stringValue =
+            standing == .new
+            ? String(localized: "Added outside this Mac. Treewise asks before it runs.")
+            : String(localized: "Changed outside this Mac. Treewise asks before it runs.")
+        settle.title = CommandApproval.settleTitle(for: standing)
+    }
+
+    private func settleShown() {
+        guard let editing,
+            let shown = settings.customCommands.commands.first(where: { $0.id == editing })
+        else { return }
+        CommandApproval.settle(shown, standing: standing, settings: settings)
     }
 
     private func commitScope() {

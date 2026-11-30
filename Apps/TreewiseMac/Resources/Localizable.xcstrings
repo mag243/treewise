@@ -1135,6 +1135,22 @@
         }
       }
     },
+    "Added outside this Mac. Treewise asks before it runs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Außerhalb dieses Mac hinzugefügt. Treewise fragt nach, bevor er ausgeführt wird."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toegevoegd buiten deze Mac. Treewise vraagt het voordat hij wordt uitgevoerd."
+          }
+        }
+      }
+    },
     "Address" : {
       "localizations" : {
         "de" : {
@@ -1640,6 +1656,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wijzig"
+          }
+        }
+      }
+    },
+    "Changed outside this Mac. Treewise asks before it runs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Außerhalb dieses Mac geändert. Treewise fragt nach, bevor er ausgeführt wird."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewijzigd buiten deze Mac. Treewise vraagt het voordat hij wordt uitgevoerd."
           }
         }
       }
@@ -3891,6 +3923,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installeer…"
+          }
+        }
+      }
+    },
+    "It came through sync. Run it only if you recognize it:\n%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er kam über die Synchronisierung. Führe ihn nur aus, wenn du ihn erkennst:\n%@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hij kwam binnen via synchronisatie. Voer hem alleen uit als je hem herkent:\n%@"
           }
         }
       }
@@ -6243,6 +6291,22 @@
         }
       }
     },
+    "Restore Previous" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorherigen wiederherstellen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet vorige terug"
+          }
+        }
+      }
+    },
     "Resume" : {
       "localizations" : {
         "de" : {
@@ -6336,6 +6400,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rijgrootte:"
+          }
+        }
+      }
+    },
+    "Run" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausführen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voer uit"
           }
         }
       }
@@ -7687,6 +7767,22 @@
         }
       }
     },
+    "This Mac knew:\n%@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac kannte:\n%@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Mac kende:\n%@"
+          }
+        }
+      }
+    },
     "This is not a Treewise licence key." : {
       "localizations" : {
         "de" : {
@@ -8548,6 +8644,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "{seq} kan alleen in de bovenste map staan; schrijf genummerde mappen als 01 Intake."
+          }
+        }
+      }
+    },
+    "“%@” Was Added Outside This Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wurde außerhalb dieses Mac hinzugefügt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ is toegevoegd buiten deze Mac"
+          }
+        }
+      }
+    },
+    "“%@” Was Changed Outside This Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wurde außerhalb dieses Mac geändert"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ is gewijzigd buiten deze Mac"
           }
         }
       }

@@ -106,7 +106,8 @@ final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTabl
         makeDefault.isEnabled = selected != nil && selected?.id != shownDefault
         editor.edit(
             selected,
-            missingPrograms: selected.map(AppServices.commandAvailability.missingPrograms) ?? [])
+            missingPrograms: selected.map(AppServices.commandAvailability.missingPrograms) ?? [],
+            standing: selected.map(settings.standing(of:)) ?? .approved)
         let terminal = TerminalOpener.terminalWithoutCommands(in: settings)
         terminalNote.stringValue =
             terminal.map {

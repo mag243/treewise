@@ -29,6 +29,7 @@ public final class BrowserSettings {
         static let defaultNamePattern = "defaultNamePattern"
         static let savedPatterns = "savedPatterns"
         static let customCommands = "customCommands"
+        static let approvedCommands = "approvedCommands"
         static let addOns = "addOns"
         static let licenceKeys = "licenceKeys"
         static let licenceTrialStarts = "licenceTrialStarts"
@@ -135,6 +136,7 @@ public final class BrowserSettings {
     public var customCommands: CustomCommands {
         didSet {
             store.setSetting(Self.json(customCommands), for: Key.customCommands)
+            approvedCommands.follow(oldValue, to: customCommands, madeHere: !isTakingOver)
             if !isTakingOver, oldValue != customCommands {
                 customCommandsChanged?(oldValue, customCommands)
             }
@@ -144,6 +146,11 @@ public final class BrowserSettings {
     /// record (ADR 0144).
     @ObservationIgnored public var customCommandsChanged:
         ((CustomCommands, CustomCommands) -> Void)?
+
+    /// The texts of the commands this Mac has seen, kept here and never synced (ADR 0155).
+    var approvedCommands: ApprovedCommands {
+        didSet { store.setSetting(Self.json(approvedCommands), for: Key.approvedCommands) }
+    }
 
     /// Takes over commands another device changed, without telling them back.
     public func takeOver(_ commands: CustomCommands) {
@@ -280,8 +287,7 @@ public final class BrowserSettings {
         terminalApp = store.setting(Key.terminalApp)
         checksSpellingWhileTyping = store.setting(Key.checksSpellingWhileTyping) == "true"
         savedPatterns = Self.storedPatterns(in: store)
-        customCommands =
-            Self.decoded(CustomCommands.self, at: Key.customCommands, in: store) ?? CustomCommands()
+        (customCommands, approvedCommands) = Self.storedCommands(in: store)
         licenceKeys = Self.decoded([String].self, at: Key.licenceKeys, in: store) ?? []
         licenceTrialStarts =
             Self.decoded([String: String].self, at: Key.licenceTrialStarts, in: store) ?? [:]
@@ -311,6 +317,19 @@ public final class BrowserSettings {
         decoded(SavedPatterns.self, at: Key.savedPatterns, in: store)
             ?? store.setting(Key.defaultNamePattern).map { SavedPatterns(keeping: $0) }
             ?? .examples()
+    }
+
+    /// The commands kept and the texts seen of them; with none kept, every one counts as
+    /// seen.
+    private static func storedCommands(
+        in store: any SettingsStoring
+    ) -> (CustomCommands, ApprovedCommands) {
+        let commands =
+            decoded(CustomCommands.self, at: Key.customCommands, in: store) ?? CustomCommands()
+        let approved =
+            decoded(ApprovedCommands.self, at: Key.approvedCommands, in: store)
+            ?? ApprovedCommands(approving: commands)
+        return (commands, approved)
     }
 
     private func decoded<Value: Decodable>(_ type: Value.Type, at key: String) -> Value? {

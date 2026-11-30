@@ -24,12 +24,28 @@
                 directory: try folder.makeFolder("Scripts"), shell: shell.path)
         }
 
-        private func run(_ script: URL) throws {
+        /// Runs `script` and returns what it wrote.
+        @discardableResult
+        private func run(_ script: URL) throws -> String {
             let process = Process()
+            let output = Pipe()
             process.executableURL = URL(filePath: "/bin/sh")
             process.arguments = [script.path]
+            process.standardOutput = output
             try process.run()
+            let written = output.fileHandleForReading.readDataToEndOfFile()
             process.waitUntilExit()
+            return String(bytes: written, encoding: .utf8) ?? ""
+        }
+
+        @Test func theScriptShowsTheCommandBeforeItsOutput() throws {
+            let written = try run(try scripts.write("echo 'it ran'", in: folder.path))
+            #expect(written == "▸ echo 'it ran'\nit ran\n")
+        }
+
+        @Test func theCommandIsShownAsWritten() throws {
+            let written = try run(try scripts.write("echo \"$0\" > /dev/null", in: folder.path))
+            #expect(written == "▸ echo \"$0\" > /dev/null\n", "nothing in it is expanded")
         }
 
         @Test func writesAScriptOnlyTheUserMayRun() throws {

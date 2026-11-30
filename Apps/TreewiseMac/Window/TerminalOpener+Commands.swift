@@ -21,10 +21,17 @@ extension TerminalOpener {
         return installedApps.first { $0.id == chosen }?.name
     }
 
-    /// Runs `offered` in a new window of the chosen terminal; a failure shows an alert.
-    /// Under a UI test it is noted in the test's log instead.
+    /// Runs `offered` in a new window of the chosen terminal, asking first when its text came
+    /// from outside this Mac; a failure shows an alert. Under a UI test it is noted in the
+    /// test's log instead.
     static func run(_ offered: OfferedCommand, settings: BrowserSettings) {
         guard commandsAvailable, terminalWithoutCommands(in: settings) == nil else { return }
+        CommandApproval.ask(for: offered.command, settings: settings) {
+            perform(offered, settings: settings)
+        }
+    }
+
+    private static func perform(_ offered: OfferedCommand, settings: BrowserSettings) {
         if let log = LaunchOptions.commandLog {
             note(offered, in: log)
             return
