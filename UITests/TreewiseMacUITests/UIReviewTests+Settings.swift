@@ -88,6 +88,33 @@ extension UIReviewTests {
         settleScreen()
         review(
             window, as: "settings-commands-problem", appearance: appearance, isSettingsPane: true)
+        // The list of keywords under a brace (ADR 0156), a panel of its own over the pane.
+        let field = window.textFields["Command"]
+        press(field)
+        field.typeKey(.rightArrow, modifierFlags: .command)
+        field.typeText(" {")
+        let list = XCUIApplication().tables["Keywords"]
+        XCTAssertTrue(list.waitForExistence(timeout: Self.timeout), "the keywords are listed")
+        settleScreen()
+        review(
+            window, as: "settings-commands-completion", appearance: appearance,
+            also: Self.outsideItsWindow(list, window))
+        field.typeKey(.escape, modifierFlags: [])
+    }
+
+    /// A panel over a window, as the list of keywords, that reaches past the window's sides,
+    /// where it hides what is beside the window and is cut off in its screenshot.
+    @MainActor
+    private static func outsideItsWindow(_ panel: XCUIElement, _ window: XCUIElement)
+        -> [UIReviewFinding]
+    {
+        let (inner, outer) = (panel.frame, window.frame)
+        guard inner.minX < outer.minX || inner.maxX > outer.maxX else { return [] }
+        return [
+            UIReviewFinding(
+                check: "panelOutsideWindow", element: "table \"Keywords\"",
+                detail: "\(inner) reaches past the window \(outer)")
+        ]
     }
 
     /// Opens each card of the Add-ons tab in turn, and the first again after the last.

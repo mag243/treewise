@@ -6,14 +6,14 @@ import TreewiseCore
 /// the field's colours, what it is and what it gives today.
 @MainActor
 final class KeywordCompletionPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate {
-    private static let width: CGFloat = 380
+    private static let width: CGFloat = 430
     private static let rowHeight: CGFloat = 20
     private static let mostRows = 9
     private static let inset: CGFloat = 4
     private static let gap: CGFloat = 2
     private static let corner: CGFloat = 8
-    private static let tokenWidth: CGFloat = 150
-    private static let exampleWidth: CGFloat = 100
+    private static let tokenWidth: CGFloat = 130
+    private static let exampleWidth: CGFloat = 90
 
     private let table = NSTableView()
     private var rows: [KeywordCompletion.Row] = []
@@ -42,6 +42,7 @@ final class KeywordCompletionPanel: NSPanel, NSTableViewDataSource, NSTableViewD
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
+        scroll.scrollerStyle = .overlay
         scroll.translatesAutoresizingMaskIntoConstraints = false
         back.addSubview(scroll)
         NSLayoutConstraint.activate([
@@ -60,7 +61,13 @@ final class KeywordCompletionPanel: NSPanel, NSTableViewDataSource, NSTableViewD
             ("token", Self.tokenWidth), ("what", 0), ("example", Self.exampleWidth),
         ] {
             let column = NSTableColumn(identifier: .init(id))
-            if width > 0 { column.width = width }
+            // The keyword and the example keep their widths; what it is takes the rest.
+            if width > 0 {
+                column.width = width
+                column.resizingMask = []
+            } else {
+                column.resizingMask = .autoresizingMask
+            }
             table.addTableColumn(column)
         }
         table.headerView = nil
@@ -73,7 +80,7 @@ final class KeywordCompletionPanel: NSPanel, NSTableViewDataSource, NSTableViewD
         table.delegate = self
         table.target = self
         table.action = #selector(clicked)
-        table.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
+        table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
         table.setAccessibilityLabel(String(localized: "Keywords"))
     }
 
@@ -84,11 +91,14 @@ final class KeywordCompletionPanel: NSPanel, NSTableViewDataSource, NSTableViewD
     func show(_ rows: [KeywordCompletion.Row], below point: NSPoint, on parent: NSWindow) {
         self.rows = rows
         table.reloadData()
+        // A scroller only for rows that do not fit.
+        table.enclosingScrollView?.hasVerticalScroller = rows.count > Self.mostRows
         choose(0)
         let height =
             CGFloat(min(rows.count, Self.mostRows)) * Self.rowHeight + 2 * Self.inset
-        let screen = parent.screen?.visibleFrame ?? .infinite
-        let left = min(point.x, screen.maxX - Self.width)
+        // Under the brace, but within the window's sides, so nothing beside it is covered.
+        let window = parent.frame
+        let left = max(window.minX, min(point.x, window.maxX - Self.width))
         setFrame(
             NSRect(x: left, y: point.y - height - Self.gap, width: Self.width, height: height),
             display: true)
