@@ -1258,6 +1258,38 @@
         }
       }
     },
+    "Folder's Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Ordners"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naam van de map"
+          }
+        }
+      }
+    },
+    "Folder's Path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfad des Ordners"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pad van de map"
+          }
+        }
+      }
+    },
     "HEAD is at commit %@, on no branch" : {
       "localizations" : {
         "de" : {
@@ -1584,6 +1616,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nummer"
+          }
+        }
+      }
+    },
+    "Number in a Series" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nummer in einer Reihe"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nummer in een reeks"
           }
         }
       }
@@ -1927,6 +1975,38 @@
         }
       }
     },
+    "Repository's Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Repositorys"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naam van de repository"
+          }
+        }
+      }
+    },
+    "Repository's Path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfad des Repositorys"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pad van de repository"
+          }
+        }
+      }
+    },
     "Save Template" : {
       "localizations" : {
         "de" : {
@@ -1955,6 +2035,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bewaarde patronen"
+          }
+        }
+      }
+    },
+    "Selected Items' Names" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namen der ausgewählten Objekte"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namen van de geselecteerde onderdelen"
+          }
+        }
+      }
+    },
+    "Selected Items' Paths" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfade der ausgewählten Objekte"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paden van de geselecteerde onderdelen"
           }
         }
       }
@@ -2527,6 +2639,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "herkend in deze map"
+          }
+        }
+      }
+    },
+    "tax return" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "steuererklärung"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "belastingaangifte"
           }
         }
       }

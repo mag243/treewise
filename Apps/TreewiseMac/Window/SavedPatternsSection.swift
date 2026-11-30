@@ -198,10 +198,21 @@ private final class SavedPatternEditor: NSObject, NSTextFieldDelegate {
     private let problem = NSTextField(labelWithString: "")
     private var editing: SavedPattern.ID?
     private var text = ""
+    /// The add-ons for names and their fields, which a saved pattern's keywords come from.
+    private var addOns: [(name: String, fields: [NameTemplate.Field])] = []
 
     init(settings: BrowserSettings) {
         self.settings = settings
         super.init()
+        pattern.completes { [weak self] in
+            CompletionKeywords.savedPattern(addOns: self?.addOns ?? [], on: .today)
+        }
+        Task { [weak self] in
+            let modules = (try? await AppServices.moduleHost.availableModules()) ?? []
+            self?.addOns = modules.filter(\.proposesNames).map {
+                (name: $0.name ?? $0.id, fields: $0.names.fields)
+            }
+        }
         name.placeholderString = String(localized: "Name")
         name.setAccessibilityLabel(String(localized: "Name"))
         name.delegate = self

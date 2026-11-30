@@ -15,6 +15,8 @@ final class PatternFieldDriver: NSObject, NSTextFieldDelegate {
     var onEndEditing: () -> Void = {}
     /// The coloured stretches of a text: a pattern's fields unless told otherwise.
     private let marks: @MainActor (String) -> [ColoredRange]
+    /// Completes keywords as they are typed, once told which (ADR 0156).
+    private var completer: KeywordCompleter?
 
     init(
         text: String,
@@ -47,6 +49,12 @@ final class PatternFieldDriver: NSObject, NSTextFieldDelegate {
         field.mark(marks(text))
     }
 
+    /// Completes `keywords` under `{` as the field is typed in; they are read each time the
+    /// list opens (ADR 0156).
+    func completes(_ keywords: @escaping @MainActor () -> [CompletionKeyword]) {
+        completer = KeywordCompleter(keywords: keywords, marks: marks)
+    }
+
     /// Puts `token` in place of the remembered selection.
     func insert(_ token: String) {
         field.insert(token)
@@ -56,16 +64,19 @@ final class PatternFieldDriver: NSObject, NSTextFieldDelegate {
 
     func controlTextDidChange(_ notification: Notification) {
         field.mark(marks(field.stringValue))
+        if let editor = field.currentEditor() as? NSTextView { completer?.textChanged(in: editor) }
         onChange(field.stringValue)
     }
 
     func controlTextDidEndEditing(_ notification: Notification) {
+        completer?.close()
         onEndEditing()
     }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector)
         -> Bool
     {
+        if completer?.handle(selector, in: textView) == true { return true }
         guard selector == #selector(NSResponder.insertNewline(_:)) else { return false }
         onSubmit()
         return true

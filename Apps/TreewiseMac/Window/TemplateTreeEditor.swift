@@ -32,6 +32,14 @@ final class TemplateTreeEditor: NSObject, NSOutlineViewDataSource, NSOutlineView
 
     private let model: FolderTemplatesModel
     let outline = NSOutlineView()
+    /// Completes the fields of a folder's name being edited (ADR 0156).
+    lazy var completer = KeywordCompleter(
+        keywords: { [weak self] in
+            CompletionKeywords.template(atRoot: self?.editsRoot ?? true, on: .today)
+        },
+        marks: FieldColors.marks(inPattern:))
+    /// Whether the name being edited is the root's, which takes other fields.
+    var editsRoot = true
     private var root: Node?
     var templateID: String?
     /// The template shown, so a change elsewhere in the model leaves its tree, and a name
@@ -182,6 +190,7 @@ final class TemplateTreeEditor: NSObject, NSOutlineViewDataSource, NSOutlineView
     }
 
     func controlTextDidEndEditing(_ notification: Notification) {
+        completer.close()
         guard let field = notification.object as? NSTextField, let id = templateID else { return }
         let row = outline.row(for: field)
         guard let node = outline.item(atRow: row) as? Node, field.stringValue != node.tree.name

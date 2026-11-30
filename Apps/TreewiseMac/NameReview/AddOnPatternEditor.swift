@@ -28,6 +28,8 @@ final class AddOnPatternEditor: NSStackView {
         self.close = close
         pattern = PatternFieldDriver(text: module.templateText)
         super.init(frame: .zero)
+        let fields = module.description.names.fields
+        pattern.completes { CompletionKeywords.pattern(fields: fields, on: .today) }
         orientation = .vertical
         alignment = .leading
         spacing = Self.spacing

@@ -7,6 +7,7 @@ the smallest, is in the commits.
 ## [Unreleased]
 
 ### New
+- **Keywords complete as you type on the Mac:** type `{` in a command, a name pattern or a template's folder name, and a list shows the keywords that field takes, with what each is and today's example. Type to narrow it and press Return to take one; `{date}` comes as it is, and the row below it lets you choose a format.
 - **Your own commands on the Mac:** in Settings > Commands, keep commands such as `claude` or `zip -r {folder}.zip {selection}`, and run one from Commands in the context menu or the File menu, or the default one with ⌥⌃⌘T. Each opens a new window of your terminal in the folder, with your own shell, and keeps it open afterwards. Keywords fill in the folder, the selected items, the repository and the date, each quoted, so a name with spaces or quotes stays one word. A command shows only where it applies: for the folders and files whose names match its patterns, such as `*.png, *.jpg`, and only when its program is installed on this Mac. The commands sync between your Macs with your other settings; one that was added or changed on another Mac asks once before it runs, and Settings > Commands marks it with an orange dot, to approve it or put back the version this Mac knew. The terminal shows each command before it runs. For now they run in Terminal and iTerm.
 
 ### Improved

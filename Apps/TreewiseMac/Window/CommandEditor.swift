@@ -56,6 +56,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         name.delegate = self
         command.field.setAccessibilityLabel(String(localized: "Command"))
         command.onChange = { [weak self] in self?.typed($0) }
+        command.completes { CompletionKeywords.command(on: .today) }
         command.onSubmit = { [weak self] in self?.commit() }
         command.onEndEditing = { [weak self] in self?.commit() }
         for field in [folderNames, fileNames] {
