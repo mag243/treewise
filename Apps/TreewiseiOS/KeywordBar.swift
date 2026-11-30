@@ -24,7 +24,13 @@ final class KeywordBar: UIInputView {
     private static let compactTop: CGFloat = 4
     private static let spacing: CGFloat = 6
     private static let inset: CGFloat = 4
-    private static let keyCorner: CGFloat = 8
+    /// A key's corners, as the keyboard's: rounder on iOS 26's keyboard of glass.
+    private static let glassKeyCorner: CGFloat = 12
+    private static let plainKeyCorner: CGFloat = 8
+    private static var keyCorner: CGFloat {
+        if #available(iOS 26, *) { return glassKeyCorner }
+        return plainKeyCorner
+    }
     private static let keyPadding: CGFloat = 12
     private static let keyShadowOpacity: Float = 0.3
 
