@@ -7,9 +7,15 @@ the smallest, is in the commits.
 ## [Unreleased]
 
 ### New
-- **Keywords complete as you type on the Mac:** type `{` in a command, a name pattern or a template's folder name, and a list shows the keywords that field takes, with what each is and today's example. Type to narrow it and press Return to take one; `{date}` comes as it is, and the row below it lets you choose a format.
 - **Keywords above the keyboard on the iPad and the iPhone:** in a name pattern or a template's folder name, the bar above the keyboard has a { } Keyword button; tap it and then a keyword, with today's example on each. Swipe the bar for more.
+
+## [1.3.0] - 2026-11-30 (Mac only)
+
+Your own commands in the terminal, and keywords that complete as you type.
+
+### New
 - **Your own commands on the Mac:** in Settings > Commands, keep commands such as `claude` or `zip -r {folder}.zip {selection}`, and run one from Commands in the context menu or the File menu, or the default one with ⌥⌃⌘T. Each opens a new window of your terminal in the folder, with your own shell, and keeps it open afterwards. Keywords fill in the folder, the selected items, the repository and the date, each quoted, so a name with spaces or quotes stays one word. A command shows only where it applies: for the folders and files whose names match its patterns, such as `*.png, *.jpg`, and only when its program is installed on this Mac. The commands sync between your Macs with your other settings; one that was added or changed on another Mac asks once before it runs, and Settings > Commands marks it with an orange dot, to approve it or put back the version this Mac knew. The terminal shows each command before it runs. For now they run in Terminal and iTerm.
+- **Keywords complete as you type on the Mac:** type `{` in a command, a name pattern or a template's folder name, and a list shows the keywords that field takes, with what each is and today's example. Type to narrow it and press Return to take one; `{date}` comes as it is, and the row below it lets you choose a format.
 
 ### Improved
 - **Sync tells you when it can't read another device's file:** Settings > General names the device, so you know its changes don't arrive. A damaged change from another device no longer removes a saved pattern or command here.
