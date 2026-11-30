@@ -107,3 +107,44 @@ import TreewiseCore
         #expect(Self.taking(0, in: "😀 {f|") == "😀 {folder}|")
     }
 }
+
+/// The formats the list offers after a keyword's colon, each with what it gives on a day
+/// (ADR 0156).
+@Suite struct CompletionFormatsTests {
+    private static let day = FolderTemplateValues.Day(year: 2026, month: 11, day: 30)
+
+    @Test func aDatesFormatsShowTheDay() {
+        let formats = CompletionFormat.dates(on: Self.day, language: .english)
+        #expect(formats.first?.format == "yyyy-MM-dd")
+        #expect(formats.first?.example == "2026-11-30")
+        #expect(formats.contains { $0.example == "November 2026" })
+    }
+
+    @Test func aMonthsFormatsWriteOnlyTheMonth() {
+        #expect(
+            CompletionFormat.months(on: Self.day, language: .english).map(\.example) == [
+                "11 November", "11", "November",
+            ])
+    }
+
+    @Test func aYearsFormatsShowTheYear() {
+        #expect(CompletionFormat.years(on: Self.day).map(\.example) == ["2026", "26"])
+    }
+
+    @Test func aTextsFormatsAreItsCases() {
+        #expect(
+            CompletionFormat.cases(of: "tax return").map(\.example) == [
+                "tax return", "TAX RETURN", "Tax Return",
+            ])
+        #expect(CompletionFormat.cases(of: "x").map(\.format) == ["lower", "upper", "title"])
+    }
+
+    @Test func everyFormatOfferedIsOneThePatternsRead() {
+        for format in CompletionFormat.dates(on: Self.day, language: .english) {
+            #expect(NameTemplate.problemInForm(of: "{date:\(format.format)}") == nil)
+        }
+        for format in CompletionFormat.series {
+            #expect(NameTemplate.problemInForm(of: "{seq:\(format.format)}") == nil)
+        }
+    }
+}

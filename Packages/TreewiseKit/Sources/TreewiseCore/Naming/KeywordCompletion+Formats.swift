@@ -1,0 +1,59 @@
+/// The formats the keyword list offers after a keyword's colon (ADR 0156), each with what it
+/// gives, so the list shows today's date in each.
+extension CompletionFormat {
+    /// The date formats offered, the standard one first.
+    private static let dateFormats = [
+        "yyyy-MM-dd", "yyyy.MM.dd", "yyyyMMdd", "dd-MM-yyyy", "yyyy-MM", "MMMM yyyy",
+    ]
+    /// The two-digit year's format.
+    private static let twoDigitYear = "yy"
+
+    /// A date's formats, written for `day` with month names in `language`.
+    public static func dates(
+        on day: FolderTemplateValues.Day, language: MonthNames.Language = .app
+    ) -> [CompletionFormat] {
+        dateFormats.compactMap { format in
+            DateTemplate(format).map {
+                CompletionFormat(
+                    format,
+                    example: $0.write(
+                        year: day.year, month: day.month, day: day.day, language: language))
+            }
+        }
+    }
+
+    /// A month's formats, which write only the month: number and name, number, name.
+    public static func months(
+        on day: FolderTemplateValues.Day, language: MonthNames.Language = .app
+    ) -> [CompletionFormat] {
+        ["MM MMMM", "MM", "MMMM"].compactMap { format in
+            DateTemplate(format).map {
+                CompletionFormat(
+                    format,
+                    example: $0.write(
+                        year: day.year, month: day.month, day: day.day, language: language))
+            }
+        }
+    }
+
+    /// A year's formats: four digits and two, for `day`'s year.
+    public static func years(on day: FolderTemplateValues.Day) -> [CompletionFormat] {
+        [
+            CompletionFormat("yyyy", example: String(day.year)),
+            CompletionFormat(twoDigitYear, example: TwoDigitYear.write(day.year)),
+        ]
+    }
+
+    /// A text's formats, its cases, each shown on `sample`.
+    public static func cases(of sample: String) -> [CompletionFormat] {
+        [NameTemplate.TextCase.lower, .upper, .title].map {
+            CompletionFormat($0.rawValue, example: $0.apply(to: sample))
+        }
+    }
+
+    /// A running number's formats: two digits and three, counting from 1.
+    public static let series = [
+        CompletionFormat("01-", example: "01, 02, 03"),
+        CompletionFormat("001-", example: "001, 002, 003"),
+    ]
+}
