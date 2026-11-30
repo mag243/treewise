@@ -10,6 +10,7 @@ final class KeywordBar: UIInputView {
     private static let height: CGFloat = 50
     private static let spacing: CGFloat = 8
     private static let inset: CGFloat = 8
+    private static let top: CGFloat = 4
 
     private weak var field: UITextField?
     /// The keywords the field takes, read each time the bar changes.
@@ -34,15 +35,18 @@ final class KeywordBar: UIInputView {
         addSubview(scroll)
         NSLayoutConstraint.activate([
             heightAnchor.constraint(equalToConstant: Self.height),
-            scroll.leadingAnchor.constraint(equalTo: leadingAnchor),
-            scroll.trailingAnchor.constraint(equalTo: trailingAnchor),
+            scroll.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor),
             scroll.topAnchor.constraint(equalTo: topAnchor),
             scroll.bottomAnchor.constraint(equalTo: bottomAnchor),
             row.leadingAnchor.constraint(
                 equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: Self.inset),
             row.trailingAnchor.constraint(
                 equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -Self.inset),
-            row.centerYAnchor.constraint(equalTo: scroll.frameLayoutGuide.centerYAnchor),
+            // At the bar's top: at the screen's foot, as with a hardware keyboard on the iPad,
+            // iPadOS keeps the bar this height and draws the home indicator over its lowest points.
+            row.topAnchor.constraint(
+                equalTo: scroll.frameLayoutGuide.topAnchor, constant: Self.top),
         ])
         accessibilityIdentifier = "keywordBar"
         show()
@@ -114,17 +118,23 @@ final class KeywordBar: UIInputView {
             return attributes
         }
         configuration.cornerStyle = .medium
+        configuration.buttonSize = .small
+        configuration.titlePadding = 0
         let button = UIButton(
             configuration: configuration, primaryAction: UIAction { _ in action() })
         button.accessibilityIdentifier = identifier
+        // A chip is as wide as its longer line; the bar scrolls instead of squeezing it.
+        button.setContentCompressionResistancePriority(.required, for: .horizontal)
+        button.setContentHuggingPriority(.required, for: .horizontal)
         return button
     }
 
     private static func subtitle(of row: KeywordCompletion.Row) -> String? {
+        // Every chip has a second line, so they are the same height.
         switch row {
-        case .keyword(let keyword): keyword.example
+        case .keyword(let keyword): keyword.example ?? keyword.what
         case .choosingFormat: String(localized: "Choose a Format")
-        case .format(_, let format): format.example
+        case .format(_, let format): format.example ?? format.what
         }
     }
 }

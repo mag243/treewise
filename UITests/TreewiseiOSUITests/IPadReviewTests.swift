@@ -167,25 +167,39 @@ final class IPadReviewTests: XCTestCase {
             toolbarButton("Done", in: app).tap()
             reviewRenameInAllYears(in: app, variant: variant)
 
-            openSettings(in: app)
-            app.buttons["Templates"].firstMatch.tap()
-            let template = app.staticTexts["Household Year"].firstMatch
-            XCTAssertTrue(template.waitForExistence(timeout: Self.timeout))
-            review(app, as: "templates", variant: variant)
-            template.tap()
-            let receipts = app.buttons["Receipts"].firstMatch
-            XCTAssertTrue(receipts.waitForExistence(timeout: Self.timeout))
-            review(app, as: "template-tree", variant: variant)
-            receipts.tap()
-            XCTAssertTrue(
-                app.textFields["templateFolderName"].waitForExistence(timeout: Self.timeout))
-            settleScreen()
-            review(app, as: "template-folder-name", variant: variant)
+            reviewTemplateSettings(in: app, variant: variant)
             app.terminate()
         }
     }
 
     // MARK: - Looking
+
+    /// Settings' templates, a template's tree, a folder's name and the keywords above the
+    /// keyboard as a brace is typed in it (ADR 0157).
+    @MainActor
+    private func reviewTemplateSettings(in app: XCUIApplication, variant: String) {
+        openSettings(in: app)
+        app.buttons["Templates"].firstMatch.tap()
+        let template = app.staticTexts["Household Year"].firstMatch
+        XCTAssertTrue(template.waitForExistence(timeout: Self.timeout))
+        review(app, as: "templates", variant: variant)
+        template.tap()
+        let receipts = app.buttons["Receipts"].firstMatch
+        XCTAssertTrue(receipts.waitForExistence(timeout: Self.timeout))
+        review(app, as: "template-tree", variant: variant)
+        receipts.tap()
+        let name = app.textFields["templateFolderName"]
+        XCTAssertTrue(name.waitForExistence(timeout: Self.timeout))
+        settleScreen()
+        review(app, as: "template-folder-name", variant: variant)
+        name.tap()
+        name.typeText(" {")
+        XCTAssertTrue(
+            app.buttons["keyword {year}"].waitForExistence(timeout: Self.timeout),
+            "the bar shows the keywords")
+        settleScreen()
+        review(app, as: "template-folder-keywords", variant: variant)
+    }
 
     /// Rename in All Years… on Tax in the year's folder New Folders from Template made in
     /// Archive, with a new name typed.

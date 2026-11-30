@@ -189,3 +189,25 @@ more-menu-landscape-iphone | outsideWindow | button "Size"  # iPadOS's menu, scr
 # Quick Look's own bar: its search and action buttons' frames touch while the preview loads.
 quick-look-landscape-11inch | overlap | button "QLTextItemViewControllerBarSearchRightButtonAccessibilityIde"  # Quick Look's own buttons
 quick-look-portrait-11inch | overlap | button "QLTextItemViewControllerBarSearchRightButtonAccessibilityIde"  # Quick Look's own buttons, while it loads
+# The keyword bar above a template folder's name (ADR 0157) scrolls sideways: the chips past
+# its side are swiped to, the last cut off on purpose to show the row goes on.
+template-folder-keywords-landscape | outsideWindow | *  # the keyword bar's chips past its side, and iPadOS's sheet shadow
+template-folder-keywords-landscape | cutByList | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-landscape | listMargin | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-landscape | overlap | *  # iPadOS's floating keyboard pill over the bar's chips, and Insert Field's menu over its label
+template-folder-keywords-portrait | outsideWindow | *  # the keyword bar's chips past its side, and iPadOS's sheet shadow
+template-folder-keywords-portrait | cutByList | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-portrait | listMargin | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-portrait | overlap | *  # iPadOS's floating keyboard pill over the bar's chips, and Insert Field's menu over its label
+template-folder-keywords-landscape-11inch | outsideWindow | *  # the keyword bar's chips past its side, and iPadOS's sheet shadow
+template-folder-keywords-landscape-11inch | cutByList | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-landscape-11inch | listMargin | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-landscape-11inch | overlap | *  # iPadOS's floating keyboard pill over the bar's chips, and Insert Field's menu over its label
+template-folder-keywords-portrait-11inch | outsideWindow | *  # the keyword bar's chips past its side, and iPadOS's sheet shadow
+template-folder-keywords-portrait-11inch | cutByList | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-portrait-11inch | listMargin | *  # the keyword bar's chips past its side, swiped to
+template-folder-keywords-portrait-11inch | overlap | *  # iPadOS's floating keyboard pill over the bar's chips, and Insert Field's menu over its label
+# The chips' second line is drawn in the button's own small font, narrower than the check
+# measures it in; seen whole in the screenshots (2026-11-30). The date changes daily.
+template-folder-keywords-landscape | cutShort | *  # a chip's example, measured in another font
+template-folder-keywords-portrait | cutShort | *  # a chip's example, measured in another font
