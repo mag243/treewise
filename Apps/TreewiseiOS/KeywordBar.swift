@@ -4,13 +4,24 @@ import UIKit
 /// The bar of keywords above the keyboard of a field where a pattern is typed (ADR 0157):
 /// { } Keyword outside a keyword, which writes `{`; inside one the field's keywords as chips,
 /// each with today's example, swiped sideways when they do not fit; a tap writes the keyword.
-/// The rules are `KeywordCompletion`'s, shared with the Mac (ADR 0156).
+/// The rules are `KeywordCompletion`'s, shared with the Mac (ADR 0156). It looks like a row of
+/// the keyboard's own keys; at the screen's foot, as with a hardware keyboard on the iPad,
+/// where iPadOS keeps it short over the home indicator, its keys are lower.
 @MainActor
 final class KeywordBar: UIInputView {
-    private static let height: CGFloat = 50
-    private static let spacing: CGFloat = 8
-    private static let inset: CGFloat = 8
-    private static let top: CGFloat = 4
+    /// A key's height, as the keyboard's letters, and its height at the screen's foot.
+    private static let keyHeight: CGFloat = 44
+    private static let compactKeyHeight: CGFloat = 36
+    /// The room above and below the keys, as between the keyboard's rows.
+    private static let rowGap: CGFloat = 6
+    /// The bar's height at the screen's foot, which iPadOS keeps.
+    private static let compactHeight: CGFloat = 50
+    private static let compactTop: CGFloat = 4
+    private static let spacing: CGFloat = 6
+    private static let inset: CGFloat = 4
+    private static let keyCorner: CGFloat = 8
+    private static let keyPadding: CGFloat = 12
+    private static let keyShadowOpacity: Float = 0.3
 
     private weak var field: UITextField?
     /// The keywords the field takes, read each time the bar changes.
@@ -18,11 +29,20 @@ final class KeywordBar: UIInputView {
     private let scroll = UIScrollView()
     private let row = UIStackView()
     private var completion: KeywordCompletion?
+    /// Whether the bar is at the screen's foot, with no on-screen keyboard under it.
+    private var isCompact = false
+    private lazy var barHeight = heightAnchor.constraint(
+        equalToConstant: Self.keyHeight + 2 * Self.rowGap)
+    private lazy var rowCentre = row.centerYAnchor.constraint(
+        equalTo: scroll.frameLayoutGuide.centerYAnchor)
+    private lazy var rowTop = row.topAnchor.constraint(
+        equalTo: scroll.frameLayoutGuide.topAnchor, constant: Self.compactTop)
 
     init(field: UITextField) {
         self.field = field
         super.init(
-            frame: CGRect(x: 0, y: 0, width: 0, height: Self.height), inputViewStyle: .keyboard)
+            frame: CGRect(x: 0, y: 0, width: 0, height: Self.keyHeight + 2 * Self.rowGap),
+            inputViewStyle: .keyboard)
         allowsSelfSizing = true
         scroll.showsHorizontalScrollIndicator = false
         scroll.alwaysBounceHorizontal = true
@@ -34,7 +54,7 @@ final class KeywordBar: UIInputView {
         scroll.addSubview(row)
         addSubview(scroll)
         NSLayoutConstraint.activate([
-            heightAnchor.constraint(equalToConstant: Self.height),
+            barHeight, rowCentre,
             scroll.leadingAnchor.constraint(equalTo: safeAreaLayoutGuide.leadingAnchor),
             scroll.trailingAnchor.constraint(equalTo: safeAreaLayoutGuide.trailingAnchor),
             scroll.topAnchor.constraint(equalTo: topAnchor),
@@ -43,17 +63,31 @@ final class KeywordBar: UIInputView {
                 equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: Self.inset),
             row.trailingAnchor.constraint(
                 equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -Self.inset),
-            // At the bar's top: at the screen's foot, as with a hardware keyboard on the iPad,
-            // iPadOS keeps the bar this height and draws the home indicator over its lowest points.
-            row.topAnchor.constraint(
-                equalTo: scroll.frameLayoutGuide.topAnchor, constant: Self.top),
         ])
         accessibilityIdentifier = "keywordBar"
+        // Without the iPad's shortcuts, undo, redo and paste, its row between this bar and the
+        // keys goes away, so the keywords sit on the keyboard as on the iPhone; they stay in
+        // the field's menu, in the three-finger gestures and on a hardware keyboard.
+        field.inputAssistantItem.leadingBarButtonGroups = []
+        field.inputAssistantItem.trailingBarButtonGroups = []
         show()
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
+
+    /// At the screen's foot the bar has the home indicator under it: iPadOS keeps it short
+    /// there, so its keys are lower and at its top.
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        let compact = safeAreaInsets.bottom > 0
+        guard compact != isCompact else { return }
+        isCompact = compact
+        barHeight.constant = compact ? Self.compactHeight : Self.keyHeight + 2 * Self.rowGap
+        rowCentre.isActive = !compact
+        rowTop.isActive = compact
+        show()
+    }
 
     /// The text or the cursor changed: shows the chips for the keyword being typed, or
     /// { } Keyword where none is.
@@ -100,33 +134,58 @@ final class KeywordBar: UIInputView {
         update()
     }
 
+    /// A key of the bar: the keyword in a mono font with its example under it, in the
+    /// keyboard's keys' colour, corners and shadow; { } Keyword in the tint.
     private func chip(
         _ title: String, _ subtitle: String?, isStart: Bool, identifier: String,
         action: @escaping () -> Void
     ) -> UIButton {
-        var configuration: UIButton.Configuration = isStart ? .borderedProminent() : .gray()
+        var configuration = UIButton.Configuration.plain()
         configuration.title = title
         configuration.subtitle = subtitle
+        configuration.titleAlignment = .center
+        configuration.titlePadding = 0
+        configuration.baseForegroundColor = isStart ? .white : .label
+        configuration.background.backgroundColor = isStart ? tintColor : Self.keyColor
+        configuration.background.cornerRadius = Self.keyCorner
+        configuration.contentInsets = NSDirectionalEdgeInsets(
+            top: 0, leading: Self.keyPadding, bottom: 0, trailing: Self.keyPadding)
+        let size = UIFont.preferredFont(forTextStyle: .subheadline).pointSize
         configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer {
             var attributes = $0
             attributes.font =
                 isStart
-                ? .preferredFont(forTextStyle: .subheadline)
-                : .monospacedSystemFont(
-                    ofSize: UIFont.preferredFont(forTextStyle: .subheadline).pointSize,
-                    weight: .regular)
+                ? .systemFont(ofSize: size, weight: .semibold)
+                : .monospacedSystemFont(ofSize: size, weight: .medium)
             return attributes
         }
-        configuration.cornerStyle = .medium
-        configuration.buttonSize = .small
-        configuration.titlePadding = 0
+        configuration.subtitleTextAttributesTransformer =
+            UIConfigurationTextAttributesTransformer {
+                var attributes = $0
+                attributes.font = .preferredFont(forTextStyle: .caption2)
+                attributes.foregroundColor = isStart ? .white : .secondaryLabel
+                return attributes
+            }
         let button = UIButton(
             configuration: configuration, primaryAction: UIAction { _ in action() })
         button.accessibilityIdentifier = identifier
-        // A chip is as wide as its longer line; the bar scrolls instead of squeezing it.
+        button.layer.shadowColor = UIColor.black.cgColor
+        button.layer.shadowOpacity = Self.keyShadowOpacity
+        button.layer.shadowOffset = CGSize(width: 0, height: 1)
+        button.layer.shadowRadius = 0
+        button.heightAnchor.constraint(
+            equalToConstant: isCompact ? Self.compactKeyHeight : Self.keyHeight
+        ).isActive = true
+        // A key is as wide as its longer line; the bar scrolls instead of squeezing it.
         button.setContentCompressionResistancePriority(.required, for: .horizontal)
         button.setContentHuggingPriority(.required, for: .horizontal)
         return button
+    }
+
+    /// The colour of the keyboard's letter keys: white in light, grey in dark.
+    private static let keyColor = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(white: 0.42, alpha: 1) : UIColor(white: 1, alpha: 1)
     }
 
     private static func subtitle(of row: KeywordCompletion.Row) -> String? {
