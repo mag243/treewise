@@ -40,7 +40,10 @@ private struct PatternBlock: View {
                         ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize,
                         weight: .regular),
                     placeholder: String(localized: "Pattern"), identifier: "pattern"),
-                onSubmit: { Task { await model.setTemplate(module.id, to: typed) } })
+                onSubmit: { Task { await model.setTemplate(module.id, to: typed) } },
+                keywords: { [fields = module.description.names.fields] in
+                    CompletionKeywords.pattern(fields: fields, on: .today)
+                })
             if let problem = module.templateProblem {
                 Text(NameReviewText.text(for: problem)).font(.caption).foregroundStyle(.red)
             }

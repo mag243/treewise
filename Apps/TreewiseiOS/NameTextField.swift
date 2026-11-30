@@ -1,10 +1,12 @@
 import SwiftUI
+import TreewiseCore
 import TreewiseUI
 import UIKit
 
 /// A name or pattern being typed, in a UIKit field (ADR 0130): its parts coloured as on
 /// the Mac, also while it is edited; it takes ⌥Esc and F5 for proposals and ↑ and ↓ to move
-/// through them, as the Mac's rename does, and gives Return to `onSubmit`.
+/// through them, as the Mac's rename does, and gives Return to `onSubmit`. Given
+/// `keywords`, a bar above the keyboard completes them (ADR 0157).
 struct NameTextField: UIViewRepresentable {
     /// What a key asks of the view holding the field.
     enum Key {
@@ -34,6 +36,8 @@ struct NameTextField: UIViewRepresentable {
     var isEnabled = true
     var onKey: (Key) -> Void = { _ in }
     var onSubmit: () -> Void = {}
+    /// The keywords the bar above the keyboard completes; nil for no bar, as in a rename.
+    var keywords: (@MainActor () -> [CompletionKeyword])?
 
     func makeUIView(context: Context) -> KeyedTextField {
         let field = KeyedTextField()
@@ -48,6 +52,7 @@ struct NameTextField: UIViewRepresentable {
             context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        if keywords != nil { field.inputAccessoryView = KeywordBar(field: field) }
         if style.focusesOnAppear {
             DispatchQueue.main.async { field.becomeFirstResponder() }
         }
@@ -57,6 +62,9 @@ struct NameTextField: UIViewRepresentable {
     func updateUIView(_ field: KeyedTextField, context: Context) {
         context.coordinator.parent = self
         field.onKey = onKey
+        if let keywords, let bar = field.inputAccessoryView as? KeywordBar {
+            bar.keywords = keywords
+        }
         field.isEnabled = isEnabled
         field.placeholder = style.placeholder
         field.accessibilityIdentifier = style.identifier
@@ -89,6 +97,11 @@ struct NameTextField: UIViewRepresentable {
 
         @objc func changed(_ field: UITextField) {
             parent.text = field.text ?? ""
+            (field.inputAccessoryView as? KeywordBar)?.update()
+        }
+
+        func textFieldDidChangeSelection(_ field: UITextField) {
+            (field.inputAccessoryView as? KeywordBar)?.update()
         }
 
         func textFieldDidBeginEditing(_ field: UITextField) {

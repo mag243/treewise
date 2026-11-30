@@ -80,6 +80,8 @@ private struct SavedPatternEditor: View {
     let id: SavedPattern.ID
     @State private var name = ""
     @State private var text = ""
+    /// The add-ons for names and their fields, which the keyword bar offers (ADR 0157).
+    @State private var addOns: [(name: String, fields: [NameTemplate.Field])] = []
 
     var body: some View {
         Form {
@@ -97,7 +99,10 @@ private struct SavedPatternEditor: View {
                             ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize,
                             weight: .regular),
                         placeholder: String(localized: "Pattern"), identifier: "pattern"),
-                    onSubmit: commit)
+                    onSubmit: commit,
+                    keywords: { [addOns] in
+                        CompletionKeywords.savedPattern(addOns: addOns, on: .today)
+                    })
             } header: {
                 Text("Pattern")
             } footer: {
@@ -115,6 +120,12 @@ private struct SavedPatternEditor: View {
             text = saved.text
         }
         .onDisappear(perform: commit)
+        .task {
+            let modules = (try? await NameServices.moduleHost.availableModules()) ?? []
+            addOns = modules.filter(\.proposesNames).map {
+                (name: $0.name ?? $0.id, fields: $0.names.fields)
+            }
+        }
     }
 
     /// Keeps the typed pattern when it can be read; the same text makes no new version.

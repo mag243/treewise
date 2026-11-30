@@ -169,8 +169,14 @@ private struct TemplateFolderNameSheet: View {
                 // The menu sits beside the name, as on the Mac: a menu as a form's row of its
                 // own opens only from its text, not from the rest of the row.
                 HStack {
-                    TextField(String(localized: "Name"), text: $name)
-                        .accessibilityIdentifier("templateFolderName")
+                    NameTextField(
+                        text: $name,
+                        style: .init(
+                            placeholder: String(localized: "Name"),
+                            identifier: "templateFolderName"),
+                        keywords: { [isRoot = row.path.isEmpty] in
+                            CompletionKeywords.template(atRoot: isRoot, on: .today)
+                        })
                     Menu("Insert Field") {
                         ForEach(choices, id: \.field) { choice in
                             Button(choice.title) {

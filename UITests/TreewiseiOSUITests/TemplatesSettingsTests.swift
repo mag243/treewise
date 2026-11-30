@@ -94,6 +94,47 @@ final class TemplatesSettingsTests: XCTestCase {
             "the tree shows the new name")
     }
 
+    /// The name field of the template's folder Receipts, typed in, its text ending in a space.
+    @MainActor
+    private func folderNameTypedIn() -> (XCUIApplication, XCUIElement) {
+        let app = openTemplate()
+        app.buttons["Receipts"].firstMatch.tap()
+        let name = app.textFields["templateFolderName"]
+        XCTAssertTrue(name.waitForExistence(timeout: Self.timeout))
+        name.tap()
+        name.typeText(" ")
+        return (app, name)
+    }
+
+    @MainActor
+    func testTheKeywordBarWritesAFieldInAFoldersName() {
+        let (app, name) = folderNameTypedIn()
+        let start = app.buttons["keyword start"]
+        XCTAssertTrue(
+            start.waitForExistence(timeout: Self.timeout), "the bar is above the keyboard")
+        start.tap()
+        XCTAssertEqual(name.value as? String, "Receipts {")
+        let year = app.buttons["keyword {year}"]
+        XCTAssertTrue(year.waitForExistence(timeout: Self.timeout), "the fields are chips")
+        year.tap()
+        XCTAssertEqual(name.value as? String, "Receipts {year}")
+        XCTAssertTrue(start.waitForExistence(timeout: Self.timeout), "the bar starts again")
+    }
+
+    @MainActor
+    func testTheKeywordBarOffersADatesFormats() {
+        let (app, name) = folderNameTypedIn()
+        name.typeText("{d")
+        let choose = app.buttons["keyword {date:…}"]
+        XCTAssertTrue(choose.waitForExistence(timeout: Self.timeout), "typing narrows the chips")
+        choose.tap()
+        XCTAssertEqual(name.value as? String, "Receipts {date:")
+        let format = app.buttons["keyword {date:yyyy-MM-dd}"]
+        XCTAssertTrue(format.waitForExistence(timeout: Self.timeout), "the formats are chips")
+        format.tap()
+        XCTAssertEqual(name.value as? String, "Receipts {date:yyyy-MM-dd}")
+    }
+
     @MainActor
     func testAFolderIsMadeInsideFromItsMenu() {
         let app = openTemplate()
