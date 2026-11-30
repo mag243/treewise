@@ -45,6 +45,17 @@ public actor SettingsSync {
     private var written: [String: Set<SyncRecord>] = [:]
     /// The name of each device whose file was read, by its id.
     public private(set) var deviceNames: [String: String] = [:]
+    /// The other devices whose sync files could not be read at the last read, by their
+    /// names, nil for one never read; their changes do not arrive until they can be.
+    public var unreadableDevices: [String?] {
+        Set(unreadable.values.joined()).sorted().map { deviceNames[$0] }
+    }
+    /// The saved patterns and the commands as this device has them, so a record another
+    /// device damaged leaves this device's version as it is.
+    /// The ids of other devices whose files could not be read at the last read, by drive.
+    private var unreadable: [String: Set<String>] = [:]
+    var localPatterns: SavedPatterns?
+    var localCommands: CustomCommands?
 
     /// A sync of `device`, its times from `now`, making in a drive without a sync folder the
     /// one `making` says: a Mac the hidden one, an iPad none until asked (ADR 0144).
@@ -105,6 +116,7 @@ public actor SettingsSync {
     /// When the records hold no pattern yet, as after starting with the examples, the whole
     /// list is recorded.
     public func patternsChanged(from before: SavedPatterns?, to after: SavedPatterns) async {
+        localPatterns = after
         let recorded = shared.merged.keys.contains { $0.element.isPattern }
         let base = recorded ? before?.syncElements ?? [:] : [:]
         await recordShared(SyncParts.changes(from: base, to: after.syncElements))
@@ -144,6 +156,8 @@ public actor SettingsSync {
         }
         var elements: [SyncElement: [String: JSONValue]] = [:]
         for template in templates { elements.merge(template.syncElements) { $1 } }
+        localPatterns = patterns
+        localCommands = commands
         if let patterns {
             let known = Set(knownPatterns().map { [$0.name, $0.text] })
             let fresh = patterns.patterns.filter { !known.contains([$0.name, $0.text]) }
@@ -157,15 +171,6 @@ public actor SettingsSync {
         if let commands { elements.merge(freshElements(of: commands)) { $1 } }
         shared.seed(SyncParts.changes(from: [:], to: elements))
         for root in drives { await write(root.path) }
-    }
-
-    /// The saved patterns the records hold.
-    private func knownPatterns() -> [SavedPattern] {
-        let values = Self.elements(of: shared.merged).filter {
-            if case .pattern = $0.key { return true }
-            return false
-        }.compactMapValues(SyncParts.values)
-        return values.isEmpty ? [] : SavedPatterns(syncElements: values).patterns
     }
 
     /// Reads every drive's files and returns the other devices' changes that now hold and
@@ -224,9 +229,12 @@ public actor SettingsSync {
     private func read(_ root: URL) async -> [DeviceSyncFile]? {
         let folder = SyncFolder(driveRoot: root, device: device, making: making(root))
         do {
-            let (files, isVisible) = try await Self.run {
-                (try folder.read().files, folder.usesVisibleFolder())
+            let (reading, isVisible) = try await Self.run {
+                (try folder.read(), folder.usesVisibleFolder())
             }
+            let files = reading.files
+            unreadable[root.path] = Set(
+                reading.skipped.compactMap(SyncFolder.deviceID(of:)).filter { $0 != device.id })
             if isVisible {
                 visibleDrives.insert(root.path)
             } else {
@@ -248,26 +256,6 @@ public actor SettingsSync {
                 .flatMap(FolderSettings.init(syncParts:))
             return .folder(path: root + "/" + path, settings: settings)
         }
-    }
-
-    private func sharedChanges(_ taken: [SyncRecord]) -> [Change] {
-        var changes: [Change] = []
-        let elements = Set(taken.map(\.key.element))
-        let all = Self.elements(of: shared.merged)
-        if elements.contains(where: \.isCommand) {
-            let commands = all.filter(\.key.isCommand).compactMapValues(SyncParts.values)
-            changes.append(.customCommands(CustomCommands(syncElements: commands)))
-        }
-        if elements.contains(where: \.isPattern) {
-            let patterns = all.filter(\.key.isPattern).compactMapValues(SyncParts.values)
-            changes.append(.savedPatterns(SavedPatterns(syncElements: patterns)))
-        }
-        for id in Set(elements.compactMap(\.templateID)).sorted() {
-            let records = all.filter { $0.key.templateID == id }
-            changes.append(
-                .template(id: id, template: FolderTemplate(syncID: id, records: records)))
-        }
-        return changes
     }
 
     /// The drive holding `path`, and the path from its root.

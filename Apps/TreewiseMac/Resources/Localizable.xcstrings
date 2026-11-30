@@ -1644,6 +1644,22 @@
         }
       }
     },
+    "Can't read the sync file of %@, so changes made there don't arrive here." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Synchronisierungsdatei von %@ kann nicht gelesen werden, daher kommen Änderungen von dort hier nicht an."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het synchronisatiebestand van %@ is niet te lezen, dus wijzigingen daar komen hier niet aan."
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "de" : {
@@ -8659,6 +8675,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "al aanwezig"
+          }
+        }
+      }
+    },
+    "another device" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "einem anderen Gerät"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "een ander apparaat"
           }
         }
       }

@@ -84,6 +84,21 @@ import TreewiseUI
         #expect(other.settings.standing(of: command) == .changed(previous: "claude"))
     }
 
+    @Test func anotherDevicesFileThatCannotBeReadIsTold() async throws {
+        let drive = try TempDirectory()
+        let mac = try Device("a-mac") { 0 }
+        let other = try Device("b-mac") { 1 }
+        await mac.controller.start(drives: [drive.url])
+        await other.controller.start(drives: [drive.url])
+        await mac.controller.refresh()
+        try Data("{".utf8).write(
+            to: drive.url.appending(path: ".treewise.settings/devices/b-mac.json"))
+
+        await mac.controller.refresh()
+
+        #expect(mac.controller.unreadableDevices == ["b-mac"])
+    }
+
     @Test func withTheSwitchOffNothingIsWrittenInTheDrive() async throws {
         let drive = try TempDirectory()
         let mac = try Device("a-mac") { 0 }

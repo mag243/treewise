@@ -6,6 +6,7 @@ extension SettingsSync {
     /// The user changed their commands from `before` to `after` (ADR 0155). When the records
     /// hold no command yet, the whole list is recorded.
     public func commandsChanged(from before: CustomCommands?, to after: CustomCommands) async {
+        localCommands = after
         let recorded = shared.merged.keys.contains { $0.element.isCommand }
         let base = recorded ? before?.syncElements ?? [:] : [:]
         await recordShared(SyncParts.changes(from: base, to: after.syncElements))

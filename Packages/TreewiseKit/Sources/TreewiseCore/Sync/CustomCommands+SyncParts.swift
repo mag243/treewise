@@ -29,16 +29,27 @@ extension CustomCommands {
 
     /// The list from the elements that are there: the commands in the order of their
     /// places, then of their ids; the default the one named, or the first. A command
-    /// without a scope that can be read applies to anything.
-    public init(syncElements elements: [SyncElement: [String: JSONValue]]) {
+    /// without a scope that can be read applies to anything. A command whose name or
+    /// command cannot be read, as a damaged record, stays as `current` has it, in its place
+    /// there, or is left out when `current` has none.
+    public init(
+        syncElements elements: [SyncElement: [String: JSONValue]],
+        keeping current: CustomCommands? = nil
+    ) {
         let commands = elements.compactMap { element, parts -> (Double, CustomCommand)? in
-            guard case .command(let id) = element,
-                case .string(let name)? = parts[Part.name],
+            guard case .command(let id) = element else { return nil }
+            let place: Double? =
+                if case .number(let value)? = parts[Part.place] { value } else { nil }
+            guard case .string(let name)? = parts[Part.name],
                 case .string(let command)? = parts[Part.command]
-            else { return nil }
+            else {
+                guard let index = current?.commands.firstIndex(where: { $0.id == id }),
+                    let kept = current?.commands[index]
+                else { return nil }
+                return (place ?? Double(index), kept)
+            }
             let scope = parts[Part.scope]?.decoded(as: CommandScope.self) ?? .anything
-            let place: Double = if case .number(let value)? = parts[Part.place] { value } else { 0 }
-            return (place, CustomCommand(id: id, name: name, command: command, scope: scope))
+            return (place ?? 0, CustomCommand(id: id, name: name, command: command, scope: scope))
         }
         .sorted { $0.0 != $1.0 ? $0.0 < $1.0 : $0.1.id < $1.1.id }
         .map(\.1)

@@ -13,6 +13,23 @@ import TreewiseCore
         #expect(SavedPatterns(syncElements: list.syncElements, locale: Self.english) == list)
     }
 
+    @Test func aPatternWhoseTextCannotBeReadKeepsTheOneKept() {
+        var kept = SavedPatterns.examples(locale: Self.english)
+        kept.makeDefault(kept.patterns[1].id)
+        var elements = kept.syncElements
+        elements[.pattern(kept.patterns[1].id)]?["text"] = .string("not a text part")
+        let back = SavedPatterns(syncElements: elements, keeping: kept, locale: Self.english)
+        #expect(back == kept, "in its place, and still the default")
+    }
+
+    @Test func aPatternThatCannotBeReadAndIsNotKeptIsLeftOut() {
+        let theirs = SavedPatterns.examples(locale: Self.english)
+        var elements = theirs.syncElements
+        elements[.pattern(theirs.patterns[0].id)]?["name"] = .null
+        let back = SavedPatterns(syncElements: elements, locale: Self.english)
+        #expect(back.patterns.map(\.id) == Array(theirs.patterns.dropFirst().map(\.id)))
+    }
+
     @Test func twoDevicesChangingDifferentPatternsKeepBoth() {
         let base = SavedPatterns.examples(locale: Self.english)
         var mac = base

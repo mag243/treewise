@@ -165,6 +165,13 @@ public struct SyncFolder: Sendable {
         return name.hasSuffix("." + fileExtension) && !name.hasPrefix(".") ? name : nil
     }
 
+    /// The id of the device whose file is at `url`, from its name; nil for no device's file.
+    static func deviceID(of url: URL) -> String? {
+        deviceFileName(url.lastPathComponent).map {
+            String($0.dropLast(fileExtension.count + 1))
+        }
+    }
+
     /// The path of the folder at `folder` from the drive's root at `root`, its parts joined
     /// by `/`, empty for the root itself; nil for a folder outside the drive.
     public static func path(of folder: String, inDriveAt root: String) -> String? {

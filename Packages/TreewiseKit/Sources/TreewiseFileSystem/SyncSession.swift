@@ -127,6 +127,12 @@ public actor SyncSession {
         await sync.driveProblems
     }
 
+    /// The other devices whose sync files cannot be read, by their names, nil for one never
+    /// read.
+    public func unreadableDevices() async -> [String?] {
+        await sync.unreadableDevices
+    }
+
     /// The drives that use the visible sync folder an iPad made, by their paths.
     public func visibleDrives() async -> Set<String> {
         await sync.visibleDrives

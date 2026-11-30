@@ -18,6 +18,9 @@ public final class SyncController {
     /// Why this device does not sync in a drive, by the drive's path: no sync folder yet,
     /// or one the provider renamed (ADR 0144).
     public private(set) var driveProblems: [String: SyncFolder.Problem] = [:]
+    /// The other devices whose sync files cannot be read, by their names, nil for one never
+    /// read: their changes do not arrive here.
+    public private(set) var unreadableDevices: [String?] = []
     /// The drives that use the visible sync folder an iPad made, which Hide Folder hides.
     public private(set) var visibleDrives: Set<String> = []
 
@@ -136,6 +139,7 @@ public final class SyncController {
 
     private func keepConflicts() async {
         driveProblems = await session.driveProblems()
+        unreadableDevices = await session.unreadableDevices()
         visibleDrives = await session.visibleDrives()
         let found = await session.conflicts
         guard !found.isEmpty else { return }

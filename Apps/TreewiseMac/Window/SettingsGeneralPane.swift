@@ -61,6 +61,7 @@ final class SettingsGeneralPane: NSViewController {
     /// The row of `replacedLine`, hidden whole while nothing was replaced, so it takes no room.
     private var replacedRow: NSGridRow?
     private let renamedNote = NSTextField(wrappingLabelWithString: "")
+    private let unreadableNote = NSTextField(wrappingLabelWithString: "")
     private let visibleNote = NSTextField(wrappingLabelWithString: "")
     private lazy var visibleLine: NSStackView = {
         let hide = SettingsForm.button("Hide Folder") { [weak self] in self?.askToHideFolder() }
@@ -70,6 +71,9 @@ final class SettingsGeneralPane: NSViewController {
     private var visibleRow: NSGridRow?
     /// The row of `renamedNote`, shown only when a drive renamed Treewise's folder.
     private var renamedRow: NSGridRow?
+    /// The row of `unreadableNote`, shown only when another device's sync file cannot be
+    /// read, so its changes do not arrive.
+    private var unreadableRow: NSGridRow?
     private lazy var replacedLine: NSStackView = {
         let review = SettingsForm.button("Review…") { [weak self] in self?.reviewReplaced() }
         return Self.line([replacedCount, review])
@@ -110,17 +114,7 @@ final class SettingsGeneralPane: NSViewController {
         updates.isEnabled = updater.isRunning
         form.row(nil, updates)
         form.group()
-        form.row("Sync:", syncs)
-        form.note(
-            "Folder settings, saved patterns and templates are kept in a hidden .treewise.settings folder in iCloud Drive, Dropbox and your other cloud drives, so your other Macs and your iPad have them too.",
-            width: SettingsForm.noteWidth)
-        replacedRow = form.row(nil, replacedLine)
-        renamedNote.textColor = .secondaryLabelColor
-        renamedNote.preferredMaxLayoutWidth = SettingsForm.noteWidth
-        renamedRow = form.row(nil, renamedNote)
-        visibleNote.textColor = .secondaryLabelColor
-        visibleNote.preferredMaxLayoutWidth = SettingsForm.noteWidth - Self.hideButtonRoom
-        visibleRow = form.row(nil, visibleLine)
+        addSyncRows(to: form)
         form.group()
         let customize = SettingsForm.button("Customize…") {
             if let url = Self.keyboardSettings { NSWorkspace.shared.open(url) }
@@ -161,8 +155,41 @@ final class SettingsGeneralPane: NSViewController {
             localized:
                 "Not syncing in \(renamed.formatted(.list(type: .and))): the drive renamed Treewise's folder."
         )
+        showUnreadable()
         replacedCount.stringValue = String(
             localized: "Replaced by another device: \(replaced)")
+    }
+
+    /// Says which devices' sync files cannot be read, a device never read as "another
+    /// device".
+    private func showUnreadable() {
+        let devices = sync.unreadableDevices
+        unreadableRow?.isHidden = devices.isEmpty
+        var names = devices.compactMap { $0 }
+        if devices.contains(nil) { names.append(String(localized: "another device")) }
+        unreadableNote.stringValue = String(
+            localized:
+                "Can't read the sync file of \(names.formatted(.list(type: .and))), so changes made there don't arrive here."
+        )
+    }
+
+    /// Sync, with what it keeps and where, and the rows that show only when something is
+    /// wrong.
+    private func addSyncRows(to form: SettingsForm) {
+        form.row("Sync:", syncs)
+        form.note(
+            "Folder settings, saved patterns and templates are kept in a hidden .treewise.settings folder in iCloud Drive, Dropbox and your other cloud drives, so your other Macs and your iPad have them too.",
+            width: SettingsForm.noteWidth)
+        replacedRow = form.row(nil, replacedLine)
+        renamedNote.textColor = .secondaryLabelColor
+        renamedNote.preferredMaxLayoutWidth = SettingsForm.noteWidth
+        renamedRow = form.row(nil, renamedNote)
+        unreadableNote.textColor = .secondaryLabelColor
+        unreadableNote.preferredMaxLayoutWidth = SettingsForm.noteWidth
+        unreadableRow = form.row(nil, unreadableNote)
+        visibleNote.textColor = .secondaryLabelColor
+        visibleNote.preferredMaxLayoutWidth = SettingsForm.noteWidth - Self.hideButtonRoom
+        visibleRow = form.row(nil, visibleLine)
     }
 
     private func addGitRows(to form: SettingsForm) {

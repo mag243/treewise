@@ -31,6 +31,30 @@ import TreewiseCore
         #expect(CustomCommands(syncElements: [:]) == CustomCommands())
     }
 
+    @Test func aCommandWhoseTextCannotBeReadKeepsTheOneKept() {
+        let kept = list()
+        var elements = kept.syncElements
+        elements[.command(kept.commands[1].id)]?["command"] = .number(7)
+        #expect(CustomCommands(syncElements: elements, keeping: kept) == kept)
+    }
+
+    @Test func aCommandWhoseNameCannotBeReadKeepsTheOneKeptAndStaysTheDefault() {
+        var kept = list()
+        kept.makeDefault(kept.commands[1].id)
+        var elements = kept.syncElements
+        elements[.command(kept.commands[1].id)] = ["name": .bool(true)]
+        let back = CustomCommands(syncElements: elements, keeping: kept)
+        #expect(back == kept, "in its place, and still the default")
+    }
+
+    @Test func aCommandThatCannotBeReadAndIsNotKeptIsLeftOut() {
+        let theirs = list()
+        var elements = theirs.syncElements
+        elements[.command(theirs.commands[1].id)]?["command"] = .null
+        let back = CustomCommands(syncElements: elements, keeping: CustomCommands())
+        #expect(back.commands.map(\.name) == ["Claude Code", "Lazygit"])
+    }
+
     @Test func aDefaultThatIsGoneFallsToTheFirst() {
         var elements = list().syncElements
         elements[.commandList] = ["default": .string("gone")]

@@ -29,6 +29,47 @@ import TreewiseTestSupport
         #expect(await other.session.refresh() == [.customCommands(changed)])
     }
 
+    @Test func aDamagedCommandFromAnotherDeviceKeepsTheOneThisDeviceHas() async throws {
+        let pair = try SyncTestPair.make()
+        let (mac, drive) = (pair.mac, pair.drive)
+        let own = Self.commands("Claude", "Lazygit")
+        _ = await mac.session.start(drives: [drive.url], patterns: nil, commands: own)
+        let id = own.commands[1].id
+        mac.clock.advance()
+        try SyncFolder(driveRoot: drive.url, device: SyncDevice(id: "c-mac", name: "c-mac"))
+            .write([
+                SyncRecord(
+                    key: SyncKey(.command(id), "command"), value: .number(7),
+                    changedAt: mac.clock.now, device: "c-mac")
+            ])
+
+        let taken = await mac.session.refresh()
+
+        #expect(taken == [.customCommands(own)], "the command stays as this device has it")
+    }
+
+    @Test func aDamagedPatternFromAnotherDeviceKeepsTheOneThisDeviceHas() async throws {
+        let pair = try SyncTestPair.make()
+        let (mac, drive) = (pair.mac, pair.drive)
+        let examples = SavedPatterns.examples()
+        _ = await mac.session.start(drives: [drive.url], patterns: examples, commands: nil)
+        var own = examples
+        _ = own.rename(examples.patterns[0].id, to: "Dated")
+        mac.clock.advance()
+        await mac.session.patternsChanged(from: examples, to: own)
+        mac.clock.advance()
+        try SyncFolder(driveRoot: drive.url, device: SyncDevice(id: "c-mac", name: "c-mac"))
+            .write([
+                SyncRecord(
+                    key: SyncKey(.pattern(own.patterns[0].id), "name"), value: .bool(true),
+                    changedAt: mac.clock.now, device: "c-mac")
+            ])
+
+        let taken = await mac.session.refresh()
+
+        #expect(taken == [.savedPatterns(own)], "the pattern stays as this device has it")
+    }
+
     @Test func aDevicesOwnCommandsFromBeforeSyncingAreHandedToTheOther() async throws {
         let pair = try SyncTestPair.make()
         let (mac, other, drive) = (pair.mac, pair.ipad, pair.drive)
