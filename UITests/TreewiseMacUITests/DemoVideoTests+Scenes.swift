@@ -57,8 +57,9 @@ extension DemoVideoTests {
     }
 
     /// Suggest Names on a folder of tax letters: the pattern its names follow found, a name
-    /// with a typo offered written right, letters without a pattern offered a name in it,
-    /// and the names approved and applied. The window is tall, as for the git scene, so
+    /// with a typo offered written right, letters without a pattern offered a name in it, the
+    /// part of a scan's name Treewise cannot know typed in, and the names approved and
+    /// applied. The window is tall, as for the git scene, so
     /// the overview opens inside it.
     @MainActor
     func names(dark: Bool) throws {
@@ -66,14 +67,15 @@ extension DemoVideoTests {
         let window = app.windows.firstMatch
         app.go(to: "Documents/Taxes", timeout: Self.timeout)
         let list = window.tables.firstMatch
-        let reminder = list.staticTexts["Payment reminder.pdf"]
-        XCTAssertTrue(reminder.waitForExistence(timeout: Self.timeout))
+        // The list's first file, so its context menu opens inside the window.
+        let first = list.staticTexts["2023.04.24 Tax Office - VAT 2023.Q1.pdf"]
+        XCTAssertTrue(first.waitForExistence(timeout: Self.timeout))
         let scene = begin("names", dark: dark, window: window)
 
         caption("A folder whose names follow a pattern", in: scene)
         rest(Self.beat * 2)
         caption("Suggest Names finds the pattern", in: scene)
-        let review = suggestNames(from: reminder, in: app)
+        let review = suggestNames(from: first, in: app)
         XCTAssertTrue(
             window.frame.contains(review.frame), "the overview inside the window: \(review.frame)")
         rest(Self.beat * 2)
@@ -81,8 +83,14 @@ extension DemoVideoTests {
         point(at: "Tax Ofice", in: review)
         caption("Other letters get a name in the pattern", in: scene)
         point(at: "Payment reminder.pdf", in: review)
+        caption("Fill in what it can't know", in: scene)
+        fillIn("scan0042.pdf", with: "Assessment 2025", in: review, app: app)
         caption("You approve, then it renames", in: scene)
         approveAndRename(in: review, app: app)
+        // Approve All takes the name filled in too, so all four letters are renamed.
+        XCTAssertTrue(
+            review.staticTexts["4 items renamed"].waitForExistence(timeout: Self.timeout),
+            "every letter renamed")
         rest(Self.beat * 2)
         end(scene)
     }

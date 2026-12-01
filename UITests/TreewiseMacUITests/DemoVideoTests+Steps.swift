@@ -116,6 +116,31 @@ extension DemoVideoTests {
         rest(Self.beat * 3)
     }
 
+    /// Edits the proposed name of `file`, whose part Treewise cannot know the editor shows as
+    /// `▮`, and types `text` in its place.
+    @MainActor
+    func fillIn(_ file: String, with text: String, in review: XCUIElement, app: XCUIApplication) {
+        let row = review.outlines.staticTexts[file]
+        XCTAssertTrue(row.waitForExistence(timeout: Self.timeout), file)
+        row.doubleClick()
+        let name = review.outlines.textFields.firstMatch
+        XCTAssertTrue(
+            app.eventually { (name.value(forKey: "hasKeyboardFocus") as? Bool) == true },
+            "the name is edited")
+        let value = name.value as? String ?? ""
+        let gap = value.range(of: "▮", options: .backwards)
+        XCTAssertNotNil(gap, "the proposal has a part to fill in: \(value)")
+        let after = gap.map { value.distance(from: $0.upperBound, to: value.endIndex) } ?? 0
+        // ⌘→ goes to the end of the line; End only scrolls in a Mac text field.
+        name.typeKey(.rightArrow, modifierFlags: .command)
+        for _ in 0..<after { name.typeKey(.leftArrow, modifierFlags: []) }
+        name.typeKey(.delete, modifierFlags: [])
+        name.typeText(text)
+        pause()
+        name.typeKey(.return, modifierFlags: [])
+        pause()
+    }
+
     /// Approves every proposed name and renames the files.
     @MainActor
     func approveAndRename(in review: XCUIElement, app: XCUIApplication) {
