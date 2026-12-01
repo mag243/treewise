@@ -3,8 +3,8 @@
 A file manager for macOS, and later iPadOS and iOS, that works like Windows Explorer and looks like a native Mac app: a real folder tree, macOS's window tabs, two windows side by side, drag to move or copy with a visible indication of which, and cut/paste for files.
 
 <picture>
-  <source srcset="https://treewise.m-domain.me/videos/explorer-dark.gif" media="(prefers-color-scheme: dark)">
-  <img src="https://treewise.m-domain.me/videos/explorer-light.gif" alt="Treewise at work: opening folders as the tree follows, cutting an invoice and pasting it into another folder from the command bar, then Split View and dragging the invoice to another disk, which copies it." width="800">
+  <source srcset="https://treewise.m-domain.me/videos/explorer-dark-animated.webp" media="(prefers-color-scheme: dark)">
+  <img src="https://treewise.m-domain.me/videos/explorer-light-animated.webp" alt="Treewise at work: opening folders as the tree follows, cutting an invoice and pasting it into another folder from the command bar, then Split View and dragging the invoice to another disk, which copies it." width="800">
 </picture>
 
 Download it from <https://treewise.m-domain.me/>, or with Homebrew: `brew install --cask mag243/tap/treewise`. It needs macOS 15 or later. The iPadOS and iOS versions are in development. Coming from Windows? [Explorer's ways in Treewise](https://treewise.m-domain.me/windows.html).

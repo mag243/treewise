@@ -74,9 +74,9 @@
 #               build/screenshots/<name>.png. Takes the screen, as ci does.
 #   demovideos  The demo videos (ADR 0158): DemoVideoTests plays each scene on fresh
 #               sandbox volumes, and each scene's window is cut out of XCTest's screen
-#               recording as build/demovideos/<scene>.mp4, .gif and .png. Followed by a
-#               scene, explorer, git, commands or names, only that one. Needs ffmpeg.
-#               Takes the screen.
+#               recording as build/demovideos/<scene>.mp4, <scene>-animated.webp and
+#               <scene>.png. Followed by a scene, explorer, git, commands or names, only
+#               that one. Needs ffmpeg and img2webp. Takes the screen.
 #   uireview    The UI review (ADR 0103): the official build's screens in the system's
 #               appearance, checked for quirks such as cut-off or overlapping controls,
 #               with a screenshot of each in build/ui-review/index.html. Ends red on a
@@ -522,6 +522,7 @@ DEMOVIDEO_SCENES="testExplorerLight testExplorerDark testGitLight testGitDark te
 # tools/demovideos/cut.py cuts each scene's window out of its recording.
 cmd_demovideos() {
   has ffmpeg || fail "ffmpeg not found: brew install ffmpeg (ADR 0158)."
+  has img2webp || fail "img2webp not found: brew install webp (ADR 0158)."
   require_project
   step "Demo videos"
   local exported="$DEMOVIDEO_DIR/attachments" scene bundle scenes=""

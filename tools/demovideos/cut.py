@@ -3,8 +3,8 @@
 Each scene's test attaches a mark named like demovideo-explorer-light: when the test
 and the scene started and ended, its window's frame, and the pictures to lay over it,
 captions and a terminal, each with when it shows and where. Its recording is the test's
-screen recording. The scene becomes explorer-light.mp4, explorer-light.gif and
-explorer-light.png, its first frame, for a poster.
+screen recording. The scene becomes explorer-light.mp4, explorer-light-animated.webp,
+an animated WebP for the README, and explorer-light.png, its first frame, for a poster.
 
 XCTest's recording waits as long as the test does between two steps. The cut drops the
 frames that hardly differ from the one before (ffmpeg's mpdecimate) and shortens each
@@ -19,6 +19,7 @@ its manifest.json.
 import json
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 MARK_PREFIX = "demovideo-"
@@ -40,9 +41,13 @@ VIDEO_FPS = 30
 RECORDING_GAMMA = 1.09
 VIDEO_QUALITY = "20"
 VIDEO_TUNE = "animation"
-# The README's GIF: narrower and fewer frames, as a GIF is large.
-GIF_WIDTH = 800
-GIF_FPS = 12
+# The README's animated WebP, which GitHub shows as it shows a GIF: at twice the points
+# it is shown at, so it is sharp on a Retina display, with fewer frames and img2webp's
+# lossy quality from 0 to 100, as a GIF's 256 colours grey the window's translucent
+# sidebar and its half size blurs the text.
+ANIMATION_WIDTH = 1600
+ANIMATION_FPS = 15
+ANIMATION_QUALITY = "75"
 
 
 def ffmpeg(*arguments: str) -> None:
@@ -98,7 +103,7 @@ def overlay_chain(mark: dict, scale: float, pictures: dict) -> tuple:
 
 
 def cut(mark: dict, recording: Path, pictures: dict, output: Path) -> None:
-    """Writes the scene's MP4, GIF and poster."""
+    """Writes the scene's MP4, animated WebP and poster."""
     start = mark["start"] - mark["testStart"]
     end = mark["end"] - mark["testStart"]
     scale = video_width(recording) / mark["screenWidth"]
@@ -122,18 +127,30 @@ def cut(mark: dict, recording: Path, pictures: dict, output: Path) -> None:
         "-c:v", "libx264", "-preset", "slow", "-tune", VIDEO_TUNE, "-crf", VIDEO_QUALITY,
         "-pix_fmt", "yuv420p", "-movflags", "+faststart", f"{name}.mp4",
     )
-    ffmpeg(
-        "-i", f"{name}.mp4",
-        "-vf", f"fps={GIF_FPS},scale={GIF_WIDTH}:-1:flags=lanczos,split[a][b];"
-        "[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4",
-        f"{name}.gif",
-    )
+    animate(Path(f"{name}.mp4"), Path(f"{name}-animated.webp"))
     ffmpeg("-i", f"{name}.mp4", "-frames:v", "1", f"{name}.png")
     sizes = ", ".join(
-        f"{suffix} {Path(f'{name}.{suffix}').stat().st_size // 1024} KB"
-        for suffix in ("mp4", "gif")
+        f"{label} {path.stat().st_size // 1024} KB"
+        for label, path in (("mp4", Path(f"{name}.mp4")), ("webp", Path(f"{name}-animated.webp")))
     )
     print(f"    {mark['scene']}: {duration(Path(f'{name}.mp4')):.1f} s, {sizes}")
+
+
+def animate(video: Path, animation: Path) -> None:
+    """Writes `video` as an animated WebP that loops, through its frames as PNGs, as this
+    ffmpeg has no WebP encoder."""
+    with tempfile.TemporaryDirectory() as folder:
+        ffmpeg(
+            "-i", str(video),
+            "-vf", f"fps={ANIMATION_FPS},scale={ANIMATION_WIDTH}:-1:flags=lanczos",
+            f"{folder}/%04d.png",
+        )
+        frames = sorted(str(frame) for frame in Path(folder).glob("*.png"))
+        subprocess.run(
+            ["img2webp", "-loop", "0", "-lossy", "-q", ANIMATION_QUALITY, "-m", "4",
+             "-d", str(round(1000 / ANIMATION_FPS)), *frames, "-o", str(animation)],
+            check=True, capture_output=True,
+        )
 
 
 def duration(video: Path) -> float:
