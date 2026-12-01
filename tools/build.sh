@@ -528,7 +528,7 @@ cmd_demovideos() {
     [[ -z "${1:-}" || "${scene,,}" == test"${1,,}"* ]] && scenes+=" $scene"
   done
   [[ -n "$scenes" ]] || fail "demovideos takes a scene: explorer, git or commands."
-  rm -rf "$exported" "$REPORT_DIR"/DemoVideos-*.xcresult
+  rm -rf "$exported"
   mkdir -p "$REPORT_DIR" "$DEMOVIDEO_DIR"
   xcode demovideos-build -scheme "$DEMOVIDEO_SCHEME" -destination "$MAC_DESTINATION" \
     build-for-testing
@@ -541,6 +541,7 @@ cmd_demovideos() {
     screenshot_volumes_rename
     TEST_RUNNER_TREEWISE_SANDBOX="${SCREENSHOT_MOUNTS[0]}:${SCREENSHOT_MOUNTS[1]}"
     bundle="$REPORT_DIR/DemoVideos-$scene.xcresult"
+    rm -rf "$bundle"
     xcode "demovideos-$scene" -scheme "$DEMOVIDEO_SCHEME" -destination "$MAC_DESTINATION" \
       -resultBundlePath "$bundle" -only-testing:"$DEMOVIDEO_TESTS/$scene" test-without-building
     xcrun xcresulttool export attachments --path "$bundle" \

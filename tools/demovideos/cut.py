@@ -30,10 +30,12 @@ STILL_LIMIT = 0.6
 # for a moving pointer, so a drag stays smooth.
 CHANGE = "hi=768:lo=320:frac=0.1"
 LOOP_REST = 1.5
-# The site's video: as wide as the window's content, at a frame rate that keeps it small.
-VIDEO_WIDTH = 1280
+# The site's video: the recording's own pixels, twice the window's points, so text stays
+# sharp on a Retina display; x264's constant rate factor, where higher is smaller, and
+# its tuning for flat, drawn pictures.
 VIDEO_FPS = 30
-VIDEO_QUALITY = "26"  # x264's constant rate factor: higher is smaller.
+VIDEO_QUALITY = "20"
+VIDEO_TUNE = "animation"
 # The README's GIF: narrower and fewer frames, as a GIF is large.
 GIF_WIDTH = 800
 GIF_FPS = 12
@@ -95,14 +97,14 @@ def cut(mark: dict, recording: Path, pictures: dict, output: Path) -> None:
     )
     graph = ";".join(
         [f"[0:v]{crop_filter(mark, scale)}[base]", *chain,
-         f"{last}{shorten},fps={VIDEO_FPS},scale={VIDEO_WIDTH}:-2:flags=lanczos,"
+         f"{last}{shorten},fps={VIDEO_FPS},"
          f"tpad=stop_mode=clone:stop_duration={LOOP_REST}[out]"]
     )
     name = output / mark["scene"]
     ffmpeg(
         "-ss", f"{start:.3f}", "-to", f"{end:.3f}", "-i", str(recording), *inputs,
         "-filter_complex", graph, "-map", "[out]", "-an",
-        "-c:v", "libx264", "-preset", "slow", "-crf", VIDEO_QUALITY,
+        "-c:v", "libx264", "-preset", "slow", "-tune", VIDEO_TUNE, "-crf", VIDEO_QUALITY,
         "-pix_fmt", "yuv420p", "-movflags", "+faststart", f"{name}.mp4",
     )
     ffmpeg(
