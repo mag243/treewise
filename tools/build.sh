@@ -74,8 +74,8 @@
 #               build/screenshots/<name>.png. Takes the screen, as ci does.
 #   demovideos  The demo videos (ADR 0158): DemoVideoTests plays each scene on fresh
 #               sandbox volumes, and each scene's window is cut out of XCTest's screen
-#               recording as build/demovideos/<scene>.mp4, .gif and .png. Needs ffmpeg.
-#               Takes the screen.
+#               recording as build/demovideos/<scene>.mp4, .gif and .png. Followed by a
+#               scene, explorer, git or commands, only that one. Needs ffmpeg. Takes the screen.
 #   uireview    The UI review (ADR 0103): the official build's screens in the system's
 #               appearance, checked for quirks such as cut-off or overlapping controls,
 #               with a screenshot of each in build/ui-review/index.html. Ends red on a
@@ -514,7 +514,7 @@ cmd_screenshots() {
 }
 
 # The demo videos' scenes, each played on fresh sandbox volumes (ADR 0158).
-DEMOVIDEO_SCENES="testExplorerLight testExplorerDark"
+DEMOVIDEO_SCENES="testExplorerLight testExplorerDark testGitLight testGitDark testCommandsLight testCommandsDark"
 
 # Makes the demo videos (ADR 0158): DemoVideoTests plays each scene on fresh sandbox
 # volumes under a scheme that keeps XCTest's screen recording of every test, and
@@ -523,15 +523,19 @@ cmd_demovideos() {
   has ffmpeg || fail "ffmpeg not found: brew install ffmpeg (ADR 0158)."
   require_project
   step "Demo videos"
-  local exported="$DEMOVIDEO_DIR/attachments" scene bundle
-  rm -rf "$DEMOVIDEO_DIR" "$REPORT_DIR"/DemoVideos-*.xcresult
+  local exported="$DEMOVIDEO_DIR/attachments" scene bundle scenes=""
+  for scene in $DEMOVIDEO_SCENES; do
+    [[ -z "${1:-}" || "${scene,,}" == test"${1,,}"* ]] && scenes+=" $scene"
+  done
+  [[ -n "$scenes" ]] || fail "demovideos takes a scene: explorer, git or commands."
+  rm -rf "$exported" "$REPORT_DIR"/DemoVideos-*.xcresult
   mkdir -p "$REPORT_DIR" "$DEMOVIDEO_DIR"
   xcode demovideos-build -scheme "$DEMOVIDEO_SCHEME" -destination "$MAC_DESTINATION" \
     build-for-testing
   trap screenshot_volumes_restore EXIT
   # xcodebuild hands TEST_RUNNER_ variables to the tests without the prefix.
   local -x TEST_RUNNER_TREEWISE_SANDBOX
-  for scene in $DEMOVIDEO_SCENES; do
+  for scene in $scenes; do
     screenshot_volumes_restore
     cmd_sandbox reset >/dev/null
     screenshot_volumes_rename
@@ -1208,32 +1212,51 @@ sandbox_git() {
       git -C "$work" -c user.name=Sandbox -c user.email=sandbox@example.com "$@"
   }
   printf '*.log\nbuild/\n' >"$work/.gitignore"
+  # A README with a history as a project's, for the file history in the demo video.
+  cat >"$work/README.md" <<'README'
+# Treewise
+
+A file manager with a folder tree, tabs and two folders side by side.
+README
   sandbox_git_in init -q -b main
   sandbox_git_in add -A
   sandbox_git_in commit -q -m "First version"
+  cat >>"$work/README.md" <<'README'
+
+## Installing
+
+Download the disk image and drag Treewise to Applications.
+README
+  sandbox_git_in commit -q -am "Describe how to install"
   GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git init -q --bare -b main "$origin"
   sandbox_git_in remote add origin "$origin"
   sandbox_git_in push -q -u origin main
   # A commit the upstream has and the branch lacks, then one the other way round.
-  sandbox_git_in commit -q --allow-empty -m "Pushed from elsewhere"
+  sandbox_git_in commit -q --allow-empty -m "Bump the version to 1.1"
   sandbox_git_in push -q
   sandbox_git_in reset -q --hard HEAD~1
-  printf "Treewise sandbox: a line added\n" >>"$work/README.md"
-  sandbox_git_in commit -q -am "Not pushed yet"
+  cat >>"$work/README.md" <<'README'
+
+## Keyboard shortcuts
+
+- ⌘X and ⌘V move the selection to another folder.
+- ⌥⌘N opens a second window beside this one.
+README
+  sandbox_git_in commit -q -am "List the keyboard shortcuts"
   # A merge that leaves a file in conflict.
   sandbox_git_in switch -q -c feature
-  printf "Treewise sandbox: the feature's line\n" >>"$work/Sources/FileTreeView.swift"
-  sandbox_git_in commit -q -am "Feature"
+  printf "// Hidden files show when the setting is on.\n" >>"$work/Sources/FileTreeView.swift"
+  sandbox_git_in commit -q -am "Show hidden files in the tree"
   sandbox_git_in switch -q main
-  printf "Treewise sandbox: main's line\n" >>"$work/Sources/FileTreeView.swift"
-  sandbox_git_in commit -q -am "Main"
+  printf "// Folders sort before files.\n" >>"$work/Sources/FileTreeView.swift"
+  sandbox_git_in commit -q -am "Sort folders before files"
   sandbox_git_in merge -q feature >/dev/null 2>&1 || true
   # Changes in the working copy: changed, new and ignored.
-  printf "Treewise sandbox: changed\n" >>"$work/Sources/TreewiseApp.swift"
-  printf "Treewise sandbox: new\n" >"$work/Sources/SearchField.swift"
+  printf "// The window opens on the last folder shown.\n" >>"$work/Sources/TreewiseApp.swift"
+  printf "// A search field for the folder shown.\n" >"$work/Sources/SearchField.swift"
   # The top folder too holds one of each, for the download page's screenshot.
-  printf "Treewise sandbox: changed\n" >>"$work/README.md"
-  printf "Treewise sandbox: new\n" >"$work/CHANGELOG.md"
+  printf -- "- ⌘T opens a new tab.\n" >>"$work/README.md"
+  printf "# Changelog\n\n## 1.0\n\nThe first version.\n" >"$work/CHANGELOG.md"
   printf "Treewise sandbox: a log\n" >"$work/debug.log"
   mkdir -p "$work/build"
   printf "Treewise sandbox: built\n" >"$work/build/Treewise.o"
@@ -1360,7 +1383,7 @@ run_command() {
     export) timed export cmd_export ;;
     publish) timed publish cmd_publish ;;
     screenshots) timed screenshots cmd_screenshots ;;
-    demovideos) timed demovideos cmd_demovideos ;;
+    demovideos) timed demovideos cmd_demovideos "${@:2}" ;;
     uireview) timed uireview cmd_uireview "${@:2}" ;;
     sandboxtest) timed sandboxtest cmd_sandboxtest ;;
     fixture) timed fixture cmd_fixture ;;
@@ -1425,6 +1448,8 @@ while (($#)); do
       words+=("$1"); shift
     done
     run_command "$c" "${words[@]}"
+  elif [[ "$c" == demovideos && " explorer git commands " == *" ${1:-} "* && -n "${1:-}" ]]; then
+    run_command "$c" "$1"; shift
   elif [[ "$c" == benchmark && "${1:-}" == package ]]; then
     run_command "$c" "$1"; shift
   elif [[ "$c" == sandbox && ( "${1:-}" == reset || "${1:-}" == eject ) ]]; then

@@ -1,7 +1,8 @@
 """Cuts the demo videos' scenes out of XCTest's screen recordings (ADR 0158).
 
 Each scene's test attaches a mark named like demovideo-explorer-light: when the test
-and the scene started and ended and its window's frame. Its recording is the test's
+and the scene started and ended, its window's frame, and the pictures to lay over it,
+captions and a terminal, each with when it shows and where. Its recording is the test's
 screen recording. The scene becomes explorer-light.mp4, explorer-light.gif and
 explorer-light.png, its first frame, for a poster.
 
@@ -22,6 +23,7 @@ from pathlib import Path
 
 MARK_PREFIX = "demovideo-"
 RECORDING_PREFIX = "Screen Recording"
+OVERLAY_PREFIX = "demooverlay-"
 # The longest a still moment lasts in the video, and the rest before the loop restarts.
 STILL_LIMIT = 0.6
 # How different a frame must be to count as a change, in mpdecimate's units: enough
@@ -57,11 +59,33 @@ def crop_filter(mark: dict, scale: float) -> str:
     return f"crop={width // 2 * 2}:{height // 2 * 2}:{x}:{y}"
 
 
-def cut(mark: dict, recording: Path, output: Path) -> None:
+def overlay_chain(mark: dict, scale: float, pictures: dict) -> tuple:
+    """The pictures to lay over the scene as ffmpeg inputs, and the filter that lays each
+    over the cropped recording while it shows, in the recording's pixels."""
+    inputs, chain, last = [], [], "[base]"
+    left, top = mark["frame"][0], mark["frame"][1]
+    for index, overlay in enumerate(mark.get("overlays", [])):
+        inputs += ["-i", str(pictures[overlay["name"]])]
+        x, y, width, height = overlay["rect"]
+        start, end = overlay["start"] - mark["start"], overlay["end"] - mark["start"]
+        picture, laid = f"[p{index}]", f"[o{index}]"
+        chain.append(
+            f"[{index + 1}:v]scale={round(width * scale)}:{round(height * scale)}{picture}"
+        )
+        chain.append(
+            f"{last}{picture}overlay=x={round((x - left) * scale)}:y={round((y - top) * scale)}"
+            f":enable='between(t,{start:.3f},{end:.3f})'{laid}"
+        )
+        last = laid
+    return inputs, chain, last
+
+
+def cut(mark: dict, recording: Path, pictures: dict, output: Path) -> None:
     """Writes the scene's MP4, GIF and poster."""
     start = mark["start"] - mark["testStart"]
     end = mark["end"] - mark["testStart"]
     scale = video_width(recording) / mark["screenWidth"]
+    inputs, chain, last = overlay_chain(mark, scale, pictures)
     # Each frame that changes follows the one before after its own wait, but at most
     # STILL_LIMIT.
     shorten = (
@@ -69,12 +93,15 @@ def cut(mark: dict, recording: Path, output: Path) -> None:
         "setpts='if(eq(N,0),0,PREV_OUTPTS+min(PTS-PREV_INPTS,"
         f"{STILL_LIMIT}/TB))'"
     )
+    graph = ";".join(
+        [f"[0:v]{crop_filter(mark, scale)}[base]", *chain,
+         f"{last}{shorten},fps={VIDEO_FPS},scale={VIDEO_WIDTH}:-2:flags=lanczos,"
+         f"tpad=stop_mode=clone:stop_duration={LOOP_REST}[out]"]
+    )
     name = output / mark["scene"]
     ffmpeg(
-        "-ss", f"{start:.3f}", "-to", f"{end:.3f}", "-i", str(recording), "-an",
-        "-vf", f"{crop_filter(mark, scale)},{shorten},fps={VIDEO_FPS},"
-        f"scale={VIDEO_WIDTH}:-2:flags=lanczos,"
-        f"tpad=stop_mode=clone:stop_duration={LOOP_REST}",
+        "-ss", f"{start:.3f}", "-to", f"{end:.3f}", "-i", str(recording), *inputs,
+        "-filter_complex", graph, "-map", "[out]", "-an",
         "-c:v", "libx264", "-preset", "slow", "-crf", VIDEO_QUALITY,
         "-pix_fmt", "yuv420p", "-movflags", "+faststart", f"{name}.mp4",
     )
@@ -102,10 +129,11 @@ def duration(video: Path) -> float:
 
 
 def scenes(manifest: Path) -> list:
-    """Each scene's mark with its test's screen recording, from one manifest."""
+    """Each scene's mark with its test's screen recording and the pictures to lay over it,
+    by name, from one manifest."""
     found = []
     for test in json.loads(manifest.read_text()):
-        mark, recording = None, None
+        mark, recording, pictures = None, None, {}
         for attachment in test.get("attachments", []):
             name = attachment.get("suggestedHumanReadableName", "")
             path = manifest.parent / attachment["exportedFileName"]
@@ -113,8 +141,11 @@ def scenes(manifest: Path) -> list:
                 mark = json.loads(path.read_text())
             elif name.startswith(RECORDING_PREFIX):
                 recording = path
+            elif name.startswith(OVERLAY_PREFIX):
+                # XCTest adds a number and an identifier to the name it was given.
+                pictures[name.split("_")[0]] = path
         if mark and recording:
-            found.append((mark, recording))
+            found.append((mark, recording, pictures))
         elif mark:
             sys.exit(f"No screen recording of {mark['scene']}: run with the demo scheme.")
     return found
@@ -124,8 +155,8 @@ def main() -> None:
     exported, output = Path(sys.argv[1]), Path(sys.argv[2])
     count = 0
     for manifest in sorted(exported.glob("*/manifest.json")):
-        for mark, recording in scenes(manifest):
-            cut(mark, recording, output)
+        for mark, recording, pictures in scenes(manifest):
+            cut(mark, recording, pictures, output)
             count += 1
     if count == 0:
         sys.exit("No scenes in the result bundles.")
