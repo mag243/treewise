@@ -36,6 +36,8 @@ final class DemoVideoTests: XCTestCase {
     @MainActor func testGitDark() throws { try git(dark: true) }
     @MainActor func testCommandsLight() throws { try commands(dark: false) }
     @MainActor func testCommandsDark() throws { try commands(dark: true) }
+    @MainActor func testNamesLight() throws { try names(dark: false) }
+    @MainActor func testNamesDark() throws { try names(dark: true) }
 
     // MARK: - A scene
 

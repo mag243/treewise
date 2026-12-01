@@ -75,7 +75,8 @@
 #   demovideos  The demo videos (ADR 0158): DemoVideoTests plays each scene on fresh
 #               sandbox volumes, and each scene's window is cut out of XCTest's screen
 #               recording as build/demovideos/<scene>.mp4, .gif and .png. Followed by a
-#               scene, explorer, git or commands, only that one. Needs ffmpeg. Takes the screen.
+#               scene, explorer, git, commands or names, only that one. Needs ffmpeg.
+#               Takes the screen.
 #   uireview    The UI review (ADR 0103): the official build's screens in the system's
 #               appearance, checked for quirks such as cut-off or overlapping controls,
 #               with a screenshot of each in build/ui-review/index.html. Ends red on a
@@ -514,7 +515,7 @@ cmd_screenshots() {
 }
 
 # The demo videos' scenes, each played on fresh sandbox volumes (ADR 0158).
-DEMOVIDEO_SCENES="testExplorerLight testExplorerDark testGitLight testGitDark testCommandsLight testCommandsDark"
+DEMOVIDEO_SCENES="testExplorerLight testExplorerDark testGitLight testGitDark testCommandsLight testCommandsDark testNamesLight testNamesDark"
 
 # Makes the demo videos (ADR 0158): DemoVideoTests plays each scene on fresh sandbox
 # volumes under a scheme that keeps XCTest's screen recording of every test, and
@@ -527,7 +528,7 @@ cmd_demovideos() {
   for scene in $DEMOVIDEO_SCENES; do
     [[ -z "${1:-}" || "${scene,,}" == test"${1,,}"* ]] && scenes+=" $scene"
   done
-  [[ -n "$scenes" ]] || fail "demovideos takes a scene: explorer, git or commands."
+  [[ -n "$scenes" ]] || fail "demovideos takes a scene: explorer, git, commands or names."
   rm -rf "$exported"
   mkdir -p "$REPORT_DIR" "$DEMOVIDEO_DIR"
   xcode demovideos-build -scheme "$DEMOVIDEO_SCHEME" -destination "$MAC_DESTINATION" \
@@ -1449,7 +1450,7 @@ while (($#)); do
       words+=("$1"); shift
     done
     run_command "$c" "${words[@]}"
-  elif [[ "$c" == demovideos && " explorer git commands " == *" ${1:-} "* && -n "${1:-}" ]]; then
+  elif [[ "$c" == demovideos && " explorer git commands names " == *" ${1:-} "* && -n "${1:-}" ]]; then
     run_command "$c" "$1"; shift
   elif [[ "$c" == benchmark && "${1:-}" == package ]]; then
     run_command "$c" "$1"; shift

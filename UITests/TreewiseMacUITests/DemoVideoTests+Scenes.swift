@@ -56,6 +56,37 @@ extension DemoVideoTests {
         end(scene)
     }
 
+    /// Suggest Names on a folder of tax letters: the pattern its names follow found, a name
+    /// with a typo offered written right, letters without a pattern offered a name in it,
+    /// and the names approved and applied. The window is tall, as for the git scene, so
+    /// the overview opens inside it.
+    @MainActor
+    func names(dark: Bool) throws {
+        let app = try launch(dark: dark, size: Self.tallWindowSize)
+        let window = app.windows.firstMatch
+        app.go(to: "Documents/Taxes", timeout: Self.timeout)
+        let list = window.tables.firstMatch
+        let reminder = list.staticTexts["Payment reminder.pdf"]
+        XCTAssertTrue(reminder.waitForExistence(timeout: Self.timeout))
+        let scene = begin("names", dark: dark, window: window)
+
+        caption("A folder whose names follow a pattern", in: scene)
+        rest(Self.beat * 2)
+        caption("Suggest Names finds the pattern", in: scene)
+        let review = suggestNames(from: reminder, in: app)
+        XCTAssertTrue(
+            window.frame.contains(review.frame), "the overview inside the window: \(review.frame)")
+        rest(Self.beat * 2)
+        caption("Typos come back written right", in: scene)
+        point(at: "Tax Ofice", in: review)
+        caption("Other letters get a name in the pattern", in: scene)
+        point(at: "Payment reminder.pdf", in: review)
+        caption("You approve, then it renames", in: scene)
+        approveAndRename(in: review, app: app)
+        rest(Self.beat * 2)
+        end(scene)
+    }
+
     /// The user's own command: made in Settings › Commands, then run on a folder from its
     /// context menu. The command is noted instead of run (`-TreewiseCommandLog`), and a
     /// picture of the terminal it opens shows what it does, without the Mac's own prompt.

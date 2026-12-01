@@ -85,6 +85,50 @@ extension DemoVideoTests {
         return history
     }
 
+    /// Opens Suggest Names for the whole folder from a file's context menu, with the
+    /// pattern's details open and the list as wide as the window.
+    @MainActor
+    func suggestNames(from file: XCUIElement, in app: XCUIApplication) -> XCUIElement {
+        file.rightClick()
+        app.windows.firstMatch.tables.menus.submenuItem(
+            "For Whole Folder…", in: "Suggest Names"
+        ).click()
+        let review = app.windows.matching(NSPredicate(format: "title BEGINSWITH 'Suggest Names'"))
+            .firstMatch
+        XCTAssertTrue(review.waitForExistence(timeout: Self.timeout), "the overview")
+        XCTAssertTrue(
+            review.outlines.staticTexts["Payment reminder.pdf"].waitForExistence(
+                timeout: Self.timeout), "the files to rename")
+        let hidePreview = review.buttons["Hide Preview"]
+        if hidePreview.exists { hidePreview.click() }
+        return review
+    }
+
+    /// Points at the file whose name holds `text`, with its proposed name below it, so the
+    /// viewer's eye goes there.
+    @MainActor
+    func point(at text: String, in review: XCUIElement) {
+        let file = review.outlines.staticTexts.matching(
+            NSPredicate(format: "value CONTAINS %@", text)
+        ).firstMatch
+        XCTAssertTrue(file.waitForExistence(timeout: Self.timeout), "a file with \(text)")
+        file.hover()
+        rest(Self.beat * 3)
+    }
+
+    /// Approves every proposed name and renames the files.
+    @MainActor
+    func approveAndRename(in review: XCUIElement, app: XCUIApplication) {
+        review.buttons["Approve All"].click()
+        pause()
+        let rename = review.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Rename '"))
+            .firstMatch
+        XCTAssertTrue(rename.waitForExistence(timeout: Self.timeout), "the names are approved")
+        rename.click()
+        XCTAssertTrue(
+            app.buttons["Undo Rename"].waitForExistence(timeout: Self.timeout), "the files renamed")
+    }
+
     /// Makes a command in Settings › Commands, in the scene, and closes Settings.
     @MainActor
     func addCommand(_ name: String, _ command: String, in app: XCUIApplication, scene: Scene) {
