@@ -103,7 +103,15 @@ details[open] > summary .chevron { transform: translateY(-2px) rotate(45deg); }
 .watch svg { width: 12px; height: 12px; fill: currentColor; margin-left: 2px; }
 dialog.player { padding: 0; border: 0; border-radius: 12px; background: #000; max-width: min(1280px, 94vw); overflow: visible; }
 dialog.player::backdrop { background: #000c; }
-dialog.player video { display: block; width: 100%; height: auto; max-height: 86vh; border-radius: 12px; }
+dialog.player video { display: block; width: 100%; height: auto; max-height: 80vh; border-radius: 12px 12px 0 0; }
+dialog.player .bar { display: flex; align-items: center; gap: 12px; padding: 8px 14px 10px; background: #000; border-radius: 0 0 12px 12px; }
+dialog.player .toggle { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: #ffffff1f; color: #fff; cursor: pointer; }
+dialog.player .toggle:hover, dialog.player .toggle:focus-visible { background: #ffffff3d; }
+dialog.player .toggle svg { width: 16px; height: 16px; fill: currentColor; }
+dialog.player .toggle path { display: none; }
+dialog.player[data-state="playing"] .pause, dialog.player[data-state="paused"] .play, dialog.player[data-state="ended"] .again { display: inline; }
+dialog.player .track { flex: 1; height: 3px; border-radius: 2px; background: #ffffff2e; overflow: hidden; }
+dialog.player .done { width: 0; height: 100%; background: var(--honey); }
 dialog.player .close {
   position: absolute; top: -14px; right: -14px; width: 32px; height: 32px; border: 0; border-radius: 50%;
   background: #f2ecdf; color: #1e1a15; font: 600 20px/1 -apple-system, sans-serif; cursor: pointer;
@@ -231,10 +239,13 @@ dialog.player .close {
         <li><b>Saved patterns</b> to pick for a new folder. Change one, and each folder that uses it asks whether to take the new version.</li>
         <li><b>Keywords as you type:</b> type <code>{</code> in a pattern, a template’s folder name or a command, and pick from a list of what that field takes, with today’s example.</li>
       </ul>
-      <picture>
-        <source srcset="images/05-names-dark.webp" media="(prefers-color-scheme: dark)">
-        <img class="shot" loading="lazy" src="images/05-names-light.webp" width="1960" height="1304" alt="Suggest Names for a folder of tax letters: the pattern recognized in its names, a name with a typo offered written right, a letter offered a name in the same pattern, and the files that already fit.">
-      </picture></div>
+      <figure class="shown">
+        <picture>
+          <source srcset="images/05-names-dark.webp" media="(prefers-color-scheme: dark)">
+          <img class="shot" loading="lazy" src="images/05-names-light.webp" width="1960" height="1304" alt="Suggest Names for a folder of tax letters: the pattern recognized in its names, a name with a typo offered written right, a letter offered a name in the same pattern, and the files that already fit.">
+        </picture>
+        <div class="watch"><button type="button" data-video="names" data-label="Suggest Names on a folder of tax letters: the pattern its names follow found, a name with a typo offered written right, letters without the pattern offered a name in it, then the names approved and the files renamed."><span class="circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="text">Suggest names</span> <span class="length">11 s</span></button></div>
+      </figure></div>
     </details></li>
 
     <li id="folders"><details open>
@@ -313,14 +324,25 @@ dialog.player .close {
 <dialog class="player" aria-label="Video">
   <button class="close" type="button" aria-label="Close">×</button>
   <video playsinline muted></video>
+  <div class="bar">
+    <button class="toggle" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="play" d="M8 5.5v13l11-6.5z"/><path class="again" d="M12 5a7 7 0 1 1-6.6 4.7l1.9.7A5 5 0 1 0 12 7v2.6L8 6l4-3.6z"/></svg></button>
+    <div class="track" aria-hidden="true"><div class="done"></div></div>
+  </div>
 </dialog>
 <script>
 // A screenshot's Watch button plays its video once in a large window, in the system's
-// look; Esc, the close button or a click beside the video closes it.
+// look; Esc, the close button or a click beside the video closes it. The window has its
+// own play, pause and play-again button and a progress line: the browser's controls
+// would show a volume button, and the videos have no sound. With Reduce Motion a video
+// waits for that button.
 (() => {
   const dialog = document.querySelector('dialog.player');
   const video = dialog.querySelector('video');
+  const toggle = dialog.querySelector('.toggle');
+  const done = dialog.querySelector('.done');
   const dark = matchMedia('(prefers-color-scheme: dark)');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const show = (state, label) => { dialog.dataset.state = state; toggle.setAttribute('aria-label', label); };
   for (const button of document.querySelectorAll('.watch button')) {
     button.addEventListener('click', () => {
       const look = dark.matches ? 'dark' : 'light';
@@ -328,12 +350,22 @@ dialog.player .close {
       video.poster = `videos/${name}-${look}.webp`;
       video.src = `videos/${name}-${look}.mp4`;
       video.setAttribute('aria-label', button.dataset.label);
-      video.controls = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      done.style.width = '0';
+      show('paused', 'Play');
       dialog.showModal();
-      if (!video.controls) video.play().catch(() => { video.controls = true; });
+      if (!still.matches) video.play().catch(() => {});
     });
   }
-  video.addEventListener('ended', () => { video.controls = true; });
+  toggle.addEventListener('click', () => {
+    if (video.ended) video.currentTime = 0;
+    if (video.paused) video.play().catch(() => {}); else video.pause();
+  });
+  video.addEventListener('play', () => show('playing', 'Pause'));
+  video.addEventListener('pause', () => { if (!video.ended) show('paused', 'Play'); });
+  video.addEventListener('ended', () => show('ended', 'Play again'));
+  video.addEventListener('timeupdate', () => {
+    if (video.duration) done.style.width = `${(video.currentTime / video.duration) * 100}%`;
+  });
   dialog.querySelector('.close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
   dialog.addEventListener('close', () => { video.pause(); video.removeAttribute('src'); video.load(); });
