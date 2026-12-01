@@ -80,6 +80,36 @@ details[open] > summary .chevron { transform: translateY(-2px) rotate(45deg); }
 .rows b { font-weight: 600; }
 .body > p { margin: 0 0 14px; max-width: 40em; }
 .body .shot { margin: 18px 0 8px; max-width: 860px; }
+/* A screenshot with a button for its video, which plays once in a large window. */
+.shown { margin: 0 0 8px; }
+/* Under a screenshot, as its caption: a small glass circle with a play sign and what the
+   video shows, in the site's accent. */
+.watch { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 0 2px; }
+.hero .watch { margin-top: 14px; }
+.watch button {
+  display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none;
+  color: var(--bark); cursor: pointer;
+  font: 600 15px/1.2 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+}
+.watch button .circle {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--row); border: 1px solid var(--line); color: var(--ink);
+  transition: background .15s, border-color .15s;
+}
+.watch button:hover .circle, .watch button:focus-visible .circle { background: var(--honey); border-color: var(--honey); color: var(--honey-ink); }
+.watch button:hover .text { text-decoration: underline; text-underline-offset: 3px; }
+.watch button .length { color: var(--soft); font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { .watch button .circle { transition: none; } }
+.watch svg { width: 12px; height: 12px; fill: currentColor; margin-left: 2px; }
+dialog.player { padding: 0; border: 0; border-radius: 12px; background: #000; max-width: min(1280px, 94vw); overflow: visible; }
+dialog.player::backdrop { background: #000c; }
+dialog.player video { display: block; width: 100%; height: auto; max-height: 86vh; border-radius: 12px; }
+dialog.player .close {
+  position: absolute; top: -14px; right: -14px; width: 32px; height: 32px; border: 0; border-radius: 50%;
+  background: #f2ecdf; color: #1e1a15; font: 600 20px/1 -apple-system, sans-serif; cursor: pointer;
+  box-shadow: 0 2px 10px #0006;
+}
+@media (max-width: 560px) { dialog.player .close { top: 6px; right: 6px; } }
 .steps { padding-left: 1.3em; max-width: 40em; }
 .steps li { padding: 3px 0; }
 
@@ -152,11 +182,13 @@ details[open] > summary .chevron { transform: translateY(-2px) rotate(45deg); }
         <li><a href="#cloud"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11.5 7.5"/></svg>Git status and history</a></li>
       </ul>
     </nav>
-    <!-- A short video of cut and paste and dragging between windows goes here, in place of this image. -->
-    <picture>
-      <source srcset="images/01-main-dark.webp" media="(prefers-color-scheme: dark)">
-      <img class="shot" src="images/01-main-light.webp" width="2000" height="1250" alt="Treewise with the folder tree, the address bar, the command bar, a list of files and the details pane.">
-    </picture>
+    <figure class="shown">
+      <picture>
+        <source srcset="images/01-main-dark.webp" media="(prefers-color-scheme: dark)">
+        <img class="shot" src="images/01-main-light.webp" width="2000" height="1250" alt="Treewise with the folder tree, the address bar, the command bar, a list of files and the details pane.">
+      </picture>
+      <div class="watch"><button type="button" data-video="explorer" data-label="Treewise in use: opening folders as the tree follows, cutting an invoice and pasting it into another folder from the command bar, then Split View and dragging the invoice to another disk, which copies it."><span class="circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="text">Watch it work</span> <span class="length">16 s</span></button></div>
+    </figure>
   </section>
 
   <ul class="tree">
@@ -230,10 +262,13 @@ details[open] > summary .chevron { transform: translateY(-2px) rotate(45deg); }
         <li><b>A Git column</b> that says it in words, the branch in the status bar with the commits to push and to pull, and each repository marked in the folder tree. Treewise only reads your repositories, with the git already on your Mac.</li>
         <li><b>File history:</b> Show History… on a file or folder shows its commits, newest first, and what each one changed, line by line, with the changes not committed yet on top. The details pane shows its last three changes.</li>
       </ul>
-      <picture>
-        <source srcset="images/08-git-dark.webp" media="(prefers-color-scheme: dark)">
-        <img class="shot" loading="lazy" src="images/08-git-light.webp" width="2000" height="1250" alt="A git repository in Treewise: Sources in conflict, CHANGELOG.md new, README.md modified, build and debug.log ignored, the Git column in colour and the branch main, two commits to push and one to pull, in the status bar.">
-      </picture></div>
+      <figure class="shown">
+        <picture>
+          <source srcset="images/08-git-dark.webp" media="(prefers-color-scheme: dark)">
+          <img class="shot" loading="lazy" src="images/08-git-light.webp" width="2000" height="1250" alt="A git repository in Treewise: Sources in conflict, CHANGELOG.md new, README.md modified, build and debug.log ignored, the Git column in colour and the branch main, two commits to push and one to pull, in the status bar.">
+        </picture>
+        <div class="watch"><button type="button" data-video="git" data-label="A git repository in Treewise: the status of each file, the branch in the status bar, then Show History on README.md and what one of its commits changed."><span class="circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="text">Git history</span> <span class="length">8 s</span></button><button type="button" data-video="commands" data-label="Your own command: Claude added in Settings › Commands, then run from Commands in the context menu, which opens the terminal in the folder shown."><span class="circle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="text">Your own commands</span> <span class="length">12 s</span></button></div>
+      </figure></div>
     </details></li>
 
     <li><details open>
@@ -275,5 +310,34 @@ details[open] > summary .chevron { transform: translateY(-2px) rotate(45deg); }
   <p class="note">Treewise always deletes through the Trash, but keep a backup of anything you cannot lose.</p>
   <p class="footer">Treewise is open source under the <a href="https://github.com/mag243/treewise/blob/main/LICENSE">Mozilla Public License 2.0</a>. <a href="privacy.html">Privacy</a></p>
 </div>
+<dialog class="player" aria-label="Video">
+  <button class="close" type="button" aria-label="Close">×</button>
+  <video playsinline muted></video>
+</dialog>
+<script>
+// A screenshot's Watch button plays its video once in a large window, in the system's
+// look; Esc, the close button or a click beside the video closes it.
+(() => {
+  const dialog = document.querySelector('dialog.player');
+  const video = dialog.querySelector('video');
+  const dark = matchMedia('(prefers-color-scheme: dark)');
+  for (const button of document.querySelectorAll('.watch button')) {
+    button.addEventListener('click', () => {
+      const look = dark.matches ? 'dark' : 'light';
+      const name = button.dataset.video;
+      video.poster = `videos/${name}-${look}.webp`;
+      video.src = `videos/${name}-${look}.mp4`;
+      video.setAttribute('aria-label', button.dataset.label);
+      video.controls = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      dialog.showModal();
+      if (!video.controls) video.play().catch(() => { video.controls = true; });
+    });
+  }
+  video.addEventListener('ended', () => { video.controls = true; });
+  dialog.querySelector('.close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => { video.pause(); video.removeAttribute('src'); video.load(); });
+})();
+</script>
 </body>
 </html>
