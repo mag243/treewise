@@ -72,6 +72,10 @@
 #   screenshots The download page's screenshots (ADR 0041): makes the sandbox volumes
 #               afresh, runs ScreenshotTests on them and saves the images as
 #               build/screenshots/<name>.png. Takes the screen, as ci does.
+#   demovideos  The demo videos (ADR 0158): DemoVideoTests plays each scene on fresh
+#               sandbox volumes, and each scene's window is cut out of XCTest's screen
+#               recording as build/demovideos/<scene>.mp4, .gif and .png. Needs ffmpeg.
+#               Takes the screen.
 #   uireview    The UI review (ADR 0103): the official build's screens in the system's
 #               appearance, checked for quirks such as cut-off or overlapping controls,
 #               with a screenshot of each in build/ui-review/index.html. Ends red on a
@@ -140,10 +144,15 @@ LOG_DIR="$BUILD_DIR/logs"
 REPORT_DIR="$BUILD_DIR/reports"
 EXPORT_OPTIONS="$TOOLS_DIR/ExportOptions-mac.plist"
 MAC_DESTINATION="platform=macOS,arch=$(uname -m)"
-COMMANDS=" check format test crossvolume benchmark probe coverage build apptest iostest iosuitest iosreview run package export appstorescreenshots duo fixture sandbox icon publish screenshots sandboxtest uireview official run-official downloads quick verify ci all clean help "
+COMMANDS=" check format test crossvolume benchmark probe coverage build apptest iostest iosuitest iosreview run package export appstorescreenshots duo fixture sandbox icon publish screenshots demovideos sandboxtest uireview official run-official downloads quick verify ci all clean help "
 # The UI tests that make the download page's screenshots, not run by apptest (ADR 0041).
 SCREENSHOT_TESTS="TreewiseMacUITests/ScreenshotTests"
 BENCHMARK_TESTS="TreewiseMacUITests/BenchmarkTests"
+# The UI tests that play the demo videos' scenes, not run by apptest (ADR 0158).
+DEMOVIDEO_TESTS="TreewiseMacUITests/DemoVideoTests"
+DEMOVIDEO_DIR="$BUILD_DIR/demovideos"
+# The scheme of the demo videos, which keeps the screen recording of a test that passes.
+DEMOVIDEO_SCHEME="TreewiseMacDemoVideos"
 SANDBOX_TESTS="TreewiseMacUITests/SandboxVolumeTests"
 # The UI review's walk, on the official build only, not run by apptest (ADR 0103).
 UIREVIEW_TESTS="TreewiseMacUITests/UIReviewTests"
@@ -437,7 +446,8 @@ cmd_apptest() {
   for test in "${tests[@]}"; do only+=(-only-testing:"TreewiseMacUITests/$test"); done
   xcode apptest -scheme "$MAC_SCHEME" -destination "$MAC_DESTINATION" -resultBundlePath "$bundle" \
     -skip-testing:"$SCREENSHOT_TESTS" -skip-testing:"$BENCHMARK_TESTS" \
-    -skip-testing:"$SANDBOX_TESTS" -skip-testing:"$UIREVIEW_TESTS" "${only[@]}" test
+    -skip-testing:"$DEMOVIDEO_TESTS" -skip-testing:"$SANDBOX_TESTS" \
+    -skip-testing:"$UIREVIEW_TESTS" "${only[@]}" test
   ok "$MAC_SCHEME tests passed. Results: ${bundle#"$ROOT_DIR"/}"
   slowest_tests "$bundle"
 }
@@ -465,25 +475,33 @@ screenshot_volumes_restore() {
   SCREENSHOT_DEVICES=()
 }
 
+# Names the sandbox volumes as a Mac's disks (ADR 0041) and sets SCREENSHOT_MOUNTS to
+# where they are; screenshot_volumes_restore gives them their names back.
+SCREENSHOT_MOUNTS=()
+screenshot_volumes_rename() {
+  local volume
+  SCREENSHOT_MOUNTS=()
+  for volume in HD T7; do
+    SCREENSHOT_DEVICES+=("$(volume_info "$(sandbox_mount "$volume")" DeviceIdentifier)")
+    diskutil rename "${SCREENSHOT_DEVICES[-1]}" "${SCREENSHOT_VOLUME_NAMES[$volume]}" >/dev/null
+    SCREENSHOT_MOUNTS+=("$(volume_info "${SCREENSHOT_DEVICES[-1]}" MountPoint)")
+  done
+}
+
 # Makes the download page's screenshots on fresh sandbox volumes (ADR 0041),
 # named as a Mac's disks for the time it takes.
 cmd_screenshots() {
   cmd_sandbox reset
   step "Screenshots"
   require_project
-  local volume mounts=()
   trap screenshot_volumes_restore EXIT
-  for volume in HD T7; do
-    SCREENSHOT_DEVICES+=("$(volume_info "$(sandbox_mount "$volume")" DeviceIdentifier)")
-    diskutil rename "${SCREENSHOT_DEVICES[-1]}" "${SCREENSHOT_VOLUME_NAMES[$volume]}" >/dev/null
-    mounts+=("$(volume_info "${SCREENSHOT_DEVICES[-1]}" MountPoint)")
-  done
+  screenshot_volumes_rename
   local bundle="$REPORT_DIR/Screenshots.xcresult"
   rm -rf "$bundle" "$SCREENSHOT_DIR"
   mkdir -p "$REPORT_DIR" "$SCREENSHOT_DIR"
   # xcodebuild hands TEST_RUNNER_ variables to the tests without the prefix.
   local -x TEST_RUNNER_TREEWISE_SANDBOX
-  TEST_RUNNER_TREEWISE_SANDBOX="${mounts[0]}:${mounts[1]}"
+  TEST_RUNNER_TREEWISE_SANDBOX="${SCREENSHOT_MOUNTS[0]}:${SCREENSHOT_MOUNTS[1]}"
   xcode screenshots -scheme "$MAC_SCHEME" -destination "$MAC_DESTINATION" \
     -resultBundlePath "$bundle" -only-testing:"$SCREENSHOT_TESTS" test
   screenshot_volumes_restore
@@ -493,6 +511,42 @@ cmd_screenshots() {
   python3 -I "$TOOLS_DIR/screenshots/name_attachments.py" "$exported" "$SCREENSHOT_DIR"
   rm -rf "$exported"
   ok "Screenshots in ${SCREENSHOT_DIR#"$ROOT_DIR"/}"
+}
+
+# The demo videos' scenes, each played on fresh sandbox volumes (ADR 0158).
+DEMOVIDEO_SCENES="testExplorerLight testExplorerDark"
+
+# Makes the demo videos (ADR 0158): DemoVideoTests plays each scene on fresh sandbox
+# volumes under a scheme that keeps XCTest's screen recording of every test, and
+# tools/demovideos/cut.py cuts each scene's window out of its recording.
+cmd_demovideos() {
+  has ffmpeg || fail "ffmpeg not found: brew install ffmpeg (ADR 0158)."
+  require_project
+  step "Demo videos"
+  local exported="$DEMOVIDEO_DIR/attachments" scene bundle
+  rm -rf "$DEMOVIDEO_DIR" "$REPORT_DIR"/DemoVideos-*.xcresult
+  mkdir -p "$REPORT_DIR" "$DEMOVIDEO_DIR"
+  xcode demovideos-build -scheme "$DEMOVIDEO_SCHEME" -destination "$MAC_DESTINATION" \
+    build-for-testing
+  trap screenshot_volumes_restore EXIT
+  # xcodebuild hands TEST_RUNNER_ variables to the tests without the prefix.
+  local -x TEST_RUNNER_TREEWISE_SANDBOX
+  for scene in $DEMOVIDEO_SCENES; do
+    screenshot_volumes_restore
+    cmd_sandbox reset >/dev/null
+    screenshot_volumes_rename
+    TEST_RUNNER_TREEWISE_SANDBOX="${SCREENSHOT_MOUNTS[0]}:${SCREENSHOT_MOUNTS[1]}"
+    bundle="$REPORT_DIR/DemoVideos-$scene.xcresult"
+    xcode "demovideos-$scene" -scheme "$DEMOVIDEO_SCHEME" -destination "$MAC_DESTINATION" \
+      -resultBundlePath "$bundle" -only-testing:"$DEMOVIDEO_TESTS/$scene" test-without-building
+    xcrun xcresulttool export attachments --path "$bundle" \
+      --output-path "$exported/$scene" >/dev/null
+  done
+  screenshot_volumes_restore
+  trap - EXIT
+  python3 -I "$TOOLS_DIR/demovideos/cut.py" "$exported" "$DEMOVIDEO_DIR"
+  rm -rf "$exported"
+  ok "Demo videos in ${DEMOVIDEO_DIR#"$ROOT_DIR"/}"
 }
 
 # The UI review (ADR 0103): runs UIReviewTests on the official build, then makes the report
@@ -1306,6 +1360,7 @@ run_command() {
     export) timed export cmd_export ;;
     publish) timed publish cmd_publish ;;
     screenshots) timed screenshots cmd_screenshots ;;
+    demovideos) timed demovideos cmd_demovideos ;;
     uireview) timed uireview cmd_uireview "${@:2}" ;;
     sandboxtest) timed sandboxtest cmd_sandboxtest ;;
     fixture) timed fixture cmd_fixture ;;
