@@ -34,6 +34,10 @@ LOOP_REST = 1.5
 # sharp on a Retina display; x264's constant rate factor, where higher is smaller, and
 # its tuning for flat, drawn pictures.
 VIDEO_FPS = 30
+# XCTest's recording lifts the dark tones: a list's rows of 30 and 40 in a screenshot are
+# 38 and 49 in it, and 243 and 253 are 245 and 255, about a gamma of 0.92. The cut
+# undoes it on the luma, before the captions and pictures, which are drawn true.
+RECORDING_GAMMA = 1.09
 VIDEO_QUALITY = "20"
 VIDEO_TUNE = "animation"
 # The README's GIF: narrower and fewer frames, as a GIF is large.
@@ -59,6 +63,12 @@ def crop_filter(mark: dict, scale: float) -> str:
     """The ffmpeg crop of the scene's window, in the recording's pixels, even-sized."""
     x, y, width, height = (round(value * scale) for value in mark["frame"])
     return f"crop={width // 2 * 2}:{height // 2 * 2}:{x}:{y}"
+
+
+# The luma, in video range from 16 to 235, raised to RECORDING_GAMMA.
+TRUE_TONES = (
+    f"lutyuv=y='clip(16+219*pow(max(val-16,0)/219,{RECORDING_GAMMA}),16,235)'"
+)
 
 
 def overlay_chain(mark: dict, scale: float, pictures: dict) -> tuple:
@@ -96,7 +106,7 @@ def cut(mark: dict, recording: Path, pictures: dict, output: Path) -> None:
         f"{STILL_LIMIT}/TB))'"
     )
     graph = ";".join(
-        [f"[0:v]{crop_filter(mark, scale)}[base]", *chain,
+        [f"[0:v]{crop_filter(mark, scale)},{TRUE_TONES}[base]", *chain,
          f"{last}{shorten},fps={VIDEO_FPS},"
          f"tpad=stop_mode=clone:stop_duration={LOOP_REST}[out]"]
     )
