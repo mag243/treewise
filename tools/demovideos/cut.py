@@ -65,6 +65,11 @@ def crop_filter(mark: dict, scale: float) -> str:
     return f"crop={width // 2 * 2}:{height // 2 * 2}:{x}:{y}"
 
 
+# The video holds the screen's sRGB tones and says so: a browser on the Mac shows a video
+# marked with BT.709's curve, as the recording is, lighter than the page and its
+# screenshots. The frames carry their marks through the filters, so the last filter
+# sets them.
+SRGB_MARKS = "setparams=color_primaries=bt709:color_trc=iec61966-2-1:colorspace=bt709:range=tv"
 # The luma, in video range from 16 to 235, raised to RECORDING_GAMMA.
 TRUE_TONES = (
     f"lutyuv=y='clip(16+219*pow(max(val-16,0)/219,{RECORDING_GAMMA}),16,235)'"
@@ -108,7 +113,7 @@ def cut(mark: dict, recording: Path, pictures: dict, output: Path) -> None:
     graph = ";".join(
         [f"[0:v]{crop_filter(mark, scale)},{TRUE_TONES}[base]", *chain,
          f"{last}{shorten},fps={VIDEO_FPS},"
-         f"tpad=stop_mode=clone:stop_duration={LOOP_REST}[out]"]
+         f"tpad=stop_mode=clone:stop_duration={LOOP_REST},{SRGB_MARKS}[out]"]
     )
     name = output / mark["scene"]
     ffmpeg(
