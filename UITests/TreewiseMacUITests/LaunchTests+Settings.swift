@@ -62,10 +62,9 @@ extension LaunchTests {
                 || settings.staticTexts["Always on in new folders"].exists,
             "the only add-on offers no choice for new folders")
         XCTAssertFalse(settings.scrollBars.firstMatch.exists, "the add-ons fit")
-        XCTAssertFalse(
-            settings.switches["Also read names in the same folder a year before"].exists
-                || settings.staticTexts["Also read names in the same folder a year before"].exists,
-            "no add-on here reads the year before, so the choice is not offered (ADR 0090)")
+        XCTAssertTrue(
+            settings.switches["Also read names in the same folder a year before"].exists,
+            "the free add-on learns from the year before, so the choice is offered (ADR 0090)")
     }
 
     /// The legend's kinds stay side by side, also when a setting lays the cards out again.
