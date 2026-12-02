@@ -48,7 +48,7 @@ public enum DocumentKind: String, Hashable, Sendable, CaseIterable {
     }
 
     /// The language of the app, when Treewise has words in it, else English.
-    static var appLanguage: String {
+    public static var appLanguage: String {
         let code = Locale.current.language.languageCode?.identifier ?? "en"
         return languages.contains(code) ? code : "en"
     }

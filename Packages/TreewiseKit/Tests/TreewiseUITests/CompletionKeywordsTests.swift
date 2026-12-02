@@ -31,7 +31,50 @@ import TreewiseUI
 
     @Test func anAddOnsPatternCompletesItsFieldsAndTreewisesOwn() {
         let names = CompletionKeywords.pattern(fields: Self.invoices, on: Self.day).map(\.name)
-        #expect(names == ["date", "invoice", "folder", "year", "seq"])
+        #expect(names == ["date", "date:file", "invoice", "folder", "year", "seq"])
+    }
+
+    // MARK: - Fields from contents (ADR 0159)
+
+    private static let contents = [
+        NameTemplate.Field(name: "date", kind: .date),
+        NameTemplate.Field(name: "date", kind: .date, source: .content),
+        NameTemplate.Field(name: "text", kind: .text),
+        NameTemplate.Field(name: "sender", kind: .text),
+        NameTemplate.Field(name: "kind", kind: .documentKind),
+    ]
+
+    /// Without an add-on that reads contents, `{date}` is the file's date.
+    @Test func aDateWithoutContentsIsTheFilesDate() {
+        let keywords = CompletionKeywords.pattern(fields: Self.builtIn, on: Self.day)
+        #expect(keywords.map(\.name).prefix(2) == ["date", "date:file"])
+        #expect(keywords.first?.what == "Date of the file")
+    }
+
+    @Test func aDateWithContentsComesFromTheDocumentFirst() {
+        let keywords = CompletionKeywords.pattern(fields: Self.contents, on: Self.day)
+        #expect(keywords.map(\.name).prefix(3) == ["date", "date:content", "date:file"])
+        #expect(keywords.first?.what == "Date: from the document, else the file")
+    }
+
+    /// The fields of an add-on that is off come last, each saying which add-on fills them,
+    /// so the list can fold them away under its name.
+    @Test func theFieldsOfAnAddOnThatIsOffComeLastWithItsName() {
+        let keywords = CompletionKeywords.pattern(
+            fields: Self.builtIn, offAddOns: [("Advanced", Self.contents)], on: Self.day)
+        let off = keywords.filter { $0.offAddOn != nil }
+        #expect(off.map(\.name) == ["date:content", "sender", "kind"])
+        #expect(off.allSatisfy { $0.offAddOn == "Advanced" })
+        #expect(keywords.suffix(off.count).map(\.name) == off.map(\.name))
+    }
+
+    @Test func aKindOffersAWordForEachKindAndTheLanguages() {
+        let kind = CompletionKeywords.pattern(fields: Self.contents, on: Self.day)
+            .first { $0.name == "kind" }
+        let formats = kind?.formats.map(\.format) ?? []
+        #expect(formats.first?.split(separator: "|").count == DocumentKind.allCases.count)
+        #expect(formats.contains("@nl") && formats.contains("@en") && formats.contains("@de"))
+        #expect(formats.contains("Nota"))
     }
 
     @Test func aFieldsKindGivesItsFormats() {
@@ -47,7 +90,10 @@ import TreewiseUI
         let keywords = CompletionKeywords.savedPattern(
             addOns: [("File Name Patterns", Self.builtIn), ("Invoices", Self.invoices)],
             on: Self.day)
-        #expect(keywords.map(\.name) == ["date", "text", "invoice", "folder", "year", "seq"])
+        #expect(
+            keywords.map(\.name) == [
+                "date", "date:file", "text", "invoice", "folder", "year", "seq",
+            ])
     }
 
     @Test func aFieldOnlyOneAddOnFillsSaysWhichInASavedPattern() {

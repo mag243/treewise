@@ -12,17 +12,21 @@ public struct CompletionKeyword: Hashable, Sendable {
     public let what: String
     /// What it gives today, if anything.
     public let example: String?
+    /// The add-on that fills it, when that add-on is off: the list folds such keywords
+    /// away at its foot under the add-on's name (ADR 0159).
+    public let offAddOn: String?
 
     /// A keyword named `name`.
     public init(
         name: String, letter: String = "", formats: [CompletionFormat] = [], what: String = "",
-        example: String? = nil
+        example: String? = nil, offAddOn: String? = nil
     ) {
         self.name = name
         self.letter = letter
         self.formats = formats
         self.what = what
         self.example = example
+        self.offAddOn = offAddOn
     }
 }
 
@@ -123,7 +127,7 @@ public struct KeywordCompletion: Hashable, Sendable {
         -> (text: String, cursor: Int)?
     {
         guard let (open, typed) = typed(in: text, cursor: cursor),
-            let colon = typed.firstIndex(of: ":"),
+            let colon = typed.lastIndex(of: ":"),
             keywords.contains(where: {
                 $0.name.lowercased() == typed[..<colon].lowercased() && !$0.formats.isEmpty
             })
@@ -153,15 +157,23 @@ public struct KeywordCompletion: Hashable, Sendable {
         return (index, String(decoding: typed, as: UTF16.self))
     }
 
+    /// The rows for what is typed after the brace. After a keyword's last colon come the
+    /// longer keywords it starts, as `{date:content}` after `{date:` (ADR 0159), then the
+    /// keyword's formats.
     private static func rows(for typed: String, keywords: [CompletionKeyword]) -> [Row] {
         let lowered = typed.lowercased()
-        if let colon = lowered.firstIndex(of: ":"),
+        if let colon = lowered.lastIndex(of: ":"),
             let keyword = keywords.first(where: {
                 $0.name.lowercased() == lowered[..<colon] && !$0.formats.isEmpty
             })
         {
             let part = lowered[lowered.index(after: colon)...]
-            return keyword.formats.filter { $0.format.lowercased().hasPrefix(part) }
+            let longer = keywords.filter {
+                $0.name.lowercased() != keyword.name.lowercased()
+                    && $0.name.lowercased().hasPrefix(lowered)
+            }
+            return longer.flatMap(keywordRows)
+                + keyword.formats.filter { $0.format.lowercased().hasPrefix(part) }
                 .map { .format(keyword, $0) }
         }
         return keywords.filter { keyword in
@@ -169,10 +181,13 @@ public struct KeywordCompletion: Hashable, Sendable {
             return name.hasPrefix(lowered)
                 || name.split(separator: ":").contains { $0.hasPrefix(lowered) }
         }
-        .flatMap { keyword -> [Row] in
-            keyword.formats.isEmpty
-                ? [.keyword(keyword)] : [.keyword(keyword), .choosingFormat(keyword)]
-        }
+        .flatMap(keywordRows)
+    }
+
+    /// A keyword's row, and a row to choose its format when it has formats.
+    private static func keywordRows(_ keyword: CompletionKeyword) -> [Row] {
+        keyword.formats.isEmpty
+            ? [.keyword(keyword)] : [.keyword(keyword), .choosingFormat(keyword)]
     }
 
     /// Where what is typed from the brace at `start` ends: past the next closing brace when

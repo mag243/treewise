@@ -179,3 +179,30 @@ import TreewiseCore
         }
     }
 }
+
+/// A date's sources in the list (ADR 0159).
+extension KeywordCompletionTests {
+    // MARK: - A date's sources (ADR 0159)
+
+    private static let sources = [
+        date, CompletionKeyword(name: "date:content", formats: date.formats),
+        CompletionKeyword(name: "date:file", formats: date.formats),
+    ]
+
+    @Test func afterADatesColonComeItsSourcesThenItsFormats() {
+        #expect(
+            Self.rows("{date:|", Self.sources) == [
+                "{date:content}", "{date:content:…}", "{date:file}", "{date:file:…}",
+                "{date:yyyy-MM-dd}", "{date:yyyy.MM.dd}",
+            ])
+    }
+
+    @Test func typingASourceNarrowsToIt() {
+        #expect(Self.rows("{date:c|", Self.sources) == ["{date:content}", "{date:content:…}"])
+    }
+
+    @Test func aSourcesColonGivesItsFormats() {
+        #expect(
+            Self.rows("{date:content:yyyy.|", Self.sources) == ["{date:content:yyyy.MM.dd}"])
+    }
+}

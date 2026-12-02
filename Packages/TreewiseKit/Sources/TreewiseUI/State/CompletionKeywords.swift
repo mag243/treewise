@@ -19,33 +19,90 @@ public enum CompletionKeywords {
         ]
     }
 
-    /// An add-on's pattern: the fields the add-on gives, then those Treewise fills itself.
-    public static func pattern(fields: [NameTemplate.Field], on day: FolderTemplateValues.Day)
-        -> [CompletionKeyword]
-    {
-        savedPattern(addOns: [("", fields)], on: day)
+    /// An add-on's pattern: the fields the add-on gives, then those Treewise fills itself,
+    /// then the fields of add-ons that are off (ADR 0159).
+    public static func pattern(
+        fields: [NameTemplate.Field],
+        offAddOns: [(name: String, fields: [NameTemplate.Field])] = [],
+        on day: FolderTemplateValues.Day
+    ) -> [CompletionKeyword] {
+        savedPattern(addOns: [("", fields)], offAddOns: offAddOns, on: day)
     }
 
     /// A saved pattern, which every add-on for names may fill: each add-on's fields once, in
-    /// their order, then Treewise's own; a field only some add-ons fill says which.
+    /// their order, then Treewise's own; a field only some add-ons fill says which. A date
+    /// comes with its sources, `{date:content}` where an add-on reads contents and
+    /// `{date:file}`; the fields only add-ons that are off fill come last, each with the
+    /// name of its add-on (ADR 0159).
     public static func savedPattern(
-        addOns: [(name: String, fields: [NameTemplate.Field])], on day: FolderTemplateValues.Day
+        addOns: [(name: String, fields: [NameTemplate.Field])],
+        offAddOns: [(name: String, fields: [NameTemplate.Field])] = [],
+        on day: FolderTemplateValues.Day
     ) -> [CompletionKeyword] {
         var order: [NameTemplate.Field] = []
         var fillers: [String: [String]] = [:]
         for addOn in addOns {
             for field in addOn.fields where !NameTemplate.Field.suppliedByTreewise.contains(field) {
-                if fillers[field.name] == nil { order.append(field) }
-                fillers[field.name, default: []].append(addOn.name)
+                if fillers[field.valueKey] == nil { order.append(field) }
+                fillers[field.valueKey, default: []].append(addOn.name)
             }
         }
-        let fields = order.map { field -> CompletionKeyword in
-            let filledBy = fillers[field.name] ?? []
+        let readsContents = order.contains { $0.kind == .date && $0.source == .content }
+        var keywords: [CompletionKeyword] = []
+        for field in order where field.source == nil {
+            let filledBy = fillers[field.valueKey] ?? []
             let which = filledBy.count < addOns.count ? filledBy.joined(separator: ", ") : nil
-            return keyword(for: field, on: day, what: which)
+            guard field.kind == .date else {
+                keywords.append(keyword(for: field, on: day, what: which))
+                continue
+            }
+            keywords += dates(readsContents: readsContents, on: day, what: which)
         }
-        return fields
-            + NameTemplate.Field.suppliedByTreewise.map { keyword(for: $0, on: day, what: nil) }
+        keywords += NameTemplate.Field.suppliedByTreewise.map {
+            keyword(for: $0, on: day, what: nil)
+        }
+        return keywords + offKeywords(offAddOns, besides: keywords, on: day)
+    }
+
+    /// The fields of add-ons that are off that no keyword offers yet, each with its add-on.
+    private static func offKeywords(
+        _ offAddOns: [(name: String, fields: [NameTemplate.Field])],
+        besides keywords: [CompletionKeyword], on day: FolderTemplateValues.Day
+    ) -> [CompletionKeyword] {
+        var names = Set(keywords.map(\.name))
+        var off: [CompletionKeyword] = []
+        for addOn in offAddOns {
+            for field in addOn.fields
+            where !NameTemplate.Field.suppliedByTreewise.contains(field)
+                && names.insert(field.valueKey).inserted
+            {
+                off.append(keyword(for: field, on: day, what: nil, offAddOn: addOn.name))
+            }
+        }
+        return off
+    }
+
+    /// `{date}`, then `{date:content}` where an add-on reads contents, then `{date:file}`.
+    private static func dates(
+        readsContents: Bool, on day: FolderTemplateValues.Day, what which: String?
+    ) -> [CompletionKeyword] {
+        let formats = CompletionFormat.dates(on: day)
+        let best =
+            readsContents
+            ? text("Date: from the document, else the file") : text("Date of the file")
+        var dates = [
+            CompletionKeyword(
+                name: "date", formats: formats, what: which ?? best, example: formats.first?.example
+            )
+        ]
+        if readsContents {
+            dates.append(
+                keyword(for: .init(name: "date", kind: .date, source: .content), on: day, what: nil)
+            )
+        }
+        dates.append(
+            keyword(for: .init(name: "date", kind: .date, source: .file), on: day, what: nil))
+        return dates
     }
 
     /// A template folder's name: Insert Field's fields for the root, `atRoot`, or a folder
@@ -95,21 +152,44 @@ public enum CompletionKeywords {
 
     /// A field as a keyword, its formats by its kind; `what` in place of its kind's word.
     private static func keyword(
-        for field: NameTemplate.Field, on day: FolderTemplateValues.Day, what: String?
+        for field: NameTemplate.Field, on day: FolderTemplateValues.Day, what: String?,
+        offAddOn: String? = nil
     ) -> CompletionKeyword {
         let (formats, word): ([CompletionFormat], String) =
-            switch field.kind {
-            case .date: (CompletionFormat.dates(on: day), text("Date"))
-            case .text: (CompletionFormat.cases(of: sampleText), text("Text"))
-            case .number: ([], text("Number"))
-            case .fixed: ([], text("Folder's Name"))
-            case .year: (CompletionFormat.years(on: day), text("Year"))
-            case .sequence: (CompletionFormat.series, text("Number in a Series"))
-            case .documentKind: ([], text("Kind of Document"))
+            switch (field.kind, field.source) {
+            case (.date, .content): (CompletionFormat.dates(on: day), text("Date in the document"))
+            case (.date, .file): (CompletionFormat.dates(on: day), text("Date of the file, always"))
+            case (.date, nil): (CompletionFormat.dates(on: day), text("Date"))
+            case (.text, _): (CompletionFormat.cases(of: sampleText), text("Text"))
+            case (.number, _): ([], text("Number"))
+            case (.fixed, _): ([], text("Folder's Name"))
+            case (.year, _): (CompletionFormat.years(on: day), text("Year"))
+            case (.sequence, _): (CompletionFormat.series, text("Number in a Series"))
+            case (.documentKind, _): (kindFormats, text("Kind of Document"))
             }
         return CompletionKeyword(
-            name: field.name, formats: formats, what: what ?? word,
-            example: field.kind == .date ? formats.first?.example : nil)
+            name: field.valueKey, formats: formats, what: what ?? word,
+            example: field.kind == .date ? formats.first?.example : nil, offAddOn: offAddOn)
+    }
+
+    /// What follows `{kind:`: a word for each kind in the app's language, Treewise's words
+    /// in one language, and each word Treewise knows, by the kind it names (ADR 0159).
+    private static var kindFormats: [CompletionFormat] {
+        let language = DocumentKind.appLanguage
+        let firsts = DocumentKind.allCases.compactMap { $0.words(in: language).first }
+        let languages = DocumentKind.languages.map { code in
+            CompletionFormat(
+                "@" + code,
+                what: Locale.current.localizedString(forLanguageCode: code) ?? code)
+        }
+        let words = DocumentKind.allCases.flatMap { kind in
+            let what = kind.words(in: language).first ?? kind.rawValue
+            return kind.allWords.map { CompletionFormat($0, what: what) }
+        }
+        return [
+            CompletionFormat(firsts.joined(separator: "|"), what: text("One word for each kind"))
+        ]
+            + languages + words
     }
 
     private static func text(_ key: String.LocalizationValue) -> String {

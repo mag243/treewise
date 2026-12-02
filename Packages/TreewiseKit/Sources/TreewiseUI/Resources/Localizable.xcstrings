@@ -1023,6 +1023,70 @@
         }
       }
     },
+    "Date in the document" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum im Dokument"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum in het document"
+          }
+        }
+      }
+    },
+    "Date of the file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum der Datei"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum van het bestand"
+          }
+        }
+      }
+    },
+    "Date of the file, always" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immer das Datum der Datei"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Altijd de datum van het bestand"
+          }
+        }
+      }
+    },
+    "Date: from the document, else the file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum: aus dem Dokument, sonst der Datei"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum: uit het document, anders van het bestand"
+          }
+        }
+      }
+    },
     "Default command" : {
       "localizations" : {
         "de" : {
@@ -1890,6 +1954,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Op branch %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "One word for each kind" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Wort je Art"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eén woord per soort"
           }
         }
       }
