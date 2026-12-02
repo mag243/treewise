@@ -167,8 +167,10 @@ struct NameTemplateParser {
             let known = fields.first(where: { $0.name == name })
                 ?? NameTemplate.Field.fromContents.first(where: { $0.name == name })
         else { return .failure(.unknownField(name)) }
+        // The written source decides, also where the module declares a sourced field of
+        // this name, as `{year:content}` beside `{year}`.
         guard let written = after, let (source, rest) = Self.source(in: written) else {
-            return .success((known, after))
+            return .success((NameTemplate.Field(name: known.name, kind: known.kind), after))
         }
         guard source.fits(known.kind) else { return .failure(.invalidFormat) }
         return .success(

@@ -44,6 +44,22 @@ import TreewiseCore
 
     // MARK: - Filling
 
+    /// A module that declares `{year:content}` and `{date:content}` beside the plain fields
+    /// still has `{year}` and `{date}` mean the plain ones: the written source decides.
+    @Test func aFieldWithoutASourceHasNoneWhenTheModuleDeclaresASourcedOne() throws {
+        let declared =
+            [
+                NameTemplate.Field(name: "date", kind: .date, source: .content),
+                NameTemplate.Field(name: "year", kind: .year, source: .content),
+            ] + Self.fields
+        let template = try NameTemplate.parse("{year} {date}", fields: declared).get()
+        let name = template.name(from: [
+            "year": .text("2025"), "year:content": .text("2024"), "date": Self.fileDate,
+            "date:content": Self.documentDate,
+        ])
+        #expect(name == "2025 2026-03-12")
+    }
+
     @Test func aPlainDateIsTheBestDateTheModuleGives() throws {
         let values = ["date": Self.documentDate, "date:file": Self.fileDate]
         #expect(try template("{date:yyyy.MM.dd}").name(from: values) == "2026.02.28")
