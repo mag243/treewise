@@ -13,6 +13,10 @@ public protocol NameModule: AddOnModule {
     /// Returns ranked sets of values for an item, best first. An empty result means
     /// the module has nothing to suggest.
     func fieldValues(for request: NameRequest) async throws -> [[String: NameTemplate.Value]]
+    /// The values of its fields a file's contents give, for a module that declares content
+    /// (ADR 0059): asked before `fieldValues`, which gets them in `NameRequest.contentValues`.
+    /// Empty when the contents give none.
+    func contentValues(for request: ContentRequest) async throws -> [String: NameTemplate.Value]
     /// The template these names in a folder follow, or nil when the module recognizes none.
     func derivedTemplate(fromNames names: [String], folderName: String) -> String?
     /// The template, for a module whose licence decides whether it recognizes one; a paid
@@ -32,6 +36,13 @@ public protocol NameModule: AddOnModule {
 }
 
 extension NameModule {
+    /// A module that reads no contents finds nothing in them.
+    public func contentValues(for request: ContentRequest) async throws
+        -> [String: NameTemplate.Value]
+    {
+        [:]
+    }
+
     /// A module starts from its default template unless it can recognize one.
     public func derivedTemplate(fromNames names: [String], folderName: String) -> String? {
         nil

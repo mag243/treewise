@@ -98,7 +98,29 @@
                 reply(nil)
                 return
             }
-            let work = Task { try await module.fieldValues(for: decoded) }
+            run(moduleID, reply: reply) { try await module.fieldValues(for: decoded) }
+        }
+
+        /// Runs a module on a file's contents and replies with the values, or nil when it
+        /// fails (ADR 0059).
+        public func contentValues(
+            moduleID: String, request: Data, reply: @escaping @Sendable (Data?) -> Void
+        ) {
+            guard let module = nameModule(moduleID),
+                let decoded = try? ModuleWire.decode(ContentRequest.self, from: request)
+            else {
+                reply(nil)
+                return
+            }
+            run(moduleID, reply: reply) { try await module.contentValues(for: decoded) }
+        }
+
+        /// Runs `work` and replies with its encoded answer, or nil when it fails.
+        private func run(
+            _ moduleID: String, reply: @escaping @Sendable (Data?) -> Void,
+            work operation: @escaping @Sendable () async throws -> some Encodable & Sendable
+        ) {
+            let work = Task { try await operation() }
             // The app stops waiting after its timeout; the module is stopped then too, so it
             // does not run on for no one.
             let deadline = Task {

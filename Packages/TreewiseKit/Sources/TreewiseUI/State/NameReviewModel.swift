@@ -152,7 +152,7 @@ public final class NameReviewModel {
             modules.append(await makeModule(description, names: names))
         }
         for item in items {
-            facts[item.id] = await dependencies.makeRequest(item, visible, [])
+            facts[item.id] = await dependencies.makeRequest(item, visible)
         }
         session = NameProposalSession(
             items: items.map {

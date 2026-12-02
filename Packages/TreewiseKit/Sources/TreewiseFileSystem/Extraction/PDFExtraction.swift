@@ -19,16 +19,18 @@ struct PDFExtraction {
         self.rendering = rendering
     }
 
-    /// The lines of the first pages, positioned from the top left of their page.
-    func textBlocks(maximumPages: Int) -> [PositionedText] {
+    /// The lines of the first pages, positioned from the top left of their page, and
+    /// whether any of them were recognized from a picture.
+    func textBlocks(maximumPages: Int) -> (blocks: [PositionedText], isRecognized: Bool) {
         var recognized = false
-        return (0..<min(document.pageCount, maximumPages)).flatMap { index in
+        let blocks = (0..<min(document.pageCount, maximumPages)).flatMap { index in
             guard let page = document.page(at: index) else { return [PositionedText]() }
             let lines = lines(of: page, index: index)
             guard lines.isEmpty, !recognized else { return lines }
             recognized = true
             return recognizedLines(ofPage: index)
         }
+        return (blocks, recognized)
     }
 
     /// PNG pictures of the first pages.

@@ -12,6 +12,8 @@ public struct NameCapabilities: Hashable, Sendable, Codable {
     public let contentTypes: Set<String>
     /// The content its requests must hold.
     public let neededContent: Set<ModuleContentKind>
+    /// How many first pages of a PDF it reads, at most 3 (ADR 0061).
+    public let contentPages: Int
     /// The fields its values can fill, besides `NameTemplate.Field.folder`.
     public let fields: [NameTemplate.Field]
     /// The template it starts from, until the user changes it.
@@ -26,10 +28,11 @@ public struct NameCapabilities: Hashable, Sendable, Codable {
     public init(
         contentTypes: Set<String>, neededContent: Set<ModuleContentKind>,
         fields: [NameTemplate.Field], defaultTemplate: String, replaces: Set<String> = [],
-        readsYearBefore: Bool = false
+        readsYearBefore: Bool = false, contentPages: Int = 1
     ) {
         self.contentTypes = contentTypes
         self.neededContent = neededContent
+        self.contentPages = contentPages
         self.fields = fields
         self.defaultTemplate = defaultTemplate
         self.replaces = replaces

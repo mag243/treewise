@@ -117,6 +117,16 @@
             self.answer = answer
         }
 
+        /// What it finds in contents: the length of their text and of their first picture.
+        func contentValues(for request: ContentRequest) async throws
+            -> [String: NameTemplate.Value]
+        {
+            [
+                "text": .text(request.content.text ?? ""),
+                "size": .text("\(request.content.pageImages?.first?.count ?? 0)"),
+            ]
+        }
+
         func fieldValues(for request: NameRequest) async throws -> [[String: NameTemplate.Value]] {
             signal?.signal()
             guard answers else {

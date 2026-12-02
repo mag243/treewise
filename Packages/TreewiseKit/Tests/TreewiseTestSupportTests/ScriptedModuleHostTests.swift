@@ -6,7 +6,7 @@ import TreewiseTestSupport
 @Suite struct ScriptedModuleHostTests {
     private let request = NameRequest(
         id: "1", name: "a.pdf", contentType: "com.adobe.pdf", byteCount: nil, created: nil,
-        modified: nil, siblingNames: [], content: ModuleContent())
+        modified: nil, siblingNames: [])
 
     @Test func givesTheScriptedAnswerAndRecordsTheRequest() async throws {
         let values: [String: NameTemplate.Value] = ["number": .text("1")]

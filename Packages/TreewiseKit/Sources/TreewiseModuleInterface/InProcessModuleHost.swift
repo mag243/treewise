@@ -29,6 +29,12 @@ public struct InProcessModuleHost: AddOnHosting {
         try await nameModule(moduleID).fieldValues(for: request)
     }
 
+    public func contentValues(moduleID: String, request: ContentRequest) async throws
+        -> [String: NameTemplate.Value]
+    {
+        try await nameModule(moduleID).contentValues(for: request)
+    }
+
     public func derivedTemplates(
         moduleID: String, names: [String], folderName: String, years: FolderYears?,
         licence: LicenceContext

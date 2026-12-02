@@ -6,9 +6,13 @@ import os
 
 /// What the review overview needs from outside (ADR 0057).
 public struct NameReviewDependencies: Sendable {
-    /// Builds what a module may see of an item: a file's facts and declared contents.
-    public typealias MakeRequest =
-        @Sendable (FileItem, [FileItem], Set<ModuleContentKind>) async -> NameRequest
+    /// Builds what a module may see of an item: its name, its facts and the names beside it.
+    public typealias MakeRequest = @Sendable (FileItem, [FileItem]) async -> NameRequest
+    /// Builds what a module that reads contents may see of a file: its facts and the
+    /// declared contents of its first pages, without its name; nil for no file on this
+    /// device (ADR 0059).
+    public typealias MakeContentRequest =
+        @Sendable (FileItem, Set<ModuleContentKind>, Int) async -> ContentRequest?
     /// Saves a pattern under a name; returns why not, or nil when it did (ADR 0068).
     public typealias SavePattern = @MainActor @Sendable (String, String) -> SavedPatterns.Problem?
     /// Gives a saved pattern another text.
@@ -22,6 +26,7 @@ public struct NameReviewDependencies: Sendable {
     /// What Approve All does with a name that holds personal data.
     let personalDataInNames: PersonalDataInNames
     let makeRequest: MakeRequest
+    let makeContentRequest: MakeContentRequest
     /// What Settings decides for the add-ons across the app (ADR 0070).
     let addOns: AddOnPreferences
     /// The licence keys and the trials' dates, for paid modules (ADR 0071, ADR 0088).
@@ -42,7 +47,8 @@ public struct NameReviewDependencies: Sendable {
         savedPatterns: @escaping @MainActor @Sendable () -> SavedPatterns = { .examples() },
         savePattern: @escaping SavePattern = { _, _ in nil },
         changeSavedPattern: @escaping ChangeSavedPattern = { _, _ in },
-        makeRequest: @escaping MakeRequest
+        makeRequest: @escaping MakeRequest,
+        makeContentRequest: @escaping MakeContentRequest = { _, _, _ in nil }
     ) {
         self.operations = operations
         self.host = host
@@ -50,6 +56,7 @@ public struct NameReviewDependencies: Sendable {
         self.defaultPattern = defaultPattern
         self.personalDataInNames = personalDataInNames
         self.makeRequest = makeRequest
+        self.makeContentRequest = makeContentRequest
         self.addOns = addOns
         self.licence = licence
         self.savedPatterns = savedPatterns

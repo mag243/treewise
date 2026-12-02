@@ -55,7 +55,7 @@ struct FileNamePatternsModuleBenchmarks {
             NameRequest(
                 id: name, name: name, contentType: "public.heic", byteCount: nil,
                 created: nil, modified: nil, suggestedDate: nil,
-                siblingNames: Self.names.filter { $0 != name }, content: ModuleContent(),
+                siblingNames: Self.names.filter { $0 != name },
                 folderName: Self.folder)
         }
         var durations: [Duration] = []

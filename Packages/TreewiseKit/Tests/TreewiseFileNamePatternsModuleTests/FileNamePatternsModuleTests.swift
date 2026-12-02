@@ -13,7 +13,7 @@ import TreewiseModuleInterface
     ) -> NameRequest {
         NameRequest(
             id: "1", name: name, contentType: "public.data", byteCount: nil, created: nil,
-            modified: nil, suggestedDate: date, siblingNames: siblings, content: ModuleContent(),
+            modified: nil, suggestedDate: date, siblingNames: siblings,
             folderName: folder)
     }
 

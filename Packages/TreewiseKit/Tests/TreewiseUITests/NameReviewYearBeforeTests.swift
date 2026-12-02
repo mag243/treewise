@@ -52,11 +52,11 @@ import TreewiseUI
             dependencies: .init(
                 operations: fileSystem, host: host, store: MemoryFolderSettings(),
                 defaultPattern: "Std {text}", addOns: addOns,
-                makeRequest: { item, _, _ in
+                makeRequest: { item, _ in
                     NameRequest(
                         id: item.id.rawValue, name: item.name, contentType: "public.plain-text",
                         byteCount: nil, created: nil, modified: nil, suggestedDate: nil,
-                        siblingNames: [], content: ModuleContent())
+                        siblingNames: [])
                 }))
         await model.start()
         await model.waitUntilRead()

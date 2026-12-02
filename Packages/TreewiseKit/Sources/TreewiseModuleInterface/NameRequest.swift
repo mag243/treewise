@@ -21,8 +21,9 @@ public struct NameRequest: Hashable, Sendable, Codable {
     public let suggestedDate: SuggestedDate?
     /// The names of the other items in its folder, for recognizing a pattern.
     public let siblingNames: [String]
-    /// The content the module declared, as far as it could be extracted.
-    public let content: ModuleContent
+    /// The values the module found in the item's contents in the step before, by key, or
+    /// none (ADR 0059): this request never holds the contents themselves.
+    public var contentValues: [String: NameTemplate.Value] = [:]
     /// The name of the item's folder.
     public var folderName: String
     /// The folder's pattern for this module, which it may follow, or nil when it has none.
@@ -34,7 +35,8 @@ public struct NameRequest: Hashable, Sendable, Codable {
     public init(
         id: String, name: String, contentType: String, byteCount: Int64?, created: Date?,
         modified: Date?, suggestedDate: SuggestedDate? = nil, siblingNames: [String],
-        content: ModuleContent, folderName: String = "", pattern: String? = nil
+        contentValues: [String: NameTemplate.Value] = [:], folderName: String = "",
+        pattern: String? = nil
     ) {
         self.id = id
         self.name = name
@@ -44,7 +46,7 @@ public struct NameRequest: Hashable, Sendable, Codable {
         self.modified = modified
         self.suggestedDate = suggestedDate
         self.siblingNames = siblingNames
-        self.content = content
+        self.contentValues = contentValues
         self.folderName = folderName
         self.pattern = pattern
     }

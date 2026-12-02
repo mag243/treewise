@@ -32,13 +32,13 @@ import TreewiseTestSupport
 
     @Test func carriesTheSuggestedDate() throws {
         let file = try textFile()
-        let request = builder.request(for: file, siblings: [], neededContent: [])
+        let request = builder.request(for: file, siblings: [])
         #expect(request.suggestedDate?.source == .fileSystem)
     }
 
     @Test func describesTheItem() throws {
         let request = builder.request(
-            for: try textFile(), siblings: [], neededContent: [], id: "r1")
+            for: try textFile(), siblings: [], id: "r1")
         #expect(request.id == "r1")
         #expect(request.name == "notes.txt")
         #expect(request.contentType == "public.plain-text")
@@ -49,49 +49,60 @@ import TreewiseTestSupport
 
     @Test func holdsNoPath() throws {
         let request = builder.request(
-            for: try textFile(), siblings: [item("other.txt")], neededContent: [.text], id: "r1")
+            for: try textFile(), siblings: [item("other.txt")], id: "r1")
         let encoded = String(bytes: try JSONEncoder().encode(request), encoding: .utf8)
         #expect(encoded?.contains(folder.url.lastPathComponent) == false)
     }
 
     @Test func givesADifferentIDEachTime() throws {
         let file = try textFile()
-        let first = builder.request(for: file, siblings: [], neededContent: [])
-        let second = builder.request(for: file, siblings: [], neededContent: [])
+        let first = builder.request(for: file, siblings: [])
+        let second = builder.request(for: file, siblings: [])
         #expect(first.id != second.id)
     }
 
     @Test func listsVisibleSiblingsWithoutTheItemItself() throws {
         let file = try textFile()
         let request = builder.request(
-            for: file, siblings: [file, item("b.txt"), item(".hidden", isHidden: true)],
-            neededContent: [])
+            for: file, siblings: [file, item("b.txt"), item(".hidden", isHidden: true)])
         #expect(request.siblingNames == ["b.txt"])
     }
 
     @Test func limitsTheSiblings() throws {
         let siblings = (0...NameRequestBuilder.maximumSiblings).map { item("\($0).txt") }
-        let request = builder.request(for: try textFile(), siblings: siblings, neededContent: [])
+        let request = builder.request(for: try textFile(), siblings: siblings)
         #expect(request.siblingNames.count == NameRequestBuilder.maximumSiblings)
     }
 
-    @Test func includesTheDeclaredContent() throws {
-        let request = builder.request(for: try textFile(), siblings: [], neededContent: [.text])
+    // MARK: - The contents, in a step of their own (ADR 0059)
+
+    @Test func readsTheDeclaredContentWithoutTheName() throws {
+        let request = try #require(
+            builder.contentRequest(for: try textFile(), neededContent: [.text], id: "c1"))
         #expect(request.content.text == "Hello")
+        #expect(request.id == "c1")
+        #expect(request.contentType == "public.plain-text")
+        let encoded = String(bytes: try JSONEncoder().encode(request), encoding: .utf8)
+        #expect(encoded?.contains("notes") == false)
+    }
+
+    @Test func aNameRequestHoldsNoContents() throws {
+        let request = builder.request(for: try textFile(), siblings: [])
+        let encoded = String(bytes: try JSONEncoder().encode(request), encoding: .utf8)
+        #expect(encoded?.contains("Hello") == false)
     }
 
     @Test func doesNotDownloadAFileThatIsOnlyOnline() throws {
         try Data("Hello".utf8).write(to: folder.url("cloud.txt"))
-        let request = builder.request(
-            for: item("cloud.txt", isOnlyOnline: true), siblings: [], neededContent: [.text])
-        #expect(request.content == ModuleContent())
+        let request = builder.contentRequest(
+            for: item("cloud.txt", isOnlyOnline: true), neededContent: [.text])
+        #expect(request == nil)
     }
 
     @Test func readsNoContentFromAFolder() throws {
         try FileManager.default.createDirectory(
             at: folder.url("sub"), withIntermediateDirectories: false)
-        let request = builder.request(
-            for: item("sub", kind: .folder), siblings: [], neededContent: [.text])
-        #expect(request.content == ModuleContent())
+        #expect(
+            builder.contentRequest(for: item("sub", kind: .folder), neededContent: [.text]) == nil)
     }
 }

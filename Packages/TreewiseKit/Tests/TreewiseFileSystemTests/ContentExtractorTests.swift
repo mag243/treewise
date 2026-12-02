@@ -61,6 +61,10 @@ import TreewiseTestSupport
         #expect(text?.contains("Second") == false)
     }
 
+    @Test func saysTextThatWasReadIsNotRecognized() throws {
+        #expect(!extractor.content(of: try pdf([["First"]]), kinds: [.text]).isRecognized)
+    }
+
     @Test func readsThePagesAModuleDeclares() throws {
         let pages = [["First"], ["Second"], ["Third"]]
         let text = extractor.content(of: try pdf(pages), kinds: [.text], pages: 2).text
@@ -159,7 +163,9 @@ import TreewiseTestSupport
         func recognizesTheTextOfAScan() throws {
             let url = folder.url("scan.pdf")
             try ContentFixtures.writeScannedPDF(lines: ["Invoice 4711"], to: url)
-            #expect(extractor.content(of: url, kinds: [.text]).text?.contains("4711") == true)
+            let content = extractor.content(of: url, kinds: [.text])
+            #expect(content.text?.contains("4711") == true)
+            #expect(content.isRecognized)
         }
 
         @Test(.enabled(if: TextRecognitionAvailability.answers, TextRecognitionAvailability.reason))

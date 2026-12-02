@@ -22,21 +22,18 @@ public struct NameRequestBuilder: Sendable {
         self.dateReader = dateReader
     }
 
-    /// Returns the request for an item. Content is read only from a regular file on
-    /// this device: a file that is only online would start downloading.
+    /// Returns the request for an item: its name, facts and the names beside it, never its
+    /// contents (ADR 0059).
     ///
     /// - Parameters:
     ///   - item: An item the user chose.
     ///   - siblings: The items of its folder. Hidden items and the item itself are left out.
-    ///   - neededContent: What the module declared.
     ///   - id: An id that means nothing outside this request.
     public func request(
-        for item: FileItem, siblings: [FileItem], neededContent: Set<ModuleContentKind>,
-        id: String = UUID().uuidString
+        for item: FileItem, siblings: [FileItem], id: String = UUID().uuidString
     ) -> NameRequest {
         let url = URL(fileURLWithPath: item.id.rawValue)
         let values = try? url.resourceValues(forKeys: [.contentTypeKey, .creationDateKey])
-        let readable = item.kind == .file && !item.isOnlyOnline
         return NameRequest(
             id: id, name: item.name,
             contentType: values?.contentType?.identifier ?? Self.unknownContentType,
@@ -45,7 +42,28 @@ public struct NameRequestBuilder: Sendable {
                 ? dateReader.suggestedDate(of: url, isOnlyOnline: item.isOnlyOnline) : nil,
             siblingNames: Array(
                 siblings.lazy.filter { $0.id != item.id && !$0.isHidden }.map(\.name)
-                    .prefix(Self.maximumSiblings)),
-            content: readable ? extractor.content(of: url, kinds: neededContent) : ModuleContent())
+                    .prefix(Self.maximumSiblings)))
+    }
+
+    /// Returns the request for a file's contents, with no name (ADR 0059); nil for an item
+    /// that is no file on this device, as a folder or a file that is only online, which
+    /// reading would start downloading.
+    ///
+    /// - Parameters:
+    ///   - item: An item the user chose.
+    ///   - neededContent: What the module declared.
+    ///   - pages: How many first pages of a PDF it declared (ADR 0061).
+    ///   - id: An id that means nothing outside this request.
+    public func contentRequest(
+        for item: FileItem, neededContent: Set<ModuleContentKind>, pages: Int = 1,
+        id: String = UUID().uuidString
+    ) -> ContentRequest? {
+        guard item.kind == .file, !item.isOnlyOnline else { return nil }
+        let url = URL(fileURLWithPath: item.id.rawValue)
+        let values = try? url.resourceValues(forKeys: [.contentTypeKey, .creationDateKey])
+        return ContentRequest(
+            id: id, contentType: values?.contentType?.identifier ?? Self.unknownContentType,
+            byteCount: item.size, created: values?.creationDate, modified: item.modified,
+            content: extractor.content(of: url, kinds: neededContent, pages: pages))
     }
 }

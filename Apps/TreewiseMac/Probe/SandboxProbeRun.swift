@@ -43,7 +43,7 @@
             }
             let request = NameRequest(
                 id: "probe", name: file, contentType: "public.data", byteCount: nil, created: nil,
-                modified: nil, siblingNames: [home, near, farAddress], content: ModuleContent())
+                modified: nil, siblingNames: [home, near, farAddress])
             guard
                 let answer = try? await XPCModuleHost().fieldValues(
                     moduleID: probeID, request: request

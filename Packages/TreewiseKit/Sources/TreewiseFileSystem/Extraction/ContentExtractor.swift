@@ -66,23 +66,26 @@ public struct ContentExtractor: Sendable {
     {
         guard let pdf = PDFExtraction(url: url) else { return ModuleContent() }
         let wantsText = !kinds.isDisjoint(with: [.text, .positionedText])
-        let blocks = wantsText ? pdf.textBlocks(maximumPages: pages) : []
+        let read =
+            wantsText ? pdf.textBlocks(maximumPages: pages) : (blocks: [], isRecognized: false)
         return content(
-            blocks: blocks, kinds: kinds,
+            blocks: read.blocks, kinds: kinds,
             images: kinds.contains(.pageImages)
                 ? pdf.pageImages(maximumPages: pages, dimension: Self.maximumImageDimension)
-                : nil)
+                : nil,
+            isRecognized: read.isRecognized)
     }
 
     private func content(
-        blocks: [PositionedText], kinds: Set<ModuleContentKind>, images: [Data]?
+        blocks: [PositionedText], kinds: Set<ModuleContentKind>, images: [Data]?,
+        isRecognized: Bool
     ) -> ModuleContent {
         let limited = limit(blocks)
         return ModuleContent(
             text: kinds.contains(.text) && !limited.isEmpty
                 ? limited.map(\.text).joined(separator: "\n") : nil,
             positionedText: kinds.contains(.positionedText) && !limited.isEmpty ? limited : nil,
-            pageImages: images)
+            pageImages: images, isRecognized: isRecognized && !limited.isEmpty)
     }
 
     /// Keeps the blocks that fit within the text limit, counting the line breaks

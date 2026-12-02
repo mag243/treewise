@@ -8,6 +8,8 @@ public final class ScriptedModuleHost: AddOnHosting {
     private let modules: [AddOnDescription]
     private let answers: [String: Result<[[String: NameTemplate.Value]], NameModuleHostError>]
     private let received = Mutex<[NameRequest]>([])
+    private let contentReceived = Mutex<[(moduleID: String, request: ContentRequest)]>([])
+    private let contentAnswers = Mutex<[String: [String: NameTemplate.Value]]>([:])
     private let templates = Mutex<[String: [String]]>([:])
     private let licences = Mutex<[String: ModuleLicenceState]>([:])
     private let askedKeys = Mutex<[[String]]>([])
@@ -175,6 +177,25 @@ public final class ScriptedModuleHost: AddOnHosting {
     /// The ids of the items a module was asked about, in the order the requests arrived.
     public func askedOrder(of moduleID: String) -> [String] {
         gate.withLock { $0.started.filter { $0.moduleID == moduleID }.map(\.id) }
+    }
+
+    /// The content requests received so far, by module id, in order.
+    public var contentRequests: [(moduleID: String, request: ContentRequest)] {
+        contentReceived.withLock { $0 }
+    }
+
+    /// Scripts the values a module finds in contents; a module without them finds none.
+    public func setContentValues(_ values: [String: NameTemplate.Value], for moduleID: String) {
+        contentAnswers.withLock { $0[moduleID] = values }
+    }
+
+    /// Records the content request and gives the scripted values.
+    public func contentValues(moduleID: String, request: ContentRequest) async throws
+        -> [String: NameTemplate.Value]
+    {
+        contentReceived.withLock { $0.append((moduleID, request)) }
+        guard answers[moduleID] != nil else { throw NameModuleHostError.moduleFailed }
+        return contentAnswers.withLock { $0[moduleID] ?? [:] }
     }
 
     /// Records the request and gives the scripted answer, held back while asked to.

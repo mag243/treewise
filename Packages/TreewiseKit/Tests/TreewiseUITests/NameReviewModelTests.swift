@@ -77,12 +77,17 @@ import TreewiseUI
                 savedPatterns: { patterns.list },
                 savePattern: { patterns.save(name: $0, text: $1) },
                 changeSavedPattern: { patterns.change($0, to: $1) },
-                makeRequest: { item, siblings, needed in
+                makeRequest: { item, siblings in
                     NameRequest(
                         id: item.id.rawValue, name: item.name,
                         contentType: Self.contentType(of: item.name),
                         byteCount: nil, created: nil, modified: nil, suggestedDate: suggestedDate,
-                        siblingNames: siblings.map(\.name),
+                        siblingNames: siblings.map(\.name))
+                },
+                makeContentRequest: { item, needed, _ in
+                    ContentRequest(
+                        id: item.id.rawValue, contentType: Self.contentType(of: item.name),
+                        byteCount: nil, created: nil, modified: nil,
                         content: needed.contains(.text)
                             ? ModuleContent(text: "contents") : ModuleContent())
                 }))
@@ -148,7 +153,17 @@ import TreewiseUI
         let model = await model(host)
         #expect(!model.isFirstReview)
         #expect(model.modules.map(\.isOn) == [true, false])
-        #expect(host.requests.first?.content.text == "contents")
+        #expect(host.contentRequests.first?.request.content.text == "contents")
+    }
+
+    /// The name request carries what the contents gave, never the contents (ADR 0059).
+    @Test func asksForTheContentsFirstAndCarriesWhatTheyGave() async {
+        _ = addFile("scan.pdf")
+        let host = host(
+            modules: [Self.paidDescription], answers: [Self.paid: .success([[:]])])
+        host.setContentValues(["company": .text("North")], for: Self.paid)
+        _ = await model(host)
+        #expect(host.requests.first?.contentValues == ["company": .text("North")])
     }
 
     @Test func aFileThatFitsIsNotRead() async {
@@ -158,7 +173,7 @@ import TreewiseUI
         let model = await model(host)
         #expect(model.rows.isEmpty)
         #expect(model.hiddenRows.count == 1)
-        #expect(host.requests.filter { !$0.content.isEmpty }.isEmpty)
+        #expect(host.contentRequests.isEmpty)
     }
 
     @Test func aSelectionShowsAFileThatFits() async {

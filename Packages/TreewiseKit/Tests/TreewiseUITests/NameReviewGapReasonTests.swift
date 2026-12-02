@@ -47,11 +47,11 @@ import TreewiseUI
             dependencies: .init(
                 operations: fileSystem, host: host, store: store,
                 defaultPattern: "{text}", addOns: AddOnPreferences(),
-                makeRequest: { item, _, _ in
+                makeRequest: { item, _ in
                     NameRequest(
                         id: item.id.rawValue, name: item.name, contentType: "com.adobe.pdf",
                         byteCount: nil, created: nil, modified: nil, suggestedDate: nil,
-                        siblingNames: [], content: ModuleContent())
+                        siblingNames: [])
                 }))
         await model.start()
         await model.waitUntilRead()

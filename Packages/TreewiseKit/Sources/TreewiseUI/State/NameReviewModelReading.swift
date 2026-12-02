@@ -96,12 +96,12 @@ extension NameReviewModel {
 
     private func read(_ item: FileItem, _ module: NameReviewModule) async {
         let visible = folderItems.filter { !$0.isHidden }
-        var request = await dependencies.makeRequest(
-            item, visible, module.description.names.neededContent)
+        var request = await dependencies.makeRequest(item, visible)
         request.folderName = folder.name
         request.pattern = module.template?.text
         request.licence = licence
         do {
+            request.contentValues = try await contentValues(of: item, from: module)
             let values = try await dependencies.host.fieldValues(
                 moduleID: module.id, request: request)
             answers[item.id, default: [:]][module.id] = Self.wellFormed(values)
@@ -111,5 +111,21 @@ extension NameReviewModel {
             Self.logger.error("A module gave no answer: \(String(describing: error))")
             moduleFailed = true
         }
+    }
+
+    /// What a module finds in a file's contents, in a step that sees no names (ADR 0059);
+    /// none for a module that reads no contents or an item without them.
+    private func contentValues(of item: FileItem, from module: NameReviewModule) async throws
+        -> [String: NameTemplate.Value]
+    {
+        let names = module.description.names
+        guard !names.neededContent.isEmpty,
+            var request = await dependencies.makeContentRequest(
+                item, names.neededContent, names.contentPages)
+        else { return [:] }
+        request.licence = licence
+        let values = try await dependencies.host.contentValues(
+            moduleID: module.id, request: request)
+        return values.filter(\.value.isWellFormed)
     }
 }

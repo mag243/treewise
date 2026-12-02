@@ -22,6 +22,9 @@ public protocol AddOnHosting: Sendable {
     /// module declared.
     func fieldValues(moduleID: String, request: NameRequest) async throws
         -> [[String: NameTemplate.Value]]
+    /// Asks a module that reads contents for the values a file's contents give (ADR 0059).
+    func contentValues(moduleID: String, request: ContentRequest) async throws
+        -> [String: NameTemplate.Value]
     /// Asks a module which templates a folder's names might follow, the best first; none
     /// when it recognizes none (ADR 0067). `years` holds the folder's year and the names a
     /// year before, for a module that reads them (ADR 0090).

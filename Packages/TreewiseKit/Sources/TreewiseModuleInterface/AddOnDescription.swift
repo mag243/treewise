@@ -54,7 +54,7 @@ public struct AddOnDescription: Hashable, Sendable, Codable {
         fields: [NameTemplate.Field], defaultTemplate: String, isFree: Bool = false,
         name: String? = nil, replaces: Set<String> = [], purchaseURL: String? = nil,
         summaries: [String: String] = [:], recognizes: [String] = [],
-        readsYearBefore: Bool = false
+        readsYearBefore: Bool = false, contentPages: Int = 1
     ) {
         self.init(
             id: id, name: name, isFree: isFree, purchaseURL: purchaseURL, summaries: summaries,
@@ -63,7 +63,7 @@ public struct AddOnDescription: Hashable, Sendable, Codable {
                 NameCapabilities(
                     contentTypes: contentTypes, neededContent: neededContent, fields: fields,
                     defaultTemplate: defaultTemplate, replaces: replaces,
-                    readsYearBefore: readsYearBefore)))
+                    readsYearBefore: readsYearBefore, contentPages: contentPages)))
     }
 
     /// Whether it proposes names.

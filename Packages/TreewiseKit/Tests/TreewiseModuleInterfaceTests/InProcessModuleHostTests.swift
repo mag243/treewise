@@ -39,7 +39,7 @@ import TreewiseModuleInterface
     private func request(_ name: String) -> NameRequest {
         NameRequest(
             id: "1", name: name, contentType: "public.data", byteCount: 1, created: nil,
-            modified: nil, siblingNames: [], content: ModuleContent())
+            modified: nil, siblingNames: [])
     }
 
     @Test func listsTheModulesItRuns() async throws {

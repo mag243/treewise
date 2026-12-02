@@ -11,6 +11,10 @@
         /// Replies with the encoded sets of values, or nil when the module failed or is not known.
         func fieldValues(
             moduleID: String, request: Data, reply: @escaping @Sendable (Data?) -> Void)
+        /// Replies with the encoded values a file's contents give, or nil when the module
+        /// failed or is not known (ADR 0059).
+        func contentValues(
+            moduleID: String, request: Data, reply: @escaping @Sendable (Data?) -> Void)
         /// Replies with an encoded list of templates, the best first, or nil when the module
         /// is not known.
         func derivedTemplate(

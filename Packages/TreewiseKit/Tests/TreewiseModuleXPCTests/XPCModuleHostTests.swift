@@ -10,7 +10,7 @@
     @Suite struct XPCModuleHostTests {
         private let request = NameRequest(
             id: "1", name: "a.pdf", contentType: "com.adobe.pdf", byteCount: 1, created: nil,
-            modified: nil, siblingNames: ["b.pdf"], content: ModuleContent(text: "Invoice"))
+            modified: nil, siblingNames: ["b.pdf"], contentValues: ["text": .text("Invoice")])
 
         @Test func listsTheModules() async throws {
             let harness = Harness(modules: [StubModule(id: "m", neededContent: [.text])])
@@ -69,26 +69,32 @@
 
         @Test func carriesTheRequestToTheModuleAndTheProposalsBack() async throws {
             let harness = Harness(modules: [
-                StubModule(id: "m") { [["text": .text($0.content.text ?? "")]] }
+                StubModule(id: "m") { [$0.contentValues] }
             ])
             defer { withExtendedLifetime(harness) {} }
             let proposals = try await harness.host().fieldValues(moduleID: "m", request: request)
             #expect(proposals == [["text": .text("Invoice")]])
         }
 
-        @Test func carriesALargeRequest() async throws {
-            let large = NameRequest(
-                id: "1", name: "a", contentType: "public.data", byteCount: nil, created: nil,
-                modified: nil, siblingNames: [],
-                content: ModuleContent(pageImages: [Data(count: 20_000_000)]))
-            let harness = Harness(modules: [
-                StubModule(id: "m") {
-                    [["size": .text("\($0.content.pageImages?.first?.count ?? 0)")]]
-                }
-            ])
+        /// Contents travel in a step of their own, without a name (ADR 0059).
+        @Test func carriesContentsToTheModuleAndWhatItFoundBack() async throws {
+            let request = ContentRequest(
+                id: "1", contentType: "com.adobe.pdf", byteCount: nil, created: nil,
+                modified: nil, content: ModuleContent(text: "Invoice"))
+            let harness = Harness(modules: [StubModule(id: "m")])
             defer { withExtendedLifetime(harness) {} }
-            let proposals = try await harness.host().fieldValues(moduleID: "m", request: large)
-            #expect(proposals == [["size": .text("20000000")]])
+            let values = try await harness.host().contentValues(moduleID: "m", request: request)
+            #expect(values["text"] == .text("Invoice"))
+        }
+
+        @Test func carriesALargeRequest() async throws {
+            let large = ContentRequest(
+                id: "1", contentType: "public.data", byteCount: nil, created: nil, modified: nil,
+                content: ModuleContent(pageImages: [Data(count: 20_000_000)]))
+            let harness = Harness(modules: [StubModule(id: "m")])
+            defer { withExtendedLifetime(harness) {} }
+            let values = try await harness.host().contentValues(moduleID: "m", request: large)
+            #expect(values["size"] == .text("20000000"))
         }
 
         @Test func carriesADerivedTemplate() async throws {

@@ -78,10 +78,13 @@ extension BrowserState {
                 changeSavedPattern: { [settings] id, text in
                     settings.savedPatterns.change(id, to: text)
                 },
-                makeRequest: { item, siblings, needed in
+                makeRequest: { item, siblings in
+                    await Task.detached { builder.request(for: item, siblings: siblings) }.value
+                },
+                makeContentRequest: { item, needed, pages in
                     // Reading a scan is slow, so it happens away from the main actor.
                     await Task.detached {
-                        builder.request(for: item, siblings: siblings, neededContent: needed)
+                        builder.contentRequest(for: item, neededContent: needed, pages: pages)
                     }.value
                 }))
     }

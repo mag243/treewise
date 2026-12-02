@@ -51,6 +51,17 @@
             return Array(valueSets.prefix(Self.maximumValueSets))
         }
 
+        /// Asks a module for the values a file's contents give (ADR 0059).
+        public func contentValues(moduleID: String, request: ContentRequest) async throws
+            -> [String: NameTemplate.Value]
+        {
+            let encoded = try ModuleWire.encode(request)
+            let data = try await ask { service, reply in
+                service.contentValues(moduleID: moduleID, request: encoded, reply: reply)
+            }
+            return try decode([String: NameTemplate.Value].self, from: data)
+        }
+
         /// Asks a module which templates names might follow, the best first.
         public func derivedTemplates(
             moduleID: String, names: [String], folderName: String, years: FolderYears?,
