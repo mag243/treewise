@@ -11,6 +11,7 @@ extension FolderSettings {
         static let newFolders = "newFolders"
         static let templateBarClosed = "templateBarClosed"
         static let offersNoMissingFolders = "offersNoMissingFolders"
+        static let leavesOutUnfilledFields = "leavesOutUnfilledFields"
         static let madeFrom = "madeFrom"
         static let alwaysSkipped = "alwaysSkipped/"
         static let missingFoldersClosed = "missingFoldersClosed/"
@@ -30,6 +31,7 @@ extension FolderSettings {
             Part.moduleOrder: .array(moduleOrder.map(JSONValue.string)),
             Part.templateBarClosed: .bool(templateBarClosed),
             Part.offersNoMissingFolders: .bool(offersNoMissingFolders),
+            Part.leavesOutUnfilledFields: .bool(leavesOutUnfilledFields),
             Part.madeFrom: .array(madeFrom.map(JSONValue.string)),
         ]
         parts[Part.newFolders] = try? JSONValue(encoding: newFolders)
@@ -58,6 +60,7 @@ extension FolderSettings {
         newFolders = parts[Part.newFolders]?.decoded(as: NewFolders.self) ?? .automatic
         templateBarClosed = parts[Part.templateBarClosed] == .bool(true)
         offersNoMissingFolders = parts[Part.offersNoMissingFolders] == .bool(true)
+        leavesOutUnfilledFields = parts[Part.leavesOutUnfilledFields] == .bool(true)
         madeFrom = parts[Part.madeFrom]?.decoded(as: [String].self) ?? []
         for (part, value) in parts {
             if let module = part.after(Part.module), let unit = value.decoded(as: ModulePart.self) {

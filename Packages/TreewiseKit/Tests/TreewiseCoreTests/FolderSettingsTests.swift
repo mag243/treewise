@@ -109,6 +109,15 @@ import TreewiseCore
         #expect(settings.missingFoldersClosed.isEmpty)
         #expect(!settings.offersNoMissingFolders)
         #expect(settings.namesKeptApart.isEmpty)
+        #expect(!settings.leavesOutUnfilledFields)
+    }
+
+    /// Whether names leave out the fields no add-on can fill now (ADR 0159).
+    @Test func keepsWhetherItLeavesOutFieldsThroughEncoding() throws {
+        var settings = FolderSettings(enabledModules: [], templates: [:])
+        settings.leavesOutUnfilledFields = true
+        let data = try JSONEncoder().encode(settings)
+        #expect(try JSONDecoder().decode(FolderSettings.self, from: data) == settings)
     }
 
     @Test func keepsTheMissingFoldersClosedThroughEncoding() throws {

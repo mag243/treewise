@@ -168,6 +168,9 @@ public struct NameTemplate: Hashable, Sendable {
         public let name: String
         /// Whether its `{year}` is the year of the file's date, which is to be checked.
         public let usesFileYear: Bool
+        /// The keys of the fields it leaves open, as `sender` or `date:content`, so the
+        /// overview can say why (ADR 0159).
+        public let gaps: [String]
     }
 
     /// One piece of a template.
@@ -254,7 +257,9 @@ public struct NameTemplate: Hashable, Sendable {
         if let seq = period.seq { all[Field.seq.name] = .text(seq) }
         let name =
             Self.fill(parts, with: all, current: context.currentName, leavingGaps: true) ?? ""
-        return MadeName(name: Self.singleSpaced(name), usesFileYear: period.usesFileYear)
+        return MadeName(
+            name: Self.singleSpaced(name), usesFileYear: period.usesFileYear,
+            gaps: Self.gapKeys(in: parts, values: all))
     }
 
     /// The folders' names among the values, by the keys `folder`, `folder:2`, … (ADR 0089).

@@ -61,6 +61,10 @@ public struct FolderSettings: Hashable, Sendable, Codable {
     /// The ids of the templates this folder was made from, the one used last last (ADR
     /// 0141): kept by the folder a template fills or makes as its root.
     public var madeFrom: [String] = []
+    /// Whether names leave out the fields no add-on that works can fill, as `{sender}` while
+    /// the add-on that reads contents is off, with the text joining them; off by default, so
+    /// the overview first shows the gaps and says why (ADR 0159).
+    public var leavesOutUnfilledFields = false
 
     /// Notes that this folder was made from, or corrected through, the template `id`.
     public mutating func remember(madeFrom id: String) {
@@ -156,7 +160,7 @@ public struct FolderSettings: Hashable, Sendable, Codable {
     private enum CodingKeys: String, CodingKey {
         case enabledModules, templates, alwaysSkipped, moduleOrder, savedPatternLinks
         case newFolders, templateBarClosed, missingFoldersClosed, offersNoMissingFolders
-        case namesKeptApart, madeFrom
+        case namesKeptApart, madeFrom, leavesOutUnfilledFields
     }
 
     /// Reads settings; those stored before a field existed get its default.
@@ -181,6 +185,8 @@ public struct FolderSettings: Hashable, Sendable, Codable {
         namesKeptApart =
             try container.decodeIfPresent(Set<[String]>.self, forKey: .namesKeptApart) ?? []
         madeFrom = try container.decodeIfPresent([String].self, forKey: .madeFrom) ?? []
+        leavesOutUnfilledFields =
+            try container.decodeIfPresent(Bool.self, forKey: .leavesOutUnfilledFields) ?? false
         // Settings kept under an add-on's former id belong to its current one (ADR 0140).
         AddOnIDs.convert { handOver(from: $0, to: $1) }
     }

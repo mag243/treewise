@@ -16,6 +16,7 @@ import TreewiseCore
         settings.offersNoMissingFolders = true
         settings.namesKeptApart = [["tax", "taxes"]]
         settings.madeFrom = ["t1", "t2"]
+        settings.leavesOutUnfilledFields = true
         return settings
     }
 
