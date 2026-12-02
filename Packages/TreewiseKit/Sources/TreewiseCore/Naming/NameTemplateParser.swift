@@ -121,10 +121,12 @@ struct NameTemplateParser {
         guard !name.isEmpty, name.allSatisfy({ $0.isLetter || $0.isNumber }) else {
             return .failure(.unbalancedBraces)
         }
-        guard let field = fields.first(where: { $0.name == name }) else {
-            return .failure(.unknownField(name))
+        let field: NameTemplate.Field
+        let after: String?
+        switch sourced(name, after: pieces.count > 1 ? String(pieces[1]) : nil) {
+        case .success(let found): (field, after) = found
+        case .failure(let problem): return .failure(problem)
         }
-        let after = pieces.count > 1 ? String(pieces[1]) : nil
         switch field.kind {
         case .sequence:
             guard let after else { return .success(.counter(.counting)) }
@@ -141,6 +143,35 @@ struct NameTemplateParser {
             }
             return .success(.field(field, format: format))
         }
+    }
+
+    /// The field of this name, one of the template's or of a document's contents, with its
+    /// source when what follows its `:` starts with one, and the rest that follows.
+    private func sourced(_ name: String, after: String?)
+        -> Result<(NameTemplate.Field, String?), NameTemplate.Problem>
+    {
+        guard
+            let known = fields.first(where: { $0.name == name })
+                ?? NameTemplate.Field.fromContents.first(where: { $0.name == name })
+        else { return .failure(.unknownField(name)) }
+        guard let written = after, let (source, rest) = Self.source(in: written) else {
+            return .success((known, after))
+        }
+        guard source.fits(known.kind) else { return .failure(.invalidFormat) }
+        return .success(
+            (NameTemplate.Field(name: known.name, kind: known.kind, source: source), rest))
+    }
+
+    /// A source at the start of what follows a field's `:`, as `content` in
+    /// `{date:content:yyyy.MM.dd}`, with what follows it, or nil without one (ADR 0159).
+    private static func source(in text: String) -> (NameTemplate.Field.Source, String?)? {
+        for source in NameTemplate.Field.Source.allCases {
+            if text == source.rawValue { return (source, nil) }
+            if text.hasPrefix(source.rawValue + ":") {
+                return (source, String(text.dropFirst(source.rawValue.count + 1)))
+            }
+        }
+        return nil
     }
 
     private mutating func flushText() {

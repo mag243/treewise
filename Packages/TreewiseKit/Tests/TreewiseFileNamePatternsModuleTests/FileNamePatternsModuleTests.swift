@@ -79,6 +79,18 @@ import TreewiseModuleInterface
         #expect(try await values(request("notes.txt", date: date))["date"] == date.value)
     }
 
+    /// The file's date is also the value of `{date:file}` (ADR 0159).
+    @Test func givesTheFilesDateForADateFromTheFile() async throws {
+        let date = SuggestedDate(year: 2026, month: 11, day: 2, source: .fileSystem)
+        #expect(try await values(request("notes.txt", date: date))["date:file"] == date.value)
+    }
+
+    /// It reads no contents, so it gives nothing for `{date:content}` (ADR 0159).
+    @Test func givesNoDateFromTheContent() async throws {
+        let date = SuggestedDate(year: 2026, month: 11, day: 2, source: .insideFile)
+        #expect(try await values(request("notes.txt", date: date))["date:content"] == nil)
+    }
+
     @Test func hasNoDateWithoutASuggestion() async throws {
         #expect(try await values(request("notes.txt"))["date"] == nil)
     }

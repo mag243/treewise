@@ -37,19 +37,57 @@ public struct NameTemplate: Hashable, Sendable {
         public static let seq = Field(name: "seq", kind: .sequence)
         /// The fields Treewise fills itself, which every module's templates can use.
         public static let suppliedByTreewise = [folder, year, seq]
+        /// The fields a document's contents give (ADR 0159): every template knows them, so
+        /// a pattern stays valid while the add-on that fills them is off, and leaves a gap
+        /// where it gives no value. Names only, not the add-on's code (ADR 0055).
+        public static let fromContents = [
+            Field(name: "sender", kind: .text), Field(name: "number", kind: .number),
+            Field(name: "subject", kind: .text), Field(name: "kind", kind: .text),
+            Field(name: "quarter", kind: .number), Field(name: "month", kind: .number),
+        ]
+
+        /// Where a field's value comes from, when the template says so: `{date:content}`
+        /// or `{date:file}` (ADR 0159). Without one, a field takes the best value its
+        /// module has.
+        public enum Source: String, Hashable, Sendable, Codable, CaseIterable {
+            /// What the document says, as an invoice's date.
+            case content
+            /// The file's own date: inside the file, as a photo's capture date, or the file
+            /// system's.
+            case file
+
+            /// The kinds of field that take this source: a date takes both, a year only the
+            /// content's.
+            func fits(_ kind: Kind) -> Bool {
+                switch self {
+                case .content: kind == .date || kind == .year
+                case .file: kind == .date
+                }
+            }
+        }
 
         /// The name written between the braces.
         public let name: String
         /// What the field holds.
         public let kind: Kind
+        /// Where its value comes from, when the template says so.
+        public let source: Source?
 
-        /// Whether Treewise fills the field, and not a module.
-        var isSuppliedByTreewise: Bool { [.fixed, .year, .sequence].contains(kind) }
+        /// Whether Treewise fills the field, and not a module: a year from the content is the
+        /// module's.
+        var isSuppliedByTreewise: Bool {
+            source == nil && [.fixed, .year, .sequence].contains(kind)
+        }
+
+        /// The key its value is found under: its name, or `date:content` and `date:file` for
+        /// a source (ADR 0159).
+        public var valueKey: String { source.map { "\(name):\($0.rawValue)" } ?? name }
 
         /// Creates a field.
-        public init(name: String, kind: Kind) {
+        public init(name: String, kind: Kind, source: Source? = nil) {
             self.name = name
             self.kind = kind
+            self.source = source
         }
     }
 
@@ -177,7 +215,7 @@ public struct NameTemplate: Hashable, Sendable {
 
     /// Whether the template holds a field for a date, and that field has this value.
     public func uses(date value: Value, in values: [String: Value]) -> Bool {
-        Self.fields(in: parts).contains { $0.kind == .date && values[$0.name] == value }
+        Self.fields(in: parts).contains { $0.kind == .date && values[$0.valueKey] == value }
     }
 
     /// Whether a name without its extension fits this template. Fixed text and the
@@ -204,7 +242,7 @@ public struct NameTemplate: Hashable, Sendable {
         guard
             moduleFields.isEmpty
                 || moduleFields.contains(where: { field in
-                    Self.write(values[field.name], for: field, format: nil) != nil
+                    Self.write(values[field.valueKey], for: field, format: nil) != nil
                 })
         else { return nil }
         let period = Self.nextPeriod(for: parts, context: context, fixed: fixed)

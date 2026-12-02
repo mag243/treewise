@@ -51,7 +51,12 @@ public struct FileNamePatternsModule: NameModule {
     public func fieldValues(for request: NameRequest) async throws -> [[String: NameTemplate.Value]]
     {
         var values: [String: NameTemplate.Value] = [:]
-        if let date = request.suggestedDate { values["date"] = date.value }
+        if let date = request.suggestedDate {
+            values["date"] = date.value
+            // The file's own date, also for `{date:file}` (ADR 0159).
+            values[NameTemplate.Field(name: "date", kind: .date, source: .file).valueKey] =
+                date.value
+        }
         if let text = Self.meaningfulText(of: request.name, folderName: request.folderName) {
             values["text"] = .text(text)
         }

@@ -159,7 +159,7 @@ extension NameTemplate {
     /// The key a field's value is found under: its name, or `folder:2` and higher for a
     /// folder further up (ADR 0089).
     static func key(of field: Field, format: FieldFormat?) -> String {
-        guard case .level(let level) = format else { return field.name }
+        guard case .level(let level) = format else { return field.valueKey }
         return folderKey(level: level)
     }
 
@@ -213,6 +213,17 @@ extension NameTemplate {
         }
     }
 
+    /// A year: a series' year, or one from the content, which is a value like any other.
+    private static func yearPattern(
+        for field: Field, format: FieldFormat?, captured: inout Capture
+    ) -> String {
+        let digits = format == .twoDigitYear ? "[0-9]{2}" : "[0-9]{4}"
+        guard field.source == nil else {
+            return plain(digits, field: field.name, captured: &captured)
+        }
+        return group(yearGroup, digits, field: field.name, captured: &captured)
+    }
+
     private static func pattern(
         for field: Field, format: FieldFormat?, fixed: [String: String],
         captured: inout Capture
@@ -225,8 +236,7 @@ extension NameTemplate {
                 dateGroup, (format?.dateTemplate ?? .standard).pattern, field: field.name,
                 captured: &captured)
         case .year:
-            let digits = format == .twoDigitYear ? "[0-9]{2}" : "[0-9]{4}"
-            return group(yearGroup, digits, field: field.name, captured: &captured)
+            return yearPattern(for: field, format: format, captured: &captured)
         case .sequence: return group(seqGroup, "[0-9]+", field: field.name, captured: &captured)
         case .number:
             let body = textCase?.pattern(text: false) ?? "[^ ]*[0-9][^ ]*"

@@ -20,7 +20,7 @@ extension NameTemplate {
     /// `{year}` is the year of the file's date; a series without names starts at 1.
     static func nextPeriod(for parts: [Part], context: Context, fixed: [String: String]) -> Period {
         let fields = fields(in: parts)
-        let hasYear = fields.contains { $0.kind == .year }
+        let hasYear = fields.contains { $0.kind == .year && $0.source == nil }
         let fileYear = hasYear ? context.fileYear : nil
         guard let series = counterSeries(in: parts) else {
             return Period(year: fileYear, seq: nil, usesFileYear: fileYear != nil)
