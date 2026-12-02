@@ -5,7 +5,8 @@ import TreewiseModuleInterface
 /// Follows a folder's pattern from names and file facts alone: it reads no contents
 /// (ADR 0055, ADR 0057). It fills in the date the file suggests and what the current name
 /// says, leaving out the folder's name; the next number of a series is Treewise's `{seq}`
-/// (ADR 0067).
+/// (ADR 0067). It recognizes every pattern in names it can, series by period and choices of
+/// parts included, also from the same folder a year before (ADR 0090, ADR 0159).
 public struct FileNamePatternsModule: NameModule {
     /// The fields it can fill.
     public static let fields = [
@@ -26,13 +27,22 @@ public struct FileNamePatternsModule: NameModule {
     public let description = AddOnDescription(
         id: AddOnDescription.defaultModuleID, contentTypes: ["public.item"], neededContent: [],
         fields: fields, defaultTemplate: "{date:yyyy.MM.dd} {text}", isFree: true,
-        summaries: [
-            "en": "Proposes names from a file's date and name, in the pattern its folder uses.",
-            "nl":
-                "Stelt namen voor uit de datum en naam van een bestand, in het patroon van de map.",
-            "de": "Schlägt Namen aus Datum und Namen einer Datei vor, im Muster ihres Ordners.",
+        summaries: summaries,
+        recognizes: [
+            "{date}", "{text}", "{folder}", "{year}", "{seq}", "{seq:2}", "{seq:4}", "{seq:12}",
+            "{seq:2-24}", "{seq:2,4,6,8}", "<…|…>",
         ],
-        recognizes: ["{date}", "{text}", "{folder}", "{seq}"])
+        readsYearBefore: true)
+
+    /// What it does, in one line, as Settings shows it (ADR 0088).
+    private static let summaries = [
+        "en":
+            "Proposes names from a file's date and name, in the pattern its folder uses: dates in many forms, years, quarters, halves and months that continue a series, and names that follow one of several patterns, learned also from the same folder a year before.",
+        "nl":
+            "Stelt namen voor uit de datum en naam van een bestand, in het patroon van de map: datums in vele vormen, jaartallen, kwartalen, halfjaren en maanden die een reeks voortzetten, en namen die een van meerdere patronen volgen, ook geleerd uit dezelfde map een jaar eerder.",
+        "de":
+            "Schlägt Namen aus Datum und Namen einer Datei vor, im Muster ihres Ordners: Daten in vielen Formen, Jahre, Quartale, Halbjahre und Monate, die eine Reihe fortsetzen, und Namen, die einem von mehreren Mustern folgen, gelernt auch aus dem selben Ordner ein Jahr davor.",
+    ]
 
     /// Creates the module.
     public init() {}
@@ -48,9 +58,36 @@ public struct FileNamePatternsModule: NameModule {
         return [values]
     }
 
-    /// The template the names follow, if any.
+    /// The template the names follow, if any: what the recognizer finds, or else the
+    /// simpler reading of a date at the start or a word with a number (ADR 0067, ADR 0159).
     public func derivedTemplate(fromNames names: [String], folderName: String) -> String? {
-        TemplateDeriver.template(fromNames: names, folderName: folderName)
+        PatternRecognizer.template(fromNames: names, folderName: folderName)
+            ?? TemplateDeriver.template(fromNames: names, folderName: folderName)
+    }
+
+    /// The templates the names might follow, the best first, learned also from the same
+    /// folder a year before when `years` holds its names (ADR 0090); the simpler reading last
+    /// when it is another.
+    public func derivedTemplates(
+        fromNames names: [String], folderName: String, years: FolderYears?,
+        licence: LicenceContext
+    ) -> [String] {
+        var templates = PatternRecognizer.templates(
+            fromNames: names, folderName: folderName, years: years
+        ).map(\.text)
+        if let simple = TemplateDeriver.template(fromNames: names, folderName: folderName),
+            !templates.contains(simple)
+        {
+            templates.append(simple)
+        }
+        return templates
+    }
+
+    /// The templates the names might follow, the best first.
+    public func derivedTemplates(
+        fromNames names: [String], folderName: String, licence: LicenceContext
+    ) -> [String] {
+        derivedTemplates(fromNames: names, folderName: folderName, years: nil, licence: licence)
     }
 
     private static func meaningfulText(of name: String, folderName: String) -> String? {

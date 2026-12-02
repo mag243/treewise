@@ -28,12 +28,29 @@ import TreewiseModuleInterface
         #expect(module.description.summary(preferring: ["de-DE"])?.isEmpty == false)
     }
 
-    /// What it finds in a folder's names, as Settings shows it (ADR 0088).
+    /// What it finds in a folder's names, as Settings shows it (ADR 0088): every pattern in
+    /// names, series and choices included (ADR 0159).
     @Test func saysWhatItRecognizes() {
         #expect(
             FileNamePatternsModule().description.recognizes == [
-                "{date}", "{text}", "{folder}", "{seq}",
+                "{date}", "{text}", "{folder}", "{year}", "{seq}", "{seq:2}", "{seq:4}",
+                "{seq:12}", "{seq:2-24}", "{seq:2,4,6,8}", "<…|…>",
             ])
+    }
+
+    /// It learns a series from the same folder a year before (ADR 0090, ADR 0159).
+    @Test func readsTheYearBefore() {
+        #expect(module.description.names.readsYearBefore)
+    }
+
+    /// A series by quarter, which only the advanced recognition found before (ADR 0159).
+    @Test func recognizesASeriesByQuarter() {
+        let names = [
+            "Sales 2025.Q1.pdf", "Sales 2025.Q2.pdf", "Sales 2025.Q3.pdf", "Sales 2025.Q4.pdf",
+        ]
+        #expect(
+            module.derivedTemplate(fromNames: names, folderName: "Sales")
+                != TemplateDeriver.template(fromNames: names, folderName: "Sales"))
     }
 
     @Test func asksForNoContent() {

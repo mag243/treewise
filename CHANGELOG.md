@@ -7,6 +7,7 @@ the smallest, is in the commits.
 ## [Unreleased]
 
 ### New
+- **Every pattern in names recognized for free:** File Name Patterns now finds what only Advanced File Name Patterns found: years, quarters after a Q, halves after an H and months after a year that continue a series, dates anywhere in a name and with month names, fixed words in the middle, and names that follow one of several patterns, with each candidate to pick from. It learns where a yearly series ends from a complete year, also from the same folder a year before, which Settings > Add-ons can turn off.
 - **Keywords above the keyboard on the iPad and the iPhone:** in a name pattern or a template's folder name, the bar above the keyboard has a { } Keyword button; tap it and then a keyword, with today's example on each. Swipe the bar for more.
 
 ## [1.3.0] - 2026-11-30 (Mac only)
