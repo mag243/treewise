@@ -17,6 +17,82 @@
         }
       }
     },
+    "%@ are filled in by %@, which is off." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ werden von %2$@ ausgefüllt, das aus ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ are filled in by %2$@, which is off."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ worden ingevuld door %2$@, dat uit staat."
+          }
+        }
+      }
+    },
+    "%@ are filled in by an add-on that reads contents." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ werden von einem Add-on ausgefüllt, das den Inhalt liest."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ worden ingevuld door een add-on die de inhoud leest."
+          }
+        }
+      }
+    },
+    "%@ is filled in by %@, which is off." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wird von %2$@ ausgefüllt, das aus ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is filled in by %2$@, which is off."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ wordt ingevuld door %2$@, dat uit staat."
+          }
+        }
+      }
+    },
+    "%@ is filled in by an add-on that reads contents." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird von einem Add-on ausgefüllt, das den Inhalt liest."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wordt ingevuld door een add-on die de inhoud leest."
+          }
+        }
+      }
+    },
     "%@ local only" : {
       "localizations" : {
         "de" : {
@@ -1389,6 +1465,54 @@
         }
       }
     },
+    "Leave Them Out in This Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Ordner weglassen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weglaten in deze map"
+          }
+        }
+      }
+    },
+    "Leave out what no add-on fills in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weglassen, was kein Add-on ausfüllt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weglaten wat geen add-on invult"
+          }
+        }
+      }
+    },
+    "Leaving out %@, which no add-on that is on fills in." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weggelassen: %@, da kein eingeschaltetes Add-on dies ausfüllt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weggelaten: %@, omdat geen add-on die aan staat dit invult."
+          }
+        }
+      }
+    },
     "Made from" : {
       "localizations" : {
         "de" : {
@@ -1567,6 +1691,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nieuwe mappen krijgen aangeboden"
+          }
+        }
+      }
+    },
+    "No %@ found in the document." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein %@ im Dokument gefunden."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen %@ gevonden in het document."
           }
         }
       }
@@ -2083,6 +2223,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paden van de geselecteerde onderdelen"
+          }
+        }
+      }
+    },
+    "Show Them as Gaps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Lücke zeigen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als open plek tonen"
           }
         }
       }

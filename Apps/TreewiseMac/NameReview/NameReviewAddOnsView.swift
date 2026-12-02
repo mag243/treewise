@@ -120,15 +120,28 @@ final class NameReviewAddOnsView: NSObject {
     }
 
     private func showBlocks() {
-        var shown: [AddOnBlock] = []
+        var shown: [NSView] = []
         for module in model.modules {
             let block = shownBlocks[module.id] ?? makeBlock(for: module.id)
             shownBlocks[module.id] = block
             block.show(module, isEditing: editing == module.id)
             shown.append(block)
         }
+        // Only where a pattern holds a field no add-on that is on fills (ADR 0159).
+        if model.mayLeaveOutUnfilledFields || model.leavesOutUnfilledFields {
+            leaveOut.state = model.leavesOutUnfilledFields ? .on : .off
+            shown.append(leaveOut)
+        }
         if blocks.arrangedSubviews != shown { blocks.setViews(shown, in: .leading) }
     }
+
+    /// The folder's choice to leave out the fields no add-on that is on fills.
+    private lazy var leaveOut: ClosureCheckbox = {
+        let model = model
+        return ClosureCheckbox(title: NameReviewText.leaveOutUnfilledFields) { isOn in
+            Task { await model.leaveOutUnfilledFields(isOn) }
+        }
+    }()
 
     private func makeBlock(for id: String) -> AddOnBlock {
         AddOnBlock(

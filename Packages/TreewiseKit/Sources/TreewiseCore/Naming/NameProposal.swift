@@ -20,12 +20,17 @@ public struct NameProposal: Hashable, Sendable {
     public let moduleID: String
     /// Where its date comes from, or nil when it has no such date.
     public let dateSource: DateSource?
+    /// The keys of the fields it leaves open, as `sender` or `date:content` (ADR 0159).
+    public let gaps: [String]
 
     /// Creates a proposal.
-    public init(name: String, moduleID: String, dateSource: DateSource? = nil) {
+    public init(
+        name: String, moduleID: String, dateSource: DateSource? = nil, gaps: [String] = []
+    ) {
         self.name = name
         self.moduleID = moduleID
         self.dateSource = dateSource
+        self.gaps = gaps
     }
 
     /// Makes the proposals for a module's ranked sets of values, in their order, each with
@@ -62,7 +67,8 @@ public struct NameProposal: Hashable, Sendable {
             return template.names(from: all, context: context).map { made in
                 NameProposal(
                     name: made.name, moduleID: moduleID,
-                    dateSource: usesDate || made.usesFileYear ? suggestedDate?.source : nil)
+                    dateSource: usesDate || made.usesFileYear ? suggestedDate?.source : nil,
+                    gaps: made.gaps)
             }
         }
         guard let corrected else { return made }

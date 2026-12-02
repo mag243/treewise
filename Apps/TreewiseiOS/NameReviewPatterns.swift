@@ -14,6 +14,14 @@ struct NameReviewPatterns: View {
         ForEach(model.modules) { module in
             PatternBlock(model: model, module: module, editSaved: editSaved)
         }
+        // Only where a pattern holds a field no add-on that is on fills (ADR 0159).
+        if model.mayLeaveOutUnfilledFields || model.leavesOutUnfilledFields {
+            Toggle(
+                NameReviewText.leaveOutUnfilledFields,
+                isOn: Binding(
+                    get: { model.leavesOutUnfilledFields },
+                    set: { on in Task { await model.leaveOutUnfilledFields(on) } }))
+        }
     }
 }
 

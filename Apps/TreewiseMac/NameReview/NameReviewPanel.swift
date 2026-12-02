@@ -73,6 +73,7 @@ final class NameReviewPanel: NSObject {
         } else if let problem = entry.problem, let text = NameReviewText.text(for: problem) {
             views.append(warning(text))
         }
+        views += gaps(of: entry)
         views += entry.personalData.map { warning(NameReviewText.text(for: $0)) }
         if entry.isOutOfScope {
             views.append(caption(String(localized: "Not for these add-ons. Stays as it is.")))
@@ -88,6 +89,32 @@ final class NameReviewPanel: NSObject {
             break
         }
         return views
+    }
+
+    /// Why the name has gaps, with the choice to leave such fields out in this folder; or
+    /// what the folder leaves out, with the choice to show them as gaps again (ADR 0159).
+    private func gaps(of entry: NameProposalSession.Entry) -> [NSView] {
+        let left = model.leftOutFields(of: entry)
+        if !left.isEmpty {
+            return [
+                caption(NameReviewText.leftOut(left)),
+                button(NameReviewText.showThemAsGaps, leavingOut: false),
+            ]
+        }
+        let reasons = model.gapReasons(of: entry)
+        var views = reasons.map { warning(NameReviewText.text(for: $0)) }
+        let offAddOn = reasons.contains {
+            if case .filledByAddOnThatIsOff = $0 { return true }
+            return false
+        }
+        if offAddOn { views.append(button(NameReviewText.leaveThemOut, leavingOut: true)) }
+        return views
+    }
+
+    private func button(_ title: String, leavingOut: Bool) -> NSView {
+        ClosureButton(title: title) { [model] in
+            Task { await model.leaveOutUnfilledFields(leavingOut) }
+        }
     }
 
     private func source(of entry: NameProposalSession.Entry) -> [NSView] {

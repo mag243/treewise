@@ -79,7 +79,9 @@ extension NameProposalSession.Entry {
         let key = Self.key(name)
         guard let index = proposals.firstIndex(where: { Self.key($0.name) == key }) else {
             proposals.append(
-                Option(name: name, moduleIDs: [proposal.moduleID], dateSource: proposal.dateSource))
+                Option(
+                    name: name, moduleIDs: [proposal.moduleID], dateSource: proposal.dateSource,
+                    gaps: proposal.gaps))
             return
         }
         guard !proposals[index].moduleIDs.contains(proposal.moduleID) else { return }
@@ -87,6 +89,7 @@ extension NameProposalSession.Entry {
         if let first = proposals[index].moduleIDs.first, rank(proposal.moduleID) < rank(first) {
             proposals[index].name = name
             proposals[index].dateSource = proposal.dateSource
+            proposals[index].gaps = proposal.gaps
         }
         proposals[index].moduleIDs.append(proposal.moduleID)
         proposals[index].moduleIDs.sort { rank($0) < rank($1) }

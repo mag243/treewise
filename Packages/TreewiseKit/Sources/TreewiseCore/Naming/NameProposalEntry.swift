@@ -23,6 +23,8 @@ extension NameProposalSession {
             public internal(set) var moduleIDs: [String]
             /// Where its date comes from, or nil when it has no suggested date.
             public internal(set) var dateSource: NameProposal.DateSource?
+            /// The keys of the fields it leaves open (ADR 0159).
+            public internal(set) var gaps: [String] = []
         }
 
         /// Which of the options is current.
@@ -120,6 +122,12 @@ extension NameProposalSession {
         /// Where the current name's date comes from, or nil when it has no suggested date.
         public var currentDateSource: NameProposal.DateSource? {
             currentProposal?.dateSource
+        }
+
+        /// The keys of the fields the current name leaves open, for the overview to say why;
+        /// none for a name the user typed (ADR 0159).
+        public var currentGaps: [String] {
+            currentProposal?.gaps ?? []
         }
 
         /// The personal data in the chosen proposal (ADR 0060). A name the user typed is

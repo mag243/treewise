@@ -44,7 +44,8 @@ extension NameReviewModel {
     }
 
     private func marks(in name: String, from moduleID: String?) -> [NameFieldMark] {
-        guard let template = modules.first(where: { $0.id == moduleID })?.template else {
+        guard let template = modules.first(where: { $0.id == moduleID }).flatMap(namingTemplate)
+        else {
             return []
         }
         // The extension comes after the stem, so ranges in the stem hold in the name.

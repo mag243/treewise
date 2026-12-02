@@ -22,6 +22,7 @@ struct NameReviewDetails: View {
                         .frame(height: Self.previewHeight)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                     ForEach(messages(for: entry), id: \.self) { warning($0) }
+                    gaps(of: entry)
                     if entry.isOutOfScope {
                         caption(String(localized: "Not for these add-ons. Stays as it is."))
                     }
@@ -55,6 +56,30 @@ struct NameReviewDetails: View {
         case nil: break
         }
         return texts
+    }
+
+    /// Why the name has gaps, with the choice to leave such fields out in this folder; or
+    /// what the folder leaves out, with the choice to show them as gaps again (ADR 0159).
+    @ViewBuilder private func gaps(of entry: NameProposalSession.Entry) -> some View {
+        let left = model.leftOutFields(of: entry)
+        if !left.isEmpty {
+            caption(NameReviewText.leftOut(left))
+            leaveOutButton(NameReviewText.showThemAsGaps, leavingOut: false)
+        } else {
+            let reasons = model.gapReasons(of: entry)
+            ForEach(reasons, id: \.self) { warning(NameReviewText.text(for: $0)) }
+            if reasons.contains(where: {
+                if case .filledByAddOnThatIsOff = $0 { return true }
+                return false
+            }) {
+                leaveOutButton(NameReviewText.leaveThemOut, leavingOut: true)
+            }
+        }
+    }
+
+    private func leaveOutButton(_ title: String, leavingOut: Bool) -> some View {
+        Button(title) { Task { await model.leaveOutUnfilledFields(leavingOut) } }
+            .buttonStyle(.bordered)
     }
 
     /// Where the name comes from and which add-ons it fits.

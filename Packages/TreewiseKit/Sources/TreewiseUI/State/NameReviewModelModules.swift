@@ -93,7 +93,7 @@ extension NameReviewModel {
     func replan() {
         let on = modules.filter(\.isOn)
         let reviewModules = on.compactMap { module in
-            module.template.map { NameReviewRules.Module(id: module.id, template: $0) }
+            namingTemplate(of: module).map { NameReviewRules.Module(id: module.id, template: $0) }
         }
         var pending: [(item: FileItem, module: NameReviewModule)] = []
         for item in items {
@@ -126,7 +126,8 @@ extension NameReviewModel {
     /// Makes an item's proposals from a module's answer and its template.
     func refreshProposals(of item: FileItem, from moduleID: String) {
         guard let module = modules.first(where: { $0.id == moduleID }), module.isOn,
-            let template = module.template, plans[item.id]?.modulesToAsk.contains(moduleID) == true,
+            let template = namingTemplate(of: module),
+            plans[item.id]?.modulesToAsk.contains(moduleID) == true,
             let values = answers[item.id]?[moduleID]
         else {
             session?.replaceProposals([], from: moduleID, for: item.id)
