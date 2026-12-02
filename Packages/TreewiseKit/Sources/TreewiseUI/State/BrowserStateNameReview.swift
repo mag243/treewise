@@ -86,7 +86,8 @@ extension BrowserState {
                     await Task.detached {
                         builder.contentRequest(for: item, neededContent: needed, pages: pages)
                     }.value
-                }))
+                },
+                contentValues: contentValues))
     }
 
     /// Registers the undo of what a review applied, and shows the new names.

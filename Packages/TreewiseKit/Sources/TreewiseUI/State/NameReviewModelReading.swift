@@ -114,18 +114,29 @@ extension NameReviewModel {
     }
 
     /// What a module finds in a file's contents, in a step that sees no names (ADR 0059);
-    /// none for a module that reads no contents or an item without them.
+    /// none for a module that reads no contents or an item without them. What it found
+    /// before is taken from the cache. An empty answer is not kept, as a module without a
+    /// licence gives one too, and a failure throws before anything is.
     private func contentValues(of item: FileItem, from module: NameReviewModule) async throws
         -> [String: NameTemplate.Value]
     {
         let names = module.description.names
-        guard !names.neededContent.isEmpty,
+        guard !names.neededContent.isEmpty else { return [:] }
+        let cache = dependencies.contentValues
+        if let kept = await cache?.values(of: item, module: module.id, pages: names.contentPages) {
+            return kept
+        }
+        guard
             var request = await dependencies.makeContentRequest(
                 item, names.neededContent, names.contentPages)
         else { return [:] }
         request.licence = licence
         let values = try await dependencies.host.contentValues(
-            moduleID: module.id, request: request)
-        return values.filter(\.value.isWellFormed)
+            moduleID: module.id, request: request
+        ).filter(\.value.isWellFormed)
+        if !values.isEmpty {
+            await cache?.keep(values, of: item, module: module.id, pages: names.contentPages)
+        }
+        return values
     }
 }

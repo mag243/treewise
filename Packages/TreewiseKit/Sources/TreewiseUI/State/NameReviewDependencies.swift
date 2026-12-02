@@ -27,6 +27,8 @@ public struct NameReviewDependencies: Sendable {
     let personalDataInNames: PersonalDataInNames
     let makeRequest: MakeRequest
     let makeContentRequest: MakeContentRequest
+    /// What modules found in contents before, so a file is not read again (ADR 0059).
+    let contentValues: (any ContentValuesKeeping)?
     /// What Settings decides for the add-ons across the app (ADR 0070).
     let addOns: AddOnPreferences
     /// The licence keys and the trials' dates, for paid modules (ADR 0071, ADR 0088).
@@ -48,7 +50,8 @@ public struct NameReviewDependencies: Sendable {
         savePattern: @escaping SavePattern = { _, _ in nil },
         changeSavedPattern: @escaping ChangeSavedPattern = { _, _ in },
         makeRequest: @escaping MakeRequest,
-        makeContentRequest: @escaping MakeContentRequest = { _, _, _ in nil }
+        makeContentRequest: @escaping MakeContentRequest = { _, _, _ in nil },
+        contentValues: (any ContentValuesKeeping)? = nil
     ) {
         self.operations = operations
         self.host = host
@@ -57,6 +60,7 @@ public struct NameReviewDependencies: Sendable {
         self.personalDataInNames = personalDataInNames
         self.makeRequest = makeRequest
         self.makeContentRequest = makeContentRequest
+        self.contentValues = contentValues
         self.addOns = addOns
         self.licence = licence
         self.savedPatterns = savedPatterns

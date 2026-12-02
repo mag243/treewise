@@ -6,8 +6,8 @@ import TreewiseUI
 /// What the app shares across its windows, made here once: the settings, the clipboard
 /// (ADR 0037), the folders each window's operations changed (ADR 0112), the git state of
 /// the folders shown (ADR 0149), the updater (ADR 0032), the windows and their tabs, the connection to the
-/// add-ons' service and the folder settings it keeps (ADR 0057), the icon view's
-/// thumbnails (ADR 0025), and which programs of the user's commands are found (ADR 0155).
+/// add-ons' service and the folder settings it keeps (ADR 0057), what add-ons found in
+/// contents (ADR 0059), the icon view's thumbnails (ADR 0025), and which programs of the user's commands are found (ADR 0155).
 @MainActor
 enum AppServices {
     static let settings: BrowserSettings = {
@@ -31,6 +31,9 @@ enum AppServices {
     static let folderSettings = FolderSettingsStore(
         directory: LaunchOptions.folderSettingsDirectory)
     static let thumbnails = ThumbnailCache()
+    /// What add-ons found in files' contents, kept for this build (ADR 0059).
+    static let contentValues = ContentValuesCache.inCaches(
+        build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "")
     /// Which programs of the user's commands the user's shell does not find (ADR 0155).
     static let commandAvailability = CommandAvailability { await ProgramFinder().found($0) }
     /// Folder settings, saved patterns and templates in sync through the cloud drives

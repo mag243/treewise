@@ -67,6 +67,9 @@ public final class BrowserState {
     /// The licences of paid add-ons, which the app sets; without it, reviews ask with none
     /// (ADR 0071).
     @ObservationIgnored public var licences: LicenceKeeper?
+    /// What add-ons found in contents before, which the app sets; without it, a review
+    /// reads every file's contents again (ADR 0059).
+    @ObservationIgnored public var contentValues: (any ContentValuesKeeping)?
     @ObservationIgnored private let sharedClipboard: SharedClipboard
     /// The folders whose entries this window's operations changed, which the windows that
     /// share it hear (ADR 0112).
