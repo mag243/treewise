@@ -11,7 +11,7 @@ import TreewiseUI
     private static let contents = AddOnDescription(
         id: "contents", contentTypes: ["public.item"], neededContent: [.text],
         fields: [.init(name: "sender", kind: .text)], defaultTemplate: "Co {sender}",
-        isFree: true, name: "Contents")
+        isFree: false, name: "Contents")
     private static let item: FileItem.ID = "Docs/scan.pdf"
 
     private let fileSystem = ChangingFileSystem()
@@ -34,7 +34,9 @@ import TreewiseUI
         return host
     }
 
-    private func review(_ host: ScriptedModuleHost) async throws {
+    private func review(
+        _ host: ScriptedModuleHost, contents: ModuleContent = ModuleContent(text: "Invoice")
+    ) async throws {
         let folder = try await fileSystem.item(at: "Docs")
         let store = MemoryFolderSettings()
         await store.save(
@@ -52,7 +54,7 @@ import TreewiseUI
                 makeContentRequest: { item, _, _ in
                     ContentRequest(
                         id: item.id.rawValue, contentType: "com.adobe.pdf", byteCount: nil,
-                        created: nil, modified: nil, content: ModuleContent(text: "Invoice"))
+                        created: nil, modified: nil, content: contents)
                 },
                 contentValues: cache))
         await model.start()
@@ -70,9 +72,27 @@ import TreewiseUI
         #expect(second.requests.first?.contentValues == found)
     }
 
-    /// An add-on without a licence finds nothing, which must not stick once it has one.
-    @Test func keepsNoEmptyAnswer() async throws {
+    /// A scan the add-on leaves alone is not recognized again at the next review.
+    @Test func keepsAnEmptyAnswer() async throws {
         try await review(host(finding: [:]))
+        let second = host(finding: [:])
+        try await review(second)
+        #expect(second.contentRequests.isEmpty)
+    }
+
+    /// An add-on that may not work, as before its trial, gets no contents, and what it would
+    /// find then is not kept to stick once it may (ADR 0071).
+    @Test func readsNoContentsForAnAddOnThatMayNotWork() async throws {
+        let host = host(finding: ["sender": .text("Kleine Bakker")])
+        host.setLicenceState(.notTried, for: "contents")
+        try await review(host)
+        #expect(host.contentRequests.isEmpty)
         #expect(await cache.isEmpty)
+    }
+
+    @Test func asksNothingOfAFileWithoutContents() async throws {
+        let host = host(finding: ["sender": .text("Kleine Bakker")])
+        try await review(host, contents: ModuleContent())
+        #expect(host.contentRequests.isEmpty)
     }
 }

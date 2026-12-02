@@ -114,29 +114,32 @@ extension NameReviewModel {
     }
 
     /// What a module finds in a file's contents, in a step that sees no names (ADR 0059);
-    /// none for a module that reads no contents or an item without them. What it found
-    /// before is taken from the cache. An empty answer is not kept, as a module without a
-    /// licence gives one too, and a failure throws before anything is.
+    /// none for a module that reads no contents or may not work, as without a licence, and
+    /// for an item without contents. What it found before is taken from the cache, and
+    /// what it finds now is kept, an empty answer too, so a scan it leaves alone is not
+    /// recognized again; a failure throws before anything is kept.
     private func contentValues(of item: FileItem, from module: NameReviewModule) async throws
         -> [String: NameTemplate.Value]
     {
         let names = module.description.names
-        guard !names.neededContent.isEmpty else { return [:] }
+        guard !names.neededContent.isEmpty, mayWork(module.id) else { return [:] }
         let cache = dependencies.contentValues
-        if let kept = await cache?.values(of: item, module: module.id, pages: names.contentPages) {
+        let pages = names.contentPages
+        if let kept = await cache?.values(of: item, module: module.id, pages: pages) {
             return kept
         }
         guard
             var request = await dependencies.makeContentRequest(
-                item, names.neededContent, names.contentPages)
+                item, names.neededContent, pages)
         else { return [:] }
-        request.licence = licence
-        let values = try await dependencies.host.contentValues(
-            moduleID: module.id, request: request
-        ).filter(\.value.isWellFormed)
-        if !values.isEmpty {
-            await cache?.keep(values, of: item, module: module.id, pages: names.contentPages)
+        var values: [String: NameTemplate.Value] = [:]
+        if !request.content.isEmpty {
+            request.licence = licence
+            values = try await dependencies.host.contentValues(
+                moduleID: module.id, request: request
+            ).filter(\.value.isWellFormed)
         }
+        await cache?.keep(values, of: item, module: module.id, pages: pages)
         return values
     }
 }

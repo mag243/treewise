@@ -176,6 +176,19 @@ enum LaunchOptions {
         return FolderSettingsStore.defaultDirectory
     }
 
+    /// What add-ons found in contents (ADR 0059): in the app's `Caches` folder, or beside the
+    /// folder settings for UI tests, screenshots and the sandbox, so none of them reads the
+    /// user's or leaves what it found for the next run.
+    static var contentValues: ContentValuesCache? {
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        guard folderSettingsDirectory == FolderSettingsStore.defaultDirectory else {
+            return ContentValuesCache(
+                file: folderSettingsDirectory.appendingPathComponent("ContentValues.plist"),
+                generation: "\(build)-\(ContentValuesCache.extractionVersion)")
+        }
+        return ContentValuesCache.inCaches(build: build)
+    }
+
     /// Where folder structure templates are kept (ADR 0091): beside the folder settings, so
     /// UI tests, screenshots and the sandbox never read or change the user's templates.
     static var folderTemplatesDirectory: URL {

@@ -32,8 +32,7 @@ enum AppServices {
         directory: LaunchOptions.folderSettingsDirectory)
     static let thumbnails = ThumbnailCache()
     /// What add-ons found in files' contents, kept for this build (ADR 0059).
-    static let contentValues = ContentValuesCache.inCaches(
-        build: Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "")
+    static let contentValues = LaunchOptions.contentValues
     /// Which programs of the user's commands the user's shell does not find (ADR 0155).
     static let commandAvailability = CommandAvailability { await ProgramFinder().found($0) }
     /// Folder settings, saved patterns and templates in sync through the cloud drives
