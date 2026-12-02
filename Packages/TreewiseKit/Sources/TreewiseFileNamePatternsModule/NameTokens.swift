@@ -1,7 +1,7 @@
 import Foundation
 import TreewiseCore
 
-/// One piece of a name, as the advanced module reads it (ADR 0067).
+/// One piece of a name, as `PatternRecognizer` reads it (ADR 0067, ADR 0159).
 enum NameToken: Hashable {
     /// A whole date, with the format a template writes it in.
     case date(format: String, text: String)

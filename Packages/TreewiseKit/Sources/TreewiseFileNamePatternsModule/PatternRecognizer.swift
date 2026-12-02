@@ -2,9 +2,10 @@ import Foundation
 import TreewiseCore
 import TreewiseModuleInterface
 
-/// Recognizes the patterns of a folder's names that the free module does not (ADR 0067):
-/// a date anywhere, fixed words around fields, a year with a quarter or a month as the next
-/// period, and groups of names that call for a choice of parts. It reads only names.
+/// Recognizes the patterns of a folder's names beyond a date at the start or a word with a
+/// number, which `TemplateDeriver` reads (ADR 0067, ADR 0159): a date anywhere, fixed words
+/// around fields, a year with a quarter or a month as the next period, and groups of names
+/// that call for a choice of parts. It reads only names.
 enum PatternRecognizer {
     /// The fewest names that make a group of their own.
     private static let minimumGroup = 2

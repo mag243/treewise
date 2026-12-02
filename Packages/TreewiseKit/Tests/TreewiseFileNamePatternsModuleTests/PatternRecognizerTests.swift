@@ -4,8 +4,8 @@ import TreewiseModuleInterface
 
 @testable import TreewiseFileNamePatternsModule
 
-/// What the advanced module recognizes in a folder's names that the free one does not
-/// (ADR 0067). The names are invented, in the shapes real folders have.
+/// What `PatternRecognizer` finds in a folder's names beyond `TemplateDeriver`'s simpler
+/// reading (ADR 0067, ADR 0159). The names are invented, in the shapes real folders have.
 @Suite struct PatternRecognizerTests {
     private func recognize(_ names: [String], folder: String = "Documents") -> String? {
         PatternRecognizer.template(fromNames: names, folderName: folder)
@@ -66,7 +66,7 @@ import TreewiseModuleInterface
         #expect(recognize(["Report 2025 Q3.pdf", "Report 2025 Q4.pdf"]) == nil)
     }
 
-    /// The free module's folders, which the advanced one must read at least as well.
+    /// The folders `TemplateDeriver` reads, which the recognizer must read at least as well.
     @Test(arguments: [
         [
             "2026.01.16 Taxes - VAT 2025.Q4.pdf", "2026.01.21 Taxes - Payroll 2025.12.pdf",
@@ -81,12 +81,12 @@ import TreewiseModuleInterface
     ])
     func readsTheFreeModulesFoldersAtLeastAsWell(_ names: [String]) throws {
         let module = FileNamePatternsModule()
-        let advanced = try #require(
+        let recognized = try #require(
             module.derivedTemplate(fromNames: names, folderName: "Documents", licence: .none))
         let fields = FileNamePatternsModule.fields + NameTemplate.Field.suppliedByTreewise
-        let template = try NameTemplate.parse(advanced, fields: fields).get()
+        let template = try NameTemplate.parse(recognized, fields: fields).get()
         let fits = names.map(ProposedName.stem(of:)).count { template.matches($0) }
-        #expect(fits * 5 >= names.count * 4, "\(advanced) fits \(fits) of \(names.count)")
+        #expect(fits * 5 >= names.count * 4, "\(recognized) fits \(fits) of \(names.count)")
     }
 
     @Test func offersOtherPatternsAfterTheBestOne() {
@@ -102,7 +102,7 @@ import TreewiseModuleInterface
                 == "{date:yyyy.MM.dd} Tax - <Sales {year}.Q{seq:4}|Payroll {year}.{seq:12}|{text}>")
         #expect(
             templates.contains("{date:yyyy.MM.dd} Tax - Payroll {year}.{seq:12}"), "half fit it")
-        #expect(templates.contains("{date:yyyy.MM.dd} Tax - {text}"), "the free module's reading")
+        #expect(templates.contains("{date:yyyy.MM.dd} Tax - {text}"), "the simpler reading")
     }
 
     @Test func findsADateWithAMonthsNameAndItsLanguage() {
