@@ -8,17 +8,6 @@ import UniformTypeIdentifiers
 enum ImageRendering {
     private static let bitsPerComponent = 8
 
-    /// Reads an image file, scaled down so its longest side fits `dimension`.
-    static func image(at url: URL, dimension: Int) -> CGImage? {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: dimension,
-        ]
-        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
-    }
-
     /// Draws a PDF page on white, scaled so its longest side is `dimension`.
     static func image(of page: CGPDFPage, dimension: Int) -> CGImage? {
         let box = page.getBoxRect(.mediaBox)

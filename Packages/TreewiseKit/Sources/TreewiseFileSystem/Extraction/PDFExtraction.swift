@@ -3,8 +3,9 @@ import Foundation
 import PDFKit
 import TreewiseModuleInterface
 
-/// The text and page images of one PDF. A page without text counts as a scan, and
-/// its text is recognized from a picture of the page.
+/// The text and page images of one PDF. A page without text counts as a scan; the text
+/// of the first such page is recognized from a picture of it, of the others not, because
+/// recognition is the costly part (ADR 0061).
 struct PDFExtraction {
     private let document: PDFDocument
     private let rendering: CGPDFDocument
@@ -20,10 +21,13 @@ struct PDFExtraction {
 
     /// The lines of the first pages, positioned from the top left of their page.
     func textBlocks(maximumPages: Int) -> [PositionedText] {
-        (0..<min(document.pageCount, maximumPages)).flatMap { index in
+        var recognized = false
+        return (0..<min(document.pageCount, maximumPages)).flatMap { index in
             guard let page = document.page(at: index) else { return [PositionedText]() }
             let lines = lines(of: page, index: index)
-            return lines.isEmpty ? recognizedLines(ofPage: index) : lines
+            guard lines.isEmpty, !recognized else { return lines }
+            recognized = true
+            return recognizedLines(ofPage: index)
         }
     }
 

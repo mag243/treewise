@@ -24,11 +24,18 @@ enum ContentFixtures {
 
     /// A PDF that holds only an image of its text, as a scan does.
     static func writeScannedPDF(lines: [String], to url: URL) throws {
+        try writeScannedPDF(pages: [lines], to: url)
+    }
+
+    /// A scanned PDF of several pages: one array of lines per page.
+    static func writeScannedPDF(pages: [[String]], to url: URL) throws {
         var box = CGRect(origin: .zero, size: pageSize)
         let context = try require(url, CGContext(url as CFURL, mediaBox: &box, nil))
-        context.beginPDFPage(nil)
-        context.draw(try image(lines: lines), in: box)
-        context.endPDFPage()
+        for lines in pages {
+            context.beginPDFPage(nil)
+            context.draw(try image(lines: lines), in: box)
+            context.endPDFPage()
+        }
         context.closePDF()
     }
 

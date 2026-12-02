@@ -12,10 +12,9 @@ import os
 public struct ContentExtractor: Sendable {
     /// The most characters of text a module receives from one file.
     public static let maximumTextLength = 200_000
-    /// The most pages read for text from one file.
-    public static let maximumPages = 20
-    /// The most page images a module receives from one file: they are large.
-    public static let maximumPageImages = 5
+    /// The most pages of a PDF a module may declare; it gets the first one unless it
+    /// declares more (ADR 0061).
+    public static let maximumPages = 3
     /// The longest side of an image a module receives, in pixels.
     public static let maximumImageDimension = 1600
     /// The most bytes read of a plain text file. UTF-8 takes up to four per character.
@@ -27,16 +26,21 @@ public struct ContentExtractor: Sendable {
     /// Creates an extractor.
     public init() {}
 
-    /// Returns the content of the given kinds from the file at `url`.
+    /// Returns the content of the given kinds from the file at `url`: of a PDF its first
+    /// `pages`, at most `maximumPages`. An image file gives nothing: Treewise never runs
+    /// text recognition on one (ADR 0061).
     ///
     /// Postcondition: the result holds only `kinds`, within this type's limits.
-    public func content(of url: URL, kinds: Set<ModuleContentKind>) -> ModuleContent {
+    public func content(of url: URL, kinds: Set<ModuleContentKind>, pages: Int = 1)
+        -> ModuleContent
+    {
         guard !kinds.isEmpty,
             let values = try? url.resourceValues(forKeys: [.contentTypeKey, .isRegularFileKey]),
             values.isRegularFile == true, let type = values.contentType
         else { return ModuleContent() }
-        if type.conforms(to: .pdf) { return pdfContent(of: url, kinds: kinds) }
-        if type.conforms(to: .image) { return imageContent(of: url, kinds: kinds) }
+        if type.conforms(to: .pdf) {
+            return pdfContent(of: url, kinds: kinds, pages: min(max(pages, 1), Self.maximumPages))
+        }
         if type.conforms(to: .text), kinds.contains(.text) {
             return ModuleContent(text: plainText(of: url))
         }
@@ -57,25 +61,17 @@ public struct ContentExtractor: Sendable {
         }
     }
 
-    private func pdfContent(of url: URL, kinds: Set<ModuleContentKind>) -> ModuleContent {
+    private func pdfContent(of url: URL, kinds: Set<ModuleContentKind>, pages: Int)
+        -> ModuleContent
+    {
         guard let pdf = PDFExtraction(url: url) else { return ModuleContent() }
         let wantsText = !kinds.isDisjoint(with: [.text, .positionedText])
-        let blocks = wantsText ? pdf.textBlocks(maximumPages: Self.maximumPages) : []
+        let blocks = wantsText ? pdf.textBlocks(maximumPages: pages) : []
         return content(
             blocks: blocks, kinds: kinds,
             images: kinds.contains(.pageImages)
-                ? pdf.pageImages(
-                    maximumPages: Self.maximumPageImages, dimension: Self.maximumImageDimension)
+                ? pdf.pageImages(maximumPages: pages, dimension: Self.maximumImageDimension)
                 : nil)
-    }
-
-    private func imageContent(of url: URL, kinds: Set<ModuleContentKind>) -> ModuleContent {
-        guard let image = ImageRendering.image(at: url, dimension: Self.maximumImageDimension)
-        else { return ModuleContent() }
-        let wantsText = !kinds.isDisjoint(with: [.text, .positionedText])
-        let blocks = wantsText ? TextRecognition.blocks(in: image, page: 0) : []
-        let png = kinds.contains(.pageImages) ? ImageRendering.png(of: image) : nil
-        return content(blocks: blocks, kinds: kinds, images: png.map { [$0] })
     }
 
     private func content(

@@ -54,16 +54,26 @@ import TreewiseTestSupport
         #expect(extractor.content(of: url, kinds: [.text]).text?.hasPrefix("A") == true)
     }
 
-    @Test func readsTextFromEveryPageOfAPDF() throws {
+    /// The first page of a PDF, unless a module declares more (ADR 0061).
+    @Test func readsTheFirstPageOfAPDF() throws {
         let text = extractor.content(of: try pdf([["First"], ["Second"]]), kinds: [.text]).text
         #expect(text?.contains("First") == true)
-        #expect(text?.contains("Second") == true)
+        #expect(text?.contains("Second") == false)
     }
 
-    @Test func limitsThePagesItReads() throws {
+    @Test func readsThePagesAModuleDeclares() throws {
+        let pages = [["First"], ["Second"], ["Third"]]
+        let text = extractor.content(of: try pdf(pages), kinds: [.text], pages: 2).text
+        #expect(text?.contains("Second") == true)
+        #expect(text?.contains("Third") == false)
+    }
+
+    @Test func readsNoMorePagesThanItsLimitWhateverIsDeclared() throws {
         let pages = (0...ContentExtractor.maximumPages).map { ["Page\($0)x"] }
-        let text = extractor.content(of: try pdf(pages), kinds: [.text]).text
-        #expect(text?.contains("Page0x") == true)
+        let text = extractor.content(
+            of: try pdf(pages), kinds: [.text], pages: ContentExtractor.maximumPages + 5
+        ).text
+        #expect(text?.contains("Page\(ContentExtractor.maximumPages - 1)x") == true)
         #expect(text?.contains("Page\(ContentExtractor.maximumPages)x") == false)
     }
 
@@ -80,14 +90,16 @@ import TreewiseTestSupport
     }
 
     @Test func numbersThePagesOfPositionedText() throws {
-        let blocks = extractor.content(of: try pdf([["One"], ["Two"]]), kinds: [.positionedText])
-            .positionedText
+        let blocks = extractor.content(
+            of: try pdf([["One"], ["Two"]]), kinds: [.positionedText], pages: 2
+        ).positionedText
         #expect(blocks?.first { $0.text.contains("Two") }?.page == 1)
     }
 
     @Test func rendersPagesAsPNG() throws {
-        let images = extractor.content(of: try pdf([["One"], ["Two"]]), kinds: [.pageImages])
-            .pageImages
+        let images = extractor.content(
+            of: try pdf([["One"], ["Two"]]), kinds: [.pageImages], pages: 2
+        ).pageImages
         #expect(images?.count == 2)
         #expect(images?.first.map(isPNG) == true)
     }
@@ -100,16 +112,22 @@ import TreewiseTestSupport
         #expect(max(picture.width, picture.height) <= ContentExtractor.maximumImageDimension)
     }
 
-    @Test func limitsTheImagesItRenders() throws {
-        let pages = (0...ContentExtractor.maximumPageImages).map { ["\($0)"] }
-        let images = extractor.content(of: try pdf(pages), kinds: [.pageImages]).pageImages
-        #expect(images?.count == ContentExtractor.maximumPageImages)
+    /// A picture is made of the pages a module gets (ADR 0061).
+    @Test func picturesThePagesItReads() throws {
+        let pages = (0...ContentExtractor.maximumPages).map { ["\($0)"] }
+        let url = try pdf(pages)
+        #expect(extractor.content(of: url, kinds: [.pageImages]).pageImages?.count == 1)
+        let declared = extractor.content(
+            of: url, kinds: [.pageImages], pages: ContentExtractor.maximumPages + 5)
+        #expect(declared.pageImages?.count == ContentExtractor.maximumPages)
     }
 
-    @Test func givesAPictureOfAnImage() throws {
+    /// An image file gives no recognised text and no picture of itself (ADR 0061).
+    @Test func givesNothingOfAnImage() throws {
         let url = folder.url("photo.png")
-        try ContentFixtures.writePNG(lines: ["Hello"], to: url)
-        #expect(extractor.content(of: url, kinds: [.pageImages]).pageImages?.count == 1)
+        try ContentFixtures.writePNG(lines: ["Invoice 4711"], to: url)
+        let all = Set(ModuleContentKind.allCases)
+        #expect(extractor.content(of: url, kinds: all) == ModuleContent())
     }
 
     @Test func givesNothingFromADamagedPDF() throws {
@@ -156,11 +174,14 @@ import TreewiseTestSupport
             #expect(top.y < below.y)
         }
 
+        /// Recognition is the costly part: only the first page without text (ADR 0061).
         @Test(.enabled(if: TextRecognitionAvailability.answers, TextRecognitionAvailability.reason))
-        func recognizesTheTextOfAnImage() throws {
-            let url = folder.url("photo.png")
-            try ContentFixtures.writePNG(lines: ["Invoice 4711"], to: url)
-            #expect(extractor.content(of: url, kinds: [.text]).text?.contains("4711") == true)
+        func recognizesOnlyTheFirstScannedPage() throws {
+            let url = folder.url("scans.pdf")
+            try ContentFixtures.writeScannedPDF(pages: [["Invoice 4711"], ["Total 9922"]], to: url)
+            let text = extractor.content(of: url, kinds: [.text], pages: 2).text
+            #expect(text?.contains("4711") == true)
+            #expect(text?.contains("9922") != true)
         }
     #endif
 }
