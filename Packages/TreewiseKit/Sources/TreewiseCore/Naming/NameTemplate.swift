@@ -27,6 +27,9 @@ public struct NameTemplate: Hashable, Sendable {
             case year
             /// A running number, which Treewise supplies.
             case sequence
+            /// A kind of document, which a module gives as a `DocumentKind` and Treewise writes
+            /// as a word (ADR 0159).
+            case documentKind
         }
 
         /// The name of the folder that holds the item, for every module's templates.
@@ -42,7 +45,7 @@ public struct NameTemplate: Hashable, Sendable {
         /// where it gives no value. Names only, not the add-on's code (ADR 0055).
         public static let fromContents = [
             Field(name: "sender", kind: .text), Field(name: "number", kind: .number),
-            Field(name: "subject", kind: .text), Field(name: "kind", kind: .text),
+            Field(name: "subject", kind: .text), Field(name: "kind", kind: .documentKind),
             Field(name: "quarter", kind: .number), Field(name: "month", kind: .number),
         ]
 
@@ -260,6 +263,26 @@ public struct NameTemplate: Hashable, Sendable {
             let isFolder =
                 entry.key == Field.folder.name || entry.key.hasPrefix(Field.folder.name + ":")
             if isFolder, case .text(let name) = entry.value { fixed[entry.key] = name }
+        }
+    }
+
+    /// The words a `{kind:…}` names that Treewise does not know as a kind of document, so
+    /// the pattern field can say so (ADR 0159).
+    public var unknownKindWords: [String] {
+        Self.formats(in: parts).flatMap { format -> [String] in
+            guard case .kindWords(let words) = format else { return [] }
+            return words.filter { DocumentKind(word: $0) == nil }
+        }
+    }
+
+    private static func formats(in parts: [Part]) -> [FieldFormat] {
+        parts.flatMap { part -> [FieldFormat] in
+            switch part {
+            case .text, .counter: []
+            case .field(_, let format): format.map { [$0] } ?? []
+            case .optional(let inner), .choice(let inner): formats(in: inner)
+            case .alternatives(let all): all.flatMap(formats(in:))
+            }
         }
     }
 

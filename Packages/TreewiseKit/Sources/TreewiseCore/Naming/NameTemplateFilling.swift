@@ -167,6 +167,10 @@ extension NameTemplate {
         switch (value, field.kind) {
         case (.date(let year, let month, let day), .date):
             return (format?.dateTemplate ?? .standard).write(year: year, month: month, day: day)
+        case (.text(let code), .documentKind):
+            return DocumentKind(rawValue: code).flatMap {
+                FieldFormat.word(for: $0, format: format)
+            }
         case (.text(let text), .number), (.text(let text), .text), (.text(let text), .fixed),
             (.text(let text), .year), (.text(let text), .sequence):
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -213,6 +217,22 @@ extension NameTemplate {
         }
     }
 
+    /// A kind of document's words, a number's word with a digit, or any text.
+    private static func wordsPattern(
+        for field: Field, format: FieldFormat?, textCase: TextCase?, captured: inout Capture
+    ) -> String {
+        let body: String
+        switch field.kind {
+        case .documentKind:
+            let words = FieldFormat.recognizedWords(format: format).map(
+                NSRegularExpression.escapedPattern(for:))
+            body = "(?:" + words.joined(separator: "|") + ")"
+        case .number: body = textCase?.pattern(text: false) ?? "[^ ]*[0-9][^ ]*"
+        default: body = textCase?.pattern(text: true) ?? ".+?"
+        }
+        return plain(body, field: field.name, captured: &captured)
+    }
+
     /// A year: a series' year, or one from the content, which is a value like any other.
     private static func yearPattern(
         for field: Field, format: FieldFormat?, captured: inout Capture
@@ -238,12 +258,8 @@ extension NameTemplate {
         case .year:
             return yearPattern(for: field, format: format, captured: &captured)
         case .sequence: return group(seqGroup, "[0-9]+", field: field.name, captured: &captured)
-        case .number:
-            let body = textCase?.pattern(text: false) ?? "[^ ]*[0-9][^ ]*"
-            return plain(body, field: field.name, captured: &captured)
-        case .text:
-            return plain(
-                textCase?.pattern(text: true) ?? ".+?", field: field.name, captured: &captured)
+        case .documentKind, .number, .text:
+            return wordsPattern(for: field, format: format, textCase: textCase, captured: &captured)
         case .fixed:
             guard let value = fixed[key(of: field, format: format)] else { return matchNothing }
             if captured.loose != nil { return looseGroup(for: value, &captured) }

@@ -105,6 +105,7 @@ public enum CompletionKeywords {
             case .fixed: ([], text("Folder's Name"))
             case .year: (CompletionFormat.years(on: day), text("Year"))
             case .sequence: (CompletionFormat.series, text("Number in a Series"))
+            case .documentKind: ([], text("Kind of Document"))
             }
         return CompletionKeyword(
             name: field.name, formats: formats, what: what ?? word,

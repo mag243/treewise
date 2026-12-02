@@ -12,28 +12,63 @@ extension NameTemplate {
         case level(Int)
         /// Text written all small, all capitals, or each word starting with a capital.
         case textCase(TextCase)
+        /// The user's own words for kinds of document, `{kind:Nota|Prijsopgave|Brief}`
+        /// (ADR 0159).
+        case kindWords([String])
+        /// The language a kind of document is written in, `{kind:@nl}`.
+        case kindLanguage(String)
 
         /// What follows a field's `:`, read for a field of this kind, or nil when the field
         /// does not take it.
         init?(_ text: String, for kind: Field.Kind) {
+            guard let format = Self.read(text, for: kind) else { return nil }
+            self = format
+        }
+
+        private static func read(_ text: String, for kind: Field.Kind) -> FieldFormat? {
             switch kind {
-            case .date:
-                guard let template = DateTemplate(text) else { return nil }
-                self = .date(template)
-            case .year:
-                guard text == "yy" else { return nil }
-                self = .twoDigitYear
-            case .fixed:
-                guard text.allSatisfy({ $0.isASCII && $0.isNumber }), let level = Int(text),
-                    level >= 1
-                else { return nil }
-                self = .level(level)
-            case .text, .number:
-                guard let textCase = TextCase(rawValue: text) else { return nil }
-                self = .textCase(textCase)
-            case .sequence:
-                return nil
+            case .date: DateTemplate(text).map(FieldFormat.date)
+            case .year: text == "yy" ? .twoDigitYear : nil
+            case .fixed: level(text)
+            case .text, .number: TextCase(rawValue: text).map(FieldFormat.textCase)
+            case .documentKind: self.kind(text)
+            case .sequence: nil
             }
+        }
+
+        /// A folder's level: a whole number from 1.
+        private static func level(_ text: String) -> FieldFormat? {
+            guard text.allSatisfy({ $0.isASCII && $0.isNumber }), let level = Int(text), level >= 1
+            else { return nil }
+            return .level(level)
+        }
+
+        /// A language after `@`, or words separated by `|`, none of them empty.
+        private static func kind(_ text: String) -> FieldFormat? {
+            if text.hasPrefix("@") {
+                let language = String(text.dropFirst())
+                return DocumentKind.languages.contains(language) ? .kindLanguage(language) : nil
+            }
+            let words = text.split(separator: "|", omittingEmptySubsequences: false).map {
+                $0.trimmingCharacters(in: .whitespaces)
+            }
+            return words.contains(where: \.isEmpty) ? nil : .kindWords(words)
+        }
+
+        /// The word this format writes for a kind of document: the user's word that names
+        /// it, or Treewise's first word in the format's language or the app's.
+        static func word(for kind: DocumentKind, format: FieldFormat?) -> String? {
+            switch format {
+            case .kindWords(let words): words.first { DocumentKind(word: $0) == kind }
+            case .kindLanguage(let language): kind.words(in: language).first
+            default: kind.words(in: DocumentKind.appLanguage).first
+            }
+        }
+
+        /// The words a field of this format recognizes in a name.
+        static func recognizedWords(format: FieldFormat?) -> [String] {
+            if case .kindWords(let words) = format { return words }
+            return DocumentKind.allCases.flatMap(\.allWords)
         }
 
         /// The date's format, for a date field.

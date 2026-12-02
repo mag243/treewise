@@ -1373,6 +1373,22 @@
         }
       }
     },
+    "Kind of Document" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentart"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soort document"
+          }
+        }
+      }
+    },
     "Made from" : {
       "localizations" : {
         "de" : {

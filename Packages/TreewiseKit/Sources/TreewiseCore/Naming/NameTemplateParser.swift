@@ -103,7 +103,11 @@ struct NameTemplateParser {
         let inner = rest[..<end]
         rest = rest[rest.index(after: end)...]
         var choices: [NameTemplate.Part] = []
-        for piece in inner.split(separator: "|", omittingEmptySubsequences: false) {
+        // `|` in a kind's words separates the words, not fields (ADR 0159).
+        let pieces =
+            takesWords(inner)
+            ? [inner] : inner.split(separator: "|", omittingEmptySubsequences: false)
+        for piece in pieces {
             switch field(in: piece) {
             case .success(let part): choices.append(part)
             case .failure(let problem): return problem
@@ -132,7 +136,7 @@ struct NameTemplateParser {
             guard let after else { return .success(.counter(.counting)) }
             guard let series = NameTemplate.Series(after) else { return .failure(.invalidFormat) }
             return .success(.counter(series))
-        case .date, .number, .text, .fixed, .year:
+        case .date, .number, .text, .fixed, .year, .documentKind:
             guard let after else { return .success(.field(field, format: nil)) }
             // Only the folder field takes a level; another fixed field takes nothing.
             if field.kind == .fixed, field.name != NameTemplate.Field.folder.name {
@@ -143,6 +147,15 @@ struct NameTemplateParser {
             }
             return .success(.field(field, format: format))
         }
+    }
+
+    /// Whether the braces hold a field whose `:` is followed by words separated by `|`.
+    private func takesWords(_ inner: Substring) -> Bool {
+        let name = inner.split(separator: ":", maxSplits: 1).first.map(String.init) ?? ""
+        let field =
+            fields.first { $0.name == name }
+            ?? NameTemplate.Field.fromContents.first { $0.name == name }
+        return field?.kind == .documentKind && inner.contains(":")
     }
 
     /// The field of this name, one of the template's or of a document's contents, with its
