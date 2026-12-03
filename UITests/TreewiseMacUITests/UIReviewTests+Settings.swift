@@ -5,15 +5,21 @@ extension UIReviewTests {
     private static let tabs = ["General", "Names", "Templates", "Commands", "Add-ons"]
 
     /// Starts each paid add-on's trial from its card in Settings, as the user does, and
-    /// closes Settings again: the walks that show what an add-on adds need it working.
+    /// closes Settings again: the walks that show what an add-on adds need it working. The
+    /// notice of one that reads documents' text is answered Keep On, after `notice` saw it
+    /// (ADR 0161); how many notices came.
     @MainActor
-    func startTrials(in app: XCUIApplication) {
+    @discardableResult
+    func startTrials(
+        in app: XCUIApplication, notice: ((XCUIElement) -> Void)? = nil
+    ) -> Int {
         app.typeKey(",", modifierFlags: .command)
         let window = app.windows[Self.settingsWindow]
         XCTAssertTrue(window.waitForExistence(timeout: Self.timeout), "Settings opens")
         open("Add-ons", in: window)
         let list = window.tables.firstMatch
         XCTAssertTrue(list.groups.firstMatch.waitForExistence(timeout: Self.timeout), "cards show")
+        var notices = 0
         for card in cardNames(in: list) {
             // A trial started can take a free card's place before it is reached.
             guard cardNames(in: list).contains(card) else { continue }
@@ -21,11 +27,31 @@ extension UIReviewTests {
             let tryIt = window.buttons["Try for 14 Days"]
             if tryIt.exists {
                 press(tryIt, in: window.scrollViews.firstMatch)
+                if answerContentsNotice(on: window, notice: notice) { notices += 1 }
                 settleScreen()
             }
         }
         app.typeKey("w", modifierFlags: .command)
         XCTAssertTrue(window.waitForNonExistence(timeout: Self.timeout), "Settings closes")
+        return notices
+    }
+
+    /// How long an add-on's notice that it reads documents' text may take to come.
+    private static let noticeTimeout: TimeInterval = 4
+
+    /// Keeps the add-on on when its trial brought the notice that it reads documents' text
+    /// (ADR 0161), after `notice` saw it; whether it came.
+    @MainActor
+    private func answerContentsNotice(
+        on window: XCUIElement, notice: ((XCUIElement) -> Void)?
+    ) -> Bool {
+        let keepOn = window.sheets.buttons["Keep On"]
+        guard keepOn.waitForExistence(timeout: Self.noticeTimeout) else { return false }
+        settleScreen()
+        notice?(window)
+        press(keepOn)
+        XCTAssertTrue(keepOn.waitForNonExistence(timeout: Self.timeout), "the notice closes")
+        return true
     }
 
     @MainActor

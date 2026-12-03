@@ -39,7 +39,7 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
         guard let self, let window = view.window else { return }
         LicenceKeyEntry.present(
             on: window, keeper: licences, host: AppServices.moduleHost
-        ) { [weak self] in self?.load() }
+        ) { [weak self] in self?.started() }
     }
     /// Whether an add-on that asks may read the same folder a year before (ADR 0090).
     lazy var yearBefore = ClosureSwitch(

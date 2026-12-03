@@ -57,6 +57,8 @@ extension BrowserState {
     ) async -> NameReviewModel? {
         guard let operations else { return nil }
         let builder = NameRequestBuilder()
+        // Read when the review starts, not now (ADR 0161).
+        let settings = settings
         return NameReviewModel(
             folder: folder, scope: selection.isEmpty ? .wholeFolder : .selection,
             selection: selection,

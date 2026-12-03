@@ -112,10 +112,7 @@ extension AddOnsSettingsTab {
                     settings.addOns.setOnInNewFolders(
                         id, on: $0, catalog: catalog, defaultID: defaultID)
                 },
-                startTrial: { [weak self] in
-                    self?.licences.startTrial(of: id)
-                    self?.load()
-                }))
+                startTrial: { [weak self] in self?.startTrial(of: id) }))
         view.setAccessibilityCustomActions([
             NSAccessibilityCustomAction(name: String(localized: "Move Up")) { [weak self] in
                 self?.move(id, to: row - 1)

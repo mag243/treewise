@@ -18,7 +18,7 @@ extension NameReviewModel {
     /// folder's path holds a year; nil otherwise. Without that folder no names are given.
     /// Hidden files and subfolders are left out, as they are here.
     func readYearBefore(for descriptions: [AddOnDescription]) async -> YearBefore? {
-        guard dependencies.addOns.readsYearBefore,
+        guard dependencies.addOns().readsYearBefore,
             descriptions.contains(where: { $0.names.readsYearBefore && mayWork($0.id) }),
             let year = YearFolders.year(of: folder.id),
             let before = YearFolders.folderBefore(folder.id)

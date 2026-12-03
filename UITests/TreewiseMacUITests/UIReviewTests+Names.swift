@@ -2,8 +2,9 @@ import XCTest
 
 /// The UI review's walk through proposed names (ADR 0103): `tools/build.sh uireview
 /// names`. The overview of a folder's names, with its add-ons header open, an add-on's
-/// pattern being changed with the list of its fields, and a paid add-on's pattern editor
-/// with a button for each of its fields.
+/// pattern being changed with the list of its fields, a paid add-on's pattern editor
+/// with a button for each of its fields, and the notice that an add-on reads documents'
+/// text (ADR 0161), as its trial starts and as the overview opens.
 extension UIReviewTests {
     @MainActor
     func testNames() throws {
@@ -36,8 +37,40 @@ extension UIReviewTests {
         reviewPatternCompletion(in: overview, appearance: appearance)
         press(overview.buttons["Cancel"].firstMatch)
         XCTAssertTrue(overview.waitForNonExistence(timeout: Self.timeout), "the overview closes")
-        startTrials(in: app)
+        let notices = startTrials(in: app) { settings in
+            self.review(settings, as: "names-contents-notice-settings", appearance: appearance)
+        }
+        XCTAssertEqual(notices, 1, "the add-on that reads contents says so as its trial starts")
         reviewPaidPatternEditor(in: app, appearance: appearance)
+        app.terminate()
+        try reviewContentsNoticeOnOpening(appearance: appearance)
+    }
+
+    /// The notice as a user who started the trial before the add-on read contents meets
+    /// it: as the overview opens, before it reads; Turn Off leaves File Name Patterns.
+    @MainActor
+    private func reviewContentsNoticeOnOpening(appearance: String?) throws {
+        let today = Date.now.formatted(.iso8601.year().month().day())
+        let app = try launch(appearance: appearance, also: ["-TreewiseTrialStart", today])
+        app.go(to: "Documents/Taxes", timeout: Self.timeout)
+        let file = app.menuBarItems["File"]
+        press(file)
+        press(file.menuItems["Suggest Names…"])
+        let overview = app.windows.matching(NSPredicate(format: "title BEGINSWITH 'Suggest Names'"))
+            .firstMatch
+        let turnOff = overview.sheets.buttons["Turn Off"]
+        guard turnOff.waitForExistence(timeout: Self.timeout) else {
+            return XCTFail("the notice comes as the overview opens")
+        }
+        settleScreen()
+        review(overview, as: "names-contents-notice", appearance: appearance)
+        press(turnOff)
+        let free = overview.buttons.matching(
+            NSPredicate(format: "label BEGINSWITH 'Add-ons: File Name Patterns'")
+        ).firstMatch
+        XCTAssertTrue(
+            free.waitForExistence(timeout: Self.timeout),
+            "Turn Off leaves the overview to File Name Patterns")
     }
 
     /// The pattern editor of the add-on that makes names once every trial runs: Advanced
@@ -54,6 +87,7 @@ extension UIReviewTests {
         guard change.waitForExistence(timeout: Self.timeout) else {
             return XCTFail("the paid add-on's pattern can be changed")
         }
+        XCTAssertFalse(overview.sheets.firstMatch.exists, "the notice came once, in Settings")
         press(change)
         XCTAssertTrue(overview.buttons["{sender}"].waitForExistence(timeout: Self.timeout))
         settleScreen()

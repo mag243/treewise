@@ -210,15 +210,29 @@ final class NameReviewAddOnsView: NSObject {
 
     private func startTrial(of moduleID: String) {
         licences?.startTrial(of: moduleID)
-        let model = model
-        Task { await model.start() }
+        restart()
     }
 
     private func enterKey() {
         guard let window = stack.window else { return }
+        let restart: () -> Void = { [weak self] in self?.restart() }
+        LicenceKeyEntry.present(
+            on: window, keeper: licences, host: AppServices.moduleHost, onUnlocked: restart)
+    }
+
+    /// Reads again with an add-on that may now work, after the notice that it reads
+    /// documents' text, when it is due (ADR 0161).
+    private func restart() {
         let model = model
-        LicenceKeyEntry.present(on: window, keeper: licences, host: AppServices.moduleHost) {
-            Task { await model.start() }
+        let licences = licences
+        let window = stack.window
+        Task {
+            if let window {
+                await ContentsNoticeAlert.askIfDue(
+                    on: window, settings: AppServices.settings,
+                    licence: licences?.context() ?? .none)
+            }
+            await model.start()
         }
     }
 }

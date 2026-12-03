@@ -191,7 +191,7 @@ public final class NameReviewModel {
         await readLicenceStates(of: all)
         let mayWork = { (module: AddOnDescription) in self.mayWork(module.id) }
         let offered = AddOnDescription.offered(all.filter(mayWork))
-        var addOns = dependencies.addOns
+        var addOns = dependencies.addOns()
         let saved = await dependencies.store.settings(forFolderAt: folder.id.rawValue)
         // A folder kept only for what it says of templates has not been reviewed.
         isFirstReview = saved?.isReviewed != true

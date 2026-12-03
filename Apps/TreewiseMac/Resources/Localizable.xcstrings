@@ -254,6 +254,22 @@
         }
       }
     },
+    "%@ reads the text in your documents" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ liest den Text in deinen Dokumenten"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ leest de tekst in je documenten"
+          }
+        }
+      }
+    },
     "%@ uses a visible treewise.settings folder, made from an iPad." : {
       "localizations" : {
         "de" : {
@@ -4195,6 +4211,22 @@
         }
       }
     },
+    "Keep On" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingeschaltet lassen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat aan"
+          }
+        }
+      }
+    },
     "Kept for 30 days on this Mac." : {
       "localizations" : {
         "de" : {
@@ -4681,16 +4713,16 @@
     },
     "Missing folders are offered while Folder Structure Templates works. Its trial or licence may have ended." : {
       "localizations" : {
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ontbrekende mappen worden aangeboden zolang Folder Structure Templates werkt. De proefperiode of licentie is mogelijk verlopen."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fehlende Ordner werden angeboten, solange Folder Structure Templates funktioniert. Die Testphase oder Lizenz ist vielleicht abgelaufen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontbrekende mappen worden aangeboden zolang Folder Structure Templates werkt. De proefperiode of licentie is mogelijk verlopen."
           }
         }
       }
@@ -8159,6 +8191,22 @@
         }
       }
     },
+    "The text stays on this Mac, and only the values it found are kept. With it off, names are suggested from the names of the other files in the folder only." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Text bleibt auf diesem Mac, und nur die gefundenen Werte werden behalten. Ist es ausgeschaltet, werden Namen nur anhand der Namen der anderen Dateien im Ordner vorgeschlagen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tekst blijft op deze Mac, en alleen de gevonden waarden worden bewaard. Staat het uit, dan worden namen alleen voorgesteld op basis van de namen van de andere bestanden in de map."
+          }
+        }
+      }
+    },
     "The words before the document’s own date, as “Factuurdatum: 12-03-2026”." : {
       "localizations" : {
         "de" : {
@@ -8398,6 +8446,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vensters naast elkaar"
+          }
+        }
+      }
+    },
+    "To fill in a name, it reads the first page of a PDF: the date, the sender, the kind of document and its number. An invoice saved as “scan0042.pdf” becomes “2026.03.14 Acme - Invoice 2026-0113.pdf”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um einen Namen auszufüllen, liest es die erste Seite eines PDF: das Datum, den Absender, die Art des Dokuments und seine Nummer. Eine als „scan0042.pdf“ gesicherte Rechnung wird zu „2026.03.14 Acme - Rechnung 2026-0113.pdf“."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om een naam in te vullen, leest het de eerste pagina van een pdf: de datum, de afzender, het soort document en het nummer. Een factuur bewaard als „scan0042.pdf” wordt „2026.03.14 Acme - Factuur 2026-0113.pdf”."
           }
         }
       }

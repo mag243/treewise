@@ -31,8 +31,9 @@ public struct NameReviewDependencies: Sendable {
     let contentValues: (any ContentValuesKeeping)?
     /// The user's words and sender names, which add-ons read contents with (ADR 0159).
     let recognition: @MainActor @Sendable () -> RecognitionList
-    /// What Settings decides for the add-ons across the app (ADR 0070).
-    let addOns: AddOnPreferences
+    /// What Settings decides for the add-ons across the app (ADR 0070), read when the
+    /// review starts, so an answer given while its window opens counts (ADR 0161).
+    let addOns: @MainActor @Sendable () -> AddOnPreferences
     /// The licence keys and the trials' dates, for paid modules (ADR 0071, ADR 0088).
     let licence: @MainActor @Sendable () -> LicenceContext
     /// The user's saved patterns (ADR 0068).
@@ -46,7 +47,8 @@ public struct NameReviewDependencies: Sendable {
         operations: any FileOperating, host: any AddOnHosting,
         store: any FolderSettingsStoring, defaultPattern: String,
         personalDataInNames: PersonalDataInNames = .leaveOutOfApproveAll,
-        addOns: AddOnPreferences = AddOnPreferences(),
+        addOns: @autoclosure @escaping @MainActor @Sendable () -> AddOnPreferences =
+            AddOnPreferences(),
         licence: @escaping @MainActor @Sendable () -> LicenceContext = { .none },
         savedPatterns: @escaping @MainActor @Sendable () -> SavedPatterns = { .examples() },
         savePattern: @escaping SavePattern = { _, _ in nil },

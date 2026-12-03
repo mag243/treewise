@@ -27,8 +27,7 @@ enum NameReviewWindow {
                 let model = await browser.makeNameReview(
                     host: AppServices.moduleHost, store: AppServices.folderSettings)
             else { return }
-            present(model, browser: browser, undoManager: undoManager)
-            await model.start()
+            await open(model, browser: browser, undoManager: undoManager)
         }
     }
 
@@ -43,14 +42,25 @@ enum NameReviewWindow {
             else {
                 return
             }
-            present(model, browser: browser, undoManager: undoManager)
-            await model.start()
+            await open(model, browser: browser, undoManager: undoManager)
         }
+    }
+
+    /// Shows the overview and starts its reading, after the notice that an add-on reads
+    /// documents' text, when it is due: nothing is read before the answer (ADR 0161).
+    private static func open(
+        _ model: NameReviewModel, browser: BrowserState, undoManager: UndoManager?
+    ) async {
+        let window = present(model, browser: browser, undoManager: undoManager)
+        await ContentsNoticeAlert.askIfDue(
+            on: window, settings: browser.settings,
+            licence: browser.licences?.context() ?? .none)
+        await model.start()
     }
 
     private static func present(
         _ model: NameReviewModel, browser: BrowserState, undoManager: UndoManager?
-    ) {
+    ) -> NSWindow {
         let window = NameReviewNSWindow(
             contentRect: NSRect(origin: .zero, size: defaultSize),
             styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered,
@@ -71,6 +81,7 @@ enum NameReviewWindow {
         window.delegate = closing
         open.append(.init(window: window, closer: closing))
         window.makeKeyAndOrderFront(nil)
+        return window
     }
 }
 

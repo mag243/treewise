@@ -44,10 +44,7 @@ extension AddOnsSettingsTab {
         guard let licence = states[module.id] else { return [] }
         var items: [NSMenuItem] = []
         if licence == .notTried {
-            let startTrial: () -> Void = { [weak self] in
-                self?.licences.startTrial(of: module.id)
-                self?.load()
-            }
+            let startTrial: () -> Void = { [weak self] in self?.startTrial(of: module.id) }
             items.append(
                 ClosureMenuItem(
                     TrialText.tryIt, symbol: "clock", handler: startTrial))
@@ -60,5 +57,26 @@ extension AddOnsSettingsTab {
                 })
         }
         return items
+    }
+}
+
+/// A trial started or a key entered here.
+extension AddOnsSettingsTab {
+    func startTrial(of id: String) {
+        licences.startTrial(of: id)
+        started()
+    }
+
+    /// Shows the add-ons as they now are, and then says once that one reads documents'
+    /// text, when it is due (ADR 0161).
+    func started() {
+        load()
+        guard let window = view.window else { return }
+        let settings = settings
+        let licence = licences.context()
+        Task { [weak self] in
+            await ContentsNoticeAlert.askIfDue(on: window, settings: settings, licence: licence)
+            self?.load()
+        }
     }
 }

@@ -40,6 +40,7 @@ public final class BrowserSettings {
         static let offersMissingFolders = "offersMissingFolders"
         static let showsNameReviewPanel = "nameReviewShowsPanel"
         static let showsNameReviewAddOns = "nameReviewAddOnsOpen"
+        static let showedContentsNotice = "showedContentsNotice"
         static let syncsSettings = "syncsSettings"
         static let syncLeavesOut = "syncLeavesOut"
         static let syncStartedHere = "syncStartedHere"
@@ -216,6 +217,12 @@ public final class BrowserSettings {
     /// Whether the name review shows its add-ons open, after the first review of a folder.
     public var showsNameReviewAddOns: Bool {
         didSet { store.setSetting(String(showsNameReviewAddOns), for: Key.showsNameReviewAddOns) }
+    }
+    /// Whether this Mac told the user that an add-on reads documents' text (ADR 0161);
+    /// kept here and never synced, as each Mac reads its own files.
+    public var showedContentsNotice: Bool {
+        get { store.setting(Key.showedContentsNotice) == "true" }
+        set { store.setSetting(String(newValue), for: Key.showedContentsNotice) }
     }
 
     /// Whether a year's folder offers, in its bar, the folders of the year before it lacks
