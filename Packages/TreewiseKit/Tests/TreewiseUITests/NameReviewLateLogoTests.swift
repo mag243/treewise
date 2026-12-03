@@ -16,6 +16,8 @@ import TreewiseUI
         isFree: false, name: "Contents", contentReadTypes: ["com.adobe.pdf"])
     private static let first: FileItem.ID = "Docs/first.pdf"
     private static let second: FileItem.ID = "Docs/second.pdf"
+    /// A third file, beyond the two read at once, so a logo read between texts shows.
+    private static let third: FileItem.ID = "Docs/third.pdf"
     private static let fromLogo: [String: NameTemplate.Value] = [
         "sender": .text("Gemeente Broekhoven")
     ]
@@ -38,7 +40,7 @@ import TreewiseUI
         fileSystem.add(
             FileItem(id: "Docs", name: "Docs", kind: .folder, parentID: "documents", volume: volume)
         )
-        for id in [Self.first, Self.second] {
+        for id in [Self.first, Self.second, Self.third] {
             fileSystem.add(
                 FileItem(
                     id: id, name: String(id.rawValue.dropFirst(5)), kind: .file,
@@ -98,7 +100,7 @@ import TreewiseUI
     @Test func readsEveryFilesTextBeforeAnyLogo() async throws {
         _ = try await review(host())
         let logos = askedKinds.kinds.withLock { $0 }.map { $0.contains(.pictureText) }
-        #expect(logos == [false, false, true, true])
+        #expect(logos == [false, false, false, true, true, true])
     }
 
     @Test func showsTheTextsValuesFirstAndTheLogosSenderAfter() async throws {
