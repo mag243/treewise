@@ -22,7 +22,7 @@ struct UIReviewFinding: Codable, Hashable {
 @MainActor
 enum UIReviewChecks {
     /// What a frame may be off by, in points, as frames are rounded.
-    private static let tolerance: CGFloat = 1
+    static let tolerance: CGFloat = 1
     /// The least room between a text or control and the side of the list holding it.
     static let listMargin: CGFloat = 4
     /// The least room between a text or control and the side of the window.
@@ -101,6 +101,10 @@ enum UIReviewChecks {
         found += offTitleLine(placed)
         found += withoutScroller(lists)
         found += twiceInAList(lists)
+        found += shortColumns(lists)
+        #if canImport(AppKit)
+            found += bottomRowShort(leaves, window: window.frame)
+        #endif
         if isSettingsPane {
             found += notSpanning(lists, window: window.frame)
             found += emptyBands(placed, window: window.frame)
@@ -269,23 +273,6 @@ enum UIReviewChecks {
     {
         snapshot.children.flatMap { child in
             child.elementType == .group ? [child] : outerGroups(in: child)
-        }
-    }
-
-    /// A list in Settings that does not take the pane's width between its margins.
-    private static func notSpanning(_ lists: [any XCUIElementSnapshot], window: CGRect)
-        -> [UIReviewFinding]
-    {
-        let left = window.minX + settingsMargin
-        let width = window.width - 2 * settingsMargin
-        return lists.compactMap { list in
-            let frame = list.frame
-            guard abs(frame.minX - left) > tolerance || abs(frame.width - width) > tolerance
-            else { return nil }
-            return finding(
-                "paneWidth", list,
-                "x \(frame.minX - window.minX), \(frame.width) wide; the pane's lists start at \(settingsMargin) and are \(width) wide"
-            )
         }
     }
 

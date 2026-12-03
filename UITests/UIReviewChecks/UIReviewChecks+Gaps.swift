@@ -36,4 +36,21 @@ extension UIReviewChecks {
         }
         return found
     }
+
+    /// A list in Settings that does not take the pane's width between its margins.
+    static func notSpanning(_ lists: [any XCUIElementSnapshot], window: CGRect)
+        -> [UIReviewFinding]
+    {
+        let left = window.minX + settingsMargin
+        let width = window.width - 2 * settingsMargin
+        return lists.compactMap { list in
+            let frame = list.frame
+            guard abs(frame.minX - left) > tolerance || abs(frame.width - width) > tolerance
+            else { return nil }
+            return finding(
+                "paneWidth", list,
+                "x \(frame.minX - window.minX), \(frame.width) wide; the pane's lists start at \(settingsMargin) and are \(width) wide"
+            )
+        }
+    }
 }

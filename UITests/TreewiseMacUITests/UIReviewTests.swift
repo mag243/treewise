@@ -94,13 +94,35 @@ final class UIReviewTests: XCTestCase {
         } catch {
             found = [UIReviewFinding(check: "snapshot", element: "window", detail: "\(error)")]
         }
-        found += more
+        found += more + outsideScreen(window)
         let findings = XCTAttachment(
             data: (try? JSONEncoder().encode(found)) ?? Data(), uniformTypeIdentifier: "public.json"
         )
         findings.name = "uireview-\(full).findings"
         findings.lifetime = .keepAlways
         add(findings)
+    }
+
+    /// A window that reaches beyond the screen's visible part, as one that grew taller
+    /// than a small screen holds (ADR 0023).
+    @MainActor
+    private func outsideScreen(_ window: XCUIElement) -> [UIReviewFinding] {
+        let frame = window.frame
+        // AppKit counts from the main screen's bottom, XCUITest from its top.
+        guard let main = NSScreen.screens.first,
+            let screen = NSScreen.screens.first(where: {
+                $0.frame.minX...$0.frame.maxX ~= frame.midX
+            })
+        else { return [] }
+        let visible = screen.visibleFrame
+        let top = main.frame.maxY - visible.maxY
+        let shown = CGRect(x: visible.minX, y: top, width: visible.width, height: visible.height)
+        guard !shown.insetBy(dx: -1, dy: -1).contains(frame) else { return [] }
+        return [
+            UIReviewFinding(
+                check: "outsideScreen", element: "window \"\(window.title)\"",
+                detail: "\(frame) beyond the screen's visible part \(shown)")
+        ]
     }
 
     // MARK: - Pressing
