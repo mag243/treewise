@@ -12,6 +12,7 @@ final class SettingsNamesPane: NSViewController {
 
     private let settings: BrowserSettings
     private lazy var patterns = SavedPatternsSection(settings: settings)
+    private lazy var recognition = RecognitionSection(settings: settings)
     private lazy var personalData = SettingsForm.popUp(
         [String(localized: "Leave out of Approve All"), String(localized: "Only warn")],
         accessibilityLabel: "Names with personal data"
@@ -39,7 +40,7 @@ final class SettingsNamesPane: NSViewController {
         form.note(
             "For each folder you suggest names in, Treewise keeps which add-ons are on and their patterns. Those of a folder not seen for 30 days go by themselves.",
             width: SettingsForm.noteWidth)
-        let stack = NSStackView(views: [patterns.makeView(), form.grid])
+        let stack = NSStackView(views: [patterns.makeView(), recognition.makeView(), form.grid])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = Self.groupSpacing
@@ -51,6 +52,7 @@ final class SettingsNamesPane: NSViewController {
     override func viewWillAppear() {
         super.viewWillAppear()
         patterns.refreshAddOns()
+        recognition.refresh()
     }
 
     /// A pattern being typed is kept when the user leaves the tab or the window.

@@ -762,6 +762,22 @@
         }
       }
     },
+    "A sender as the document writes it, and the name your files give it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Absender, wie das Dokument ihn schreibt, und der Name, den deine Dateien ihm geben."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een afzender zoals het document hem schrijft, en de naam die je bestanden hem geven."
+          }
+        }
+      }
+    },
     "A template goes at most %lld folders deep." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -2873,6 +2889,22 @@
         }
       }
     },
+    "Edit…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig…"
+          }
+        }
+      }
+    },
     "Eject" : {
       "localizations" : {
         "de" : {
@@ -3960,6 +3992,38 @@
         }
       }
     },
+    "In names" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Namen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In namen"
+          }
+        }
+      }
+    },
+    "In the document" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Dokument"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In het document"
+          }
+        }
+      }
+    },
     "Insert Field" : {
       "localizations" : {
         "de" : {
@@ -4004,6 +4068,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installeer…"
+          }
+        }
+      }
+    },
+    "Invoice" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechnung"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Factuur"
           }
         }
       }
@@ -4216,6 +4296,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Linkerpaneel"
+          }
+        }
+      }
+    },
+    "Letter" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schreiben"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brief"
           }
         }
       }
@@ -5207,7 +5303,6 @@
       }
     },
     "Number" : {
-      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5680,6 +5775,22 @@
         }
       }
     },
+    "Quote" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angebot"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offerte"
+          }
+        }
+      }
+    },
     "Read the folder again" : {
       "localizations" : {
         "de" : {
@@ -5836,6 +5947,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leest alleen namen"
+          }
+        }
+      }
+    },
+    "Recognition" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erkennung"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkenning"
+          }
+        }
+      }
+    },
+    "Recognition.json" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erkennung.json"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkenning.json"
           }
         }
       }
@@ -6725,6 +6868,22 @@
         }
       }
     },
+    "Search" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suchen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek"
+          }
+        }
+      }
+    },
     "Search %@" : {
       "comment" : "Placeholder of the search field; %@ is the folder's name",
       "localizations" : {
@@ -6786,6 +6945,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paden van de geselecteerde onderdelen"
+          }
+        }
+      }
+    },
+    "Sender names" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absendernamen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afzendernamen"
           }
         }
       }
@@ -7391,6 +7566,22 @@
         }
       }
     },
+    "Subject" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betreff"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onderwerp"
+          }
+        }
+      }
+    },
     "Suggest Names" : {
       "localizations" : {
         "de" : {
@@ -7499,6 +7690,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "TAR.GZ-bestand"
+          }
+        }
+      }
+    },
+    "Tax document" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steuerdokument"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belastingstuk"
           }
         }
       }
@@ -7862,6 +8069,54 @@
         }
       }
     },
+    "The words before the document’s own date, as “Factuurdatum: 12-03-2026”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Wörter vor dem eigenen Datum des Dokuments, wie „Rechnungsdatum: 12.03.2026“."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De woorden vóór de eigen datum van het document, zoals ‘Factuurdatum: 12-03-2026’."
+          }
+        }
+      }
+    },
+    "The words before the number {number} takes, as “Factuurnummer: F26009”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Wörter vor der Nummer, die {number} erhält, wie „Rechnungsnummer: F26009“."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De woorden vóór het nummer dat {number} krijgt, zoals ‘Factuurnummer: F26009’."
+          }
+        }
+      }
+    },
+    "The words before the subject {subject} takes, as “Betreft: new gutter”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Wörter vor dem Betreff, den {subject} erhält, wie „Betreff: neue Dachrinne“."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De woorden vóór het onderwerp dat {subject} krijgt, zoals ‘Betreft: nieuwe dakgoot’."
+          }
+        }
+      }
+    },
     "There is already a folder “%@” here." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -7924,6 +8179,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deze Mac kende:\n%@"
+          }
+        }
+      }
+    },
+    "This file holds no Recognition list." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei enthält keine Erkennungsliste."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bestand bevat geen herkenningslijst."
           }
         }
       }
@@ -8133,6 +8404,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treewise hernoemt hem naar .treewise.settings. Je iPad en andere apparaten blijven erin synchroniseren."
+          }
+        }
+      }
+    },
+    "Treewise’s own (%lld)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Wörter von Treewise (%lld)"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigen woorden van Treewise (%lld)"
           }
         }
       }
@@ -8416,6 +8703,22 @@
         }
       }
     },
+    "Used by %@, which is off. Your words are kept." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwendet von %@, das aus ist. Deine Wörter bleiben erhalten."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruikt door %@, dat uit staat. Je woorden blijven bewaard."
+          }
+        }
+      }
+    },
     "View" : {
       "localizations" : {
         "de" : {
@@ -8480,6 +8783,22 @@
         }
       }
     },
+    "What to look for" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wonach gesucht wird"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waarnaar gezocht wordt"
+          }
+        }
+      }
+    },
     "Window" : {
       "localizations" : {
         "de" : {
@@ -8508,6 +8827,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Venster ernaast"
+          }
+        }
+      }
+    },
+    "Words and sender names to look for in documents" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wörter und Absendernamen, nach denen in Dokumenten gesucht wird"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woorden en afzendernamen om in documenten naar te zoeken"
+          }
+        }
+      }
+    },
+    "Words that make a document this kind for {kind}, as a heading says it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wörter, die ein Dokument für {kind} zu dieser Art machen, wie eine Überschrift es sagt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woorden die een document deze soort geven voor {kind}, zoals een kop het zegt."
           }
         }
       }
@@ -8589,6 +8940,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je add-ons konden deze sleutel nu niet controleren. Probeer het opnieuw."
+          }
+        }
+      }
+    },
+    "Your words" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Wörter"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouw woorden"
           }
         }
       }

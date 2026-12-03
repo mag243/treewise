@@ -1317,6 +1317,22 @@
         }
       }
     },
+    "Fields" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felder"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velden"
+          }
+        }
+      }
+    },
     "File Name Patterns" : {
       "localizations" : {
         "de" : {
@@ -1525,6 +1541,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soort document"
+          }
+        }
+      }
+    },
+    "Kinds of document" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentarten"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soorten document"
           }
         }
       }
@@ -1974,6 +2006,22 @@
         }
       }
     },
+    "Only Treewise’s own words" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur die eigenen Wörter von Treewise"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen de eigen woorden van Treewise"
+          }
+        }
+      }
+    },
     "Optional parts cannot nest" : {
       "localizations" : {
         "de" : {
@@ -2110,6 +2158,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plaats in de lijst"
+          }
+        }
+      }
+    },
+    "Recognition" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erkennung"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herkenning"
           }
         }
       }
@@ -2303,6 +2367,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Paden van de geselecteerde onderdelen"
+          }
+        }
+      }
+    },
+    "Sender names" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absendernamen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afzendernamen"
+          }
+        }
+      }
+    },
+    "Senders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absender"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afzenders"
           }
         }
       }
@@ -2711,6 +2807,70 @@
         }
       }
     },
+    "Words before the date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wörter vor dem Datum"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woorden vóór de datum"
+          }
+        }
+      }
+    },
+    "Words before the number" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wörter vor der Nummer"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woorden vóór het nummer"
+          }
+        }
+      }
+    },
+    "Words before the subject" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wörter vor dem Betreff"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woorden vóór het onderwerp"
+          }
+        }
+      }
+    },
+    "Words for a kind of document" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wörter für eine Dokumentart"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woorden voor een soort document"
+          }
+        }
+      }
+    },
     "Year" : {
       "localizations" : {
         "de" : {
@@ -2773,6 +2933,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je hebt geen toestemming om ‘%@’ te zien."
+          }
+        }
+      }
+    },
+    "Your words: %lld · Sender names: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Wörter: %1$lld · Absendernamen: %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your words: %1$lld · Sender names: %2$lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouw woorden: %1$lld · Afzendernamen: %2$lld"
           }
         }
       }
