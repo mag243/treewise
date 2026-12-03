@@ -61,12 +61,15 @@ public final class SyncController {
         take(
             await session.start(
                 drives: drives, patterns: settings.savedPatterns,
-                commands: settings.customCommands))
+                commands: settings.customCommands, recognition: settings.recognition))
         settings.savedPatternsChanged = { [weak self] before, after in
             self?.tell { await $0.patternsChanged(from: before, to: after) }
         }
         settings.customCommandsChanged = { [weak self] before, after in
             self?.tell { await $0.commandsChanged(from: before, to: after) }
+        }
+        settings.recognitionChanged = { [weak self] before, after in
+            self?.tell { await $0.recognitionChanged(from: before, to: after) }
         }
         await keepConflicts()
     }
@@ -79,6 +82,7 @@ public final class SyncController {
         } else {
             settings.savedPatternsChanged = nil
             settings.customCommandsChanged = nil
+            settings.recognitionChanged = nil
             await session.stop()
             isRunning = false
         }
@@ -132,6 +136,7 @@ public final class SyncController {
             switch change {
             case .savedPatterns(let patterns): settings.takeOver(patterns)
             case .customCommands(let commands): settings.takeOver(commands)
+            case .recognition(let list): settings.takeOver(list)
             case .folder, .template: break
             }
         }

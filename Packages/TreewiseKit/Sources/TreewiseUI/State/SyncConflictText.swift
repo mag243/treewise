@@ -43,6 +43,7 @@ public struct SyncConflictText: Sendable {
         case .templateFolder(let template, _): names(.template(template)) ?? text("A template")
         case .command: names(element) ?? text("A command")
         case .commandList: text("Commands")
+        case .recognitionList: text("Recognition")
         }
     }
 
@@ -60,10 +61,25 @@ public struct SyncConflictText: Sendable {
     ) -> String {
         if case .templateFolder = element, part == "name" { return text("Folder name") }
         if case .commandList = element, part == "default" { return text("Default command") }
+        if case .recognitionList = element { return recognitionPart(part, text: text) }
         if let name = partNames[part] { return text(name) }
         if let module = part.after("module/") { return text("Pattern of \(module)") }
         if let name = part.after("alwaysSkipped/") { return text("Always skips \(name)") }
         return text("A setting of this folder")
+    }
+
+    /// The words for a part of the Recognition list: a field's words, a kind's, or the
+    /// sender names (ADR 0159).
+    private static func recognitionPart(
+        _ part: String, text: (String.LocalizationValue) -> String
+    ) -> String {
+        switch part {
+        case "field.number": text("Words before the number")
+        case "field.subject": text("Words before the subject")
+        case "field.date": text("Words before the date")
+        case "senders": text("Sender names")
+        default: text("Words for a kind of document")
+        }
     }
 
     private static func value(

@@ -18,6 +18,8 @@ public actor SettingsSync {
         case template(id: String, template: FolderTemplate?)
         /// The user's commands, as their parts make them (ADR 0155).
         case customCommands(CustomCommands)
+        /// The user's Recognition list, as its parts make it (ADR 0159).
+        case recognition(RecognitionList)
     }
 
     /// What a refresh brought: the changes to take over, and this device's changes that
@@ -56,6 +58,7 @@ public actor SettingsSync {
     private var unreadable: [String: Set<String>] = [:]
     var localPatterns: SavedPatterns?
     var localCommands: CustomCommands?
+    var localRecognition: RecognitionList?
 
     /// A sync of `device`, its times from `now`, making in a drive without a sync folder the
     /// one `making` says: a Mac the hidden one, an iPad none until asked (ADR 0144).
@@ -143,11 +146,11 @@ public actor SettingsSync {
 
     /// Records the device's settings from before syncing, for elements no device's file
     /// knows; a saved pattern of the same name and text as one known is left out, and so is
-    /// a command of the same name and command. Call after a first `refresh()`, so what the
-    /// files hold is known.
+    /// a command of the same name and command, and the Recognition list once a file holds
+    /// one. Call after a first `refresh()`, so what the files hold is known.
     public func seed(
         folders: [String: FolderSettings], patterns: SavedPatterns?, templates: [FolderTemplate],
-        commands: CustomCommands? = nil
+        commands: CustomCommands? = nil, recognition: RecognitionList? = nil
     ) async {
         for (path, settings) in folders {
             guard let (root, relative) = place(of: path) else { continue }
@@ -158,6 +161,10 @@ public actor SettingsSync {
         for template in templates { elements.merge(template.syncElements) { $1 } }
         localPatterns = patterns
         localCommands = commands
+        localRecognition = recognition
+        if let recognition, !shared.merged.keys.contains(where: { $0.element.isRecognition }) {
+            elements.merge(recognition.syncElements) { $1 }
+        }
         if let patterns {
             let known = Set(knownPatterns().map { [$0.name, $0.text] })
             let fresh = patterns.patterns.filter { !known.contains([$0.name, $0.text]) }
@@ -339,6 +346,12 @@ extension SyncElement {
         case .command, .commandList: true
         default: false
         }
+    }
+
+    /// Whether the element is the user's Recognition list (ADR 0159).
+    var isRecognition: Bool {
+        if case .recognitionList = self { return true }
+        return false
     }
 
     var templateID: String? {

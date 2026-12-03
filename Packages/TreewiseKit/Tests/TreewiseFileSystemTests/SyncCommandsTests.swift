@@ -136,3 +136,31 @@ import TreewiseTestSupport
         #expect(await mac.session.refresh().isEmpty, "the other device changed nothing")
     }
 }
+
+/// The Recognition list in sync between two devices (ADR 0144, ADR 0159).
+extension SyncCommandsTests {
+    @Test func theRecognitionListChangedOnOneDeviceIsHandedToTheOthersApp() async throws {
+        let pair = try SyncTestPair.make()
+        let (mac, other, drive) = (pair.mac, pair.ipad, pair.drive)
+        _ = await mac.session.start(drives: [drive.url], patterns: nil)
+        _ = await other.session.start(drives: [drive.url], patterns: nil)
+        var changed = RecognitionList()
+        changed.add("Fact.nr.", to: .number)
+        mac.clock.advance()
+        await mac.session.recognitionChanged(from: RecognitionList(), to: changed)
+
+        #expect(await other.session.refresh() == [.recognition(changed)])
+    }
+
+    @Test func aDevicesOwnRecognitionListFromBeforeSyncingIsHandedToTheOther() async throws {
+        let pair = try SyncTestPair.make()
+        let (mac, other, drive) = (pair.mac, pair.ipad, pair.drive)
+        _ = await other.session.start(drives: [drive.url], patterns: nil)
+        var own = RecognitionList()
+        own.addSender(inDocument: "Acme B.V.", inNames: "Acme")
+
+        _ = await mac.session.start(drives: [drive.url], patterns: nil, recognition: own)
+
+        #expect(await other.session.refresh() == [.recognition(own)])
+    }
+}

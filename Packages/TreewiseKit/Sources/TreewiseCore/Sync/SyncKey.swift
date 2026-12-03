@@ -1,8 +1,8 @@
 import Foundation
 
 /// What synced records are about (ADR 0144): a folder's settings, a saved pattern, the list
-/// of saved patterns, a folder template, one folder in a template's tree, a user's command or
-/// the list of commands (ADR 0155).
+/// of saved patterns, a folder template, one folder in a template's tree, a user's command,
+/// the list of commands (ADR 0155) or the Recognition list (ADR 0159).
 public enum SyncElement: Hashable, Sendable {
     /// A folder's settings, by its path from the drive's root, its parts joined by `/`.
     case folder(String)
@@ -18,6 +18,8 @@ public enum SyncElement: Hashable, Sendable {
     case command(String)
     /// The commands as a list: which one is the default.
     case commandList
+    /// The user's Recognition list, each field's, kind's and the senders' words a part.
+    case recognitionList
 }
 
 /// One part of an element, merged on its own (ADR 0144).
@@ -62,6 +64,7 @@ extension SyncElement {
         case .templateFolder: "templateFolder"
         case .command: "command"
         case .commandList: "commandList"
+        case .recognitionList: "recognitionList"
         }
     }
 
@@ -69,7 +72,7 @@ extension SyncElement {
         switch self {
         case .folder(let path): [path]
         case .pattern(let id), .template(let id), .command(let id): [id]
-        case .patternList, .commandList: []
+        case .patternList, .commandList, .recognitionList: []
         case .templateFolder(let template, let folder): [template, folder]
         }
     }
@@ -91,6 +94,7 @@ extension SyncElement: Codable {
         case "template": self = .template(try container.decode(String.self, forKey: .id))
         case "command": self = .command(try container.decode(String.self, forKey: .id))
         case "commandList": self = .commandList
+        case "recognitionList": self = .recognitionList
         case "templateFolder":
             self = .templateFolder(
                 template: try container.decode(String.self, forKey: .template),
@@ -106,7 +110,7 @@ extension SyncElement: Codable {
         case .folder(let path): try container.encode(path, forKey: .path)
         case .pattern(let id), .template(let id), .command(let id):
             try container.encode(id, forKey: .id)
-        case .patternList, .commandList: break
+        case .patternList, .commandList, .recognitionList: break
         case .templateFolder(let template, let folder):
             try container.encode(template, forKey: .template)
             try container.encode(folder, forKey: .folder)

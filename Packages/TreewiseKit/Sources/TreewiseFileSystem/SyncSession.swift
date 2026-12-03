@@ -23,10 +23,12 @@ public actor SyncSession {
     /// ids, reads what the files hold, records the settings this device had from before for
     /// elements no file knows, and from then on records every change. `patterns` are the
     /// saved patterns and `commands` the user's commands as the app keeps them; a device
-    /// without commands, as the iPad, gives none. Returns another device's saved patterns and
-    /// commands for the app to take over, if any.
+    /// without commands, as the iPad, gives none; `recognition` the user's Recognition list
+    /// (ADR 0159). Returns another device's saved patterns, commands and list for the app to
+    /// take over, if any.
     public func start(
-        drives: [URL], patterns: SavedPatterns?, commands: CustomCommands? = nil
+        drives: [URL], patterns: SavedPatterns?, commands: CustomCommands? = nil,
+        recognition: RecognitionList? = nil
     ) async -> [SettingsSync.Change] {
         await sync.setDrives(drives)
         for template in await templates.templates() {
@@ -38,7 +40,8 @@ public actor SyncSession {
         await sync.seed(
             folders: await folders.allSettings(), patterns: untouched ? nil : patterns,
             templates: await templates.templates(),
-            commands: commands?.commands.isEmpty == false ? commands : nil)
+            commands: commands?.commands.isEmpty == false ? commands : nil,
+            recognition: recognition?.isEmpty == false ? recognition : nil)
         let sync = sync
         let templates = templates
         await folders.tellChanges { await sync.handle($0) }
@@ -103,7 +106,7 @@ public actor SyncSession {
                 await folders.takeOver(settings, forFolderAt: path)
             case .template(let id, let template):
                 await templates.takeOver(template, id: id)
-            case .savedPatterns, .customCommands:
+            case .savedPatterns, .customCommands, .recognition:
                 forTheApp.append(change)
             }
         }
@@ -159,6 +162,14 @@ public actor SyncSession {
     public func commandsChanged(from before: CustomCommands, to after: CustomCommands) async {
         guard isRunning else { return }
         await sync.commandsChanged(from: before, to: after)
+    }
+
+    /// The user changed their Recognition list from `before` to `after` (ADR 0159).
+    public func recognitionChanged(from before: RecognitionList, to after: RecognitionList)
+        async
+    {
+        guard isRunning else { return }
+        await sync.recognitionChanged(from: before, to: after)
     }
 
     /// Returns once every change the stores told so far is recorded and written.

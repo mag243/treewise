@@ -1,8 +1,8 @@
 import Foundation
 import TreewiseCore
 
-/// The settings every device shares, the saved patterns and the commands, as they are taken
-/// over from the records (ADR 0144, ADR 0155).
+/// The settings every device shares, the saved patterns, the commands and the Recognition
+/// list, as they are taken over from the records (ADR 0144, ADR 0155, ADR 0159).
 extension SettingsSync {
     /// The saved patterns the records hold.
     func knownPatterns() -> [SavedPattern] {
@@ -24,6 +24,12 @@ extension SettingsSync {
             let taken = CustomCommands(syncElements: commands, keeping: localCommands)
             localCommands = taken
             changes.append(.customCommands(taken))
+        }
+        if elements.contains(where: \.isRecognition) {
+            let list = all.filter(\.key.isRecognition).compactMapValues(SyncParts.values)
+            let taken = RecognitionList(syncElements: list, keeping: localRecognition)
+            localRecognition = taken
+            changes.append(.recognition(taken))
         }
         if elements.contains(where: \.isPattern) {
             let patterns = all.filter(\.key.isPattern).compactMapValues(SyncParts.values)
