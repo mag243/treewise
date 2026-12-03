@@ -177,7 +177,7 @@ public final class NameReviewModel {
     /// ones about their licence (ADR 0071); a trial starts only when the user asks
     /// (ADR 0088). No module that another replaces is offered, while that one may work, and
     /// the settings go to the one that may (ADR 0067); none turned off in Settings is
-    /// offered (ADR 0070). One without a licence comes last, off.
+    /// offered or replaces one (ADR 0070, ADR 0161). One without a licence comes last, off.
     private func loadSettings() async -> (descriptions: [AddOnDescription], catalog: [String]) {
         let available: [AddOnDescription]
         do {
@@ -189,25 +189,16 @@ public final class NameReviewModel {
         }
         let all = available.filter { $0.proposesNames }
         await readLicenceStates(of: all)
-        let mayWork = { (module: AddOnDescription) in self.mayWork(module.id) }
-        let offered = AddOnDescription.offered(all.filter(mayWork))
         var addOns = dependencies.addOns()
+        let mayWork = { (module: AddOnDescription) in self.mayWork(module.id) }
+        // One turned off in Settings replaces nothing (ADR 0161).
+        let offered = AddOnDescription.offered(
+            all.filter { mayWork($0) && addOns.isOn($0.id) })
         let saved = await dependencies.store.settings(forFolderAt: folder.id.rawValue)
         // A folder kept only for what it says of templates has not been reviewed.
         isFirstReview = saved?.isReviewed != true
         settings = saved ?? FolderSettings(enabledModules: [], templates: [:])
-        for module in all where !mayWork(module) {
-            for replaced in module.names.replaces {
-                addOns.handOver(from: module.id, to: replaced)
-                settings.handOver(from: module.id, to: replaced)
-            }
-        }
-        for module in offered {
-            for replaced in module.names.replaces {
-                addOns.handOver(from: replaced, to: module.id)
-                settings.handOver(from: replaced, to: module.id)
-            }
-        }
+        handOver(all: all, offered: offered, addOns: &addOns)
         working = addOns.available(offered.map(\.id))
         freshEnabled =
             addOns.newFolder(
@@ -217,6 +208,32 @@ public final class NameReviewModel {
         if isFirstReview { settings = FolderSettings(enabledModules: freshEnabled, templates: [:]) }
         let locked = all.filter { !mayWork($0) && addOns.isOn($0.id) }
         return (offered.filter { working.contains($0.id) } + locked, working + locked.map(\.id))
+    }
+
+    /// Gives choices kept for an add-on to the one that plays its part: from one that may
+    /// not work to the one it replaces (ADR 0071), from a replaced one to the one offered
+    /// in its place (ADR 0067), and the folder's choices for one turned off back to the
+    /// one it replaces, while whether it is off stays with it (ADR 0161).
+    private func handOver(
+        all: [AddOnDescription], offered: [AddOnDescription], addOns: inout AddOnPreferences
+    ) {
+        for module in all where !mayWork(module.id) {
+            for replaced in module.names.replaces {
+                addOns.handOver(from: module.id, to: replaced)
+                settings.handOver(from: module.id, to: replaced)
+            }
+        }
+        for module in all where mayWork(module.id) && !addOns.isOn(module.id) {
+            for replaced in module.names.replaces {
+                settings.handOver(from: module.id, to: replaced)
+            }
+        }
+        for module in offered {
+            for replaced in module.names.replaces {
+                addOns.handOver(from: replaced, to: module.id)
+                settings.handOver(from: replaced, to: module.id)
+            }
+        }
     }
 
     /// Reads each paid module's licence state, and which could not be checked; the context

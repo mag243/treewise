@@ -4,7 +4,7 @@ import XCTest
 /// names`. The overview of a folder's names, with its add-ons header open, an add-on's
 /// pattern being changed with the list of its fields, a paid add-on's pattern editor
 /// with a button for each of its fields, and the notice that an add-on reads documents'
-/// text (ADR 0161), as its trial starts and as the overview opens.
+/// text (ADR 0161), as its trial starts in Settings and in the overview.
 extension UIReviewTests {
     @MainActor
     func testNames() throws {
@@ -43,24 +43,34 @@ extension UIReviewTests {
         XCTAssertEqual(notices, 1, "the add-on that reads contents says so as its trial starts")
         reviewPaidPatternEditor(in: app, appearance: appearance)
         app.terminate()
-        try reviewContentsNoticeOnOpening(appearance: appearance)
+        try reviewContentsNoticeInOverview(appearance: appearance)
     }
 
-    /// The notice as a user who started the trial before the add-on read contents meets
-    /// it: as the overview opens, before it reads; Turn Off leaves File Name Patterns.
+    /// The notice on the overview, as its trial starts there: before the overview reads
+    /// with the add-on; Turn Off leaves the proposals to File Name Patterns.
     @MainActor
-    private func reviewContentsNoticeOnOpening(appearance: String?) throws {
-        let today = Date.now.formatted(.iso8601.year().month().day())
-        let app = try launch(appearance: appearance, also: ["-TreewiseTrialStart", today])
+    private func reviewContentsNoticeInOverview(appearance: String?) throws {
+        let app = try launch(appearance: appearance)
         app.go(to: "Documents/Taxes", timeout: Self.timeout)
         let file = app.menuBarItems["File"]
         press(file)
         press(file.menuItems["Suggest Names…"])
         let overview = app.windows.matching(NSPredicate(format: "title BEGINSWITH 'Suggest Names'"))
             .firstMatch
+        XCTAssertTrue(overview.waitForExistence(timeout: Self.timeout), "the overview opens")
+        let tryIt = overview.links["Try for 14 Days"].firstMatch
+        if !tryIt.waitForExistence(timeout: Self.timeout) {
+            press(
+                overview.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons:'"))
+                    .firstMatch)
+        }
+        guard tryIt.waitForExistence(timeout: Self.timeout) else {
+            return XCTFail("the overview offers the paid add-on's trial")
+        }
+        press(tryIt)
         let turnOff = overview.sheets.buttons["Turn Off"]
         guard turnOff.waitForExistence(timeout: Self.timeout) else {
-            return XCTFail("the notice comes as the overview opens")
+            return XCTFail("the notice comes as the trial starts")
         }
         settleScreen()
         review(overview, as: "names-contents-notice", appearance: appearance)

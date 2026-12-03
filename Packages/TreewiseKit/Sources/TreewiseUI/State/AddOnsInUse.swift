@@ -4,15 +4,17 @@ import TreewiseModuleInterface
 /// The add-ons for names that are on and those that are off, across the app (ADR 0159): an
 /// add-on is off when it may not work, as without a licence, or the user turned it off in
 /// Settings; one that an add-on that is on replaces is neither, as its fields are that
-/// one's too.
+/// one's too. One that is off replaces nothing.
 public enum AddOnsInUse {
     /// The add-ons for names among `all`, split.
     public static func split(
         _ all: [AddOnDescription], mayWork: (String) -> Bool, preferences: AddOnPreferences
     ) -> (on: [AddOnDescription], off: [AddOnDescription]) {
         let names = all.filter(\.proposesNames)
-        let on = AddOnDescription.offered(names.filter { mayWork($0.id) })
-            .filter { preferences.isOn($0.id) }
+        // One turned off replaces nothing, so turning it off loses what the one it
+        // replaces does (ADR 0161).
+        let on = AddOnDescription.offered(
+            names.filter { mayWork($0.id) && preferences.isOn($0.id) })
         let onIDs = Set(on.map(\.id))
         let replaced = Set(on.flatMap(\.names.replaces))
         let off = names.filter { !onIDs.contains($0.id) && !replaced.contains($0.id) }

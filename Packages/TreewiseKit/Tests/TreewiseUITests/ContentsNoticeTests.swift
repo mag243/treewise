@@ -89,6 +89,7 @@ import TreewiseUI
         let notice = try #require(await due(host))
         notice.turnOff(settings: settings)
         await review.start()
-        #expect(!review.modules.map(\.description.id).contains(Self.reader.id))
+        #expect(review.modules.map(\.description.id) == [Self.free.id])
+        #expect(review.modules.first?.isOn == true, "File Name Patterns makes the proposals")
     }
 }
