@@ -114,6 +114,11 @@ public actor ContentValuesCache: ContentValuesKeeping {
 
     /// How many entries it keeps.
     public var count: Int { loaded().count }
+    /// How many files it keeps values of, whatever module read them and however, as
+    /// Settings shows it.
+    public var fileCount: Int {
+        Set(loaded().keys.map { "\($0.volume)/\($0.file)" }).count
+    }
     /// Whether it keeps no entry.
     public var isEmpty: Bool { loaded().isEmpty }
 

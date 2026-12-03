@@ -1,0 +1,81 @@
+import AppKit
+import TreewiseCore
+import TreewiseUI
+
+/// Reading, below the add-ons' cards: the year before (ADR 0090) and what add-ons found in
+/// contents, which Clear empties (ADR 0059).
+extension AddOnsSettingsTab {
+    /// The year before as a switch (ADR 0090) and what add-ons found in contents with Clear
+    /// (ADR 0059), each with its title and note, in one group.
+    func readingGroup() -> NSView {
+        yearBeforeRow = readingRow(
+            title: String(localized: "Also read names in the same folder a year before"),
+            note: SettingsList.note(
+                String(
+                    localized:
+                        "For an add-on that learns from last year, as in Administration/2025/Tax beside Administration/2026/Tax. Only names are read."
+                )), control: yearBefore)
+        cacheRow = readingRow(
+            title: String(localized: "What add-ons found in contents"), note: cacheNote,
+            control: clearCache)
+        let rows = NSStackView(views: [yearBeforeRow, rowSeparator, cacheRow])
+        rows.orientation = .vertical
+        rows.alignment = .leading
+        rows.spacing = Self.groupPadding.height
+        let group = AddOnCardStyle.group(
+            fill: AddOnCardStyle.cardFill, border: .separatorColor,
+            radius: AddOnCardStyle.cardRadius)
+        group.contentViewMargins = Self.groupPadding
+        group.contentView?.addSubview(rows)
+        rows.translatesAutoresizingMaskIntoConstraints = false
+        if let content = group.contentView {
+            NSLayoutConstraint.activate([
+                rows.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+                rows.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+                rows.topAnchor.constraint(equalTo: content.topAnchor),
+                rows.bottomAnchor.constraint(equalTo: content.bottomAnchor),
+                rowSeparator.widthAnchor.constraint(equalTo: rows.widthAnchor),
+            ])
+        }
+        group.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
+        return group
+    }
+
+    /// One row of Reading: its title and note on the left, its control on the right.
+    private func readingRow(title: String, note: NSTextField, control: NSView) -> NSView {
+        let label = NSTextField(labelWithString: title)
+        note.preferredMaxLayoutWidth =
+            Self.width - 2 * Self.groupPadding.width - control.fittingSize.width - Self.spacing
+        let words = NSStackView(views: [label, note])
+        words.orientation = .vertical
+        words.alignment = .leading
+        words.spacing = Self.wordSpacing
+        let row = NSStackView(views: [words, control])
+        row.alignment = .centerY
+        row.spacing = Self.spacing
+        return row
+    }
+
+    /// The cache's note and Clear, dimmed with nothing kept.
+    func showCache() {
+        let kept = String(
+            localized:
+                "Kept on this Mac so a file is read once: dates, senders and numbers, never the text."
+        )
+        let files = cachedFiles ?? 0
+        let count =
+            files == 0
+            ? String(localized: "Nothing kept.")
+            : String(localized: "\(files) files.")
+        cacheNote.stringValue = kept + " " + count
+        clearCache.isEnabled = files > 0
+    }
+
+    func emptyCache() {
+        Task { [weak self] in
+            await AppServices.contentValues?.empty()
+            self?.cachedFiles = 0
+            self?.showCache()
+        }
+    }
+}

@@ -10,11 +10,11 @@ import TreewiseUI
 @MainActor
 final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableViewDelegate {
     static let dragType = NSPasteboard.PasteboardType("me.m-domain.treewise.add-on")
-    private static let spacing: CGFloat = 8
+    static let spacing: CGFloat = 8
     private static let cardSpacing: CGFloat = 8
-    private static let groupPadding = NSSize(width: 12, height: 9)
+    static let groupPadding = NSSize(width: 12, height: 9)
     /// The room between a switch's title and its note.
-    private static let wordSpacing: CGFloat = 2
+    static let wordSpacing: CGFloat = 2
     /// The width of the list and the foot, as every list in Settings.
     static let width = SettingsList.width
     /// The room between the list's border and its cards.
@@ -42,10 +42,25 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
         ) { [weak self] in self?.load() }
     }
     /// Whether an add-on that asks may read the same folder a year before (ADR 0090).
-    private lazy var yearBefore = ClosureSwitch(
+    lazy var yearBefore = ClosureSwitch(
         label: String(localized: "Also read names in the same folder a year before")
     ) { [settings] in settings.addOns.readsYearBefore = $0 }
     private var reading: [NSView] = []
+    var yearBeforeRow = NSView()
+    var cacheRow = NSView()
+    let rowSeparator: NSBox = {
+        let box = NSBox()
+        box.boxType = .separator
+        return box
+    }()
+    /// What add-ons found in contents: how many files, under what kind of values are kept.
+    let cacheNote = SettingsList.note("")
+    /// Empties what add-ons found in contents, asking nothing: it is only read again.
+    lazy var clearCache = SettingsForm.button("Clear") { [weak self] in
+        self?.emptyCache()
+    }
+    /// How many files the cache keeps values of; nil until counted.
+    var cachedFiles: Int?
     var modules: [AddOnDescription] = []
     var states: [String: ModuleLicenceState] = [:]
     var shown: [AddOnDescription] = []
@@ -129,42 +144,6 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
         return reading + [bottomRow()]
     }
 
-    /// The year before as a switch, with its title and note, in a group (ADR 0090).
-    private func readingGroup() -> NSView {
-        let title = NSTextField(
-            labelWithString: String(localized: "Also read names in the same folder a year before"))
-        let note = SettingsList.note(
-            String(
-                localized:
-                    "For an add-on that learns from last year, as in Administration/2025/Tax beside Administration/2026/Tax. Only names are read."
-            ),
-            width: Self.width - 2 * Self.groupPadding.width - yearBefore.fittingSize.width
-                - Self.spacing)
-        let words = NSStackView(views: [title, note])
-        words.orientation = .vertical
-        words.alignment = .leading
-        words.spacing = Self.wordSpacing
-        let row = NSStackView(views: [words, yearBefore])
-        row.alignment = .centerY
-        row.spacing = Self.spacing
-        let group = AddOnCardStyle.group(
-            fill: AddOnCardStyle.cardFill, border: .separatorColor,
-            radius: AddOnCardStyle.cardRadius)
-        group.contentViewMargins = Self.groupPadding
-        group.contentView?.addSubview(row)
-        row.translatesAutoresizingMaskIntoConstraints = false
-        if let content = group.contentView {
-            NSLayoutConstraint.activate([
-                row.leadingAnchor.constraint(equalTo: content.leadingAnchor),
-                row.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-                row.topAnchor.constraint(equalTo: content.topAnchor),
-                row.bottomAnchor.constraint(equalTo: content.bottomAnchor),
-            ])
-        }
-        group.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
-        return group
-    }
-
     /// The note on turning off and dragging, beside Enter Licence Key….
     private func bottomRow() -> NSView {
         enterKey.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -184,7 +163,12 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
     private func update() {
         yearBefore.state = settings.addOns.readsYearBefore ? .on : .off
         let readsYearBefore = modules.contains(where: \.names.readsYearBefore)
-        for view in reading { view.isHidden = !readsYearBefore }
+        let readsContents = modules.contains { !$0.names.neededContent.isEmpty }
+        for view in reading { view.isHidden = !(readsYearBefore || readsContents) }
+        yearBeforeRow.isHidden = !readsYearBefore
+        cacheRow.isHidden = !readsContents
+        rowSeparator.isHidden = !(readsYearBefore && readsContents)
+        showCache()
         shown = ordered
         // The selection is known before the cards are made, so the right one opens.
         let index = shown.firstIndex { $0.id == selectedID } ?? 0
@@ -230,6 +214,7 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
                 offered + all.filter { $0.proposesNames && !mayWork($0) }
                 + all.filter { $0.makesFolderStructures }
             enterKey.isHidden = found.isEmpty
+            cachedFiles = await AppServices.contentValues?.fileCount
             update()
         }
     }

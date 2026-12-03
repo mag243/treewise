@@ -324,6 +324,64 @@
         }
       }
     },
+    "%lld files." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bestand."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bestanden."
+                }
+              }
+            }
+          }
+        },
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datei."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dateien."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld folders" : {
       "localizations" : {
         "de" : {
@@ -4169,6 +4227,22 @@
         }
       }
     },
+    "Kept on this Mac so a file is read once: dates, senders and numbers, never the text." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaard op deze Mac, zodat een bestand één keer wordt gelezen: datums, afzenders en nummers, nooit de tekst."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Mac gespeichert, damit eine Datei nur einmal gelesen wird: Daten, Absender und Nummern, nie der Text."
+          }
+        }
+      }
+    },
     "Keyboard shortcuts" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5298,6 +5372,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nog niet geprobeerd"
+          }
+        }
+      }
+    },
+    "Nothing kept." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets bewaard."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts gespeichert."
           }
         }
       }
@@ -8779,6 +8869,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wat %@ op schijf bevat tegenover de laatste commit"
+          }
+        }
+      }
+    },
+    "What add-ons found in contents" : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat add-ons in de inhoud vonden"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was Add-ons im Inhalt gefunden haben"
           }
         }
       }

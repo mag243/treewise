@@ -117,6 +117,16 @@ import TreewiseTestSupport
         #expect(await self.cache().isEmpty)
     }
 
+    @Test func countsFilesNotEntries() async throws {
+        let cache = cache()
+        let item = try file("a.pdf")
+        await cache.keep(found, of: item, module: "m", reading: .init(pages: 1))
+        await cache.keep(found, of: item, module: "m", reading: .init(pages: 3))
+        await cache.keep(found, of: item, module: "other", reading: .init(pages: 1))
+        await cache.keep(found, of: try file("b.pdf"), module: "m", reading: .init(pages: 1))
+        #expect(await cache.fileCount == 2)
+    }
+
     @Test func keepsValuesNotContents() async throws {
         await cache().keep(found, of: try file("a.pdf"), module: "m", reading: .init(pages: 1))
         let stored = try Data(contentsOf: store)
