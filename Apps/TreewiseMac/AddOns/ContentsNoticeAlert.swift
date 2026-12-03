@@ -29,7 +29,7 @@ enum ContentsNoticeAlert {
         alert.messageText = String(localized: "\(name) reads the text in your documents")
         let reads = String(
             localized:
-                "To fill in a name, it reads the first page of a PDF: the date, the sender, the kind of document and its number. An invoice saved as “scan0042.pdf” becomes “2026.03.14 Acme - Invoice 2026-0113.pdf”."
+                "To fill in a name, it reads the first pages of a PDF: the date, the sender, the kind of document and its number. An invoice saved as “scan0042.pdf” becomes “2026.03.14 Acme - Invoice 2026-0113.pdf”."
         )
         let stays = String(
             localized:

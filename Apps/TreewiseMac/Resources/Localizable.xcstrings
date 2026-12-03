@@ -8450,18 +8450,18 @@
         }
       }
     },
-    "To fill in a name, it reads the first page of a PDF: the date, the sender, the kind of document and its number. An invoice saved as “scan0042.pdf” becomes “2026.03.14 Acme - Invoice 2026-0113.pdf”." : {
+    "To fill in a name, it reads the first pages of a PDF: the date, the sender, the kind of document and its number. An invoice saved as “scan0042.pdf” becomes “2026.03.14 Acme - Invoice 2026-0113.pdf”." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Um einen Namen auszufüllen, liest es die erste Seite eines PDF: das Datum, den Absender, die Art des Dokuments und seine Nummer. Eine als „scan0042.pdf“ gesicherte Rechnung wird zu „2026.03.14 Acme - Rechnung 2026-0113.pdf“."
+            "value" : "Um einen Namen auszufüllen, liest es die ersten Seiten eines PDF: das Datum, den Absender, die Art des Dokuments und seine Nummer. Eine als „scan0042.pdf“ gesicherte Rechnung wird zu „2026.03.14 Acme - Rechnung 2026-0113.pdf“."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om een naam in te vullen, leest het de eerste pagina van een pdf: de datum, de afzender, het soort document en het nummer. Een factuur bewaard als „scan0042.pdf” wordt „2026.03.14 Acme - Factuur 2026-0113.pdf”."
+            "value" : "Om een naam in te vullen, leest het de eerste pagina's van een pdf: de datum, de afzender, het soort document en het nummer. Een factuur bewaard als „scan0042.pdf” wordt „2026.03.14 Acme - Factuur 2026-0113.pdf”."
           }
         }
       }

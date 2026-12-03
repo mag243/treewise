@@ -79,8 +79,10 @@ extension UIReviewTests {
             Self.named("Advanced File Name Patterns", in: overview)
                 .waitForNonExistence(timeout: Self.timeout),
             "Turn Off takes the add-on out of the overview")
+        settleScreen()
+        review(overview, as: "names-after-turn-off", appearance: appearance)
         XCTAssertTrue(
-            Self.named("File Name Patterns", in: overview).exists,
+            Self.named("File Name Patterns", in: overview).waitForExistence(timeout: Self.timeout),
             "File Name Patterns makes the proposals")
     }
 
