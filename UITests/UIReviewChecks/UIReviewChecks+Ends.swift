@@ -53,7 +53,8 @@ extension UIReviewChecks {
 }
 
 extension UIReviewChecks {
-    /// The least width of a text that counts as a title or a note, not a form's label.
+    /// The least width of a text that counts as a title or a note; a form's label, which
+    /// ends in a colon and lines up at its end, never counts.
     static let raggedTextWidth: CGFloat = 150
     /// The most two starts may differ to count as meant to line up.
     static let raggedReach: CGFloat = 40
@@ -65,6 +66,7 @@ extension UIReviewChecks {
             item.snapshot.elementType == .staticText && item.list == nil
                 && item.holder?.elementType == .group
                 && item.snapshot.frame.width >= raggedTextWidth
+                && !((item.snapshot.value as? String) ?? item.snapshot.label).hasSuffix(":")
         }
         var found: [UIReviewFinding] = []
         for (index, text) in texts.enumerated() {
