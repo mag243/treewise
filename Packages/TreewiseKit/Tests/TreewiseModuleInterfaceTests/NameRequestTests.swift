@@ -24,18 +24,11 @@ import TreewiseModuleInterface
                     PositionedText(
                         text: "Invoice", page: 0, x: 0.1, y: 0.2, width: 0.3, height: 0.4)
                 ],
-                pageImages: [Data([1, 2])], isRecognized: true))
+                pageImages: [Data([1, 2])]))
         request.licence = LicenceContext(keys: ["k"], trialStarts: [:], lastSeen: nil)
         let decoded = try JSONDecoder().decode(
             ContentRequest.self, from: JSONEncoder().encode(request))
         #expect(decoded == request)
-    }
-
-    /// Content written before it said whether its text was recognized holds read text.
-    @Test func contentWithoutSayingSoHoldsReadText() throws {
-        let decoded = try JSONDecoder().decode(
-            ModuleContent.self, from: Data(#"{"text":"Invoice"}"#.utf8))
-        #expect(decoded == ModuleContent(text: "Invoice"))
     }
 
     @Test func contentHoldsNothingUnlessGiven() {

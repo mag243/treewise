@@ -14,7 +14,7 @@ public actor ContentValuesCache: ContentValuesKeeping {
     /// The most entries kept.
     public static let maximumEntries = 2000
     /// The version of how Treewise extracts contents; part of `generation`.
-    public static let extractionVersion = 1
+    public static let extractionVersion = 2
 
     private static let logger = Logger(
         subsystem: LogSubsystem.name, category: "ContentValuesCache")

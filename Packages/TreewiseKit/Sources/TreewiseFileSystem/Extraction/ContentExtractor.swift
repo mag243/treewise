@@ -8,7 +8,7 @@ import os
 /// It reads one file per call and never walks a folder. What it cannot read gives
 /// an empty result and no error, because a module can still work from names.
 ///
-/// Reading is slow for a scan: call it away from the main actor.
+/// Reading a PDF takes time: call it away from the main actor.
 public struct ContentExtractor: Sendable {
     /// The most characters of text a module receives from one file.
     public static let maximumTextLength = 200_000
@@ -27,8 +27,8 @@ public struct ContentExtractor: Sendable {
     public init() {}
 
     /// Returns the content of the given kinds from the file at `url`: of a PDF its first
-    /// `pages`, at most `maximumPages`. An image file gives nothing: Treewise never runs
-    /// text recognition on one (ADR 0061).
+    /// `pages`, at most `maximumPages`. An image file, and a page without
+    /// text, give no text: Treewise recognizes none (ADR 0061).
     ///
     /// Postcondition: the result holds only `kinds`, within this type's limits.
     public func content(of url: URL, kinds: Set<ModuleContentKind>, pages: Int = 1)
@@ -66,26 +66,22 @@ public struct ContentExtractor: Sendable {
     {
         guard let pdf = PDFExtraction(url: url) else { return ModuleContent() }
         let wantsText = !kinds.isDisjoint(with: [.text, .positionedText])
-        let read =
-            wantsText ? pdf.textBlocks(maximumPages: pages) : (blocks: [], isRecognized: false)
         return content(
-            blocks: read.blocks, kinds: kinds,
+            blocks: wantsText ? pdf.textBlocks(maximumPages: pages) : [], kinds: kinds,
             images: kinds.contains(.pageImages)
                 ? pdf.pageImages(maximumPages: pages, dimension: Self.maximumImageDimension)
-                : nil,
-            isRecognized: read.isRecognized)
+                : nil)
     }
 
     private func content(
-        blocks: [PositionedText], kinds: Set<ModuleContentKind>, images: [Data]?,
-        isRecognized: Bool
+        blocks: [PositionedText], kinds: Set<ModuleContentKind>, images: [Data]?
     ) -> ModuleContent {
         let limited = limit(blocks)
         return ModuleContent(
             text: kinds.contains(.text) && !limited.isEmpty
                 ? limited.map(\.text).joined(separator: "\n") : nil,
             positionedText: kinds.contains(.positionedText) && !limited.isEmpty ? limited : nil,
-            pageImages: images, isRecognized: isRecognized && !limited.isEmpty)
+            pageImages: images)
     }
 
     /// Keeps the blocks that fit within the text limit, counting the line breaks

@@ -82,7 +82,7 @@ extension BrowserState {
                     await Task.detached { builder.request(for: item, siblings: siblings) }.value
                 },
                 makeContentRequest: { item, needed, pages in
-                    // Reading a scan is slow, so it happens away from the main actor.
+                    // Reading a PDF takes time, so it happens away from the main actor.
                     await Task.detached {
                         builder.contentRequest(for: item, neededContent: needed, pages: pages)
                     }.value

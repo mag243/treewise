@@ -61,10 +61,6 @@ import TreewiseTestSupport
         #expect(text?.contains("Second") == false)
     }
 
-    @Test func saysTextThatWasReadIsNotRecognized() throws {
-        #expect(!extractor.content(of: try pdf([["First"]]), kinds: [.text]).isRecognized)
-    }
-
     @Test func readsThePagesAModuleDeclares() throws {
         let pages = [["First"], ["Second"], ["Third"]]
         let text = extractor.content(of: try pdf(pages), kinds: [.text], pages: 2).text
@@ -157,37 +153,12 @@ import TreewiseTestSupport
         data.starts(with: [0x89, 0x50, 0x4E, 0x47])
     }
 
-    // Text recognition needs Vision's models, which the iOS Simulator may lack.
-    #if os(macOS)
-        @Test(.enabled(if: TextRecognitionAvailability.answers, TextRecognitionAvailability.reason))
-        func recognizesTheTextOfAScan() throws {
-            let url = folder.url("scan.pdf")
-            try ContentFixtures.writeScannedPDF(lines: ["Invoice 4711"], to: url)
-            let content = extractor.content(of: url, kinds: [.text])
-            #expect(content.text?.contains("4711") == true)
-            #expect(content.isRecognized)
-        }
-
-        @Test(.enabled(if: TextRecognitionAvailability.answers, TextRecognitionAvailability.reason))
-        func positionsTheRecognizedTextOfAScanFromTheTop() throws {
-            let url = folder.url("scan.pdf")
-            try ContentFixtures.writeScannedPDF(
-                lines: ["Invoice 4711", "", "", "Total 99"], to: url)
-            let blocks = try #require(
-                extractor.content(of: url, kinds: [.positionedText]).positionedText)
-            let top = try #require(blocks.first { $0.text.contains("4711") })
-            let below = try #require(blocks.first { $0.text.contains("99") })
-            #expect(top.y < below.y)
-        }
-
-        /// Recognition is the costly part: only the first page without text (ADR 0061).
-        @Test(.enabled(if: TextRecognitionAvailability.answers, TextRecognitionAvailability.reason))
-        func recognizesOnlyTheFirstScannedPage() throws {
-            let url = folder.url("scans.pdf")
-            try ContentFixtures.writeScannedPDF(pages: [["Invoice 4711"], ["Total 9922"]], to: url)
-            let text = extractor.content(of: url, kinds: [.text], pages: 2).text
-            #expect(text?.contains("4711") == true)
-            #expect(text?.contains("9922") != true)
-        }
-    #endif
+    /// Treewise recognizes no text: a scan without a text layer gives none (ADR 0061).
+    @Test func readsNoTextOfAScan() throws {
+        let url = folder.url("scan.pdf")
+        try ContentFixtures.writeScannedPDF(lines: ["Invoice 4711"], to: url)
+        let content = extractor.content(of: url, kinds: [.text, .positionedText])
+        #expect(content.text == nil)
+        #expect(content.positionedText == nil)
+    }
 }

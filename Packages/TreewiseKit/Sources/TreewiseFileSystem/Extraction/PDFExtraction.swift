@@ -3,9 +3,8 @@ import Foundation
 import PDFKit
 import TreewiseModuleInterface
 
-/// The text and page images of one PDF. A page without text counts as a scan; the text
-/// of the first such page is recognized from a picture of it, of the others not, because
-/// recognition is the costly part (ADR 0061).
+/// The text and page images of one PDF. Only the text a page holds is read: a scan without
+/// a text layer gives none, as Treewise recognizes no text (ADR 0061).
 struct PDFExtraction {
     private let document: PDFDocument
     private let rendering: CGPDFDocument
@@ -19,18 +18,11 @@ struct PDFExtraction {
         self.rendering = rendering
     }
 
-    /// The lines of the first pages, positioned from the top left of their page, and
-    /// whether any of them were recognized from a picture.
-    func textBlocks(maximumPages: Int) -> (blocks: [PositionedText], isRecognized: Bool) {
-        var recognized = false
-        let blocks = (0..<min(document.pageCount, maximumPages)).flatMap { index in
-            guard let page = document.page(at: index) else { return [PositionedText]() }
-            let lines = lines(of: page, index: index)
-            guard lines.isEmpty, !recognized else { return lines }
-            recognized = true
-            return recognizedLines(ofPage: index)
+    /// The lines of the first pages, positioned from the top left of their page.
+    func textBlocks(maximumPages: Int) -> [PositionedText] {
+        (0..<min(document.pageCount, maximumPages)).flatMap { index in
+            document.page(at: index).map { lines(of: $0, index: index) } ?? []
         }
-        return (blocks, recognized)
     }
 
     /// PNG pictures of the first pages.
@@ -56,12 +48,6 @@ struct PDFExtraction {
                 y: (bounds.maxY - box.maxY) / bounds.height, width: box.width / bounds.width,
                 height: box.height / bounds.height)
         }
-    }
-
-    private func recognizedLines(ofPage index: Int) -> [PositionedText] {
-        guard let image = picture(ofPage: index, dimension: ContentExtractor.maximumImageDimension)
-        else { return [] }
-        return TextRecognition.blocks(in: image, page: index)
     }
 
     private func picture(ofPage index: Int, dimension: Int) -> CGImage? {

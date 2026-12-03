@@ -9,36 +9,17 @@ public struct ModuleContent: Hashable, Sendable, Codable {
     public let positionedText: [PositionedText]?
     /// PNG images of the item's pages.
     public let pageImages: [Data]?
-    /// Whether its text was recognized from a picture, as of a scan, and not read: a module
-    /// may leave such text alone (ADR 0159).
-    public let isRecognized: Bool
 
     /// Whether it holds nothing at all.
     public var isEmpty: Bool { text == nil && positionedText == nil && pageImages == nil }
 
     /// Creates content.
     public init(
-        text: String? = nil, positionedText: [PositionedText]? = nil, pageImages: [Data]? = nil,
-        isRecognized: Bool = false
+        text: String? = nil, positionedText: [PositionedText]? = nil, pageImages: [Data]? = nil
     ) {
         self.text = text
         self.positionedText = positionedText
         self.pageImages = pageImages
-        self.isRecognized = isRecognized
-    }
-
-    private enum CodingKeys: String, CodingKey {
-        case text, positionedText, pageImages, isRecognized
-    }
-
-    /// Decodes content; content written without `isRecognized` holds read text.
-    public init(from decoder: any Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        text = try container.decodeIfPresent(String.self, forKey: .text)
-        positionedText = try container.decodeIfPresent(
-            [PositionedText].self, forKey: .positionedText)
-        pageImages = try container.decodeIfPresent([Data].self, forKey: .pageImages)
-        isRecognized = try container.decodeIfPresent(Bool.self, forKey: .isRecognized) ?? false
     }
 }
 
