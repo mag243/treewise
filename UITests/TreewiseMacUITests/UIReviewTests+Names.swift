@@ -86,11 +86,12 @@ extension UIReviewTests {
             "File Name Patterns makes the proposals")
     }
 
-    /// The first element in `window` whose label or text is `name`.
+    /// The first element in `window` whose label, title or text is `name`, as a
+    /// checkbox's title.
     @MainActor
     private static func named(_ name: String, in window: XCUIElement) -> XCUIElement {
         window.descendants(matching: .any).matching(
-            NSPredicate(format: "label == %@ OR value == %@", name, name)
+            NSPredicate(format: "label == %@ OR title == %@ OR value == %@", name, name, name)
         ).firstMatch
     }
 
