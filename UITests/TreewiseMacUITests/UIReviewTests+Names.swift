@@ -84,6 +84,52 @@ extension UIReviewTests {
         XCTAssertTrue(
             Self.named("File Name Patterns", in: overview).waitForExistence(timeout: Self.timeout),
             "File Name Patterns makes the proposals")
+        press(overview.buttons["Cancel"].firstMatch)
+        XCTAssertTrue(overview.waitForNonExistence(timeout: Self.timeout), "the overview closes")
+        turnOnAgain("Advanced File Name Patterns", in: app, appearance: appearance)
+    }
+
+    /// Turns an add-on that Turn Off turned off on again with its switch in Settings ›
+    /// Add-ons, and sees the overview use it again, without the notice (ADR 0161).
+    @MainActor
+    private func turnOnAgain(_ addOn: String, in app: XCUIApplication, appearance: String?) {
+        app.typeKey(",", modifierFlags: .command)
+        let settings = app.windows[Self.settingsWindow]
+        XCTAssertTrue(settings.waitForExistence(timeout: Self.timeout), "Settings opens")
+        open("Add-ons", in: settings)
+        let toggle = settings.switches[addOn].firstMatch
+        guard toggle.waitForExistence(timeout: Self.timeout) else {
+            return XCTFail("Settings has the switch of \(addOn)")
+        }
+        XCTAssertFalse(Self.isOn(toggle), "Turn Off turned \(addOn) off in Settings too")
+        press(toggle)
+        XCTAssertTrue(Self.isOn(toggle), "\(addOn) is on again")
+        XCTAssertFalse(
+            settings.sheets.firstMatch.waitForExistence(timeout: Self.noticeTimeout),
+            "the notice does not come back")
+        settleScreen()
+        review(settings, as: "names-turned-on-again-settings", appearance: appearance)
+        app.typeKey("w", modifierFlags: .command)
+        XCTAssertTrue(settings.waitForNonExistence(timeout: Self.timeout), "Settings closes")
+        let file = app.menuBarItems["File"]
+        press(file)
+        press(file.menuItems["Suggest Names…"])
+        let overview = app.windows.matching(NSPredicate(format: "title BEGINSWITH 'Suggest Names'"))
+            .firstMatch
+        XCTAssertTrue(overview.waitForExistence(timeout: Self.timeout), "the overview opens")
+        XCTAssertTrue(
+            Self.named(addOn, in: overview).waitForExistence(timeout: Self.timeout),
+            "\(addOn) makes the proposals again")
+        XCTAssertFalse(overview.sheets.firstMatch.exists, "the notice does not come back")
+        settleScreen()
+        review(overview, as: "names-turned-on-again", appearance: appearance)
+    }
+
+    /// Whether a switch is on, as XCUITest gives its value as a number or as text.
+    @MainActor
+    private static func isOn(_ toggle: XCUIElement) -> Bool {
+        if let number = toggle.value as? NSNumber { return number.boolValue }
+        return (toggle.value as? String) == "1"
     }
 
     /// The first element in `window` whose label, title or text is `name`, as a

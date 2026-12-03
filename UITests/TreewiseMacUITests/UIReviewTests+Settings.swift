@@ -37,7 +37,7 @@ extension UIReviewTests {
     }
 
     /// How long an add-on's notice that it reads documents' text may take to come.
-    private static let noticeTimeout: TimeInterval = 4
+    static let noticeTimeout: TimeInterval = 4
 
     /// Keeps the add-on on when its trial brought the notice that it reads documents' text
     /// (ADR 0161), after `notice` saw it; whether it came.
