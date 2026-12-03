@@ -31,6 +31,17 @@ import TreewiseUI
         #expect(text.now == "Belasting")
     }
 
+    /// A conflict in the Recognition list's sender names shows both forms (ADR 0159).
+    @Test func theRecognitionListsSenderNamesReadWithBothForms() {
+        let sender = JSONValue.object(["document": .string("Acme B.V."), "names": .string("Acme")])
+        let text = SyncConflictText(
+            Self.entry(.recognitionList, "senders", mine: .array([sender]), theirs: .array([])),
+            names: { _ in nil }, locale: Locale(identifier: "en"))
+        #expect(text.title == "Recognition")
+        #expect(text.part == "Sender names")
+        #expect(text.yours == "Acme B.V. → Acme")
+    }
+
     @Test func aFoldersModulePatternReadsAsItsTemplate() {
         let text = SyncConflictText(
             Self.entry(

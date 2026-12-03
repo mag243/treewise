@@ -98,6 +98,12 @@ public struct SyncConflictText: Sendable {
             for name in ["text", "template"] {
                 if case .string(let string)? = fields[name] { return string }
             }
+            // A sender name of the Recognition list (ADR 0159).
+            if case .string(let document)? = fields["document"],
+                case .string(let names)? = fields["names"]
+            {
+                return "\(document) → \(names)"
+            }
             return text("Other settings")
         }
     }
