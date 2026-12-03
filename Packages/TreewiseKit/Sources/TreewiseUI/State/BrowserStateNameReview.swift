@@ -90,7 +90,8 @@ extension BrowserState {
                     }.value
                 },
                 contentValues: contentValues,
-                recognition: { [settings] in settings.recognition }))
+                recognition: { [settings] in settings.recognition },
+                readsContents: { [settings] in settings.showedContentsNotice }))
     }
 
     /// Registers the undo of what a review applied, and shows the new names.

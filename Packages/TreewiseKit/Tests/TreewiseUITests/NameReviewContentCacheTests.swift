@@ -36,7 +36,8 @@ import TreewiseUI
 
     private func review(
         _ host: ScriptedModuleHost, contents: ModuleContent = ModuleContent(text: "Invoice"),
-        type: String = "com.adobe.pdf", recognition: RecognitionList = RecognitionList()
+        type: String = "com.adobe.pdf", recognition: RecognitionList = RecognitionList(),
+        readsContents: Bool = true
     ) async throws {
         let folder = try await fileSystem.item(at: "Docs")
         let store = MemoryFolderSettings()
@@ -57,7 +58,8 @@ import TreewiseUI
                         id: item.id.rawValue, contentType: type, byteCount: nil,
                         created: nil, modified: nil, content: contents)
                 },
-                contentValues: cache, recognition: { recognition }))
+                contentValues: cache, recognition: { recognition },
+                readsContents: { readsContents }))
         await model.start()
         await model.waitUntilRead()
     }
@@ -87,6 +89,15 @@ import TreewiseUI
         let host = host(finding: ["sender": .text("Kleine Bakker")])
         host.setLicenceState(.notTried, for: "contents")
         try await review(host)
+        #expect(host.contentRequests.isEmpty)
+        #expect(await cache.isEmpty)
+    }
+
+    /// Until this Mac said that the add-on reads documents' text, as when a name is
+    /// renamed before Suggest Names was opened, it gets no contents (ADR 0161).
+    @Test func readsNoContentsBeforeTheNoticeWasShown() async throws {
+        let host = host(finding: ["sender": .text("Kleine Bakker")])
+        try await review(host, readsContents: false)
         #expect(host.contentRequests.isEmpty)
         #expect(await cache.isEmpty)
     }

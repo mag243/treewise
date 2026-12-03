@@ -116,7 +116,8 @@ extension NameReviewModel {
 
     /// What a module finds in a file's contents, in a step that sees no names (ADR 0059),
     /// with the user's Recognition list (ADR 0159); none for a module that reads no contents
-    /// or may not work, as without a licence, for a file of a type it does not read the
+    /// or may not work, as without a licence, before this Mac said that add-ons read
+    /// documents' text (ADR 0161), for a file of a type it does not read the
     /// contents of, and for an item without contents. What it found before with the same
     /// pages and list is taken from the cache, and what it finds now is kept, an empty
     /// answer too, so a file it finds nothing in is not read again; a failure throws before
@@ -125,7 +126,7 @@ extension NameReviewModel {
         -> [String: NameTemplate.Value]
     {
         let names = module.description.names
-        guard !names.neededContent.isEmpty, mayWork(module.id),
+        guard !names.neededContent.isEmpty, mayWork(module.id), dependencies.readsContents(),
             let type = facts[item.id]?.contentType,
             ModuleScope.handles(contentTypes: names.contentReadTypes, contentType: type)
         else { return [:] }
