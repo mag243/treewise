@@ -184,8 +184,8 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
     }
 
     /// The add-ons, with each paid one's licence. None that another replaces is shown while
-    /// that one may work, and the choices made for it go to that one (ADR 0067); one without
-    /// a licence replaces nothing (ADR 0071). A trial started or a key entered here reaches
+    /// that one is on and may work, and the choices made for it go to that one (ADR 0067);
+    /// one without a licence or turned off replaces nothing (ADR 0071, ADR 0161). A trial started or a key entered here reaches
     /// the template items and the Templates tab at once (ADR 0095, ADR 0102).
     func load() {
         let host = AppServices.moduleHost
@@ -200,14 +200,13 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
                 found[module.id] = try? await host.licenceState(
                     moduleID: module.id, licence: context)
             }
-            let mayWork = { (module: AddOnDescription) in found[module.id]?.mayWork ?? true }
-            let offered = AddOnDescription.offered(forNames: all.filter(mayWork))
-            for module in all where !mayWork(module) {
+            let mayWork = { (id: String) in found[id]?.mayWork ?? true }
+            for module in all where !mayWork(module.id) {
                 for replaced in module.names.replaces {
                     settings.addOns.handOver(from: module.id, to: replaced)
                 }
             }
-            for module in offered {
+            for module in all where mayWork(module.id) && settings.addOns.isOn(module.id) {
                 for replaced in module.names.replaces {
                     settings.addOns.handOver(from: replaced, to: module.id)
                 }
@@ -215,7 +214,7 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
             guard let self else { return }
             states = found
             modules =
-                offered + all.filter { $0.proposesNames && !mayWork($0) }
+                AddOnsInUse.cards(all, mayWork: mayWork, preferences: settings.addOns)
                 + all.filter { $0.makesFolderStructures }
             enterKey.isHidden = found.isEmpty
             cachedFiles = await AppServices.contentValues?.fileCount

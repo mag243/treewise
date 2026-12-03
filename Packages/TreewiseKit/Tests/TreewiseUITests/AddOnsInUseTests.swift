@@ -29,4 +29,28 @@ import TreewiseUI
         #expect(split.on.map(\.id) == [Self.free.id])
         #expect(split.off.map(\.id) == [Self.replacing.id])
     }
+
+    /// Settings shows one turned off beside the one it replaces, so its switch can turn it
+    /// on again (ADR 0161).
+    @Test func settingsShowsAnAddOnTurnedOffBesideTheOneItReplaces() {
+        var preferences = AddOnPreferences()
+        preferences.setOn(
+            Self.replacing.id, on: false, catalog: [Self.free.id, Self.replacing.id])
+        let cards = AddOnsInUse.cards(
+            [Self.free, Self.replacing], mayWork: { _ in true }, preferences: preferences)
+        #expect(cards.map(\.id) == [Self.free.id, Self.replacing.id])
+    }
+
+    @Test func settingsShowsNoAddOnThatOneOnReplaces() {
+        let cards = AddOnsInUse.cards(
+            [Self.free, Self.replacing], mayWork: { _ in true }, preferences: AddOnPreferences())
+        #expect(cards.map(\.id) == [Self.replacing.id])
+    }
+
+    @Test func settingsShowsAnAddOnThatMayNotWorkBesideTheOneItReplaces() {
+        let cards = AddOnsInUse.cards(
+            [Self.free, Self.replacing], mayWork: { $0 != Self.replacing.id },
+            preferences: AddOnPreferences())
+        #expect(cards.map(\.id) == [Self.free.id, Self.replacing.id])
+    }
 }

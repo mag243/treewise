@@ -21,6 +21,18 @@ public enum AddOnsInUse {
         return (on, off)
     }
 
+    /// The add-ons for names Settings shows a card for, in `all`'s order: each but one that
+    /// an add-on that is on and may work replaces (ADR 0067), so one turned off shows
+    /// beside the one it replaces, with its switch (ADR 0161).
+    public static func cards(
+        _ all: [AddOnDescription], mayWork: (String) -> Bool, preferences: AddOnPreferences
+    ) -> [AddOnDescription] {
+        let names = all.filter(\.proposesNames)
+        let replaced = Set(
+            names.filter { mayWork($0.id) && preferences.isOn($0.id) }.flatMap(\.names.replaces))
+        return names.filter { !replaced.contains($0.id) }
+    }
+
     /// The add-ons for names `host` runs, split, a paid one asked whether it may work with
     /// `licence`: one whose licence cannot be checked may not, as in the overview (ADR
     /// 0071); none when the host cannot be reached.
