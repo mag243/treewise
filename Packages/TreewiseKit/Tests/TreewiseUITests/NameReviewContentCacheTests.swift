@@ -36,7 +36,7 @@ import TreewiseUI
 
     private func review(
         _ host: ScriptedModuleHost, contents: ModuleContent = ModuleContent(text: "Invoice"),
-        type: String = "com.adobe.pdf"
+        type: String = "com.adobe.pdf", recognition: RecognitionList = RecognitionList()
     ) async throws {
         let folder = try await fileSystem.item(at: "Docs")
         let store = MemoryFolderSettings()
@@ -57,7 +57,7 @@ import TreewiseUI
                         id: item.id.rawValue, contentType: type, byteCount: nil,
                         created: nil, modified: nil, content: contents)
                 },
-                contentValues: cache))
+                contentValues: cache, recognition: { recognition }))
         await model.start()
         await model.waitUntilRead()
     }
@@ -95,6 +95,18 @@ import TreewiseUI
         let host = host(finding: ["sender": .text("Kleine Bakker")])
         try await review(host, contents: ModuleContent())
         #expect(host.contentRequests.isEmpty)
+    }
+
+    /// The user's words change what an add-on finds, so a file is read again with them,
+    /// and the add-on gets them (ADR 0059, ADR 0159).
+    @Test func readsAFileAgainWithTheUsersNewWords() async throws {
+        try await review(host(finding: [:]))
+        var words = RecognitionList()
+        words.add("Fact.nr.", to: .number)
+        let second = host(finding: [:])
+        try await review(second, recognition: words)
+        #expect(second.contentRequests.count == 1)
+        #expect(second.contentRequests.first?.request.recognition == words)
     }
 
     /// An add-on that reads only PDFs is asked nothing of a text file, which is not read

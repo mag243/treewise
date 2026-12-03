@@ -1,4 +1,5 @@
 import Foundation
+import TreewiseCore
 
 /// What a module that reads contents receives about one file, in a step of its own (ADR
 /// 0059): the file's facts and its content, but not its name or the names beside it, so a
@@ -19,6 +20,8 @@ public struct ContentRequest: Hashable, Sendable, Codable {
     public let content: ModuleContent
     /// The keys and the trial's dates, for a paid module (ADR 0071).
     public var licence: LicenceContext = .none
+    /// The user's words and sender names, which come before the module's own (ADR 0159).
+    public var recognition = RecognitionList()
 
     /// Creates a request.
     public init(

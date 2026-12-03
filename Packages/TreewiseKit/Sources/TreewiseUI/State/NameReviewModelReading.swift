@@ -114,11 +114,13 @@ extension NameReviewModel {
         }
     }
 
-    /// What a module finds in a file's contents, in a step that sees no names (ADR 0059);
-    /// none for a module that reads no contents or may not work, as without a licence, for
-    /// a file of a type it does not read the contents of, and for an item without contents. What it found before is taken from the cache, and
-    /// what it finds now is kept, an empty answer too, so a file it finds nothing in is not
-    /// read again; a failure throws before anything is kept.
+    /// What a module finds in a file's contents, in a step that sees no names (ADR 0059),
+    /// with the user's Recognition list (ADR 0159); none for a module that reads no contents
+    /// or may not work, as without a licence, for a file of a type it does not read the
+    /// contents of, and for an item without contents. What it found before with the same
+    /// pages and list is taken from the cache, and what it finds now is kept, an empty
+    /// answer too, so a file it finds nothing in is not read again; a failure throws before
+    /// anything is kept.
     private func contentValues(of item: FileItem, from module: NameReviewModule) async throws
         -> [String: NameTemplate.Value]
     {
@@ -128,22 +130,25 @@ extension NameReviewModel {
             ModuleScope.handles(contentTypes: names.contentReadTypes, contentType: type)
         else { return [:] }
         let cache = dependencies.contentValues
-        let pages = names.contentPages
-        if let kept = await cache?.values(of: item, module: module.id, pages: pages) {
+        let recognition = dependencies.recognition()
+        let reading = ContentReading(
+            pages: names.contentPages, recognition: recognition.digest)
+        if let kept = await cache?.values(of: item, module: module.id, reading: reading) {
             return kept
         }
         guard
             var request = await dependencies.makeContentRequest(
-                item, names.neededContent, pages)
+                item, names.neededContent, reading.pages)
         else { return [:] }
         var values: [String: NameTemplate.Value] = [:]
         if !request.content.isEmpty {
             request.licence = licence
+            request.recognition = recognition
             values = try await dependencies.host.contentValues(
                 moduleID: module.id, request: request
             ).filter(\.value.isWellFormed)
         }
-        await cache?.keep(values, of: item, module: module.id, pages: pages)
+        await cache?.keep(values, of: item, module: module.id, reading: reading)
         return values
     }
 }

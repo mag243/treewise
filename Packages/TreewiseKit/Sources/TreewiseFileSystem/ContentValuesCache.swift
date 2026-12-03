@@ -4,7 +4,8 @@ import os
 
 /// What modules found in files' contents, kept so a file is not read again (ADR 0059): the
 /// values only, never the contents. An entry belongs to a file, by its volume and file
-/// identifier, which survive a rename, a module, and the pages it reads; it is used only
+/// identifier, which survive a rename, a module, and how it read the file: its pages and
+/// the user's Recognition list (ADR 0159); it is used only
 /// while the file's size and the date its contents changed still match. A new Treewise
 /// build or extraction, `generation`, makes every entry stale, as the modules ship in it.
 ///
@@ -14,7 +15,7 @@ public actor ContentValuesCache: ContentValuesKeeping {
     /// The most entries kept.
     public static let maximumEntries = 2000
     /// The version of how Treewise extracts contents; part of `generation`.
-    public static let extractionVersion = 2
+    public static let extractionVersion = 3
 
     private static let logger = Logger(
         subsystem: LogSubsystem.name, category: "ContentValuesCache")
@@ -23,7 +24,7 @@ public actor ContentValuesCache: ContentValuesKeeping {
         let volume: String
         let file: UInt64
         let module: String
-        let pages: Int
+        let reading: ContentReading
     }
 
     private struct Entry: Codable {
@@ -70,11 +71,11 @@ public actor ContentValuesCache: ContentValuesKeeping {
             generation: "\(build)-\(extractionVersion)")
     }
 
-    /// What `module` found in `item` reading `pages` pages, if kept and still current.
-    public func values(of item: FileItem, module: String, pages: Int)
+    /// What `module` found in `item` reading it as `reading` says, if kept and still current.
+    public func values(of item: FileItem, module: String, reading: ContentReading)
         -> [String: NameTemplate.Value]?
     {
-        guard let key = key(of: item, module: module, pages: pages),
+        guard let key = key(of: item, module: module, reading: reading),
             var entry = loaded()[key]
         else { return nil }
         guard entry.size == item.size, entry.modified == item.modified else {
@@ -86,11 +87,12 @@ public actor ContentValuesCache: ContentValuesKeeping {
         return entry.values
     }
 
-    /// Keeps what `module` found in `item` reading `pages` pages.
+    /// Keeps what `module` found in `item` reading it as `reading` says.
     public func keep(
-        _ values: [String: NameTemplate.Value], of item: FileItem, module: String, pages: Int
+        _ values: [String: NameTemplate.Value], of item: FileItem, module: String,
+        reading: ContentReading
     ) {
-        guard let key = key(of: item, module: module, pages: pages) else { return }
+        guard let key = key(of: item, module: module, reading: reading) else { return }
         var all = loaded()
         all[key] = Entry(
             key: key, size: item.size, modified: item.modified, values: values,
@@ -115,11 +117,12 @@ public actor ContentValuesCache: ContentValuesKeeping {
     /// Whether it keeps no entry.
     public var isEmpty: Bool { loaded().isEmpty }
 
-    private func key(of item: FileItem, module: String, pages: Int) -> Key? {
+    private func key(of item: FileItem, module: String, reading: ContentReading) -> Key? {
         let url = URL(fileURLWithPath: item.id.rawValue)
         guard let identifier = try? url.resourceValues(forKeys: [.fileIdentifierKey]).fileIdentifier
         else { return nil }
-        return Key(volume: item.volume.rawValue, file: identifier, module: module, pages: pages)
+        return Key(
+            volume: item.volume.rawValue, file: identifier, module: module, reading: reading)
     }
 
     private func loaded() -> [Key: Entry] {

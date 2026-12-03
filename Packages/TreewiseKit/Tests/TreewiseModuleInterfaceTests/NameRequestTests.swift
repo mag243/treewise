@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import TreewiseCore
 import TreewiseModuleInterface
 
 /// A request must survive the trip to the module's process (ADR 0057).
@@ -26,6 +27,8 @@ import TreewiseModuleInterface
                 ],
                 pageImages: [Data([1, 2])]))
         request.licence = LicenceContext(keys: ["k"], trialStarts: [:], lastSeen: nil)
+        request.recognition.add("Fact.nr.", to: .number)
+        request.recognition.addSender(inDocument: "Acme B.V.", inNames: "Acme")
         let decoded = try JSONDecoder().decode(
             ContentRequest.self, from: JSONEncoder().encode(request))
         #expect(decoded == request)

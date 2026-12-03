@@ -50,60 +50,75 @@ import TreewiseTestSupport
     @Test func givesWhatWasKeptForTheSameFileAndModule() async throws {
         let cache = cache()
         let item = try file("a.pdf")
-        await cache.keep(found, of: item, module: "m", pages: 1)
-        #expect(await cache.values(of: item, module: "m", pages: 1) == found)
-        #expect(await cache.values(of: item, module: "other", pages: 1) == nil)
-        #expect(await cache.values(of: item, module: "m", pages: 2) == nil)
+        await cache.keep(found, of: item, module: "m", reading: .init(pages: 1))
+        #expect(await cache.values(of: item, module: "m", reading: .init(pages: 1)) == found)
+        #expect(await cache.values(of: item, module: "other", reading: .init(pages: 1)) == nil)
+        #expect(await cache.values(of: item, module: "m", reading: .init(pages: 2)) == nil)
+    }
+
+    @Test func aChangedRecognitionListIsAnotherEntry() async throws {
+        let cache = cache()
+        let item = try file("a.pdf")
+        await cache.keep(found, of: item, module: "m", reading: .init(pages: 1, recognition: "1"))
+        let other = ContentReading(pages: 1, recognition: "2")
+        #expect(await cache.values(of: item, module: "m", reading: other) == nil)
     }
 
     @Test func survivesARenameOfTheFile() async throws {
         let cache = cache()
-        await cache.keep(found, of: try file("a.pdf"), module: "m", pages: 1)
+        await cache.keep(found, of: try file("a.pdf"), module: "m", reading: .init(pages: 1))
         try FileManager.default.moveItem(at: folder.url("a.pdf"), to: folder.url("b.pdf"))
-        #expect(await cache.values(of: try file("b.pdf"), module: "m", pages: 1) == found)
+        #expect(
+            await cache.values(of: try file("b.pdf"), module: "m", reading: .init(pages: 1))
+                == found)
     }
 
     @Test(arguments: [(Int64(6), 100.0), (Int64(5), 200.0)])
     func forgetsAFileWhoseContentsChanged(size: Int64, modified: Double) async throws {
         let cache = cache()
-        await cache.keep(found, of: try file("a.pdf"), module: "m", pages: 1)
+        await cache.keep(found, of: try file("a.pdf"), module: "m", reading: .init(pages: 1))
         let changed = try file("a.pdf", size: size, modified: modified)
-        #expect(await cache.values(of: changed, module: "m", pages: 1) == nil)
+        #expect(await cache.values(of: changed, module: "m", reading: .init(pages: 1)) == nil)
     }
 
     @Test func keepsItsEntriesAcrossStarts() async throws {
-        await cache().keep(found, of: try file("a.pdf"), module: "m", pages: 1)
-        #expect(await cache().values(of: try file("a.pdf"), module: "m", pages: 1) == found)
+        await cache().keep(found, of: try file("a.pdf"), module: "m", reading: .init(pages: 1))
+        #expect(
+            await cache().values(of: try file("a.pdf"), module: "m", reading: .init(pages: 1))
+                == found)
     }
 
     @Test func aNewGenerationStartsEmpty() async throws {
-        await cache(generation: "1").keep(found, of: try file("a.pdf"), module: "m", pages: 1)
+        await cache(generation: "1").keep(
+            found, of: try file("a.pdf"), module: "m", reading: .init(pages: 1))
         let later = cache(generation: "2")
-        #expect(await later.values(of: try file("a.pdf"), module: "m", pages: 1) == nil)
+        #expect(
+            await later.values(of: try file("a.pdf"), module: "m", reading: .init(pages: 1)) == nil)
     }
 
     @Test func dropsTheLeastRecentlyUsedBeyondItsLimit() async throws {
         let cache = cache(maximumEntries: 2)
         let first = try file("a.pdf")
-        await cache.keep(found, of: first, module: "m", pages: 1)
-        await cache.keep(found, of: try file("b.pdf"), module: "m", pages: 1)
-        _ = await cache.values(of: first, module: "m", pages: 1)
-        await cache.keep(found, of: try file("c.pdf"), module: "m", pages: 1)
+        await cache.keep(found, of: first, module: "m", reading: .init(pages: 1))
+        await cache.keep(found, of: try file("b.pdf"), module: "m", reading: .init(pages: 1))
+        _ = await cache.values(of: first, module: "m", reading: .init(pages: 1))
+        await cache.keep(found, of: try file("c.pdf"), module: "m", reading: .init(pages: 1))
         #expect(await cache.count == 2)
-        #expect(await cache.values(of: first, module: "m", pages: 1) == found)
-        #expect(await cache.values(of: try file("b.pdf"), module: "m", pages: 1) == nil)
+        #expect(await cache.values(of: first, module: "m", reading: .init(pages: 1)) == found)
+        #expect(
+            await cache.values(of: try file("b.pdf"), module: "m", reading: .init(pages: 1)) == nil)
     }
 
     @Test func emptyingForgetsEverythingAcrossStarts() async throws {
         let cache = cache()
-        await cache.keep(found, of: try file("a.pdf"), module: "m", pages: 1)
+        await cache.keep(found, of: try file("a.pdf"), module: "m", reading: .init(pages: 1))
         await cache.empty()
         #expect(await cache.isEmpty)
         #expect(await self.cache().isEmpty)
     }
 
     @Test func keepsValuesNotContents() async throws {
-        await cache().keep(found, of: try file("a.pdf"), module: "m", pages: 1)
+        await cache().keep(found, of: try file("a.pdf"), module: "m", reading: .init(pages: 1))
         let stored = try Data(contentsOf: store)
         #expect(stored.range(of: Data("Hello".utf8)) == nil)
         #expect(stored.range(of: Data("a.pdf".utf8)) == nil)
