@@ -223,4 +223,15 @@ import TreewiseUI
         #expect(split.on.map(\.name) == ["Free"])
         #expect(split.off.map(\.name) == ["Other"])
     }
+
+    @Test func anEditorsButtonsGiveEachFieldOnce() {
+        let fields =
+            Self.builtIn + [
+                NameTemplate.Field(name: "date", kind: .date, source: .content),
+                NameTemplate.Field(name: "year", kind: .year, source: .content),
+                NameTemplate.Field(name: "sender", kind: .text),
+            ]
+        let names = CompletionKeywords.buttons(fields: fields).map(\.name)
+        #expect(names == ["date", "text", "sender", "folder", "year", "seq"])
+    }
 }

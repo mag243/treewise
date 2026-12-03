@@ -29,6 +29,18 @@ public enum CompletionKeywords {
         savedPattern(addOns: [("", fields)], offAddOns: offAddOns, on: day)
     }
 
+    /// The fields a pattern editor offers a button for: an add-on's `fields`, then those
+    /// Treewise fills itself, each name once. A field with a source, as `{date:content}`,
+    /// is the same name's and comes through the list that completes keywords.
+    public static func buttons(fields: [NameTemplate.Field]) -> [NameTemplate.Field] {
+        let own = Set(NameTemplate.Field.suppliedByTreewise.map(\.name))
+        var names: Set<String> = []
+        let addOns = fields.filter { field in
+            field.source == nil && !own.contains(field.name) && names.insert(field.name).inserted
+        }
+        return addOns + NameTemplate.Field.suppliedByTreewise
+    }
+
     /// A saved pattern, which every add-on for names may fill: each add-on's fields once, in
     /// their order, then Treewise's own; a field only some add-ons fill says which. A date
     /// comes with its sources, `{date:content}` where an add-on reads contents and
