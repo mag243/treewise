@@ -52,6 +52,7 @@ extension UIReviewTests {
         try dragCardsByHeaderOnly(in: window)
         try reviewCards(in: window, appearance: appearance, startingTrials: true)
         checkCardMenu(in: window)
+        reviewRecognition(in: window, app: app, appearance: appearance)
         open("Templates", in: window)
         let list = window.tables["templatesList"]
         let year = list.textFields.matching(NSPredicate(format: "value == %@", "Household Year"))
