@@ -195,6 +195,17 @@ import TreewiseTestSupport
         #expect(content.pictureText?.map { $0.uppercased() } == ["GEMEENTE", "BROEKHOVEN"])
     }
 
+    /// A letter names its sender in a sentence too: the logo is a picture elsewhere on the
+    /// page, so it stays, though the page's text holds the same words.
+    @Test func readsALogoWhoseWordsTheTextAlsoHolds() throws {
+        let url = folder.url("letter.pdf")
+        try ContentFixtures.writeLetterheadPDF(
+            logo: ["GEMEENTE", "BROEKHOVEN"],
+            text: ["Advies", "Bezwaar maakt u bij de gemeente Broekhoven"], to: url)
+        let content = ContentExtractor().content(of: url, kinds: [.text, .pictureText])
+        #expect(content.pictureText?.map { $0.uppercased() } == ["GEMEENTE", "BROEKHOVEN"])
+    }
+
     @Test func leavesOutTheTextThePageHolds() throws {
         let url = folder.url("typed.pdf")
         try ContentFixtures.writePDF(pages: [["Bakkerij De Korst", "Factuur"]], to: url)
