@@ -140,20 +140,37 @@ extension NameReviewModel {
         if let kept = await cache?.values(of: item, module: module.id, reading: reading) {
             return kept
         }
-        guard
-            var request = await dependencies.makeContentRequest(
-                item, names.neededContent, reading.pages)
-        else { return [:] }
-        var values: [String: NameTemplate.Value] = [:]
-        if !request.content.isEmpty {
-            request.licence = licence
-            request.recognition = recognition
-            request.languages = languages
-            values = try await dependencies.host.contentValues(
-                moduleID: module.id, request: request
-            ).filter(\.value.isWellFormed)
+        // The pictures at the top of the first page only when the text gives no sender
+        // (ADR 0163): recognizing them is the costly part.
+        let logo: Set<ModuleContentKind> = [.headerPictureText]
+        var values = try await ask(
+            module.id, about: item, kinds: names.neededContent.subtracting(logo),
+            reading: reading, recognition: recognition)
+        if values[Self.senderKey] == nil, !names.neededContent.isDisjoint(with: logo) {
+            values = try await ask(
+                module.id, about: item, kinds: names.neededContent, reading: reading,
+                recognition: recognition)
         }
         await cache?.keep(values, of: item, module: module.id, reading: reading)
         return values
+    }
+
+    /// The field a logo's text can fill.
+    private static let senderKey = "sender"
+
+    /// What `moduleID` finds in `item`'s content of `kinds`; nothing for no content.
+    private func ask(
+        _ moduleID: String, about item: FileItem, kinds: Set<ModuleContentKind>,
+        reading: ContentReading, recognition: RecognitionList
+    ) async throws -> [String: NameTemplate.Value] {
+        guard !kinds.isEmpty,
+            var request = await dependencies.makeContentRequest(item, kinds, reading.pages),
+            !request.content.isEmpty
+        else { return [:] }
+        request.licence = licence
+        request.recognition = recognition
+        request.languages = reading.languages
+        return try await dependencies.host.contentValues(moduleID: moduleID, request: request)
+            .filter(\.value.isWellFormed)
     }
 }

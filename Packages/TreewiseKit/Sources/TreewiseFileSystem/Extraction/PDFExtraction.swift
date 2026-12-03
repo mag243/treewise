@@ -4,7 +4,8 @@ import PDFKit
 import TreewiseModuleInterface
 
 /// The text and page images of one PDF. Only the text a page holds is read: a scan without
-/// a text layer gives none, as Treewise recognizes no text (ADR 0061).
+/// a text layer gives none (ADR 0061), but for the pictures at the top of the first page,
+/// recognized when asked for, as a sender's logo (ADR 0163).
 struct PDFExtraction {
     private let document: PDFDocument
     private let rendering: CGPDFDocument
@@ -30,6 +31,12 @@ struct PDFExtraction {
         (0..<min(document.pageCount, maximumPages)).compactMap { index in
             picture(ofPage: index, dimension: dimension).flatMap(ImageRendering.png)
         }
+    }
+
+    /// The lines recognized in the pictures at the top of the first page (ADR 0163).
+    func headerPictureText() -> [String] {
+        guard let first = document.page(at: 0), let drawn = rendering.page(at: 1) else { return [] }
+        return HeaderPictureText.lines(of: drawn, pageLines: lines(of: first, index: 0).map(\.text))
     }
 
     private func lines(of page: PDFPage, index: Int) -> [PositionedText] {

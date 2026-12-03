@@ -39,6 +39,21 @@ enum ContentFixtures {
         context.closePDF()
     }
 
+    /// A letter whose sender is only in a picture at the top of its first page, as a logo,
+    /// with real text below it (ADR 0163).
+    static func writeLetterheadPDF(logo: [String], text: [String], to url: URL) throws {
+        var box = CGRect(origin: .zero, size: pageSize)
+        let context = try require(url, CGContext(url as CFURL, mediaBox: &box, nil))
+        context.beginPDFPage(nil)
+        let logoSize = CGSize(width: pageSize.width, height: pageSize.height / 4)
+        context.draw(
+            try image(lines: logo, size: logoSize),
+            in: CGRect(origin: CGPoint(x: 0, y: pageSize.height - logoSize.height), size: logoSize))
+        draw(text, in: context, height: pageSize.height - logoSize.height)
+        context.endPDFPage()
+        context.closePDF()
+    }
+
     /// A PNG picture of text.
     static func writePNG(lines: [String], to url: URL) throws {
         let destination = try require(
@@ -49,16 +64,16 @@ enum ContentFixtures {
         guard CGImageDestinationFinalize(destination) else { throw FixtureError.notCreated(url) }
     }
 
-    private static func image(lines: [String]) throws -> CGImage {
+    private static func image(lines: [String], size: CGSize = pageSize) throws -> CGImage {
         let context = try require(
             nil,
             CGContext(
-                data: nil, width: Int(pageSize.width), height: Int(pageSize.height),
+                data: nil, width: Int(size.width), height: Int(size.height),
                 bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
                 bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.setFillColor(CGColor(gray: 1, alpha: 1))
-        context.fill(CGRect(origin: .zero, size: pageSize))
-        draw(lines, in: context, height: pageSize.height)
+        context.fill(CGRect(origin: .zero, size: size))
+        draw(lines, in: context, height: size.height)
         return try require(nil, context.makeImage())
     }
 

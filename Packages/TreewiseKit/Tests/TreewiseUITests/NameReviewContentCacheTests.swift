@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 import TreewiseCore
 import TreewiseModuleInterface
@@ -44,11 +45,15 @@ import TreewiseUI
         return host
     }
 
+    /// The kinds of content each request asked the extraction for, in order.
+    private let askedKinds = AskedKinds()
+
     private func review(
         _ host: ScriptedModuleHost, contents: ModuleContent = ModuleContent(text: "Invoice"),
         type: String = "com.adobe.pdf", recognition: RecognitionList = RecognitionList(),
         readsContents: Bool = true, preferred: [String] = ["nl-NL"]
     ) async throws {
+        let askedKinds = askedKinds
         let folder = try await fileSystem.item(at: "Docs")
         let store = MemoryFolderSettings()
         await store.save(
@@ -63,8 +68,9 @@ import TreewiseUI
                         id: item.id.rawValue, name: item.name, contentType: type,
                         byteCount: nil, created: nil, modified: nil, siblingNames: [])
                 },
-                makeContentRequest: { item, _, _ in
-                    ContentRequest(
+                makeContentRequest: { item, kinds, _ in
+                    askedKinds.kinds.withLock { $0.append(kinds) }
+                    return ContentRequest(
                         id: item.id.rawValue, contentType: type, byteCount: nil,
                         created: nil, modified: nil, content: contents)
                 },
@@ -162,4 +168,39 @@ import TreewiseUI
         try await review(second, preferred: ["nl-NL", "de-DE"])
         #expect(second.contentRequests.count == 1)
     }
+
+    // MARK: - A sender's logo (ADR 0163)
+
+    private static let logoReader = AddOnDescription(
+        id: "contents", contentTypes: ["public.item"], neededContent: [.text, .headerPictureText],
+        fields: [.init(name: "sender", kind: .text)], defaultTemplate: "Co {sender}",
+        isFree: false, name: "Contents", contentReadTypes: ["com.adobe.pdf"])
+
+    private func logoHost(finding values: [String: NameTemplate.Value]) -> ScriptedModuleHost {
+        let host = ScriptedModuleHost(
+            modules: [Self.logoReader], answers: ["contents": .success([[:]])])
+        host.setContentValues(values, for: "contents")
+        return host
+    }
+
+    @Test func readsTheLogoWhenTheTextGivesNoSender() async throws {
+        let host = logoHost(finding: [:])
+        try await review(host)
+        #expect(host.contentRequests.count == 2)
+        let kinds = askedKinds.kinds.withLock { $0 }
+        #expect(kinds.first?.contains(.headerPictureText) == false)
+        #expect(kinds.last?.contains(.headerPictureText) == true)
+    }
+
+    @Test func readsNoLogoWhenTheTextGivesASender() async throws {
+        let host = logoHost(finding: ["sender": .text("Kleine Bakker")])
+        try await review(host)
+        #expect(host.contentRequests.count == 1)
+        #expect(askedKinds.kinds.withLock { $0 }.allSatisfy { !$0.contains(.headerPictureText) })
+    }
+}
+
+/// The kinds of content asked for, kept across the reading's tasks.
+private final class AskedKinds: Sendable {
+    let kinds = Mutex<[Set<ModuleContentKind>]>([])
 }

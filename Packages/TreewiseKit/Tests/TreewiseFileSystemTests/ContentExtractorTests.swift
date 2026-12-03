@@ -161,4 +161,29 @@ import TreewiseTestSupport
         #expect(content.text == nil)
         #expect(content.positionedText == nil)
     }
+
+    // MARK: - A sender's logo (ADR 0163)
+
+    @Test func readsTheTextInThePicturesAtTheTopOfTheFirstPage() throws {
+        let url = folder.url("letter.pdf")
+        try ContentFixtures.writeLetterheadPDF(
+            logo: ["GEMEENTE", "BROEKHOVEN"], text: ["Advies", "Datum: 27-05-2026"], to: url)
+        let content = ContentExtractor().content(of: url, kinds: [.text, .headerPictureText])
+        #expect(content.headerPictureText?.map { $0.uppercased() } == ["GEMEENTE", "BROEKHOVEN"])
+        #expect(content.text?.contains("BROEKHOVEN") == false, "the text layer is apart")
+    }
+
+    @Test func leavesOutTheTextTheTopOfThePageHolds() throws {
+        let url = folder.url("typed.pdf")
+        try ContentFixtures.writePDF(pages: [["Bakkerij De Korst", "Factuur"]], to: url)
+        let content = ContentExtractor().content(of: url, kinds: [.text, .headerPictureText])
+        #expect(content.headerPictureText?.isEmpty ?? true)
+    }
+
+    @Test func readsNoPicturesUnlessDeclared() throws {
+        let url = folder.url("letter.pdf")
+        try ContentFixtures.writeLetterheadPDF(
+            logo: ["GEMEENTE", "BROEKHOVEN"], text: ["Advies"], to: url)
+        #expect(ContentExtractor().content(of: url, kinds: [.text]).headerPictureText == nil)
+    }
 }
