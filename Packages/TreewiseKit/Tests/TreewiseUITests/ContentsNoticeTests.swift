@@ -80,6 +80,22 @@ import TreewiseUI
         #expect(await ContentsNotice.due(host: host, licence: .none, settings: later) == nil)
     }
 
+    /// Turn Off is the switch in Settings: turned on there again, the add-on makes the
+    /// proposals again, without the notice.
+    @Test func anAddOnTurnedOffCanBeTurnedOnAgain() async throws {
+        let host = host([Self.free, Self.reader])
+        let browser = await makeBrowser(fileSystem: ChangingFileSystem(), settings: settings)
+        let notice = try #require(await due(host))
+        notice.turnOff(settings: settings)
+        settings.addOns.setOn(Self.reader.id, on: true, catalog: [Self.free.id, Self.reader.id])
+        let review = try #require(
+            await browser.makeNameReview(host: host, store: MemoryFolderSettings()))
+        await review.start()
+        #expect(review.modules.map(\.description.id) == [Self.reader.id])
+        #expect(review.modules.first?.isOn == true)
+        #expect(await due(host) == nil)
+    }
+
     /// The overview asks before it reads, so a review made before the answer follows it.
     @Test func aReviewFollowsAnAddOnTurnedOffBeforeItStarts() async throws {
         let host = host([Self.free, Self.reader])
