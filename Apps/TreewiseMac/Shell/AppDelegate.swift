@@ -35,6 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             FileOperationRunner.removeLeftoverArchiveCopies(in: LaunchOptions.locations)
             SyncWatcher.start()
             CommandChecks.start()
+            RecognitionWarming.start()
         }
     }
 

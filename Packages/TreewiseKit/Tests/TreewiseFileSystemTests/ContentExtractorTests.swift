@@ -213,6 +213,13 @@ import TreewiseTestSupport
         #expect(content.pictureText?.isEmpty ?? true)
     }
 
+    /// Warming loads the model with a word, not a blank picture, which Vision might
+    /// pass over without loading it (ADR 0163).
+    @Test func warmingTheRecognitionReadsAWord() {
+        let lines = ContentExtractor().warmRecognition()
+        #expect(lines.map { $0.uppercased() } == ["TREEWISE"])
+    }
+
     @Test func readsNoPicturesUnlessDeclared() throws {
         let url = folder.url("letter.pdf")
         try ContentFixtures.writeLetterheadPDF(

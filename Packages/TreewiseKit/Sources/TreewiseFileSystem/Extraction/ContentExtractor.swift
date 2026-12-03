@@ -65,6 +65,15 @@ public struct ContentExtractor: Sendable {
         return ModuleContent()
     }
 
+    /// Loads the model that recognizes pictures' text, by recognizing a drawn word, so the
+    /// first logo read does not wait for it (ADR 0163). It blocks while the model loads,
+    /// which can take many seconds once: call it on a background queue. Returns the lines
+    /// read, the word when all went well.
+    @discardableResult
+    public func warmRecognition() -> [String] {
+        PictureText.warm(recognition)
+    }
+
     private func plainText(of url: URL) -> String? {
         do {
             let handle = try FileHandle(forReadingFrom: url)

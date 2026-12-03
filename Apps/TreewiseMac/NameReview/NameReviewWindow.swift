@@ -52,6 +52,7 @@ enum NameReviewWindow {
         _ model: NameReviewModel, browser: BrowserState, undoManager: UndoManager?
     ) async {
         let window = present(model, browser: browser, undoManager: undoManager)
+        RecognitionWarming.warmIfDue()
         await ContentsNoticeAlert.askIfDue(
             on: window, settings: browser.settings,
             licence: browser.licences?.context() ?? .none)
