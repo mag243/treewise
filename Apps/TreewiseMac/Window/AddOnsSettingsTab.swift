@@ -53,6 +53,8 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
         box.boxType = .separator
         // A line of its own height, so the group never stretches it into a tall box.
         box.heightAnchor.constraint(equalToConstant: 1).isActive = true
+        box.widthAnchor.constraint(equalToConstant: AddOnsSettingsTab.readingRowWidth).isActive =
+            true
         return box
     }()
     /// What add-ons found in contents: how many files, under what kind of values are kept.

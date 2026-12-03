@@ -5,6 +5,10 @@ import TreewiseUI
 /// Reading, below the add-ons' cards: the year before (ADR 0090) and what add-ons found in
 /// contents, which Clear empties (ADR 0059).
 extension AddOnsSettingsTab {
+    /// The width of a row of Reading and of the line between rows: the group's, less its
+    /// padding.
+    static var readingRowWidth: CGFloat { width - 2 * groupPadding.width }
+
     /// The year before as a switch (ADR 0090) and what add-ons found in contents with Clear
     /// (ADR 0059), each with its title and note, in one group.
     func readingGroup() -> NSView {
@@ -20,12 +24,10 @@ extension AddOnsSettingsTab {
             control: clearCache)
         let rows = NSStackView(views: [yearBeforeRow, rowSeparator, cacheRow])
         rows.orientation = .vertical
-        // Each row as wide as the group, also after being hidden and shown again.
-        rows.alignment = .width
-        rows.distribution = .fill
+        rows.alignment = .leading
         rows.spacing = Self.groupPadding.height
         // As high as its rows: the list of cards above takes the pane's room.
-        rows.setContentHuggingPriority(.required, for: .vertical)
+        rows.setHuggingPriority(.required, for: .vertical)
         let group = AddOnCardStyle.group(
             fill: AddOnCardStyle.cardFill, border: .separatorColor,
             radius: AddOnCardStyle.cardRadius)
@@ -55,11 +57,12 @@ extension AddOnsSettingsTab {
         words.spacing = Self.wordSpacing
         // The control keeps its size at the row's end, so the controls of both rows line up.
         control.setContentHuggingPriority(.required, for: .horizontal)
-        words.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        words.setHuggingPriority(.defaultLow, for: .horizontal)
         let row = NSStackView(views: [words, control])
-        row.distribution = .fill
         row.alignment = .centerY
         row.spacing = Self.spacing
+        // A width of its own, kept while the group's stack hides and shows it again.
+        row.widthAnchor.constraint(equalToConstant: Self.readingRowWidth).isActive = true
         return row
     }
 
