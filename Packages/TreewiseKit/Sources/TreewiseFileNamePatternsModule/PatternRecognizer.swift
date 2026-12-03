@@ -40,11 +40,12 @@ enum PatternRecognizer {
     }
 
     /// The template the names follow, or nil when none fits enough of them, by Treewise's
-    /// rule for a recognized pattern (ADR 0067).
-    static func template(fromNames names: [String], folderName: String, years: FolderYears? = nil)
-        -> String?
-    {
-        let ranked = templates(fromNames: names, folderName: folderName, years: years)
+    /// rule for a recognized pattern (ADR 0067); `also` are other readings ranked with them.
+    static func template(
+        fromNames names: [String], folderName: String, years: FolderYears? = nil,
+        also: [String] = []
+    ) -> String? {
+        let ranked = templates(fromNames: names, folderName: folderName, years: years, also: also)
         let counted = counted(names, folderName: folderName, years: years).count
         guard let best = ranked.first, PatternFit.isRecognized(fits: best.fits, of: counted)
         else { return nil }
@@ -69,9 +70,11 @@ enum PatternRecognizer {
     }
 
     /// The templates the names might follow, each one Treewise offers by its rule (ADR 0067),
-    /// the one that fits most first, with how many names fit it.
+    /// the one that fits most first, with how many names fit it. `also` are other readings,
+    /// as a date at the start, ranked with the found ones, after them among equals.
     static func templates(
-        fromNames names: [String], folderName: String, years: FolderYears? = nil
+        fromNames names: [String], folderName: String, years: FolderYears? = nil,
+        also: [String] = []
     ) -> [(text: String, fits: Int)] {
         let named = self.named(names, folderName: folderName, years: years)
         guard named.count >= PatternFit.minimumFits else { return [] }
@@ -97,7 +100,8 @@ enum PatternRecognizer {
         if let choice = choice(of: general, withText: leftovers > 0) {
             candidates.insert(choice, at: 0)
         }
-        return ranked(candidates, for: counted(names, folderName: folderName, years: years))
+        return ranked(
+            candidates + also, for: counted(names, folderName: folderName, years: years))
     }
 
     /// The names of the folder and of the same folder a year before, tokenized each by the

@@ -148,4 +148,31 @@ import TreewiseModuleInterface
             request("2026.02.23 Tax Ofice - Payroll 2026.01.pdf", folder: "Taxes"))["text"]
         #expect(text == .text("Tax Ofice - Payroll 2026.01"))
     }
+
+    /// A house's folder: most names start with a date, and a part of them, not all, end in
+    /// its address, as do two without a date.
+    private static let houseNames = [
+        "2026.10.23 Oakfield Floors - Quote 5521v1 - Vinyl floor.pdf",
+        "2026.10.14 Brightwire - Quote 77A - Extra wiring.pdf",
+        "2026.09.08 Steelworks - Quote 00450012 - Doors and racks.pdf",
+        "2026.06.25 Municipality - Permit decision.pdf",
+        "2026.06.11 Green Survey - 26X1 - Nitrogen report Birch Road 9 Elmwood.pdf",
+        "2026.04.28 Cable Notice - 26K0011-1 - Birch Road 9 Elmwood.pdf",
+        "2026.03.30 Soil Lab - 2601 - Asbestos inventory Birch Road 9 Elmwood.pdf",
+        "2026.03.26 Ground Tech - 2602 - Probe report Birch Road 9 Elmwood.pdf",
+        "2025.11.05 Land Registry - Notice of change - Birch Road 9 Elmwood.pdf",
+        "2025.07.31 Purchase agreement Birch Road 9 Elmwood.pdf",
+        "Budget Birch Road 9 Elmwood.xlsx",
+        "Building plan Birch Road 9 Elmwood.xlsx",
+    ]
+
+    /// The pattern most names follow wins, the simpler reading of a date at the start
+    /// included (ADR 0067): the address that only some names end in does not.
+    @Test func thePatternMostNamesFollowWinsADateAtTheStartToo() {
+        let best = module.derivedTemplate(fromNames: Self.houseNames, folderName: "Elmwood")
+        #expect(best == "{date:yyyy.MM.dd} {text}")
+        let offered = module.derivedTemplates(
+            fromNames: Self.houseNames, folderName: "Elmwood", licence: .none)
+        #expect(offered.first == "{date:yyyy.MM.dd} {text}")
+    }
 }

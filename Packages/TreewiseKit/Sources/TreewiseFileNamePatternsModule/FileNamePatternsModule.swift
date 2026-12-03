@@ -63,26 +63,29 @@ public struct FileNamePatternsModule: NameModule {
         return [values]
     }
 
-    /// The template the names follow, if any: what the recognizer finds, or else the
-    /// simpler reading of a date at the start or a word with a number (ADR 0067, ADR 0159).
+    /// The template the names follow, if any: of what the recognizer finds and the simpler
+    /// reading of a date at the start or a word with a number, the one most names fit
+    /// (ADR 0067, ADR 0159).
     public func derivedTemplate(fromNames names: [String], folderName: String) -> String? {
-        PatternRecognizer.template(fromNames: names, folderName: folderName)
-            ?? TemplateDeriver.template(fromNames: names, folderName: folderName)
+        let simple = TemplateDeriver.template(fromNames: names, folderName: folderName)
+        return PatternRecognizer.template(
+            fromNames: names, folderName: folderName, also: simple.map { [$0] } ?? [])
+            ?? simple
     }
 
-    /// The templates the names might follow, the best first, learned also from the same
-    /// folder a year before when `years` holds its names (ADR 0090); the simpler reading last
-    /// when it is another.
+    /// The templates the names might follow, the one most names fit first, learned also from
+    /// the same folder a year before when `years` holds its names (ADR 0090); the simpler
+    /// reading ranked with the others, or last when it fits too few of them.
     public func derivedTemplates(
         fromNames names: [String], folderName: String, years: FolderYears?,
         licence: LicenceContext
     ) -> [String] {
+        let simple = TemplateDeriver.template(fromNames: names, folderName: folderName)
         var templates = PatternRecognizer.templates(
-            fromNames: names, folderName: folderName, years: years
+            fromNames: names, folderName: folderName, years: years,
+            also: simple.map { [$0] } ?? []
         ).map(\.text)
-        if let simple = TemplateDeriver.template(fromNames: names, folderName: folderName),
-            !templates.contains(simple)
-        {
+        if let simple, !templates.contains(simple) {
             templates.append(simple)
         }
         return templates
