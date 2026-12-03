@@ -173,6 +173,18 @@ import TreewiseTestSupport
         #expect(content.text?.contains("BROEKHOVEN") == false, "the text layer is apart")
     }
 
+    /// Each way of recognizing reads a plain logo, so the measurement can compare their
+    /// time (ADR 0163).
+    @Test(arguments: ContentExtractor.Recognition.allCases)
+    func everyWayOfRecognizingReadsALogo(_ recognition: ContentExtractor.Recognition) throws {
+        let url = folder.url("letter.pdf")
+        try ContentFixtures.writeLetterheadPDF(
+            logo: ["GEMEENTE", "BROEKHOVEN"], text: ["Advies"], to: url)
+        let content = ContentExtractor(recognition: recognition)
+            .content(of: url, kinds: [.text, .pictureText])
+        #expect(content.pictureText?.map { $0.uppercased() } == ["GEMEENTE", "BROEKHOVEN"])
+    }
+
     /// A logo is not always at the top: one at the foot of the page is read too.
     @Test func readsTheTextInAPictureAtTheFootOfThePage() throws {
         let url = folder.url("letter.pdf")

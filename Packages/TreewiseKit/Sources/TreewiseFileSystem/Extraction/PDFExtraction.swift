@@ -34,9 +34,10 @@ struct PDFExtraction {
     }
 
     /// The lines recognized in the pictures of the first page (ADR 0163).
-    func pictureText() -> [String] {
+    func pictureText(_ recognition: ContentExtractor.Recognition) -> [String] {
         guard let first = document.page(at: 0), let drawn = rendering.page(at: 1) else { return [] }
-        return PictureText.lines(of: drawn, pageLines: lines(of: first, index: 0).map(\.text))
+        return PictureText.lines(
+            of: drawn, pageLines: lines(of: first, index: 0).map(\.text), recognition: recognition)
     }
 
     private func lines(of page: PDFPage, index: Int) -> [PositionedText] {

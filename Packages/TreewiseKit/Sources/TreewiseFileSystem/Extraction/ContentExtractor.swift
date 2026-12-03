@@ -23,8 +23,25 @@ public struct ContentExtractor: Sendable {
     private static let logger = Logger(
         subsystem: LogSubsystem.name, category: "ContentExtractor")
 
-    /// Creates an extractor.
-    public init() {}
+    /// How the text in a page's pictures is recognized (ADR 0163): Vision's accurate way,
+    /// the default, or one that may start or run faster, for the measurement to compare.
+    public enum Recognition: String, CaseIterable, Sendable {
+        /// Accurate, with language correction and the languages told by Vision.
+        case accurate
+        /// Accurate, without language correction.
+        case withoutCorrection
+        /// Accurate, with Dutch, English and German given rather than told.
+        case givenLanguages
+        /// Vision's fast way.
+        case fast
+    }
+
+    private let recognition: Recognition
+
+    /// Creates an extractor that recognizes pictures' text as `recognition` says.
+    public init(recognition: Recognition = .accurate) {
+        self.recognition = recognition
+    }
 
     /// Returns the content of the given kinds from the file at `url`: of a PDF its first
     /// `pages`, at most `maximumPages`. An image file, and a page without
@@ -72,7 +89,7 @@ public struct ContentExtractor: Sendable {
             images: kinds.contains(.pageImages)
                 ? pdf.pageImages(maximumPages: pages, dimension: Self.maximumImageDimension)
                 : nil,
-            pictureText: kinds.contains(.pictureText) ? pdf.pictureText() : nil)
+            pictureText: kinds.contains(.pictureText) ? pdf.pictureText(recognition) : nil)
     }
 
     private func content(

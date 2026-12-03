@@ -14,16 +14,26 @@ enum PictureText {
     /// The fewest characters a line of the page's own text needs to count as one a picture
     /// repeats, so a lone letter or number leaves the picture's lines alone.
     static let shortestLine = 3
+    /// The languages given to the recognizer when it does not tell them itself.
+    static let givenLanguages = ["nl-NL", "en-US", "de-DE"]
 
     private static let logger = Logger(
         subsystem: LogSubsystem.name, category: "PictureText")
 
-    /// The lines recognized on `page`, top to bottom, without those of `pageLines`, the
-    /// page's own text; empty when nothing is recognized.
-    static func lines(of page: CGPDFPage, pageLines: [String]) -> [String] {
+    /// The lines recognized on `page` as `recognition` says, top to bottom, without those
+    /// of `pageLines`, the page's own text; empty when nothing is recognized.
+    static func lines(
+        of page: CGPDFPage, pageLines: [String],
+        recognition: ContentExtractor.Recognition = .accurate
+    ) -> [String] {
         guard let picture = ImageRendering.image(of: page, dimension: dimension) else { return [] }
         let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
+        request.recognitionLevel = recognition == .fast ? .fast : .accurate
+        request.usesLanguageCorrection = recognition != .withoutCorrection
+        if recognition == .givenLanguages {
+            request.automaticallyDetectsLanguage = false
+            request.recognitionLanguages = givenLanguages
+        }
         do {
             try VNImageRequestHandler(cgImage: picture).perform([request])
         } catch {
