@@ -55,7 +55,7 @@ public struct AddOnDescription: Hashable, Sendable, Codable {
         name: String? = nil, replaces: Set<String> = [], purchaseURL: String? = nil,
         summaries: [String: String] = [:], recognizes: [String] = [],
         readsYearBefore: Bool = false, contentPages: Int = 1,
-        contentReadTypes: Set<String>? = nil
+        contentReadTypes: Set<String>? = nil, builtInWords: RecognitionList = RecognitionList()
     ) {
         self.init(
             id: id, name: name, isFree: isFree, purchaseURL: purchaseURL, summaries: summaries,
@@ -65,7 +65,7 @@ public struct AddOnDescription: Hashable, Sendable, Codable {
                     contentTypes: contentTypes, neededContent: neededContent, fields: fields,
                     defaultTemplate: defaultTemplate, replaces: replaces,
                     readsYearBefore: readsYearBefore, contentPages: contentPages,
-                    contentReadTypes: contentReadTypes)))
+                    contentReadTypes: contentReadTypes, builtInWords: builtInWords)))
     }
 
     /// Whether it proposes names.
