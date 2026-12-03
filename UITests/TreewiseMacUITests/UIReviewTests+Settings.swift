@@ -162,6 +162,8 @@ extension UIReviewTests {
             let tryIt = window.buttons["Try for 14 Days"]
             if startingTrials, tryIt.exists {
                 press(tryIt, in: window.scrollViews.firstMatch)
+                // The add-on that reads documents' text says so once (ADR 0161).
+                _ = answerContentsNotice(on: window, notice: nil)
                 settleScreen()
             }
             review(
