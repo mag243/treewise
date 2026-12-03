@@ -164,7 +164,8 @@ import TreewiseTestSupport
 
     // MARK: - A sender's logo (ADR 0163)
 
-    @Test func readsTheTextInThePicturesOfTheFirstPage() throws {
+    @Test(.tags(.textRecognition), .needsTextRecognition)
+    func readsTheTextInThePicturesOfTheFirstPage() throws {
         let url = folder.url("letter.pdf")
         try ContentFixtures.writeLetterheadPDF(
             logo: ["GEMEENTE", "BROEKHOVEN"], text: ["Advies", "Datum: 27-05-2026"], to: url)
@@ -175,7 +176,9 @@ import TreewiseTestSupport
 
     /// Each way of recognizing reads a plain logo, so the measurement can compare their
     /// time (ADR 0163).
-    @Test(arguments: ContentExtractor.Recognition.allCases)
+    @Test(
+        .tags(.textRecognition), .needsTextRecognition,
+        arguments: ContentExtractor.Recognition.allCases)
     func everyWayOfRecognizingReadsALogo(_ recognition: ContentExtractor.Recognition) throws {
         let url = folder.url("letter.pdf")
         try ContentFixtures.writeLetterheadPDF(
@@ -186,7 +189,8 @@ import TreewiseTestSupport
     }
 
     /// A logo is not always at the top: one at the foot of the page is read too.
-    @Test func readsTheTextInAPictureAtTheFootOfThePage() throws {
+    @Test(.tags(.textRecognition), .needsTextRecognition)
+    func readsTheTextInAPictureAtTheFootOfThePage() throws {
         let url = folder.url("letter.pdf")
         try ContentFixtures.writeLetterheadPDF(
             logo: ["GEMEENTE", "BROEKHOVEN"], text: ["Advies", "Datum: 27-05-2026"],
@@ -197,7 +201,8 @@ import TreewiseTestSupport
 
     /// A letter names its sender in a sentence too: the logo is a picture elsewhere on the
     /// page, so it stays, though the page's text holds the same words.
-    @Test func readsALogoWhoseWordsTheTextAlsoHolds() throws {
+    @Test(.tags(.textRecognition), .needsTextRecognition)
+    func readsALogoWhoseWordsTheTextAlsoHolds() throws {
         let url = folder.url("letter.pdf")
         try ContentFixtures.writeLetterheadPDF(
             logo: ["GEMEENTE", "BROEKHOVEN"],
@@ -206,7 +211,8 @@ import TreewiseTestSupport
         #expect(content.pictureText?.map { $0.uppercased() } == ["GEMEENTE", "BROEKHOVEN"])
     }
 
-    @Test func leavesOutTheTextThePageHolds() throws {
+    @Test(.tags(.textRecognition), .needsTextRecognition)
+    func leavesOutTheTextThePageHolds() throws {
         let url = folder.url("typed.pdf")
         try ContentFixtures.writePDF(pages: [["Bakkerij De Korst", "Factuur"]], to: url)
         let content = ContentExtractor().content(of: url, kinds: [.text, .pictureText])
@@ -215,7 +221,8 @@ import TreewiseTestSupport
 
     /// Warming loads the model with a word, not a blank picture, which Vision might
     /// pass over without loading it (ADR 0163).
-    @Test func warmingTheRecognitionReadsAWord() {
+    @Test(.tags(.textRecognition), .needsTextRecognition)
+    func warmingTheRecognitionReadsAWord() {
         let lines = ContentExtractor().warmRecognition()
         #expect(lines.map { $0.uppercased() } == ["TREEWISE"])
     }
