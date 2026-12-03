@@ -15,9 +15,11 @@ public struct NameCapabilities: Hashable, Sendable, Codable {
     /// The types of the files whose contents it reads, a part of `contentTypes` or
     /// subtypes of them; Treewise reads no other file's contents for it (ADR 0059).
     public let contentReadTypes: Set<String>
-    /// The words it looks for in documents by itself, which the Recognition list shows in
-    /// grey beside the user's (ADR 0159); empty for an add-on that reads no contents.
-    public let builtInWords: RecognitionList
+    /// The words it looks for in documents by itself, by language code, as `nl`: the
+    /// Recognition list shows them per language beside the user's, and the languages are
+    /// those it can read in (ADR 0159, ADR 0162); empty for an add-on that reads no
+    /// contents.
+    public let builtInWords: [String: RecognitionList]
     /// How many first pages of a PDF it reads, at most 3 (ADR 0061).
     public let contentPages: Int
     /// The fields its values can fill, besides `NameTemplate.Field.folder`.
@@ -35,7 +37,7 @@ public struct NameCapabilities: Hashable, Sendable, Codable {
         contentTypes: Set<String>, neededContent: Set<ModuleContentKind>,
         fields: [NameTemplate.Field], defaultTemplate: String, replaces: Set<String> = [],
         readsYearBefore: Bool = false, contentPages: Int = 1,
-        contentReadTypes: Set<String>? = nil, builtInWords: RecognitionList = RecognitionList()
+        contentReadTypes: Set<String>? = nil, builtInWords: [String: RecognitionList] = [:]
     ) {
         self.builtInWords = builtInWords
         self.contentTypes = contentTypes

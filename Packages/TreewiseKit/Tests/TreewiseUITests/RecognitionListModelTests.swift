@@ -9,10 +9,19 @@ import TreewiseUI
 @Suite struct RecognitionListModelTests {
     private let settings = BrowserSettings(store: MemorySettingsStore())
 
-    private func model() -> RecognitionListModel {
-        var builtIn = RecognitionList()
-        builtIn.add("Factuurnummer", to: .number)
-        return RecognitionListModel(settings: settings, builtIn: builtIn)
+    private func model(preferred: [String] = ["nl-NL"]) -> RecognitionListModel {
+        RecognitionListModel(
+            settings: settings,
+            builtIn: [
+                "nl": Self.words("Factuurnummer"), "en": Self.words("Invoice number"),
+                "de": Self.words("Rechnungsnummer"),
+            ], preferredLanguages: { preferred })
+    }
+
+    private static func words(_ label: String) -> RecognitionList {
+        var list = RecognitionList()
+        list.add(label, to: .number)
+        return list
     }
 
     @Test func addsAWordToTheSectionShownAndKeepsIt() {
@@ -25,12 +34,44 @@ import TreewiseUI
         #expect(model.count(of: .field(.subject)) == 0)
     }
 
-    @Test func showsTheBuiltInWordsBeside() {
+    /// Treewise's own words per language, only the Mac's and English (ADR 0162).
+    @Test func showsTheBuiltInWordsPerLanguageOfTheMacAndEnglish() {
         let model = model()
         model.selected = .field(.number)
-        #expect(model.builtInWords == ["Factuurnummer"])
+        #expect(model.languages == ["nl", "en"])
+        #expect(model.builtInWords(in: "nl") == ["Factuurnummer"])
+        #expect(model.builtInWords(in: "en") == ["Invoice number"])
         model.selected = .kind(.quote)
-        #expect(model.builtInWords.contains("Offerte"))
+        #expect(model.builtInWords(in: "nl").contains("Offerte"))
+        #expect(!model.builtInWords(in: "nl").contains("Quote"))
+    }
+
+    @Test func namesEachLanguageInItself() {
+        #expect(RecognitionListModel.ownName(of: "nl") == "Nederlands")
+        #expect(RecognitionListModel.ownName(of: "en") == "English")
+        #expect(RecognitionListModel.ownName(of: "de") == "Deutsch")
+    }
+
+    @Test func turnsALanguageOffAndKeepsIt() {
+        let model = model()
+        model.setLanguage("en", on: false)
+        #expect(!model.isOn("en"))
+        #expect(model.readLanguages == ["nl"])
+        #expect(settings.recognition.turnedOffLanguages == ["en"])
+    }
+
+    @Test func keepsOneLanguageOn() {
+        let model = model()
+        model.setLanguage("en", on: false)
+        #expect(!model.canTurnOff("nl"))
+        model.setLanguage("nl", on: false)
+        #expect(model.isOn("nl"))
+    }
+
+    @Test func saysWhyALanguageIsThere() {
+        let model = model()
+        #expect(model.isTheMacs("nl"))
+        #expect(!model.isTheMacs("en"))
     }
 
     @Test func removesAWord() {
@@ -71,7 +112,7 @@ import TreewiseUI
         model.add("Opgemaakt op")
         let file = try model.exported()
         let fresh = RecognitionListModel(
-            settings: BrowserSettings(store: MemorySettingsStore()), builtIn: RecognitionList())
+            settings: BrowserSettings(store: MemorySettingsStore()), builtIn: [:])
         #expect(try fresh.importList(file) == 1)
     }
 

@@ -132,8 +132,11 @@ extension NameReviewModel {
         else { return [:] }
         let cache = dependencies.contentValues
         let recognition = dependencies.recognition()
+        let languages = DocumentLanguages.inUse(
+            known: Array(names.builtInWords.keys), preferred: dependencies.preferredLanguages(),
+            turnedOff: recognition.turnedOffLanguages)
         let reading = ContentReading(
-            pages: names.contentPages, recognition: recognition.digest)
+            pages: names.contentPages, recognition: recognition.digest, languages: languages)
         if let kept = await cache?.values(of: item, module: module.id, reading: reading) {
             return kept
         }
@@ -145,6 +148,7 @@ extension NameReviewModel {
         if !request.content.isEmpty {
             request.licence = licence
             request.recognition = recognition
+            request.languages = languages
             values = try await dependencies.host.contentValues(
                 moduleID: module.id, request: request
             ).filter(\.value.isWellFormed)

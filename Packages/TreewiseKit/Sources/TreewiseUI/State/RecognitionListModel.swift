@@ -25,24 +25,73 @@ public final class RecognitionListModel {
     ]
 
     private let settings: BrowserSettings
-    private let builtIn: RecognitionList
+    private let builtIn: [String: RecognitionList]
+    private let preferredLanguages: @MainActor () -> [String]
     /// The section shown.
     public var selected: Section = .field(.number)
 
-    /// An editor of `settings`' list; `builtIn` the add-on's own words, shown beside.
-    public init(settings: BrowserSettings, builtIn: RecognitionList) {
+    /// An editor of `settings`' list; `builtIn` the add-on's own words by language, shown
+    /// beside for the Mac's `preferredLanguages` and English (ADR 0162).
+    public init(
+        settings: BrowserSettings, builtIn: [String: RecognitionList],
+        preferredLanguages: @escaping @MainActor () -> [String] = { Locale.preferredLanguages }
+    ) {
         self.settings = settings
         self.builtIn = builtIn
+        self.preferredLanguages = preferredLanguages
     }
 
     /// The user's words of the section shown; none for the sender names.
     public var words: [String] { words(of: selected) }
 
-    /// The add-on's and Treewise's own words of the section shown, in grey beside.
-    public var builtInWords: [String] {
+    /// The languages shown, each with its switch: those of the Mac the add-on has words in,
+    /// and English (ADR 0162).
+    public var languages: [String] {
+        DocumentLanguages.shown(known: Array(builtIn.keys), preferred: preferredLanguages())
+    }
+
+    /// The languages documents are read in.
+    public var readLanguages: [String] {
+        DocumentLanguages.inUse(
+            known: Array(builtIn.keys), preferred: preferredLanguages(),
+            turnedOff: settings.recognition.turnedOffLanguages)
+    }
+
+    /// Whether documents are read in `language`.
+    public func isOn(_ language: String) -> Bool { readLanguages.contains(language) }
+
+    /// Whether `language` can be turned off: not the last one on.
+    public func canTurnOff(_ language: String) -> Bool {
+        isOn(language) && readLanguages.count > 1
+    }
+
+    /// Whether `language` is shown as one of the Mac's, not only as English.
+    public func isTheMacs(_ language: String) -> Bool {
+        preferredLanguages().contains {
+            $0.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" }).first
+                .map(String.init) == language
+        }
+    }
+
+    /// Turns reading in `language` on or off; the last one on stays on.
+    public func setLanguage(_ language: String, on: Bool) {
+        guard on || canTurnOff(language) else { return }
+        settings.recognition.setLanguage(language, on: on)
+    }
+
+    /// A language's name in itself, as `Nederlands`, as a group of words is headed.
+    public static func ownName(of language: String) -> String {
+        let locale = Locale(identifier: language)
+        let name = locale.localizedString(forLanguageCode: language) ?? language
+        return name.prefix(1).uppercased(with: locale) + name.dropFirst()
+    }
+
+    /// The add-on's and Treewise's own words of the section shown in `language`, in grey
+    /// beside the user's.
+    public func builtInWords(in language: String) -> [String] {
         switch selected {
-        case .field(let field): builtIn.words(for: field)
-        case .kind(let kind): kind.allWords
+        case .field(let field): builtIn[language]?.words(for: field) ?? []
+        case .kind(let kind): kind.words(in: language)
         case .senders: []
         }
     }

@@ -21,7 +21,7 @@ final class RecognitionSection {
     private var group = NSView()
     private var section = NSView()
     private var line = RecognitionLine.hidden
-    private var builtIn = RecognitionList()
+    private var builtIn: [String: RecognitionList] = [:]
     /// Called after the line showed, hid or changed, so the pane takes its new height.
     var resized: (() -> Void)?
 
@@ -49,7 +49,7 @@ final class RecognitionSection {
                 licence: LaunchOptions.licenceKeeper(for: settings).context(),
                 preferences: settings.addOns)
             let readers = (split.on + split.off).filter { !$0.names.neededContent.isEmpty }
-            self?.builtIn = readers.first?.names.builtInWords ?? RecognitionList()
+            self?.builtIn = readers.first?.names.builtInWords ?? [:]
             self?.line = RecognitionLine.state(
                 on: split.on, off: split.off, list: settings.recognition)
             self?.update()

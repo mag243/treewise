@@ -4,7 +4,9 @@ import TreewiseUI
 
 /// The right side of the Recognition list's editor (ADR 0159): the chosen part's title and
 /// what its words are for, the user's words in a table with + and −, or the sender names in
-/// two columns with a search field, and the add-on's own words folded and grey below.
+/// two columns with a search field, and the add-on's own words below, folded per language
+/// with a switch each, under a line that says which languages documents are read in
+/// (ADR 0162).
 @MainActor
 final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDelegate,
     NSTextFieldDelegate, NSSearchFieldDelegate
@@ -22,8 +24,8 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
     private let explanation = SettingsList.note("", width: width)
     private let search = NSSearchField()
     private let table = NSTableView()
-    private let builtInToggle = NSButton()
-    private let builtInWords = SettingsList.note("", width: width)
+    private let readLine = SettingsList.note("", width: width)
+    private lazy var languages = RecognitionLanguageGroups(model: model)
     private lazy var remove = ActionButton(
         title: String(localized: "Remove"), symbol: "minus"
     ) { [weak self] in self?.removeSelected() }
@@ -76,13 +78,6 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
     private func makeView() -> NSView {
         search.placeholderString = String(localized: "Search")
         search.delegate = self
-        builtInToggle.setButtonType(.pushOnPushOff)
-        builtInToggle.bezelStyle = .disclosure
-        builtInToggle.title = ""
-        builtInToggle.target = self
-        builtInToggle.action = #selector(toggleBuiltIn)
-        let builtInRow = NSStackView(views: [builtInToggle, builtInLabel])
-        builtInRow.spacing = 4
         table.dataSource = self
         table.delegate = self
         // The columns share the table's width, so no empty column shows at its end.
@@ -99,7 +94,7 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
         }
         let buttons = NSStackView(views: [add, remove])
         let stack = NSStackView(views: [
-            title, explanation, search, scroll, buttons, builtInRow, builtInWords,
+            readLine, title, explanation, search, scroll, buttons, languages.view,
         ])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -110,8 +105,6 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
         return stack
     }
 
-    private let builtInLabel = NSTextField(labelWithString: "")
-
     private func update() {
         let section = model.selected
         let isSenders = section == .senders
@@ -120,11 +113,9 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
         explanation.stringValue = Self.explanation(of: section)
         search.isHidden = !isSenders
         setColumns(forSenders: isSenders)
-        let own = model.builtInWords
-        builtInLabel.stringValue = String(localized: "Treewise’s own (\(own.count))")
-        builtInToggle.superview?.isHidden = own.isEmpty
-        builtInWords.stringValue = own.joined(separator: ", ")
-        builtInWords.isHidden = own.isEmpty || builtInToggle.state == .off
+        readLine.stringValue = RecognitionLanguageGroups.readLine(model.readLanguages)
+        readLine.isHidden = model.languages.isEmpty
+        languages.update()
         pending = nil
         table.reloadData()
         remove.isEnabled = false
@@ -145,10 +136,6 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
             table.addTableColumn(column)
         }
         table.sizeToFit()
-    }
-
-    @objc private func toggleBuiltIn() {
-        builtInWords.isHidden = builtInToggle.state == .off
     }
 
     // MARK: - Adding and removing

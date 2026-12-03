@@ -11,7 +11,17 @@ import TreewiseUI
     private static let contents = AddOnDescription(
         id: "contents", contentTypes: ["public.item"], neededContent: [.text],
         fields: [.init(name: "sender", kind: .text)], defaultTemplate: "Co {sender}",
-        isFree: false, name: "Contents", contentReadTypes: ["com.adobe.pdf"])
+        isFree: false, name: "Contents", contentReadTypes: ["com.adobe.pdf"],
+        builtInWords: [
+            "nl": Self.words("Factuurnummer"), "en": Self.words("Invoice number"),
+            "de": Self.words("Rechnungsnummer"),
+        ])
+
+    private static func words(_ label: String) -> RecognitionList {
+        var list = RecognitionList()
+        list.add(label, to: .number)
+        return list
+    }
     private static let item: FileItem.ID = "Docs/scan.pdf"
 
     private let fileSystem = ChangingFileSystem()
@@ -37,7 +47,7 @@ import TreewiseUI
     private func review(
         _ host: ScriptedModuleHost, contents: ModuleContent = ModuleContent(text: "Invoice"),
         type: String = "com.adobe.pdf", recognition: RecognitionList = RecognitionList(),
-        readsContents: Bool = true
+        readsContents: Bool = true, preferred: [String] = ["nl-NL"]
     ) async throws {
         let folder = try await fileSystem.item(at: "Docs")
         let store = MemoryFolderSettings()
@@ -59,7 +69,7 @@ import TreewiseUI
                         created: nil, modified: nil, content: contents)
                 },
                 contentValues: cache, recognition: { recognition },
-                readsContents: { readsContents }))
+                readsContents: { readsContents }, preferredLanguages: { preferred }))
         await model.start()
         await model.waitUntilRead()
     }
@@ -127,5 +137,29 @@ import TreewiseUI
         try await review(host, type: "public.plain-text")
         #expect(host.contentRequests.isEmpty)
         #expect(await cache.isEmpty)
+    }
+
+    /// The add-on reads with the languages of the Mac it has words in, and English
+    /// (ADR 0162).
+    @Test func readsWithTheLanguagesInUse() async throws {
+        let host = host(finding: [:])
+        try await review(host, preferred: ["nl-NL"])
+        #expect(host.contentRequests.first?.request.languages == ["nl", "en"])
+    }
+
+    @Test func readsWithoutALanguageTheUserTurnedOff() async throws {
+        var words = RecognitionList()
+        words.setLanguage("en", on: false)
+        let host = host(finding: [:])
+        try await review(host, recognition: words, preferred: ["nl-NL"])
+        #expect(host.contentRequests.first?.request.languages == ["nl"])
+    }
+
+    /// A language added on the Mac changes what the add-on finds, so a file is read again.
+    @Test func readsAFileAgainInALanguageAdded() async throws {
+        try await review(host(finding: [:]), preferred: ["nl-NL"])
+        let second = host(finding: [:])
+        try await review(second, preferred: ["nl-NL", "de-DE"])
+        #expect(second.contentRequests.count == 1)
     }
 }

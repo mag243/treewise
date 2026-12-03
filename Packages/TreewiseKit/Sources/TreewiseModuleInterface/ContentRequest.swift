@@ -22,6 +22,9 @@ public struct ContentRequest: Hashable, Sendable, Codable {
     public var licence: LicenceContext = .none
     /// The user's words and sender names, which come before the module's own (ADR 0159).
     public var recognition = RecognitionList()
+    /// The languages to read the document in, by code, as `nl`, the user's (ADR 0162);
+    /// empty for every language the add-on has words in.
+    public var languages: [String] = []
 
     /// Creates a request.
     public init(

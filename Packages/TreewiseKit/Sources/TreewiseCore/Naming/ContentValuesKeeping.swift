@@ -5,11 +5,14 @@ public struct ContentReading: Hashable, Sendable, Codable {
     public let pages: Int
     /// The Recognition list's digest, empty for no list.
     public let recognition: String
+    /// The languages read in, by code (ADR 0162); empty for every one.
+    public let languages: [String]
 
     /// Creates a way of reading.
-    public init(pages: Int, recognition: String = "") {
+    public init(pages: Int, recognition: String = "", languages: [String] = []) {
         self.pages = pages
         self.recognition = recognition
+        self.languages = languages
     }
 }
 

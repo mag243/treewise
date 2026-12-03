@@ -788,6 +788,22 @@
         }
       }
     },
+    "A language of your Mac" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Sprache deines Mac"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een taal van je Mac"
+          }
+        }
+      }
+    },
     "A name pattern is empty. Use * for every name." : {
       "localizations" : {
         "de" : {
@@ -2671,6 +2687,22 @@
         }
       }
     },
+    "Documents are read in %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumente werden auf %@ gelesen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Documenten worden gelezen in het %@."
+          }
+        }
+      }
+    },
     "Don't Move" : {
       "localizations" : {
         "de" : {
@@ -3557,6 +3589,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voor elke map waarin je namen laat voorstellen, onthoudt Treewise welke add-ons aan staan en hun patronen. Die van een map die 30 dagen niet is gezien, verdwijnen vanzelf."
+          }
+        }
+      }
+    },
+    "For international documents" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für internationale Dokumente"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor internationale documenten"
           }
         }
       }
@@ -8562,7 +8610,24 @@
         }
       }
     },
+    "Treewise’s own" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Treewise selbst"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van Treewise zelf"
+          }
+        }
+      }
+    },
     "Treewise’s own (%lld)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

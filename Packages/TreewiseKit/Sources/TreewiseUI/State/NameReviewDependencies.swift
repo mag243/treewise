@@ -34,6 +34,8 @@ public struct NameReviewDependencies: Sendable {
     /// Whether add-ons may read documents' text: not before this Mac said they do (ADR
     /// 0161).
     let readsContents: @MainActor @Sendable () -> Bool
+    /// The Mac's preferred languages, which documents are read in (ADR 0162).
+    let preferredLanguages: @MainActor @Sendable () -> [String]
     /// What Settings decides for the add-ons across the app (ADR 0070), read when the
     /// review starts, so an answer given while its window opens counts (ADR 0161).
     let addOns: @MainActor @Sendable () -> AddOnPreferences
@@ -60,7 +62,10 @@ public struct NameReviewDependencies: Sendable {
         makeContentRequest: @escaping MakeContentRequest = { _, _, _ in nil },
         contentValues: (any ContentValuesKeeping)? = nil,
         recognition: @escaping @MainActor @Sendable () -> RecognitionList = { RecognitionList() },
-        readsContents: @escaping @MainActor @Sendable () -> Bool = { true }
+        readsContents: @escaping @MainActor @Sendable () -> Bool = { true },
+        preferredLanguages: @escaping @MainActor @Sendable () -> [String] = {
+            Locale.preferredLanguages
+        }
     ) {
         self.operations = operations
         self.host = host
@@ -72,6 +77,7 @@ public struct NameReviewDependencies: Sendable {
         self.contentValues = contentValues
         self.recognition = recognition
         self.readsContents = readsContents
+        self.preferredLanguages = preferredLanguages
         self.addOns = addOns
         self.licence = licence
         self.savedPatterns = savedPatterns
