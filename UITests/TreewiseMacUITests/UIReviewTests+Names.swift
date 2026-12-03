@@ -75,12 +75,21 @@ extension UIReviewTests {
         settleScreen()
         review(overview, as: "names-contents-notice", appearance: appearance)
         press(turnOff)
-        let free = overview.buttons.matching(
-            NSPredicate(format: "label BEGINSWITH 'Add-ons: File Name Patterns'")
-        ).firstMatch
         XCTAssertTrue(
-            free.waitForExistence(timeout: Self.timeout),
-            "Turn Off leaves the overview to File Name Patterns")
+            Self.named("Advanced File Name Patterns", in: overview)
+                .waitForNonExistence(timeout: Self.timeout),
+            "Turn Off takes the add-on out of the overview")
+        XCTAssertTrue(
+            Self.named("File Name Patterns", in: overview).exists,
+            "File Name Patterns makes the proposals")
+    }
+
+    /// The first element in `window` whose label or text is `name`.
+    @MainActor
+    private static func named(_ name: String, in window: XCUIElement) -> XCUIElement {
+        window.descendants(matching: .any).matching(
+            NSPredicate(format: "label == %@ OR value == %@", name, name)
+        ).firstMatch
     }
 
     /// The pattern editor of the add-on that makes names once every trial runs: Advanced
