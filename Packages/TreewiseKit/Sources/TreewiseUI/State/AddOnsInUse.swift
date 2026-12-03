@@ -1,0 +1,40 @@
+import TreewiseCore
+import TreewiseModuleInterface
+
+/// The add-ons for names that are on and those that are off, across the app (ADR 0159): an
+/// add-on is off when it may not work, as without a licence, or the user turned it off in
+/// Settings; one that an add-on that is on replaces is neither, as its fields are that
+/// one's too.
+public enum AddOnsInUse {
+    /// The add-ons for names among `all`, split.
+    public static func split(
+        _ all: [AddOnDescription], mayWork: (String) -> Bool, preferences: AddOnPreferences
+    ) -> (on: [AddOnDescription], off: [AddOnDescription]) {
+        let names = all.filter(\.proposesNames)
+        let on = AddOnDescription.offered(names.filter { mayWork($0.id) })
+            .filter { preferences.isOn($0.id) }
+        let onIDs = Set(on.map(\.id))
+        let replaced = Set(on.flatMap(\.names.replaces))
+        let off = names.filter { !onIDs.contains($0.id) && !replaced.contains($0.id) }
+        return (on, off)
+    }
+
+    /// The add-ons for names `host` runs, split, a paid one asked whether it may work with
+    /// `licence`: one whose licence cannot be checked may not, as in the overview (ADR
+    /// 0071); none when the host cannot be reached.
+    public static func split(
+        from host: some AddOnHosting, licence: LicenceContext, preferences: AddOnPreferences
+    ) async -> (on: [AddOnDescription], off: [AddOnDescription]) {
+        let all = (try? await host.availableModules()) ?? []
+        var mayWork: [String: Bool] = [:]
+        for module in all where !module.isFree {
+            do {
+                let state = try await host.licenceState(moduleID: module.id, licence: licence)
+                mayWork[module.id] = state?.mayWork ?? true
+            } catch {
+                mayWork[module.id] = false
+            }
+        }
+        return split(all, mayWork: { mayWork[$0] ?? true }, preferences: preferences)
+    }
+}
