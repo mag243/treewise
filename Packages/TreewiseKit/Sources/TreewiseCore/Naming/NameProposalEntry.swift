@@ -81,6 +81,13 @@ extension NameProposalSession {
             self.kind = kind
         }
 
+        /// Whether the user approved, skipped, edited or stepped through this row, so that
+        /// a late answer, as a sender read from a logo, leaves it as the user left it
+        /// (ADR 0163).
+        public var isTouchedByUser: Bool {
+            state != .pending || edit != nil || isSteppedTo
+        }
+
         /// The name currently chosen, or nil before there is one.
         public var currentName: String? {
             switch selection {

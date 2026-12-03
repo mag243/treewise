@@ -10,6 +10,7 @@ public final class ScriptedModuleHost: AddOnHosting {
     private let received = Mutex<[NameRequest]>([])
     private let contentReceived = Mutex<[(moduleID: String, request: ContentRequest)]>([])
     private let contentAnswers = Mutex<[String: [String: NameTemplate.Value]]>([:])
+    private let logoAnswers = Mutex<[String: [String: NameTemplate.Value]]>([:])
     private let templates = Mutex<[String: [String]]>([:])
     private let licences = Mutex<[String: ModuleLicenceState]>([:])
     private let askedKeys = Mutex<[[String]]>([])
@@ -168,12 +169,21 @@ public final class ScriptedModuleHost: AddOnHosting {
         contentAnswers.withLock { $0[moduleID] = values }
     }
 
+    /// Scripts the values a module finds once it gets a logo's text too (ADR 0163); without
+    /// them it finds what `setContentValues` says either way.
+    public func setLogoContentValues(_ values: [String: NameTemplate.Value], for moduleID: String) {
+        logoAnswers.withLock { $0[moduleID] = values }
+    }
+
     /// Records the content request and gives the scripted values.
     public func contentValues(moduleID: String, request: ContentRequest) async throws
         -> [String: NameTemplate.Value]
     {
         contentReceived.withLock { $0.append((moduleID, request)) }
         guard answers[moduleID] != nil else { throw NameModuleHostError.moduleFailed }
+        if request.content.pictureText != nil, let logo = logoAnswers.withLock({ $0[moduleID] }) {
+            return logo
+        }
         return contentAnswers.withLock { $0[moduleID] ?? [:] }
     }
 

@@ -200,7 +200,8 @@ import TreewiseUI
     }
 }
 
-/// The kinds of content asked for, kept across the reading's tasks.
-private final class AskedKinds: Sendable {
+/// The kinds of content each request asked the extraction for, in order, kept across the
+/// reading's tasks.
+final class AskedKinds: Sendable {
     let kinds = Mutex<[Set<ModuleContentKind>]>([])
 }

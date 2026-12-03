@@ -54,32 +54,45 @@ extension NameReviewModel {
         }
     }
 
-    /// Asks one module about its files, keeping its limit of requests open.
+    /// Asks one module about its files, keeping its limit of requests open, and then reads
+    /// the logos the files' text left to read, so no file's text waits for a logo
+    /// (ADR 0163).
     private func read(_ queue: [(item: FileItem, module: NameReviewModule)]) async {
         guard let module = queue.first?.module else { return }
         let limit =
             module.description.names.neededContent.isEmpty
             ? Self.nameReadersAtOnce : Self.contentReadersAtOnce
-        let sent = await withTaskGroup(of: Void.self) { group in
+        let (sent, logos) = await withTaskGroup(of: PendingLogo?.self) { group in
             var next = queue.makeIterator()
             var sent = 0
+            var logos: [PendingLogo] = []
             func addNext() {
                 guard !Task.isCancelled, let request = next.next() else { return }
                 sent += 1
                 group.addTask {
-                    await self.read(request.item, request.module)
+                    let logo = await self.read(request.item, request.module)
+                    // The logo counts as reading before the text stops counting, so the
+                    // overview never looks done in between.
+                    if logo != nil { await self.startReading() }
                     await self.finishReading()
+                    return logo
                 }
             }
             for _ in 0..<limit { addNext() }
-            while await group.next() != nil { addNext() }
-            return sent
+            while let logo = await group.next() {
+                if let logo { logos.append(logo) }
+                addNext()
+            }
+            return (sent, logos)
         }
         // What a cancelled round did not send is not read either.
         readingCount -= queue.count - sent
+        await readLogos(logos)
     }
 
-    private func finishReading() { readingCount -= 1 }
+    func startReading() { readingCount += 1 }
+
+    func finishReading() { readingCount -= 1 }
 
     /// The values without those that cannot be written, such as a date that is no day;
     /// an add-on's answer comes from another process (ADR 0057).
@@ -95,23 +108,35 @@ extension NameReviewModel {
         }
     }
 
-    private func read(_ item: FileItem, _ module: NameReviewModule) async {
+    /// Asks a module about a file and shows its answer; returns the logo still to read.
+    private func read(_ item: FileItem, _ module: NameReviewModule) async -> PendingLogo? {
+        do {
+            let found = try await contentValues(of: item, from: module)
+            let values = try await fieldValues(of: item, from: module, found: found.values)
+            answers[item.id, default: [:]][module.id] = values
+            refreshProposals(of: item, from: module.id)
+            refreshConflicts()
+            return found.logo
+        } catch {
+            Self.logger.error("A module gave no answer: \(String(describing: error))")
+            moduleFailed = true
+            return nil
+        }
+    }
+
+    /// What a module proposes for a file from its name and its folder, with what it
+    /// `found` in the file's contents.
+    func fieldValues(
+        of item: FileItem, from module: NameReviewModule, found: [String: NameTemplate.Value]
+    ) async throws -> [[String: NameTemplate.Value]] {
         let visible = folderItems.filter { !$0.isHidden }
         var request = await dependencies.makeRequest(item, visible)
         request.folderName = folder.name
         request.pattern = module.template?.text
         request.licence = licence
-        do {
-            request.contentValues = try await contentValues(of: item, from: module)
-            let values = try await dependencies.host.fieldValues(
-                moduleID: module.id, request: request)
-            answers[item.id, default: [:]][module.id] = Self.wellFormed(values)
-            refreshProposals(of: item, from: module.id)
-            refreshConflicts()
-        } catch {
-            Self.logger.error("A module gave no answer: \(String(describing: error))")
-            moduleFailed = true
-        }
+        request.contentValues = found
+        return Self.wellFormed(
+            try await dependencies.host.fieldValues(moduleID: module.id, request: request))
     }
 
     /// What a module finds in a file's contents, in a step that sees no names (ADR 0059),
@@ -121,15 +146,16 @@ extension NameReviewModel {
     /// contents of, and for an item without contents. What it found before with the same
     /// pages and list is taken from the cache, and what it finds now is kept, an empty
     /// answer too, so a file it finds nothing in is not read again; a failure throws before
-    /// anything is kept.
+    /// anything is kept. When the text gives no sender, the logo is left to read after
+    /// every file's text (ADR 0163), and nothing is kept until it is read.
     private func contentValues(of item: FileItem, from module: NameReviewModule) async throws
-        -> [String: NameTemplate.Value]
+        -> (values: [String: NameTemplate.Value], logo: PendingLogo?)
     {
         let names = module.description.names
         guard !names.neededContent.isEmpty, mayWork(module.id), dependencies.readsContents(),
             let type = facts[item.id]?.contentType,
             ModuleScope.handles(contentTypes: names.contentReadTypes, contentType: type)
-        else { return [:] }
+        else { return ([:], nil) }
         let cache = dependencies.contentValues
         let recognition = dependencies.recognition()
         let languages = DocumentLanguages.inUse(
@@ -138,28 +164,29 @@ extension NameReviewModel {
         let reading = ContentReading(
             pages: names.contentPages, recognition: recognition.digest, languages: languages)
         if let kept = await cache?.values(of: item, module: module.id, reading: reading) {
-            return kept
+            return (kept, nil)
         }
         // The pictures of the first page only when the text gives no sender
         // (ADR 0163): recognizing them is the costly part.
         let logo: Set<ModuleContentKind> = [.pictureText]
-        var values = try await ask(
+        let values = try await ask(
             module.id, about: item, kinds: names.neededContent.subtracting(logo),
             reading: reading, recognition: recognition)
         if values[Self.senderKey] == nil, !names.neededContent.isDisjoint(with: logo) {
-            values = try await ask(
-                module.id, about: item, kinds: names.neededContent, reading: reading,
-                recognition: recognition)
+            let pending = PendingLogo(
+                item: item, module: module, reading: reading, recognition: recognition,
+                found: values)
+            return (values, pending)
         }
         await cache?.keep(values, of: item, module: module.id, reading: reading)
-        return values
+        return (values, nil)
     }
 
     /// The field a logo's text can fill.
     private static let senderKey = "sender"
 
     /// What `moduleID` finds in `item`'s content of `kinds`; nothing for no content.
-    private func ask(
+    func ask(
         _ moduleID: String, about item: FileItem, kinds: Set<ModuleContentKind>,
         reading: ContentReading, recognition: RecognitionList
     ) async throws -> [String: NameTemplate.Value] {
