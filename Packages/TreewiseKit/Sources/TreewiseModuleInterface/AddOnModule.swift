@@ -25,13 +25,8 @@ extension AddOnModule {
     }
 }
 
-/// An add-on that makes folder structures (ADR 0091, ADR 0099): it recognizes the fields in a
-/// folder's tree as it is saved as a template. It sees folder names only and makes nothing
-/// itself: Treewise checks what it returns, fills in the fields and makes the folders. It
-/// keeps no state between questions.
-public protocol FolderStructureModule: AddOnModule {
-    /// The template of a folder's tree, as saving it as a template keeps it, or nil while its
-    /// licence lets it do nothing. `yearAbove` is the year in the path above the tree, as
-    /// `2026` for `…/2026/Tax`, which the names in the tree may hold too (ADR 0090).
-    func template(from tree: FolderTree, yearAbove: Int?, licence: LicenceContext) -> FolderTree?
-}
+/// An add-on for folder structures (ADR 0091, ADR 0099, ADR 0160): Treewise recognizes the
+/// fields of a template and makes the folders itself, and offers the bar, a template for new
+/// folders and the name settings taken along while this add-on's licence lets it work. It
+/// is asked only for its description and licence state.
+public protocol FolderStructureModule: AddOnModule {}

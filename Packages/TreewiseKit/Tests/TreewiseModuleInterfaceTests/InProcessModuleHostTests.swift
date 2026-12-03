@@ -23,15 +23,9 @@ import TreewiseModuleInterface
         }
     }
 
-    /// An add-on of the other kind, which makes folder structures.
+    /// An add-on of the other kind, for folder structures.
     private struct StructureModule: FolderStructureModule {
         let description = AddOnDescription(id: "structure", kind: .folderStructure)
-
-        func template(from tree: FolderTree, yearAbove: Int?, licence: LicenceContext)
-            -> FolderTree?
-        {
-            tree
-        }
     }
 
     private let host = InProcessModuleHost(modules: [EchoModule(), StructureModule()])
@@ -66,12 +60,10 @@ import TreewiseModuleInterface
         }
     }
 
-    @Test func asksAnAddOnThatMakesFolderStructures() async throws {
-        let tree = FolderTree(name: "2026", folders: [FolderTree(name: "Tax")])
-
-        let template = try await host.template(
-            moduleID: "structure", from: tree, yearAbove: nil, licence: .none)
-
-        #expect(template == tree)
+    @Test func asksAnAddOnForFolderStructuresNoNames() async {
+        await #expect(throws: NameModuleHostError.moduleFailed) {
+            try await host.derivedTemplates(
+                moduleID: "structure", names: ["a"], folderName: "", licence: .none)
+        }
     }
 }

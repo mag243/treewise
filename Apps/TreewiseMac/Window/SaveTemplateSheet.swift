@@ -2,9 +2,10 @@ import AppKit
 import TreewiseCore
 import TreewiseUI
 
-/// Save Folder Structure as Template… (ADR 0091, ADR 0095, ADR 0099): reads the folder's
-/// tree, lets the add-on, while it may work, write its years as `{year}`, and asks for a name in a sheet that shows what is
-/// saved. A name another template has asks to replace it.
+/// Save Folder Structure as Template… (ADR 0091, ADR 0095, ADR 0099, ADR 0160): reads the
+/// folder's tree, writes its years as `{year}` and its months, quarters and halves as
+/// repeating folders, and asks for a name in a sheet that shows what is saved. A name
+/// another template has asks to replace it.
 @MainActor
 enum SaveTemplateSheet {
     /// Shows the sheet for `folder` on `window`.
@@ -30,26 +31,17 @@ enum SaveTemplateSheet {
         window.beginSheet(sheetWindow)
     }
 
-    /// The folder's tree as a template, or nil after saying why there is none. Saved as it
-    /// is, its names as written; while the add-on may work, with the fields it recognizes,
-    /// as a year written as `{year}` (ADR 0099).
+    /// The folder's tree as a template, with the fields Treewise recognizes in it, or nil
+    /// after saying why there is none (ADR 0160).
     private static func read(_ folder: FileItem, browser: BrowserState, window: NSWindow) async
         -> FolderTree?
     {
         do {
             let tree = try await FolderTemplatesService.tree(
                 of: folder, in: browser.fileSystem)
-            guard let addOn = FolderTemplatesService.addOn(licences: browser.licences) else {
-                try tree.checkTemplate()
-                return tree
-            }
-            let template = try? await addOn.host.template(
-                moduleID: addOn.moduleID, from: tree, yearAbove: YearFolders.year(of: folder.id),
-                licence: addOn.licence())
-            guard let template = template ?? nil else {
-                try tree.checkTemplate()
-                return tree
-            }
+            let template = FolderStructureRecognizer.template(
+                of: tree, yearAbove: YearFolders.year(of: folder.id))
+            try template.checkTemplate()
             return template
         } catch let problem as FolderTree.Problem {
             tell(TemplateProblemText.text(for: problem), on: window)

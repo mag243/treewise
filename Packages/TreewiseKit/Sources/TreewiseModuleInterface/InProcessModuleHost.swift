@@ -53,16 +53,6 @@ public struct InProcessModuleHost: AddOnHosting {
         return module.licenceState(licence: licence)
     }
 
-    public func template(
-        moduleID: String, from tree: FolderTree, yearAbove: Int?, licence: LicenceContext
-    ) async throws -> FolderTree? {
-        guard
-            let module = modules.first(where: { $0.id == moduleID })
-                as? any FolderStructureModule
-        else { throw NameModuleHostError.moduleFailed }
-        return module.template(from: tree, yearAbove: yearAbove, licence: licence)
-    }
-
     private func nameModule(_ id: String) throws -> any NameModule {
         guard let module = modules.first(where: { $0.id == id }) as? any NameModule else {
             throw NameModuleHostError.moduleFailed

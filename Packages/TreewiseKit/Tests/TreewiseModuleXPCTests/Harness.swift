@@ -138,31 +138,16 @@
         }
     }
 
-    /// An add-on that makes folder structures: with the key "good" it writes each year in a
-    /// name as `{year}`; it was never tried without one.
+    /// An add-on for folder structures: licensed with the key "good", never tried without.
     struct StubStructureModule: FolderStructureModule {
         let description: AddOnDescription
-        /// What it returns as a template, in place of the years written as `{year}`.
-        var saves: FolderTree?
 
         init(id: String) {
             description = AddOnDescription(id: id, kind: .folderStructure)
         }
 
-        static func template(of tree: FolderTree) -> FolderTree {
-            FolderTree(
-                name: tree.name.replacingOccurrences(of: "2026", with: FolderTree.yearField),
-                folders: tree.folders.map(template(of:)))
-        }
-
         func licenceState(licence: LicenceContext) -> ModuleLicenceState? {
             licence.keys.contains("good") ? .licensed(licensee: "Ada") : .notTried
-        }
-
-        func template(from tree: FolderTree, yearAbove: Int?, licence: LicenceContext)
-            -> FolderTree?
-        {
-            licence.keys.contains("good") ? saves ?? Self.template(of: tree) : nil
         }
     }
 

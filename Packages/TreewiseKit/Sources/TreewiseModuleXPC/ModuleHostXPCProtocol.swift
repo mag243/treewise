@@ -23,10 +23,6 @@
         /// module is not known.
         func licenceState(
             moduleID: String, question: Data, reply: @escaping @Sendable (Data?) -> Void)
-        /// Replies with an encoded list of at most one template of a folder's tree, or nil
-        /// when the add-on is not known or makes no folder structures (ADR 0091).
-        func folderTemplate(
-            moduleID: String, question: Data, reply: @escaping @Sendable (Data?) -> Void)
     }
 
     /// How requests and answers are written for the trip. A binary property list
@@ -40,13 +36,6 @@
             let names: [String]
             let folderName: String
             let years: FolderYears?
-            let licence: LicenceContext
-        }
-
-        /// A folder's tree, for its template.
-        struct TreeOfFolder: Codable {
-            let tree: FolderTree
-            let yearAbove: Int?
             let licence: LicenceContext
         }
 

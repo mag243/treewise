@@ -326,6 +326,24 @@
     },
     "%lld files." : {
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datei."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dateien."
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -357,24 +375,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld bestanden."
-                }
-              }
-            }
-          }
-        },
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Datei."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Dateien."
                 }
               }
             }
@@ -3255,22 +3255,6 @@
         }
       }
     },
-    "Folder Structure Templates gave no folders. Its trial or licence may have ended." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Folder Structure Templates hat keine Ordner geliefert. Die Testphase oder Lizenz ist vielleicht abgelaufen."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Folder Structure Templates gaf geen mappen. De proefperiode of licentie is misschien afgelopen."
-          }
-        }
-      }
-    },
     "Folder Structure Templates needs a licence or its trial." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4229,16 +4213,16 @@
     },
     "Kept on this Mac so a file is read once: dates, senders and numbers, never the text." : {
       "localizations" : {
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bewaard op deze Mac, zodat een bestand één keer wordt gelezen: datums, afzenders en nummers, nooit de tekst."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auf diesem Mac gespeichert, damit eine Datei nur einmal gelesen wird: Daten, Absender und Nummern, nie der Text."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaard op deze Mac, zodat een bestand één keer wordt gelezen: datums, afzenders en nummers, nooit de tekst."
           }
         }
       }
@@ -4691,6 +4675,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minimaliseer"
+          }
+        }
+      }
+    },
+    "Missing folders are offered while Folder Structure Templates works. Its trial or licence may have ended." : {
+      "localizations" : {
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontbrekende mappen worden aangeboden zolang Folder Structure Templates werkt. De proefperiode of licentie is mogelijk verlopen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlende Ordner werden angeboten, solange Folder Structure Templates funktioniert. Die Testphase oder Lizenz ist vielleicht abgelaufen."
           }
         }
       }
@@ -5378,16 +5378,16 @@
     },
     "Nothing kept." : {
       "localizations" : {
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niets bewaard."
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nichts gespeichert."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets bewaard."
           }
         }
       }
@@ -8875,16 +8875,16 @@
     },
     "What add-ons found in contents" : {
       "localizations" : {
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wat add-ons in de inhoud vonden"
-          }
-        },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Was Add-ons im Inhalt gefunden haben"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat add-ons in de inhoud vonden"
           }
         }
       }

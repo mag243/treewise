@@ -71,8 +71,10 @@ struct SaveTemplateSheet: View {
         name = FolderTemplatesModel.proposedName(for: item)
         do {
             let read = try await browser.fileSystem.folderTree(of: item)
-            try read.checkTemplate()
-            tree = read
+            let template = FolderStructureRecognizer.template(
+                of: read, yearAbove: YearFolders.year(of: item.id))
+            try template.checkTemplate()
+            tree = template
         } catch let found as FolderTree.Problem {
             problem = TemplateProblemText.text(for: found)
         } catch {

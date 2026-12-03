@@ -87,35 +87,6 @@
             return try decode([ModuleLicenceState].self, from: data).first
         }
 
-        /// Asks an add-on for the template of a folder's tree, checked as any tree.
-        public func template(
-            moduleID: String, from tree: FolderTree, yearAbove: Int?, licence: LicenceContext
-        )
-            async throws -> FolderTree?
-        {
-            let encoded = try ModuleWire.encode(
-                ModuleWire.TreeOfFolder(tree: tree, yearAbove: yearAbove, licence: licence))
-            let data = try await ask { service, reply in
-                service.folderTemplate(moduleID: moduleID, question: encoded, reply: reply)
-            }
-            return try checked(decode([FolderTree].self, from: data).first) { tree in
-                try tree.checkTemplate()
-            }
-        }
-
-        /// A tree from closed code is taken only when it passes `check`, as a template.
-        private func checked(
-            _ tree: FolderTree?, by check: (FolderTree) throws -> Void
-        ) throws -> FolderTree? {
-            guard let tree else { return nil }
-            do {
-                try check(tree)
-            } catch {
-                throw NameModuleHostError.invalidResponse
-            }
-            return tree
-        }
-
         private func decode<Value: Decodable>(_ type: Value.Type, from data: Data) throws -> Value {
             guard data.count <= Self.maximumResponseBytes,
                 let value = try? ModuleWire.decode(type, from: data)

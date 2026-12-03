@@ -126,8 +126,7 @@ final class FolderStructureTests: XCTestCase {
     }
 
     /// M6e's acceptance criterion: a template saved from one folder makes the same folders in
-    /// another, with a field filled in. The iPad saves names as written, so the year's folder
-    /// gets its field in Settings' Templates tab first.
+    /// another, with a field filled in. Saving writes the year's folder as `{year}` (ADR 0160).
     @MainActor
     func testATemplateSavedFromAFolderMakesItsFoldersElsewhereWithAField() {
         let app = openDocuments()
@@ -150,7 +149,7 @@ final class FolderStructureTests: XCTestCase {
         XCTAssertEqual(name.value as? String, "Archive Year", "named after the folder above")
         app.buttons["Save"].firstMatch.tap()
 
-        giveTheRootTheYearField(of: "Archive Year", named: yearName, in: app)
+        seeTheRootIsTheYearField(of: "Archive Year", named: yearName, in: app)
 
         sidebar(of: app).staticTexts["Documents"].tap()
         XCTAssertTrue(row("Projects", in: app).waitForExistence(timeout: Self.timeout))
@@ -169,28 +168,19 @@ final class FolderStructureTests: XCTestCase {
         XCTAssertTrue(row("Receipts", in: app).exists, "with the same folders")
     }
 
-    /// In Settings' Templates tab, renames the root `root` of the template `template` to the
-    /// year's field, and closes Settings.
+    /// In Settings' Templates tab, sees that the template `template` saved the folder `root`
+    /// as the year's field, and closes Settings.
     @MainActor
-    private func giveTheRootTheYearField(
+    private func seeTheRootIsTheYearField(
         of template: String, named root: String, in app: XCUIApplication
     ) {
         app.buttons["settings"].firstMatch.tap()
         app.buttons["Templates"].firstMatch.tap()
         app.staticTexts[template].firstMatch.tap()
-        let rootRow = app.buttons[root].firstMatch
-        XCTAssertTrue(rootRow.waitForExistence(timeout: Self.timeout))
-        rootRow.tap()
-        let field = app.textFields["templateFolderName"]
-        XCTAssertTrue(field.waitForExistence(timeout: Self.timeout))
-        // A tap at the field's end puts the caret after the name, which the deletes take.
-        field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.5)).tap()
-        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: root.count))
-        app.buttons["Insert Field"].firstMatch.tap()
-        app.buttons["Year"].firstMatch.tap()
-        XCTAssertEqual(field.value as? String, "{year}")
-        app.buttons["Done"].firstMatch.tap()
-        XCTAssertTrue(app.buttons["{year}"].firstMatch.waitForExistence(timeout: Self.timeout))
+        XCTAssertTrue(
+            app.buttons["{year}"].firstMatch.waitForExistence(timeout: Self.timeout),
+            "the year's folder is saved as {year}")
+        XCTAssertFalse(app.buttons[root].firstMatch.exists, "not as \(root)")
         app.navigationBars[template].buttons.firstMatch.tap()
         app.buttons["Done"].firstMatch.tap()
     }

@@ -111,27 +111,6 @@ public final class ScriptedModuleHost: AddOnHosting {
         modulesFail.withLock { $0 = false }
     }
 
-    /// As Folder Structure Templates does: the year above, or a root named as a year, becomes
-    /// `{year}` in the names. Only for an add-on that makes folder structures.
-    public func template(
-        moduleID: String, from tree: FolderTree, yearAbove: Int?, licence: LicenceContext
-    )
-        async throws -> FolderTree?
-    {
-        guard modules.contains(where: { $0.id == moduleID && $0.makesFolderStructures }) else {
-            throw NameModuleHostError.moduleFailed
-        }
-        if let yearAbove { return Self.writing(String(yearAbove), asYearIn: tree) }
-        guard tree.name.count == 4, tree.name.allSatisfy(\.isNumber) else { return tree }
-        return Self.writing(tree.name, asYearIn: tree)
-    }
-
-    private static func writing(_ year: String, asYearIn tree: FolderTree) -> FolderTree {
-        FolderTree(
-            name: tree.name.replacingOccurrences(of: year, with: FolderTree.yearField),
-            folders: tree.folders.map { writing(year, asYearIn: $0) })
-    }
-
     /// How long answers are held at most. A caller that keeps enough requests open never
     /// meets it; one that asks one at a time then gets its answers, and fails its test
     /// on the count instead of hanging.

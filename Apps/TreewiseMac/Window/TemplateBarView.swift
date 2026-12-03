@@ -216,8 +216,7 @@ final class TemplateBarView: NSStackView {
         case .template(let template):
             template.root
         case .yearBefore(let id):
-            await FolderTemplatesService.recognized(
-                id, in: browser.fileSystem, licences: browser.licences)
+            await FolderTemplatesService.recognized(id, in: browser.fileSystem)
         }
     }
 

@@ -23,10 +23,6 @@
             modules.first { $0.id == id } as? any NameModule
         }
 
-        private func structureModule(_ id: String) -> (any FolderStructureModule)? {
-            modules.first { $0.id == id } as? any FolderStructureModule
-        }
-
         /// Accepts a connection and serves it.
         public func listener(
             _ listener: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection
@@ -70,22 +66,6 @@
             }
             let state = module.licenceState(licence: decoded)
             reply(try? ModuleWire.encode([state].compactMap(\.self)))
-        }
-
-        /// Replies with the template an add-on makes of a folder's tree, as a list of at most
-        /// one.
-        public func folderTemplate(
-            moduleID: String, question: Data, reply: @escaping @Sendable (Data?) -> Void
-        ) {
-            guard let module = structureModule(moduleID),
-                let decoded = try? ModuleWire.decode(ModuleWire.TreeOfFolder.self, from: question)
-            else {
-                reply(nil)
-                return
-            }
-            let template = module.template(
-                from: decoded.tree, yearAbove: decoded.yearAbove, licence: decoded.licence)
-            reply(try? ModuleWire.encode([template].compactMap(\.self)))
         }
 
         /// Runs a module and replies with its sets of values, or nil when it fails.
