@@ -116,6 +116,8 @@ h2.section { margin: 56px 0 12px; font-size: 25px; line-height: 1.2; font-weight
 .legal h2.section { margin-top: 40px; }
 .legal p, .legal li { max-width: 40em; }
 .footer { margin: 0 0 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
+.footer .line { display: block; }
+.footer span span, .footer .line > a { white-space: nowrap; }
 .brand { flex-wrap: wrap; }
 .brand .home { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .brand nav { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-left: auto; font-weight: 400; font-size: 15px; }
@@ -160,7 +162,7 @@ h2.section { margin: 56px 0 12px; font-size: 25px; line-height: 1.2; font-weight
     <p>When this changes, the new version is on this page. Last changed on 20 November 2026.</p>
   </div>
 
-  <p class="footer">© 2026 Maarten Ghijsen. Treewise is open source under the <a href="https://github.com/mag243/treewise/blob/main/LICENSE">Mozilla Public License 2.0</a>. <a href="privacy.html">Privacy</a> · Contact: <a href="mailto:treewise@m-domain.me">treewise@m-domain.me</a></p>
+  <p class="footer"><span class="line"><span>© 2026 Maarten Ghijsen</span> · <a href="privacy.html">Privacy</a> · <span>Contact: <a href="mailto:treewise@m-domain.me">treewise@m-domain.me</a></span></span><span class="line">Treewise is open source under the <span><a href="https://github.com/mag243/treewise/blob/main/LICENSE">Mozilla Public License 2.0</a>.</span></span></p>
 </div>
 </body>
 </html>
