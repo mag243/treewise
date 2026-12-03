@@ -9,8 +9,8 @@ public struct AddOnDescription: Hashable, Sendable, Codable {
     public enum Kind: Hashable, Sendable, Codable {
         /// It proposes names for files and folders (ADR 0057).
         case names(NameCapabilities)
-        /// It recognizes the fields of a folder's structure saved as a template (ADR 0091,
-        /// ADR 0099).
+        /// It is for folder structures: while it may work, Treewise offers a year's folders,
+        /// templates for new folders and what goes along with them (ADR 0091, ADR 0160).
         case folderStructure
     }
 
