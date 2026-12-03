@@ -87,7 +87,8 @@ extension BrowserState {
                         builder.contentRequest(for: item, neededContent: needed, pages: pages)
                     }.value
                 },
-                contentValues: contentValues))
+                contentValues: contentValues,
+                recognition: { [settings] in settings.recognition }))
     }
 
     /// Registers the undo of what a review applied, and shows the new names.

@@ -29,6 +29,7 @@ public final class BrowserSettings {
         static let defaultNamePattern = "defaultNamePattern"
         static let savedPatterns = "savedPatterns"
         static let customCommands = "customCommands"
+        static let recognition = "recognition"
         static let approvedCommands = "approvedCommands"
         static let addOns = "addOns"
         static let licenceKeys = "licenceKeys"
@@ -121,14 +122,8 @@ public final class BrowserSettings {
     /// Told each change the user makes to the saved patterns, with what they were, for the
     /// sync to record (ADR 0144).
     @ObservationIgnored public var savedPatternsChanged: ((SavedPatterns, SavedPatterns) -> Void)?
-    @ObservationIgnored private var isTakingOver = false
-
-    /// Takes over saved patterns another device changed, without telling them back.
-    public func takeOver(_ patterns: SavedPatterns) {
-        isTakingOver = true
-        defer { isTakingOver = false }
-        savedPatterns = patterns
-    }
+    /// Whether a change comes from another device, so it is not told back.
+    @ObservationIgnored var isTakingOver = false
 
     /// The user's own commands, run in the terminal, one of them the default (ADR 0155). A
     /// change the user makes is told to `customCommandsChanged`; one taken over from another
@@ -147,16 +142,22 @@ public final class BrowserSettings {
     @ObservationIgnored public var customCommandsChanged:
         ((CustomCommands, CustomCommands) -> Void)?
 
+    /// The user's words and sender names that add-ons read documents with, for the whole
+    /// Mac (ADR 0159). A change the user makes is told to `recognitionChanged`; one taken
+    /// over from another device is not.
+    public var recognition: RecognitionList {
+        didSet {
+            store.setSetting(Self.json(recognition), for: Key.recognition)
+            if !isTakingOver, oldValue != recognition { recognitionChanged?(oldValue, recognition) }
+        }
+    }
+    /// Told each change the user makes to the Recognition list, with what it was, for the
+    /// sync to record (ADR 0144).
+    @ObservationIgnored public var recognitionChanged: ((RecognitionList, RecognitionList) -> Void)?
+
     /// The texts of the commands this Mac has seen, kept here and never synced (ADR 0155).
     var approvedCommands: ApprovedCommands {
         didSet { store.setSetting(Self.json(approvedCommands), for: Key.approvedCommands) }
-    }
-
-    /// Takes over commands another device changed, without telling them back.
-    public func takeOver(_ commands: CustomCommands) {
-        isTakingOver = true
-        defer { isTakingOver = false }
-        customCommands = commands
     }
 
     /// Whether folder settings, saved patterns and templates sync through the cloud drives
@@ -288,6 +289,8 @@ public final class BrowserSettings {
         checksSpellingWhileTyping = store.setting(Key.checksSpellingWhileTyping) == "true"
         savedPatterns = Self.storedPatterns(in: store)
         (customCommands, approvedCommands) = Self.storedCommands(in: store)
+        recognition =
+            Self.decoded(RecognitionList.self, at: Key.recognition, in: store) ?? RecognitionList()
         licenceKeys = Self.decoded([String].self, at: Key.licenceKeys, in: store) ?? []
         licenceTrialStarts =
             Self.decoded([String: String].self, at: Key.licenceTrialStarts, in: store) ?? [:]
