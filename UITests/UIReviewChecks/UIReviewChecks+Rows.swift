@@ -115,3 +115,27 @@ extension UIReviewChecks {
         }
     }
 }
+
+extension UIReviewChecks {
+    /// Buttons with the same title in one row, of a list or of the window: a row of buttons
+    /// offers each thing once, as each button does something else (ADR 0103).
+    static func twiceInARow(_ leaves: [Placed]) -> [UIReviewFinding] {
+        let buttons = leaves.filter { item in
+            item.snapshot.elementType == .button
+                && !item.snapshot.frame.isEmpty && !item.snapshot.label.isEmpty
+        }
+        var found: [UIReviewFinding] = []
+        for (index, button) in buttons.enumerated() {
+            let frame = button.snapshot.frame
+            let twin = buttons[..<index].contains { other in
+                other.snapshot.label == button.snapshot.label && other.list == button.list
+                    && abs(other.snapshot.frame.midY - frame.midY) <= centreSlack
+            }
+            if twin {
+                found.append(
+                    finding("twiceInARow", button.snapshot, "shown more than once in its row"))
+            }
+        }
+        return found
+    }
+}

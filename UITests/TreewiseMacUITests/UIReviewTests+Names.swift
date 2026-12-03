@@ -1,8 +1,9 @@
 import XCTest
 
 /// The UI review's walk through proposed names (ADR 0103): `tools/build.sh uireview
-/// names`. The overview of a folder's names, with its add-ons header open, and an add-on's
-/// pattern being changed with the list of its fields.
+/// names`. The overview of a folder's names, with its add-ons header open, an add-on's
+/// pattern being changed with the list of its fields, and a paid add-on's pattern editor
+/// with a button for each of its fields.
 extension UIReviewTests {
     @MainActor
     func testNames() throws {
@@ -33,6 +34,30 @@ extension UIReviewTests {
             review(overview, as: "names-add-ons", appearance: appearance)
         }
         reviewPatternCompletion(in: overview, appearance: appearance)
+        press(overview.buttons["Cancel"].firstMatch)
+        XCTAssertTrue(overview.waitForNonExistence(timeout: Self.timeout), "the overview closes")
+        startTrials(in: app)
+        reviewPaidPatternEditor(in: app, appearance: appearance)
+    }
+
+    /// The pattern editor of the add-on that makes names once every trial runs: Advanced
+    /// File Name Patterns, whose fields include those it reads from contents.
+    @MainActor
+    private func reviewPaidPatternEditor(in app: XCUIApplication, appearance: String?) {
+        let file = app.menuBarItems["File"]
+        press(file)
+        press(file.menuItems["Suggest Names…"])
+        let overview = app.windows.matching(NSPredicate(format: "title BEGINSWITH 'Suggest Names'"))
+            .firstMatch
+        XCTAssertTrue(overview.waitForExistence(timeout: Self.timeout), "the overview opens")
+        let change = overview.links["Change"].firstMatch
+        guard change.waitForExistence(timeout: Self.timeout) else {
+            return XCTFail("the paid add-on's pattern can be changed")
+        }
+        press(change)
+        XCTAssertTrue(overview.buttons["{sender}"].waitForExistence(timeout: Self.timeout))
+        settleScreen()
+        review(overview, as: "names-pattern-editor", appearance: appearance)
     }
 
     /// An add-on's pattern being changed, with the list of its fields under a brace

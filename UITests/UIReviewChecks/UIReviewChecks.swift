@@ -101,6 +101,7 @@ enum UIReviewChecks {
         found += offTitleLine(placed)
         found += withoutScroller(lists)
         found += twiceInAList(lists)
+        found += twiceInARow(leaves)
         found += shortColumns(lists)
         #if canImport(AppKit)
             found += bottomRowShort(leaves, window: window.frame)
