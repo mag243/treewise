@@ -76,7 +76,7 @@ import TreewiseUI
 
     @Test func saysWhichAddOnFillsTheOpenFields() async throws {
         let model = try await model(namesOnly())
-        let entry = try #require(entry(model))
+        let entry = try #require(self.entry(model))
         #expect(entry.currentName == "2026.03.12 x - ▮ - ▮.pdf")
         #expect(
             model.gapReasons(of: entry) == [
@@ -94,7 +94,7 @@ import TreewiseUI
             ])
         host.setLicenceState(.licensed(licensee: "Owner"), for: "contents")
         let model = try await model(host)
-        let entry = try #require(entry(model))
+        let entry = try #require(self.entry(model))
         #expect(entry.currentName == "2026.03.12 x - ▮ - F1.pdf")
         #expect(model.gapReasons(of: entry) == [.notFound(["sender"])])
     }
@@ -103,7 +103,7 @@ import TreewiseUI
         let store = MemoryFolderSettings()
         let model = try await model(namesOnly(), store: store)
         await model.leaveOutUnfilledFields(true)
-        let entry = try #require(entry(model))
+        let entry = try #require(self.entry(model))
         #expect(entry.currentName == "2026.03.12 x.pdf")
         #expect(model.leavesOutUnfilledFields)
         #expect(model.leftOutFields(of: entry) == ["sender", "number"])
