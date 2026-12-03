@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import TreewiseCore
+import TreewiseModuleInterface
 import TreewiseUI
 
 /// Which keywords each pattern field completes (ADR 0156).
@@ -156,5 +157,46 @@ import TreewiseUI
                 #expect(throws: Never.self, "\(written)") { try tree.checkTemplate() }
             }
         }
+    }
+
+    // MARK: - Add-ons that are off
+
+    private static let freeAddOn = AddOnDescription(
+        id: AddOnDescription.defaultModuleID, contentTypes: ["public.item"], neededContent: [],
+        fields: builtIn, defaultTemplate: "{text}", isFree: true, name: "Free")
+    private static let paidAddOn = AddOnDescription(
+        id: "paid", contentTypes: ["public.item"], neededContent: [.text],
+        fields: builtIn + [NameTemplate.Field(name: "sender", kind: .text)],
+        defaultTemplate: "{sender}", name: "Paid", replaces: [AddOnDescription.defaultModuleID])
+    private static let other = AddOnDescription(
+        id: "other", contentTypes: ["public.item"], neededContent: [], fields: invoices,
+        defaultTemplate: "{invoice}", isFree: true, name: "Other")
+
+    /// A paid add-on without a licence is off, and the free one it would replace is on.
+    @MainActor @Test func anAddOnThatMayNotWorkIsOff() {
+        let split = CompletionKeywords.addOns(
+            [Self.freeAddOn, Self.paidAddOn], mayWork: { $0 != "paid" },
+            preferences: AddOnPreferences())
+        #expect(split.on.map(\.name) == ["Free"])
+        #expect(split.off.map(\.name) == ["Paid"])
+    }
+
+    /// An add-on another one that is on replaces is not off: its fields are that one's too.
+    @MainActor @Test func anAddOnReplacedByOneThatWorksIsNotOff() {
+        let split = CompletionKeywords.addOns(
+            [Self.freeAddOn, Self.paidAddOn], mayWork: { _ in true },
+            preferences: AddOnPreferences())
+        #expect(split.on.map(\.name) == ["Paid"])
+        #expect(split.off.isEmpty)
+    }
+
+    @MainActor @Test func anAddOnTurnedOffInSettingsIsOff() {
+        var preferences = AddOnPreferences()
+        let catalog = [AddOnDescription.defaultModuleID, "other"]
+        preferences.setOn("other", on: false, catalog: catalog)
+        let split = CompletionKeywords.addOns(
+            [Self.freeAddOn, Self.other], mayWork: { _ in true }, preferences: preferences)
+        #expect(split.on.map(\.name) == ["Free"])
+        #expect(split.off.map(\.name) == ["Other"])
     }
 }

@@ -29,12 +29,15 @@ final class AddOnPatternEditor: NSStackView {
         pattern = PatternFieldDriver(text: module.templateText)
         super.init(frame: .zero)
         let fields = module.description.names.fields
-        pattern.completes { CompletionKeywords.pattern(fields: fields, on: .today) }
+        let id = module.id
+        pattern.completes { [model] in
+            CompletionKeywords.pattern(
+                fields: fields, offAddOns: model.offAddOns(besides: id), on: .today)
+        }
         orientation = .vertical
         alignment = .leading
         spacing = Self.spacing
         edgeInsets = NSEdgeInsets(top: 0, left: Self.indent, bottom: 0, right: 0)
-        let id = module.id
         pattern.onChange = { text in Task { await model.setTemplate(id, to: text) } }
         pattern.onSubmit = { [weak self] in self?.finish() }
         pattern.field.setAccessibilityLabel(String(localized: "Pattern"))

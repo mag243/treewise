@@ -80,8 +80,10 @@ private struct SavedPatternEditor: View {
     let id: SavedPattern.ID
     @State private var name = ""
     @State private var text = ""
-    /// The add-ons for names and their fields, which the keyword bar offers (ADR 0157).
-    @State private var addOns: [(name: String, fields: [NameTemplate.Field])] = []
+    /// The add-ons for names and their fields, which the keyword bar offers (ADR 0157), and
+    /// those that are off, whose fields come last, folded (ADR 0159).
+    @State private var addOns: [CompletionKeywords.AddOnFields] = []
+    @State private var offAddOns: [CompletionKeywords.AddOnFields] = []
 
     var body: some View {
         Form {
@@ -100,8 +102,9 @@ private struct SavedPatternEditor: View {
                             weight: .regular),
                         placeholder: String(localized: "Pattern"), identifier: "pattern"),
                     onSubmit: commit,
-                    keywords: { [addOns] in
-                        CompletionKeywords.savedPattern(addOns: addOns, on: .today)
+                    keywords: { [addOns, offAddOns] in
+                        CompletionKeywords.savedPattern(
+                            addOns: addOns, offAddOns: offAddOns, on: .today)
                     })
             } header: {
                 Text("Pattern")
@@ -121,10 +124,10 @@ private struct SavedPatternEditor: View {
         }
         .onDisappear(perform: commit)
         .task {
-            let modules = (try? await NameServices.moduleHost.availableModules()) ?? []
-            addOns = modules.filter(\.proposesNames).map {
-                (name: $0.name ?? $0.id, fields: $0.names.fields)
-            }
+            let split = await CompletionKeywords.addOns(
+                from: NameServices.moduleHost, licence: .none, preferences: settings.addOns)
+            addOns = split.on
+            offAddOns = split.off
         }
     }
 

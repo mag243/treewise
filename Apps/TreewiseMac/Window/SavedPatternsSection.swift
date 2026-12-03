@@ -198,20 +198,25 @@ private final class SavedPatternEditor: NSObject, NSTextFieldDelegate {
     private let problem = NSTextField(labelWithString: "")
     private var editing: SavedPattern.ID?
     private var text = ""
-    /// The add-ons for names and their fields, which a saved pattern's keywords come from.
-    private var addOns: [(name: String, fields: [NameTemplate.Field])] = []
+    /// The add-ons for names and their fields, which a saved pattern's keywords come from,
+    /// and those that are off, whose fields come last, folded (ADR 0159).
+    private var addOns: [CompletionKeywords.AddOnFields] = []
+    private var offAddOns: [CompletionKeywords.AddOnFields] = []
 
     init(settings: BrowserSettings) {
         self.settings = settings
         super.init()
         pattern.completes { [weak self] in
-            CompletionKeywords.savedPattern(addOns: self?.addOns ?? [], on: .today)
+            CompletionKeywords.savedPattern(
+                addOns: self?.addOns ?? [], offAddOns: self?.offAddOns ?? [], on: .today)
         }
-        Task { [weak self] in
-            let modules = (try? await AppServices.moduleHost.availableModules()) ?? []
-            self?.addOns = modules.filter(\.proposesNames).map {
-                (name: $0.name ?? $0.id, fields: $0.names.fields)
-            }
+        Task { [weak self, settings] in
+            let split = await CompletionKeywords.addOns(
+                from: AppServices.moduleHost,
+                licence: LaunchOptions.licenceKeeper(for: settings).context(),
+                preferences: settings.addOns)
+            self?.addOns = split.on
+            self?.offAddOns = split.off
         }
         name.placeholderString = String(localized: "Name")
         name.setAccessibilityLabel(String(localized: "Name"))

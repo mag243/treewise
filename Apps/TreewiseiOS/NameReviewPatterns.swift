@@ -49,8 +49,9 @@ private struct PatternBlock: View {
                         weight: .regular),
                     placeholder: String(localized: "Pattern"), identifier: "pattern"),
                 onSubmit: { Task { await model.setTemplate(module.id, to: typed) } },
-                keywords: { [fields = module.description.names.fields] in
-                    CompletionKeywords.pattern(fields: fields, on: .today)
+                keywords: { [model, id = module.id, fields = module.description.names.fields] in
+                    CompletionKeywords.pattern(
+                        fields: fields, offAddOns: model.offAddOns(besides: id), on: .today)
                 })
             if let problem = module.templateProblem {
                 Text(NameReviewText.text(for: problem)).font(.caption).foregroundStyle(.red)

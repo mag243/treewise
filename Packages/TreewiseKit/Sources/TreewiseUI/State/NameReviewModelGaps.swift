@@ -51,6 +51,14 @@ extension NameReviewModel {
             + (notFound.isEmpty ? [] : [.notFound(notFound)])
     }
 
+    /// The add-ons that are off for this folder, as without a licence, besides the one whose
+    /// pattern is edited: their fields come last in its completion list, folded (ADR 0159).
+    public func offAddOns(besides id: String) -> [CompletionKeywords.AddOnFields] {
+        modules.filter { $0.id != id && (!$0.isOn || !mayWork($0.id)) }.map {
+            (NameReviewText.name(of: $0), $0.description.names.fields)
+        }
+    }
+
     /// The fields this folder leaves out of a row's name, for the panel to say so.
     public func leftOutFields(of entry: NameProposalSession.Entry) -> [String] {
         guard settings.leavesOutUnfilledFields, let module = module(of: entry) else { return [] }
