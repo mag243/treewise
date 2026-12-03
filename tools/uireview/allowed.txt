@@ -19,3 +19,7 @@ git-icons | overlap | image ""  # the badge belongs on the icon
 git-details | overlap | image ""  # the badge belongs on the icon
 # The diff is a text view as long as the change, scrolled in its own scroll view.
 git-history-part | outsideWindow | element 52 "historyDiff"  # scrolls
+# The Recognition list's source list draws its group headings in AppKit's smaller heading
+# font; the check measures in the list's font, so a long heading looks cut short.
+recognition-number | cutShortWithRoom | text "Kinds of document"  # shows whole in the heading font
+recognition-senders | cutShortWithRoom | text "Kinds of document"  # shows whole in the heading font

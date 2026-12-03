@@ -85,6 +85,8 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
         builtInRow.spacing = 4
         table.dataSource = self
         table.delegate = self
+        // The columns share the table's width, so no empty column shows at its end.
+        table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
         table.setAccessibilityLabel(String(localized: "Your words"))
         let scroll = NSScrollView()
         scroll.documentView = table
@@ -142,6 +144,7 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
             column.title = titles[identifier] ?? ""
             table.addTableColumn(column)
         }
+        table.sizeToFit()
     }
 
     @objc private func toggleBuiltIn() {

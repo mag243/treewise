@@ -67,6 +67,8 @@ final class RecognitionWindow: NSWindowController, NSWindowDelegate, NSTableView
         source.addTableColumn(column)
         source.headerView = nil
         source.style = .sourceList
+        // As the sidebar's: a heading stays in its row, laid out as the other rows.
+        source.floatsGroupRows = false
         source.dataSource = self
         source.delegate = self
         source.setAccessibilityLabel(String(localized: "What to look for"))
@@ -81,6 +83,8 @@ final class RecognitionWindow: NSWindowController, NSWindowDelegate, NSTableView
         sourceScroll.heightAnchor.constraint(equalTo: split.heightAnchor).isActive = true
         let stack = NSStackView(views: [split, NSBox.separator(), footer()])
         stack.orientation = .vertical
+        // Every part as wide as the window, so the footer's Done goes to its end.
+        stack.alignment = .width
         stack.spacing = 0
         split.setContentHuggingPriority(.defaultLow, for: .vertical)
         return stack
@@ -208,6 +212,7 @@ extension NSBox {
     fileprivate static func separator() -> NSBox {
         let box = NSBox()
         box.boxType = .separator
+        box.heightAnchor.constraint(equalToConstant: 1).isActive = true
         return box
     }
 }

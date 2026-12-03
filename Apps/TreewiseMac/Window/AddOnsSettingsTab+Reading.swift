@@ -22,7 +22,10 @@ extension AddOnsSettingsTab {
         rows.orientation = .vertical
         // Each row as wide as the group, also after being hidden and shown again.
         rows.alignment = .width
+        rows.distribution = .fill
         rows.spacing = Self.groupPadding.height
+        // As high as its rows: the list of cards above takes the pane's room.
+        rows.setContentHuggingPriority(.required, for: .vertical)
         let group = AddOnCardStyle.group(
             fill: AddOnCardStyle.cardFill, border: .separatorColor,
             radius: AddOnCardStyle.cardRadius)
@@ -54,6 +57,7 @@ extension AddOnsSettingsTab {
         control.setContentHuggingPriority(.required, for: .horizontal)
         words.setContentHuggingPriority(.defaultLow, for: .horizontal)
         let row = NSStackView(views: [words, control])
+        row.distribution = .fill
         row.alignment = .centerY
         row.spacing = Self.spacing
         return row
