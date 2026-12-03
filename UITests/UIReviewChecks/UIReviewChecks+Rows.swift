@@ -118,14 +118,14 @@ extension UIReviewChecks {
 
 extension UIReviewChecks {
     /// Buttons with the same title in one row, of a list or of the window: a row of buttons
-    /// offers each thing once, as each button does something else (ADR 0103). A label that
-    /// starts with `_` is AppKit's own name for a part, as each window tab's `_closeButton`,
-    /// no title the user sees.
+    /// offers each thing once, as each button does something else (ADR 0103). A button
+    /// whose identifier starts with `_` is a part of AppKit's own, as each window tab's
+    /// `_closeButton`, whose title is the same in each tab.
     static func twiceInARow(_ leaves: [Placed]) -> [UIReviewFinding] {
         let buttons = leaves.filter { item in
             item.snapshot.elementType == .button
                 && !item.snapshot.frame.isEmpty && !item.snapshot.label.isEmpty
-                && !item.snapshot.label.hasPrefix("_")
+                && !item.snapshot.identifier.hasPrefix("_")
         }
         var found: [UIReviewFinding] = []
         for (index, button) in buttons.enumerated() {
