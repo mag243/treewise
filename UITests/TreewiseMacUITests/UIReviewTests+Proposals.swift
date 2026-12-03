@@ -1,5 +1,3 @@
-import CoreGraphics
-import CoreText
 import XCTest
 
 /// Proposals that come in after the overview shows its rows (ADR 0163), as the owner met
@@ -10,18 +8,16 @@ import XCTest
 extension UIReviewTests {
     /// More files than the overview's list shows at once.
     private static let letterCount = 60
-    /// How long every proposal may take to come in, the add-on's service starting included.
-    private static let proposalTimeout: TimeInterval = 60
+    /// How many letters there are of each kind.
+    private static let perKind = letterCount / UIReviewLetters.kinds.count
+    /// How long every proposal may take to come in: the add-on's service starts, and the
+    /// model that reads a logo loads first, which test runs do not warm.
+    private static let proposalTimeout: TimeInterval = 120
     private static let advanced = "me.m-domain.treewise.file-name-patterns-advanced"
     private static let pattern = "{date:yyyy.MM.dd} {sender} {text}"
     private static let folderID = "uireview-letters"
     private static let folderIDAttribute = "me.m-domain.treewise.folder-id"
     private static let reading = "Reading the file…"
-    private static let pageSize = CGSize(width: 595, height: 842)
-    private static let fontSize: CGFloat = 14
-    private static let lineHeight: CGFloat = 20
-    private static let margin: CGFloat = 40
-    private static let daysInMonth = 28
 
     @MainActor
     func testProposals() throws {
@@ -61,7 +57,18 @@ extension UIReviewTests {
             .firstMatch
         XCTAssertTrue(came, "\(name): no row on screen keeps \"Reading the file…\"")
         XCTAssertTrue(proposed.exists, "\(name): the rows on screen show their proposals")
-        guard !came || !proposed.exists else { return }
+        // Each letter whose sender is only in its logo, or shortened in a mail address,
+        // shows the logo's sender, read late, by itself.
+        let fromLogos = ["a2026* Gemeente Broekhoven Advies*", "a2026* Natuur en Co Rapport*"]
+        let logosCame = fromLogos.allSatisfy { pattern in
+            let rows = list.staticTexts.matching(
+                NSPredicate(format: "value LIKE[c] %@ AND NOT (value CONTAINS %@)", pattern, "▮"))
+            let all = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "count == %d", Self.perKind), object: rows)
+            return XCTWaiter().wait(for: [all], timeout: Self.proposalTimeout) == .completed
+        }
+        XCTAssertTrue(logosCame, "\(name): every letter shows its logo's sender")
+        guard !came || !proposed.exists || !logosCame else { return }
         keep(overview, as: name)
         press(list.cells.element(boundBy: 1))
         settleScreen()
@@ -94,20 +101,12 @@ extension UIReviewTests {
         return overview
     }
 
-    /// Made-up letters from Kleine Bakker whose names fit the folder's pattern, and that
+    /// Made-up letters of each kind, whose names fit the folder's pattern, and that
     /// pattern in the folder's settings.
     private func writeLetters() throws {
         let root = try XCTUnwrap(root)
         let folder = root.appendingPathComponent("Documents/Letters")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        for number in 1...Self.letterCount {
-            let month = 1 + (number - 1) / Self.daysInMonth
-            let day = 1 + (number - 1) % Self.daysInMonth
-            let date = String(format: "2026.%02d.%02d", month, day)
-            try Self.writePDF(
-                ["Kleine Bakker B.V.", "Advies", String(format: "Datum: %d-%d-2026", day, month)],
-                to: folder.appendingPathComponent("\(date) Kleine Bakker Advies \(number).pdf"))
-        }
+        try UIReviewLetters.write(Self.letterCount, to: folder)
         try seedPattern(for: folder, root: root)
     }
 
@@ -128,28 +127,5 @@ extension UIReviewTests {
         try FileManager.default.createDirectory(at: settings, withIntermediateDirectories: true)
         try JSONSerialization.data(withJSONObject: [Self.folderID: record])
             .write(to: settings.appendingPathComponent("folder-settings.json"))
-    }
-
-    private static func writePDF(_ lines: [String], to url: URL) throws {
-        var box = CGRect(origin: .zero, size: pageSize)
-        guard let context = CGContext(url as CFURL, mediaBox: &box, nil) else {
-            throw CocoaError(.fileWriteUnknown)
-        }
-        context.beginPDFPage(nil)
-        let font = CTFontCreateWithName("Helvetica" as CFString, fontSize, nil)
-        for (index, line) in lines.enumerated() {
-            let text = NSAttributedString(
-                string: line,
-                attributes: [
-                    NSAttributedString.Key(kCTFontAttributeName as String): font,
-                    NSAttributedString.Key(kCTForegroundColorAttributeName as String):
-                        CGColor(gray: 0, alpha: 1),
-                ])
-            context.textPosition = CGPoint(
-                x: margin, y: pageSize.height - margin - lineHeight * CGFloat(index + 1))
-            CTLineDraw(CTLineCreateWithAttributedString(text), context)
-        }
-        context.endPDFPage()
-        context.closePDF()
     }
 }
