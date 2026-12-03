@@ -12,6 +12,9 @@ the smallest, is in the commits.
 - **Advanced File Name Patterns reads your PDFs on the Mac:** it fills in a name with the date, the sender, the kind of document and its number from a PDF's first pages, so `scan0042.pdf` becomes `2026.03.14 Acme - Invoice 2026-0113.pdf`. When a PDF names its sender only in its logo, or shortened in its web or mail address, it reads the logo's text, on your Mac. It reads each document in its own language, among your Mac's languages and English; Settings > Names > Recognition shows its words per language, each with a switch. The text stays on your Mac. The first time the add-on is on, on each Mac, it says so once, with Keep On and Turn Off.
 - **Keywords above the keyboard on the iPad and the iPhone:** in a name pattern or a template's folder name, the bar above the keyboard has a { } Keyword button; tap it and then a keyword, with today's example on each. Swipe the bar for more.
 
+### Changed
+- **No text twice in a row in a proposed name:** when a pattern puts two fields side by side, such as `{sender} {text}`, and the old name already starts with the sender, the sender no longer stands twice.
+
 ## [1.3.0] - 2026-11-30 (Mac only)
 
 Your own commands in the terminal, and keywords that complete as you type.

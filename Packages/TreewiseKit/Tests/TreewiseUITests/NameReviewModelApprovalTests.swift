@@ -8,7 +8,7 @@ extension NameReviewModelTests {
     @Test func aChangedTemplateAsksAgainForAnApprovedName() async {
         let item = addFile("scan.txt")
         let model = await model(host())
-        await model.setTemplate(Self.free, to: "Doc {text} {text}")
+        await model.setTemplate(Self.free, to: "Doc {text} draft")
         model.approveAll()
         #expect(model.session?.entry(item.id)?.state == .approved)
         await model.setTemplate(Self.free, to: "Doc {text}")

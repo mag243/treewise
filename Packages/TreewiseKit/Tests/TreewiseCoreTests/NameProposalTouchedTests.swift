@@ -12,7 +12,7 @@ import TreewiseCore
             moduleOrder: ["first"])
         session.add(
             [
-                NameProposal(name: "Heuvelrug", moduleID: "first"),
+                NameProposal(name: "Zandrug", moduleID: "first"),
                 NameProposal(name: "Other", moduleID: "first"),
             ], to: Self.item)
         return session

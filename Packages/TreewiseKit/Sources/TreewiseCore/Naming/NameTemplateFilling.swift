@@ -81,41 +81,69 @@ extension NameTemplate {
 
     /// The parts written with these values. An optional part without a field is written only
     /// when `current`, the item's name, holds its text (ADR 0064).
+    /// Where two fields stand side by side, with only spaces and punctuation between them,
+    /// the second leaves out what repeats the end of the first, and goes with what stood
+    /// between them when it repeats all of it (ADR 0165).
     static func fill(
         _ parts: [Part], with values: [String: Value], current: String, leavingGaps: Bool
     ) -> String? {
         var result = ""
+        // The last field written and the length of the name up to its end, while only
+        // spaces and punctuation follow it.
+        var seam: (value: String, end: Int)?
         for part in parts {
-            let filled: String?
-            switch part {
-            case .text(let text):
-                filled = text
-            case .field(let field, let format):
-                filled = write(values[key(of: field, format: format)], for: field, format: format)
-            case .counter:
-                filled = write(values[Field.seq.name], for: Field.seq, format: nil)
-            case .choice(let alternatives):
-                filled =
-                    alternatives.lazy.compactMap {
-                        fill([$0], with: values, current: current, leavingGaps: false)
-                    }
-                    .first
-            case .alternatives(let all):
-                filled = all.first.flatMap {
-                    fill($0, with: values, current: current, leavingGaps: leavingGaps)
-                }
-            case .optional(let inner):
-                filled = fillOptional(inner, with: values, current: current)
-            }
-            if let filled {
-                result += filled
-            } else if leavingGaps {
+            guard var filled = fill(part, with: values, current: current, leavingGaps: leavingGaps)
+            else {
+                guard leavingGaps else { return nil }
                 result += gap
-            } else {
-                return nil
+                seam = nil
+                continue
             }
+            guard case .field = part else {
+                result += filled
+                if case .text(let text) = part, !holdsWordCharacters(text) { continue }
+                seam = nil
+                continue
+            }
+            if let previous = seam {
+                filled = withoutRepeat(of: previous.value, in: filled)
+                if filled.isEmpty { result = String(result.prefix(previous.end)) }
+            }
+            result += filled
+            seam = (filled.isEmpty ? seam?.value ?? "" : filled, result.count)
         }
         return result
+    }
+
+    /// One part written with these values; nil when a field it needs has none.
+    private static func fill(
+        _ part: Part, with values: [String: Value], current: String, leavingGaps: Bool
+    ) -> String? {
+        switch part {
+        case .text(let text):
+            return text
+        case .field(let field, let format):
+            return write(values[key(of: field, format: format)], for: field, format: format)
+        case .counter:
+            return write(values[Field.seq.name], for: Field.seq, format: nil)
+        case .choice(let alternatives):
+            return
+                alternatives.lazy.compactMap {
+                    fill([$0], with: values, current: current, leavingGaps: false)
+                }
+                .first
+        case .alternatives(let all):
+            return all.first.flatMap {
+                fill($0, with: values, current: current, leavingGaps: leavingGaps)
+            }
+        case .optional(let inner):
+            return fillOptional(inner, with: values, current: current)
+        }
+    }
+
+    /// Whether `text` holds a letter or a digit.
+    private static func holdsWordCharacters(_ text: String) -> Bool {
+        text.contains { $0.isLetter || $0.isNumber }
     }
 
     private static func fillOptional(
