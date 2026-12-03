@@ -123,6 +123,9 @@ enum UIReviewChecks {
         holder: (any XCUIElementSnapshot)?, into placed: inout [Placed],
         lists: inout [any XCUIElementSnapshot]
     ) {
+        // The system keyboard's window is not Treewise's to lay out: iOS reports some of its
+        // buttons twice, as the dictation key in the bar beside the keyboard itself.
+        guard !isKeyboardWindow(snapshot) else { return }
         let frame = snapshot.frame
         // What a list scrolled out of sight, above or below it, is not on screen; beside it,
         // it is cut off.
@@ -143,6 +146,15 @@ enum UIReviewChecks {
         for child in snapshot.children {
             collect(child, in: list, holder: holds, into: &placed, lists: &lists)
         }
+    }
+
+    /// Whether `snapshot` is the window of the system keyboard: a window that holds it.
+    private static func isKeyboardWindow(_ snapshot: any XCUIElementSnapshot) -> Bool {
+        guard snapshot.elementType == .window else { return false }
+        func holdsKeyboard(_ element: any XCUIElementSnapshot) -> Bool {
+            element.elementType == .keyboard || element.children.contains(where: holdsKeyboard)
+        }
+        return holdsKeyboard(snapshot)
     }
 
     /// A text or field with words in it but no room to show them.

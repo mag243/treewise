@@ -4,20 +4,13 @@
 
 # The on-screen keyboard is still sliding in when the rename alert is looked at; its keys
 # are iPadOS's, not Treewise's layout.
-rename-landscape | outsideWindow | button "Return"  # iPadOS's keyboard, sliding in
-rename-landscape | outsideWindow | button "shift"  # iPadOS's keyboard, sliding in
-rename-landscape | outsideWindow | button "Hide keyboard"  # iPadOS's keyboard, sliding in
 # A system menu's shadow reaches above the screen; the menu itself is inside.
 view-menu-landscape | outsideWindow | image ""  # iPadOS's menu shadow
 view-menu-portrait | outsideWindow | image ""  # iPadOS's menu shadow
 # The rename sheet takes the keyboard as it opens (ADR 0130): iPadOS's keys and its bar of
 # shortcuts slide in over the sheet's lower edge while it is looked at.
-rename-landscape | outsideWindow | button "Done"  # iPadOS's keyboard, sliding in
 rename-landscape | overlap | button "Cancel"  # iPadOS's shortcut bar, sliding in
 rename-landscape | overlap | field "name"  # iPadOS's shortcut bar, sliding in
-rename-suggestions-landscape | outsideWindow | button "Done"  # iPadOS's keyboard, sliding in
-rename-suggestions-landscape | outsideWindow | button "shift"  # iPadOS's keyboard, sliding in
-rename-suggestions-landscape | outsideWindow | button "Hide keyboard"  # iPadOS's keyboard
 rename-suggestions-landscape | overlap | button "Cancel"  # iPadOS's shortcut bar, sliding in
 rename-suggestions-landscape | overlap | field "name"  # iPadOS's shortcut bar, sliding in
 # A sheet's shadow is an image reaching beyond the screen, over the keyboard when one
@@ -117,9 +110,6 @@ more-menu-landscape-iphone | outsideWindow | button "Kind"  # iOS's menu, scroll
 more-menu-landscape-iphone | outsideWindow | button "Ascending"  # iOS's menu, scrolled
 more-menu-landscape-iphone | outsideWindow | image "checkmark"  # iOS's menu, scrolled
 # The keyboard is still sliding in when the rename sheet is looked at in landscape.
-rename-suggestions-landscape-iphone | outsideWindow | button "Emoji"  # iOS's keyboard
-rename-suggestions-landscape-iphone | outsideWindow | button "dictation"  # iOS's keyboard
-rename-suggestions-landscape-iphone | outsideWindow | button "Done"  # iOS's keyboard
 rename-suggestions-landscape-iphone | overlap | field "name"  # iOS's keyboard sliding in
 rename-suggestions-landscape-iphone | overlap | text "SUGGESTIONS"  # iOS's keyboard
 rename-suggestions-landscape-iphone | overlap | button "suggestion-0"  # iOS's keyboard sliding in
@@ -155,30 +145,6 @@ name-details-portrait-iphone | outsideWindow | image ""  # iOS's sheet shadow
 # Once a test has pressed keys (ADR 0135), the 11-inch simulator keeps iPadOS's on-screen
 # keyboard hidden below the screen while a menu shows, and the 13-inch shows the bar iPadOS
 # gives a hardware keyboard below a sheet; both are iPadOS's, not Treewise's layout.
-context-menu-landscape-11inch | outsideWindow | button "tab"  # iPadOS's keyboard, hidden below the screen
-context-menu-landscape-11inch | outsideWindow | button "Return"  # iPadOS's keyboard, hidden below the screen
-context-menu-landscape-11inch | outsideWindow | button "shift"  # iPadOS's keyboard, hidden below the screen
-context-menu-landscape-11inch | outsideWindow | button "emoji"  # iPadOS's keyboard, hidden below the screen
-context-menu-landscape-11inch | outsideWindow | button "dictation"  # iPadOS's keyboard, hidden below the screen
-context-menu-landscape-11inch | outsideWindow | button "Hide keyboard"  # iPadOS's keyboard, hidden below the screen
-context-menu-portrait-11inch | outsideWindow | button "tab"  # iPadOS's keyboard, hidden below the screen
-context-menu-portrait-11inch | outsideWindow | button "Return"  # iPadOS's keyboard, hidden below the screen
-context-menu-portrait-11inch | outsideWindow | button "shift"  # iPadOS's keyboard, hidden below the screen
-context-menu-portrait-11inch | outsideWindow | button "emoji"  # iPadOS's keyboard, hidden below the screen
-context-menu-portrait-11inch | outsideWindow | button "dictation"  # iPadOS's keyboard, hidden below the screen
-context-menu-portrait-11inch | outsideWindow | button "Hide keyboard"  # iPadOS's keyboard, hidden below the screen
-view-menu-landscape-11inch | outsideWindow | button "tab"  # iPadOS's keyboard, hidden below the screen
-view-menu-landscape-11inch | outsideWindow | button "Return"  # iPadOS's keyboard, hidden below the screen
-view-menu-landscape-11inch | outsideWindow | button "shift"  # iPadOS's keyboard, hidden below the screen
-view-menu-landscape-11inch | outsideWindow | button "emoji"  # iPadOS's keyboard, hidden below the screen
-view-menu-landscape-11inch | outsideWindow | button "dictation"  # iPadOS's keyboard, hidden below the screen
-view-menu-landscape-11inch | outsideWindow | button "Hide keyboard"  # iPadOS's keyboard, hidden below the screen
-view-menu-portrait-11inch | outsideWindow | button "tab"  # iPadOS's keyboard, hidden below the screen
-view-menu-portrait-11inch | outsideWindow | button "Return"  # iPadOS's keyboard, hidden below the screen
-view-menu-portrait-11inch | outsideWindow | button "shift"  # iPadOS's keyboard, hidden below the screen
-view-menu-portrait-11inch | outsideWindow | button "emoji"  # iPadOS's keyboard, hidden below the screen
-view-menu-portrait-11inch | outsideWindow | button "dictation"  # iPadOS's keyboard, hidden below the screen
-view-menu-portrait-11inch | outsideWindow | button "Hide keyboard"  # iPadOS's keyboard, hidden below the screen
 rename-landscape | outsideWindow | button "Keyboard"  # iPadOS's bar for a hardware keyboard
 rename-landscape | outsideWindow | button "assistantDictation"  # iPadOS's bar for a hardware keyboard
 rename-suggestions-landscape | outsideWindow | button "Keyboard"  # iPadOS's bar for a hardware keyboard
