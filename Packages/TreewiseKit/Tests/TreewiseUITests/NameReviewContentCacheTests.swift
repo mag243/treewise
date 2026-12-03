@@ -11,7 +11,7 @@ import TreewiseUI
     private static let contents = AddOnDescription(
         id: "contents", contentTypes: ["public.item"], neededContent: [.text],
         fields: [.init(name: "sender", kind: .text)], defaultTemplate: "Co {sender}",
-        isFree: false, name: "Contents")
+        isFree: false, name: "Contents", contentReadTypes: ["com.adobe.pdf"])
     private static let item: FileItem.ID = "Docs/scan.pdf"
 
     private let fileSystem = ChangingFileSystem()
@@ -35,7 +35,8 @@ import TreewiseUI
     }
 
     private func review(
-        _ host: ScriptedModuleHost, contents: ModuleContent = ModuleContent(text: "Invoice")
+        _ host: ScriptedModuleHost, contents: ModuleContent = ModuleContent(text: "Invoice"),
+        type: String = "com.adobe.pdf"
     ) async throws {
         let folder = try await fileSystem.item(at: "Docs")
         let store = MemoryFolderSettings()
@@ -48,12 +49,12 @@ import TreewiseUI
                 defaultPattern: "Co {sender}", addOns: AddOnPreferences(),
                 makeRequest: { item, _ in
                     NameRequest(
-                        id: item.id.rawValue, name: item.name, contentType: "com.adobe.pdf",
+                        id: item.id.rawValue, name: item.name, contentType: type,
                         byteCount: nil, created: nil, modified: nil, siblingNames: [])
                 },
                 makeContentRequest: { item, _, _ in
                     ContentRequest(
-                        id: item.id.rawValue, contentType: "com.adobe.pdf", byteCount: nil,
+                        id: item.id.rawValue, contentType: type, byteCount: nil,
                         created: nil, modified: nil, content: contents)
                 },
                 contentValues: cache))
@@ -94,5 +95,14 @@ import TreewiseUI
         let host = host(finding: ["sender": .text("Kleine Bakker")])
         try await review(host, contents: ModuleContent())
         #expect(host.contentRequests.isEmpty)
+    }
+
+    /// An add-on that reads only PDFs is asked nothing of a text file, which is not read
+    /// for it (ADR 0059).
+    @Test func readsNoContentsOfATypeTheAddOnDoesNotRead() async throws {
+        let host = host(finding: ["sender": .text("Kleine Bakker")])
+        try await review(host, type: "public.plain-text")
+        #expect(host.contentRequests.isEmpty)
+        #expect(await cache.isEmpty)
     }
 }

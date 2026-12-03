@@ -12,6 +12,9 @@ public struct NameCapabilities: Hashable, Sendable, Codable {
     public let contentTypes: Set<String>
     /// The content its requests must hold.
     public let neededContent: Set<ModuleContentKind>
+    /// The types of the files whose contents it reads, a part of `contentTypes` or
+    /// subtypes of them; Treewise reads no other file's contents for it (ADR 0059).
+    public let contentReadTypes: Set<String>
     /// How many first pages of a PDF it reads, at most 3 (ADR 0061).
     public let contentPages: Int
     /// The fields its values can fill, besides `NameTemplate.Field.folder`.
@@ -28,9 +31,11 @@ public struct NameCapabilities: Hashable, Sendable, Codable {
     public init(
         contentTypes: Set<String>, neededContent: Set<ModuleContentKind>,
         fields: [NameTemplate.Field], defaultTemplate: String, replaces: Set<String> = [],
-        readsYearBefore: Bool = false, contentPages: Int = 1
+        readsYearBefore: Bool = false, contentPages: Int = 1,
+        contentReadTypes: Set<String>? = nil
     ) {
         self.contentTypes = contentTypes
+        self.contentReadTypes = contentReadTypes ?? contentTypes
         self.neededContent = neededContent
         self.contentPages = contentPages
         self.fields = fields
