@@ -164,26 +164,36 @@ import TreewiseTestSupport
 
     // MARK: - A sender's logo (ADR 0163)
 
-    @Test func readsTheTextInThePicturesAtTheTopOfTheFirstPage() throws {
+    @Test func readsTheTextInThePicturesOfTheFirstPage() throws {
         let url = folder.url("letter.pdf")
         try ContentFixtures.writeLetterheadPDF(
             logo: ["GEMEENTE", "BROEKHOVEN"], text: ["Advies", "Datum: 27-05-2026"], to: url)
-        let content = ContentExtractor().content(of: url, kinds: [.text, .headerPictureText])
-        #expect(content.headerPictureText?.map { $0.uppercased() } == ["GEMEENTE", "BROEKHOVEN"])
+        let content = ContentExtractor().content(of: url, kinds: [.text, .pictureText])
+        #expect(content.pictureText?.map { $0.uppercased() } == ["GEMEENTE", "BROEKHOVEN"])
         #expect(content.text?.contains("BROEKHOVEN") == false, "the text layer is apart")
     }
 
-    @Test func leavesOutTheTextTheTopOfThePageHolds() throws {
+    /// A logo is not always at the top: one at the foot of the page is read too.
+    @Test func readsTheTextInAPictureAtTheFootOfThePage() throws {
+        let url = folder.url("letter.pdf")
+        try ContentFixtures.writeLetterheadPDF(
+            logo: ["GEMEENTE", "BROEKHOVEN"], text: ["Advies", "Datum: 27-05-2026"],
+            logoAtFoot: true, to: url)
+        let content = ContentExtractor().content(of: url, kinds: [.text, .pictureText])
+        #expect(content.pictureText?.map { $0.uppercased() } == ["GEMEENTE", "BROEKHOVEN"])
+    }
+
+    @Test func leavesOutTheTextThePageHolds() throws {
         let url = folder.url("typed.pdf")
         try ContentFixtures.writePDF(pages: [["Bakkerij De Korst", "Factuur"]], to: url)
-        let content = ContentExtractor().content(of: url, kinds: [.text, .headerPictureText])
-        #expect(content.headerPictureText?.isEmpty ?? true)
+        let content = ContentExtractor().content(of: url, kinds: [.text, .pictureText])
+        #expect(content.pictureText?.isEmpty ?? true)
     }
 
     @Test func readsNoPicturesUnlessDeclared() throws {
         let url = folder.url("letter.pdf")
         try ContentFixtures.writeLetterheadPDF(
             logo: ["GEMEENTE", "BROEKHOVEN"], text: ["Advies"], to: url)
-        #expect(ContentExtractor().content(of: url, kinds: [.text]).headerPictureText == nil)
+        #expect(ContentExtractor().content(of: url, kinds: [.text]).pictureText == nil)
     }
 }

@@ -140,9 +140,9 @@ extension NameReviewModel {
         if let kept = await cache?.values(of: item, module: module.id, reading: reading) {
             return kept
         }
-        // The pictures at the top of the first page only when the text gives no sender
+        // The pictures of the first page only when the text gives no sender
         // (ADR 0163): recognizing them is the costly part.
-        let logo: Set<ModuleContentKind> = [.headerPictureText]
+        let logo: Set<ModuleContentKind> = [.pictureText]
         var values = try await ask(
             module.id, about: item, kinds: names.neededContent.subtracting(logo),
             reading: reading, recognition: recognition)

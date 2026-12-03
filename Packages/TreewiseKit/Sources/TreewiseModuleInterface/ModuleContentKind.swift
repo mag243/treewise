@@ -7,7 +7,7 @@ public enum ModuleContentKind: String, Hashable, Sendable, Codable, CaseIterable
     case positionedText
     /// Rendered images of the item's pages.
     case pageImages
-    /// The text in the pictures at the top of a PDF's first page, as a sender's logo,
+    /// The text in the pictures of a PDF's first page, as a sender's logo,
     /// recognized on the device (ADR 0163).
-    case headerPictureText
+    case pictureText
 }

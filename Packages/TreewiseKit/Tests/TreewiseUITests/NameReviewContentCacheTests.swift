@@ -172,7 +172,7 @@ import TreewiseUI
     // MARK: - A sender's logo (ADR 0163)
 
     private static let logoReader = AddOnDescription(
-        id: "contents", contentTypes: ["public.item"], neededContent: [.text, .headerPictureText],
+        id: "contents", contentTypes: ["public.item"], neededContent: [.text, .pictureText],
         fields: [.init(name: "sender", kind: .text)], defaultTemplate: "Co {sender}",
         isFree: false, name: "Contents", contentReadTypes: ["com.adobe.pdf"])
 
@@ -188,15 +188,15 @@ import TreewiseUI
         try await review(host)
         #expect(host.contentRequests.count == 2)
         let kinds = askedKinds.kinds.withLock { $0 }
-        #expect(kinds.first?.contains(.headerPictureText) == false)
-        #expect(kinds.last?.contains(.headerPictureText) == true)
+        #expect(kinds.first?.contains(.pictureText) == false)
+        #expect(kinds.last?.contains(.pictureText) == true)
     }
 
     @Test func readsNoLogoWhenTheTextGivesASender() async throws {
         let host = logoHost(finding: ["sender": .text("Kleine Bakker")])
         try await review(host)
         #expect(host.contentRequests.count == 1)
-        #expect(askedKinds.kinds.withLock { $0 }.allSatisfy { !$0.contains(.headerPictureText) })
+        #expect(askedKinds.kinds.withLock { $0 }.allSatisfy { !$0.contains(.pictureText) })
     }
 }
 

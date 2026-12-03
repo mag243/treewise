@@ -28,8 +28,8 @@ public struct ContentExtractor: Sendable {
 
     /// Returns the content of the given kinds from the file at `url`: of a PDF its first
     /// `pages`, at most `maximumPages`. An image file, and a page without
-    /// text, give no text: Treewise recognizes none (ADR 0061), but for the pictures at
-    /// the top of a PDF's first page when `kinds` asks for them (ADR 0163).
+    /// text, give no text: Treewise recognizes none (ADR 0061), but for the pictures of
+    /// a PDF's first page when `kinds` asks for them (ADR 0163).
     ///
     /// Postcondition: the result holds only `kinds`, within this type's limits.
     public func content(of url: URL, kinds: Set<ModuleContentKind>, pages: Int = 1)
@@ -72,19 +72,19 @@ public struct ContentExtractor: Sendable {
             images: kinds.contains(.pageImages)
                 ? pdf.pageImages(maximumPages: pages, dimension: Self.maximumImageDimension)
                 : nil,
-            headerPictureText: kinds.contains(.headerPictureText) ? pdf.headerPictureText() : nil)
+            pictureText: kinds.contains(.pictureText) ? pdf.pictureText() : nil)
     }
 
     private func content(
         blocks: [PositionedText], kinds: Set<ModuleContentKind>, images: [Data]?,
-        headerPictureText: [String]?
+        pictureText: [String]?
     ) -> ModuleContent {
         let limited = limit(blocks)
         return ModuleContent(
             text: kinds.contains(.text) && !limited.isEmpty
                 ? limited.map(\.text).joined(separator: "\n") : nil,
             positionedText: kinds.contains(.positionedText) && !limited.isEmpty ? limited : nil,
-            pageImages: images, headerPictureText: headerPictureText)
+            pageImages: images, pictureText: pictureText)
     }
 
     /// Keeps the blocks that fit within the text limit, counting the line breaks

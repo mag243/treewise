@@ -9,24 +9,24 @@ public struct ModuleContent: Hashable, Sendable, Codable {
     public let positionedText: [PositionedText]?
     /// PNG images of the item's pages.
     public let pageImages: [Data]?
-    /// The lines recognized in the pictures at the top of a PDF's first page, as a
+    /// The lines recognized in the pictures of a PDF's first page, as a
     /// sender's logo, without the text the page itself holds (ADR 0163).
-    public let headerPictureText: [String]?
+    public let pictureText: [String]?
 
     /// Whether it holds nothing at all.
     public var isEmpty: Bool {
-        text == nil && positionedText == nil && pageImages == nil && headerPictureText == nil
+        text == nil && positionedText == nil && pageImages == nil && pictureText == nil
     }
 
     /// Creates content.
     public init(
         text: String? = nil, positionedText: [PositionedText]? = nil, pageImages: [Data]? = nil,
-        headerPictureText: [String]? = nil
+        pictureText: [String]? = nil
     ) {
         self.text = text
         self.positionedText = positionedText
         self.pageImages = pageImages
-        self.headerPictureText = headerPictureText
+        self.pictureText = pictureText
     }
 }
 

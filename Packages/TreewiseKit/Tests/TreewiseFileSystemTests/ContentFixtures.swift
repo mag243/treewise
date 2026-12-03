@@ -39,17 +39,20 @@ enum ContentFixtures {
         context.closePDF()
     }
 
-    /// A letter whose sender is only in a picture at the top of its first page, as a logo,
-    /// with real text below it (ADR 0163).
-    static func writeLetterheadPDF(logo: [String], text: [String], to url: URL) throws {
+    /// A letter whose sender is only in a picture on its first page, as a logo, at its top
+    /// or at its foot, with real text beside it (ADR 0163).
+    static func writeLetterheadPDF(
+        logo: [String], text: [String], logoAtFoot: Bool = false, to url: URL
+    ) throws {
         var box = CGRect(origin: .zero, size: pageSize)
         let context = try require(url, CGContext(url as CFURL, mediaBox: &box, nil))
         context.beginPDFPage(nil)
         let logoSize = CGSize(width: pageSize.width, height: pageSize.height / 4)
+        let logoY = logoAtFoot ? 0 : pageSize.height - logoSize.height
         context.draw(
             try image(lines: logo, size: logoSize),
-            in: CGRect(origin: CGPoint(x: 0, y: pageSize.height - logoSize.height), size: logoSize))
-        draw(text, in: context, height: pageSize.height - logoSize.height)
+            in: CGRect(origin: CGPoint(x: 0, y: logoY), size: logoSize))
+        draw(text, in: context, height: logoAtFoot ? pageSize.height : logoY)
         context.endPDFPage()
         context.closePDF()
     }
