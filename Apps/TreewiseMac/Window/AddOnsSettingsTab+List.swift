@@ -88,9 +88,7 @@ extension AddOnsSettingsTab {
         return AddOnCard(
             isOnSetting: settings.addOns.isOn(id), licence: states[id],
             isLastWorking: working == [id], isLastInNewFolders: inNewFolders == [id],
-            isOnlyWorking: modules.filter {
-                $0.proposesNames && states[$0.id]?.mayWork ?? true
-            }.map(\.id) == [id],
+            isOnlyWorking: allNames.filter { states[$0.id]?.mayWork ?? true }.map(\.id) == [id],
             makesFolderStructures: module.makesFolderStructures)
     }
 
@@ -99,6 +97,7 @@ extension AddOnsSettingsTab {
         let module = shown[row]
         let id = module.id
         let catalog = catalog
+        let switchCatalog = switchCatalog
         let settings = settings
         let defaultID = AddOnDescription.defaultID(among: modules)
         let card = addOnCard(for: row)
@@ -107,7 +106,7 @@ extension AddOnsSettingsTab {
             isOnInNewFolders: settings.addOns.isOnInNewFolders(id, defaultID: defaultID),
             width: cardWidth,
             actions: .init(
-                turnOn: { settings.addOns.setOn(id, on: $0, catalog: catalog) },
+                turnOn: { settings.addOns.setOn(id, on: $0, catalog: switchCatalog) },
                 turnOnInNewFolders: {
                     settings.addOns.setOnInNewFolders(
                         id, on: $0, catalog: catalog, defaultID: defaultID)

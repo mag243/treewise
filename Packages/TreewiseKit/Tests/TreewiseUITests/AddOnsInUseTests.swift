@@ -53,4 +53,19 @@ import TreewiseUI
             preferences: AddOnPreferences())
         #expect(cards.map(\.id) == [Self.free.id, Self.replacing.id])
     }
+
+    /// One that is on replaces the free add-on, which still works when it is turned off,
+    /// so neither is the last that works and its switch can turn it off (ADR 0161).
+    @Test func theAddOnAReplacingOneReplacesStillCountsAsWorking() {
+        let working = AddOnsInUse.working(
+            [Self.free, Self.replacing], mayWork: { _ in true }, preferences: AddOnPreferences())
+        #expect(working == [Self.free.id, Self.replacing.id])
+    }
+
+    @Test func oneThatMayNotWorkDoesNotCountAsWorking() {
+        let working = AddOnsInUse.working(
+            [Self.free, Self.replacing], mayWork: { $0 != Self.replacing.id },
+            preferences: AddOnPreferences())
+        #expect(working == [Self.free.id])
+    }
 }

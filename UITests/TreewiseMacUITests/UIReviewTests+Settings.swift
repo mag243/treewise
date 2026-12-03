@@ -199,7 +199,8 @@ extension UIReviewTests {
     }
 
     /// A right-click on a paid card offers what the card allows (ADR 0105): its order, and
-    /// no Turn Off while it is the only add-on that proposes names.
+    /// Turn Off, as File Name Patterns, which it replaces, proposes names without it
+    /// (ADR 0161).
     @MainActor
     private func checkCardMenu(in window: XCUIElement) {
         let list = window.tables.firstMatch
@@ -209,9 +210,8 @@ extension UIReviewTests {
         press(list.groups[card].firstMatch.staticTexts[card].firstMatch, in: list, .rightClick)
         let menu = list.menus.firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: Self.timeout), "the card has a menu")
-        // The only add-on that proposes names stays on, so it offers no Turn Off.
         XCTAssertTrue(menu.menuItems["Move Up"].exists, "the card's menu offers its order")
-        XCTAssertFalse(menu.menuItems["Turn Off"].exists, "nor a switch it cannot use")
+        XCTAssertTrue(menu.menuItems["Turn Off"].exists, "and Turn Off, as its switch does")
         window.typeKey(.escape, modifierFlags: [])
     }
 

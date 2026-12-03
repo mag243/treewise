@@ -104,6 +104,10 @@ extension UIReviewTests {
         XCTAssertFalse(Self.isOn(toggle), "Turn Off turned \(addOn) off in Settings too")
         press(toggle)
         XCTAssertTrue(Self.isOn(toggle), "\(addOn) is on again")
+        settleScreen()
+        XCTAssertTrue(
+            settings.switches[addOn].firstMatch.waitForExistence(timeout: Self.timeout),
+            "\(addOn), on, keeps its switch, so Settings can turn it off too")
         XCTAssertFalse(
             settings.sheets.firstMatch.waitForExistence(timeout: Self.noticeTimeout),
             "the notice does not come back")

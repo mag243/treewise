@@ -65,7 +65,15 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
     }
     /// How many files the cache keeps values of; nil until counted.
     var cachedFiles: Int?
-    var modules: [AddOnDescription] = []
+    /// The add-ons with a card: those for names but one that an add-on on replaces, which
+    /// follows the switches at once, then those that make folder structures.
+    var modules: [AddOnDescription] {
+        AddOnsInUse.cards(
+            allNames, mayWork: { self.states[$0]?.mayWork ?? true }, preferences: settings.addOns)
+            + folderModules
+    }
+    /// The add-ons that make folder structures.
+    var folderModules: [AddOnDescription] = []
     var states: [String: ModuleLicenceState] = [:]
     var shown: [AddOnDescription] = []
     /// The add-on whose card is open; the first when none was chosen.
@@ -82,9 +90,16 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
 
     /// The add-ons that propose names, whose order and on or off Settings keeps (ADR 0070).
     var catalog: [String] { modules.filter { $0.proposesNames }.map(\.id) }
-    /// The add-ons on that may work: one of them stays on.
+    /// Every add-on for names the app has, those hidden as another replaces them included:
+    /// what turning one on or off is weighed against (ADR 0161).
+    var allNames: [AddOnDescription] = []
+    /// The ids of `allNames`.
+    var switchCatalog: [String] { allNames.map(\.id) }
+    /// The add-ons on that may work, one hidden as another replaces it included: one of
+    /// them stays on.
     var working: [String] {
-        settings.addOns.available(catalog).filter { states[$0]?.mayWork ?? true }
+        AddOnsInUse.working(
+            allNames, mayWork: { self.states[$0]?.mayWork ?? true }, preferences: settings.addOns)
     }
 
     /// The add-ons that propose names in their order, then those that make folder structures
@@ -213,9 +228,8 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
             }
             guard let self else { return }
             states = found
-            modules =
-                AddOnsInUse.cards(all, mayWork: mayWork, preferences: settings.addOns)
-                + all.filter { $0.makesFolderStructures }
+            allNames = all.filter(\.proposesNames)
+            folderModules = all.filter { $0.makesFolderStructures }
             enterKey.isHidden = found.isEmpty
             cachedFiles = await AppServices.contentValues?.fileCount
             update()

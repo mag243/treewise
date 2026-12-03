@@ -13,7 +13,7 @@ extension AddOnsSettingsTab {
         var items: [NSMenuItem] = []
         if card.showsSwitch {
             let title = card.isOn ? String(localized: "Turn Off") : String(localized: "Turn On")
-            let catalog = catalog
+            let catalog = switchCatalog
             let settings = settings
             items.append(
                 ClosureMenuItem(title, symbol: "power", enabled: card.canSwitch) {
