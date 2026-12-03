@@ -108,6 +108,7 @@ enum UIReviewChecks {
         if isSettingsPane {
             found += notSpanning(lists, window: window.frame)
             found += emptyBands(placed, window: window.frame)
+            found += raggedStarts(leaves)
         }
         if readableLines { found += overlongLines(placed) }
         return found

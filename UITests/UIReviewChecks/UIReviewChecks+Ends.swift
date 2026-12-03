@@ -51,3 +51,36 @@ extension UIReviewChecks {
         ]
     }
 }
+
+extension UIReviewChecks {
+    /// The least width of a text that counts as a title or a note, not a form's label.
+    static let raggedTextWidth: CGFloat = 150
+    /// The most two starts may differ to count as meant to line up.
+    static let raggedReach: CGFloat = 40
+
+    /// Titles and notes in one group that nearly start at the same place: meant to line up,
+    /// as a group's rows, but one is pushed in (ADR 0103).
+    static func raggedStarts(_ leaves: [Placed]) -> [UIReviewFinding] {
+        let texts = leaves.filter { item in
+            item.snapshot.elementType == .staticText && item.list == nil
+                && item.holder?.elementType == .group
+                && item.snapshot.frame.width >= raggedTextWidth
+        }
+        var found: [UIReviewFinding] = []
+        for (index, text) in texts.enumerated() {
+            for other in texts[(index + 1)...] {
+                guard let holder = text.holder, let otherHolder = other.holder,
+                    holder.frame == otherHolder.frame
+                else { continue }
+                let off = abs(text.snapshot.frame.minX - other.snapshot.frame.minX)
+                guard off > centreSlack, off <= raggedReach else { continue }
+                let inner = text.snapshot.frame.minX > other.snapshot.frame.minX ? text : other
+                found.append(
+                    finding(
+                        "raggedStarts", inner.snapshot,
+                        "starts \(off) from a text it lines up with in its group"))
+            }
+        }
+        return Array(Set(found))
+    }
+}
