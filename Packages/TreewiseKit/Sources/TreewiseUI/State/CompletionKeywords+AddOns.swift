@@ -23,8 +23,8 @@ extension CompletionKeywords {
     }
 
     /// The add-ons for names `host` runs, split as `addOns(_:mayWork:preferences:)` does,
-    /// a paid one asked whether it may work with `licence`; none when the host cannot be
-    /// reached.
+    /// a paid one asked whether it may work with `licence`: one whose licence cannot be
+    /// checked may not, as in the overview (ADR 0071); none when the host cannot be reached.
     @MainActor
     public static func addOns(
         from host: some AddOnHosting, licence: LicenceContext, preferences: AddOnPreferences
@@ -32,8 +32,12 @@ extension CompletionKeywords {
         let all = (try? await host.availableModules()) ?? []
         var mayWork: [String: Bool] = [:]
         for module in all where !module.isFree {
-            let state = try? await host.licenceState(moduleID: module.id, licence: licence)
-            mayWork[module.id] = state?.mayWork ?? false
+            do {
+                let state = try await host.licenceState(moduleID: module.id, licence: licence)
+                mayWork[module.id] = state?.mayWork ?? true
+            } catch {
+                mayWork[module.id] = false
+            }
         }
         return addOns(all, mayWork: { mayWork[$0] ?? true }, preferences: preferences)
     }

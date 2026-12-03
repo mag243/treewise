@@ -73,7 +73,7 @@ import TreewiseUI
         #expect(second.requests.first?.contentValues == found)
     }
 
-    /// A scan the add-on leaves alone is not recognized again at the next review.
+    /// A file the add-on finds nothing in is not read again at the next review.
     @Test func keepsAnEmptyAnswer() async throws {
         try await review(host(finding: [:]))
         let second = host(finding: [:])

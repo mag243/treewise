@@ -47,6 +47,12 @@ final class SettingsNamesPane: NSViewController {
         Observing.follow(self) { $0.update() }
     }
 
+    /// The add-ons are read again each time the tab shows, so a key entered meanwhile counts.
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        patterns.refreshAddOns()
+    }
+
     /// A pattern being typed is kept when the user leaves the tab or the window.
     override func viewWillDisappear() {
         super.viewWillDisappear()

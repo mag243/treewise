@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import TreewiseCore
 import TreewiseModuleInterface
+import TreewiseTestSupport
 import TreewiseUI
 
 /// Which keywords each pattern field completes (ADR 0156).
@@ -186,6 +187,29 @@ import TreewiseUI
         let split = CompletionKeywords.addOns(
             [Self.freeAddOn, Self.paidAddOn], mayWork: { _ in true },
             preferences: AddOnPreferences())
+        #expect(split.on.map(\.name) == ["Paid"])
+        #expect(split.off.isEmpty)
+    }
+
+    /// Unlicensed, or nil for a licence that cannot be checked.
+    @MainActor @Test(arguments: [ModuleLicenceState.unlicensed, nil])
+    func anAddOnTheHostSaysMayNotWorkIsOff(state: ModuleLicenceState?) async {
+        let host = ScriptedModuleHost(modules: [Self.freeAddOn, Self.paidAddOn], answers: [:])
+        if let state {
+            host.setLicenceState(state, for: "paid")
+        } else {
+            host.failLicenceChecks(of: "paid")
+        }
+        let split = await CompletionKeywords.addOns(
+            from: host, licence: .none, preferences: AddOnPreferences())
+        #expect(split.off.map(\.name) == ["Paid"])
+    }
+
+    /// A paid add-on that answers no licence state needs none, as in the overview.
+    @MainActor @Test func anAddOnWithoutALicenceStateWorks() async {
+        let host = ScriptedModuleHost(modules: [Self.freeAddOn, Self.paidAddOn], answers: [:])
+        let split = await CompletionKeywords.addOns(
+            from: host, licence: .none, preferences: AddOnPreferences())
         #expect(split.on.map(\.name) == ["Paid"])
         #expect(split.off.isEmpty)
     }

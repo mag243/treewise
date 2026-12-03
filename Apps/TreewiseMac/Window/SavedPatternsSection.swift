@@ -29,6 +29,9 @@ final class SavedPatternsSection: NSObject, NSTableViewDataSource, NSTableViewDe
     private var shownDefault: SavedPattern.ID?
     private var selection: SavedPattern.ID?
 
+    /// Reads again which add-ons work and are on, as after a key entered in the Add-ons tab.
+    func refreshAddOns() { editor.refreshAddOns() }
+
     init(settings: BrowserSettings) {
         self.settings = settings
         editor = SavedPatternEditor(settings: settings)
@@ -203,13 +206,8 @@ private final class SavedPatternEditor: NSObject, NSTextFieldDelegate {
     private var addOns: [CompletionKeywords.AddOnFields] = []
     private var offAddOns: [CompletionKeywords.AddOnFields] = []
 
-    init(settings: BrowserSettings) {
-        self.settings = settings
-        super.init()
-        pattern.completes { [weak self] in
-            CompletionKeywords.savedPattern(
-                addOns: self?.addOns ?? [], offAddOns: self?.offAddOns ?? [], on: .today)
-        }
+    /// Reads again which add-ons work and are on, as after a key entered in the Add-ons tab.
+    func refreshAddOns() {
         Task { [weak self, settings] in
             let split = await CompletionKeywords.addOns(
                 from: AppServices.moduleHost,
@@ -218,6 +216,16 @@ private final class SavedPatternEditor: NSObject, NSTextFieldDelegate {
             self?.addOns = split.on
             self?.offAddOns = split.off
         }
+    }
+
+    init(settings: BrowserSettings) {
+        self.settings = settings
+        super.init()
+        pattern.completes { [weak self] in
+            CompletionKeywords.savedPattern(
+                addOns: self?.addOns ?? [], offAddOns: self?.offAddOns ?? [], on: .today)
+        }
+        refreshAddOns()
         name.placeholderString = String(localized: "Name")
         name.setAccessibilityLabel(String(localized: "Name"))
         name.delegate = self
