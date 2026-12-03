@@ -65,19 +65,21 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
         selectModelRow()
     }
 
-    /// Shows every row on screen as the review has it now, without making them again, so
-    /// the name being typed keeps its editor.
+    /// Shows every row the list has made as the review has it now, without making them
+    /// again, so the name being typed keeps its editor. That is more than the rows on
+    /// screen: the list makes some beyond its edge ahead of a scroll, and shows them as
+    /// they were made when they scroll into sight.
     private func showRows() {
-        let visible = outline.rows(in: outline.visibleRect)
-        guard visible.length > 0 else { return }
-        for row in visible.location..<NSMaxRange(visible) {
-            (outline.view(atColumn: 0, row: row, makeIfNecessary: false) as? NameReviewRowView)?
+        var shown = IndexSet()
+        outline.enumerateAvailableRowViews { rowView, row in
+            shown.insert(row)
+            let view = rowView.view(atColumn: 0)
+            (view as? NameReviewRowView)?
                 .show(isSelected: (outline.item(atRow: row) as? RowItem)?.id == model.selectedID)
-            (outline.view(atColumn: 0, row: row, makeIfNecessary: false) as? FittingGroupView)?
-                .show(fittingGroup.title)
+            (view as? FittingGroupView)?.show(fittingGroup.title)
         }
-        outline.noteHeightOfRows(
-            withIndexesChanged: IndexSet(integersIn: visible.location..<NSMaxRange(visible)))
+        guard !shown.isEmpty else { return }
+        outline.noteHeightOfRows(withIndexesChanged: shown)
     }
 
     private func selectModelRow() {

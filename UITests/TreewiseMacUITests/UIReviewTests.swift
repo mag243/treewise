@@ -207,7 +207,7 @@ final class UIReviewTests: XCTestCase {
     }
 
     /// Where the app keeps a UI test's settings: beside its root, named after it.
-    private func settingsFolder(of root: URL) -> URL {
+    func settingsFolder(of root: URL) -> URL {
         root.deletingLastPathComponent().appendingPathComponent(
             root.lastPathComponent + "-folder-settings", isDirectory: true)
     }
