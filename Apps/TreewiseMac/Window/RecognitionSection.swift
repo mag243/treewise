@@ -22,6 +22,8 @@ final class RecognitionSection {
     private var section = NSView()
     private var line = RecognitionLine.hidden
     private var builtIn = RecognitionList()
+    /// Called after the line showed, hid or changed, so the pane takes its new height.
+    var resized: (() -> Void)?
 
     init(settings: BrowserSettings) {
         self.settings = settings
@@ -102,6 +104,7 @@ final class RecognitionSection {
             offNote.stringValue = String(
                 localized: "Used by \(addOn), which is off. Your words are kept.")
         }
+        resized?()
     }
 
     private func openEditor() {

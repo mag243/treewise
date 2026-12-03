@@ -61,6 +61,7 @@ final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTabl
         stack.spacing = Self.spacing
         view = SettingsList.pane(stack)
         Observing.follow(self) { $0.update() }
+        SettingsList.fit(self)
     }
 
     /// A command being typed is kept when the user leaves the tab or the window.

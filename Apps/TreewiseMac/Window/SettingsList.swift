@@ -51,8 +51,10 @@ enum SettingsList {
         return note
     }
 
-    /// A pane of the Settings window's size with `stack` in the middle, a margin from its
-    /// top; with `fillsHeight` the stack also reaches down to a margin from its bottom.
+    /// A pane of the Settings window's width with `stack` in the middle, a margin from its
+    /// top (ADR 0023). With `fillsHeight` it is the least height and the stack reaches down
+    /// to a margin from its bottom, as a list there takes what is left; else it is as high
+    /// as the stack and its margins, and never lower than the least height.
     static func pane(_ stack: NSStackView, fillsHeight: Bool = false) -> NSView {
         stack.translatesAutoresizingMaskIntoConstraints = false
         let size = SettingsWindow.paneSize
@@ -60,15 +62,32 @@ enum SettingsList {
         pane.addSubview(stack)
         NSLayoutConstraint.activate([
             pane.widthAnchor.constraint(equalToConstant: size.width),
-            pane.heightAnchor.constraint(equalToConstant: size.height),
             stack.topAnchor.constraint(equalTo: pane.topAnchor, constant: SettingsForm.margin),
             stack.centerXAnchor.constraint(equalTo: pane.centerXAnchor),
         ])
         if fillsHeight {
-            stack.bottomAnchor.constraint(
-                equalTo: pane.bottomAnchor, constant: -SettingsForm.margin
-            ).isActive = true
+            NSLayoutConstraint.activate([
+                pane.heightAnchor.constraint(equalToConstant: size.height),
+                stack.bottomAnchor.constraint(
+                    equalTo: pane.bottomAnchor, constant: -SettingsForm.margin),
+            ])
+        } else {
+            let least = pane.heightAnchor.constraint(equalToConstant: size.height)
+            least.priority = .defaultLow
+            NSLayoutConstraint.activate([
+                least,
+                pane.heightAnchor.constraint(greaterThanOrEqualToConstant: size.height),
+                stack.bottomAnchor.constraint(
+                    lessThanOrEqualTo: pane.bottomAnchor, constant: -SettingsForm.margin),
+            ])
         }
         return pane
+    }
+
+    /// Gives `controller`'s pane the height it needs, which the Settings window takes when
+    /// the tab shows and at once while it shows (ADR 0023).
+    static func fit(_ controller: NSViewController) {
+        let size = controller.view.fittingSize
+        if controller.preferredContentSize != size { controller.preferredContentSize = size }
     }
 }

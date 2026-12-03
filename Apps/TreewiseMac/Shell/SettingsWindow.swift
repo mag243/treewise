@@ -7,8 +7,8 @@ import AppKit
 /// changes apply at once.
 @MainActor
 enum SettingsWindow {
-    /// The size of every pane: wide enough for long add-on names and patterns,
-    /// high enough for lists such as the saved patterns, which scroll beyond it.
+    /// The width of every pane, wide enough for long add-on names and patterns, and the
+    /// least height: a tab with more is as high as it needs (ADR 0023).
     static let paneSize = CGSize(width: 600, height: 600)
     /// The window's identifier, for the UI tests.
     static let identifier = NSUserInterfaceItemIdentifier("TreewiseSettings")
@@ -45,7 +45,10 @@ enum SettingsWindow {
                     settings: settings, updater: AppServices.updater, sync: AppServices.sync,
                     git: AppServices.gitStatus),
                 "General", "gearshape"))
-        tabs.addTabViewItem(pane(SettingsNamesPane(settings: settings), "Names", "textformat"))
+        let names = SettingsNamesPane(settings: settings)
+        // Made now, so it reads which add-ons are on and knows its height before it shows.
+        _ = names.view
+        tabs.addTabViewItem(pane(names, "Names", "textformat"))
         tabs.addTabViewItem(
             pane(
                 TemplatesSettingsTab(model: FolderTemplatesService.templates), "Templates",

@@ -46,6 +46,12 @@ final class SettingsNamesPane: NSViewController {
         stack.spacing = Self.groupSpacing
         view = SettingsList.pane(stack)
         Observing.follow(self) { $0.update() }
+        recognition.resized = { [weak self] in
+            guard let self else { return }
+            SettingsList.fit(self)
+        }
+        recognition.refresh()
+        SettingsList.fit(self)
     }
 
     /// The add-ons are read again each time the tab shows, so a key entered meanwhile counts.

@@ -73,6 +73,7 @@ final class TemplatesSettingsTab: NSViewController, NSTableViewDataSource, NSTab
         }
         view = SettingsList.pane(stack)
         Observing.follow(self) { $0.update() }
+        SettingsList.fit(self)
     }
 
     /// Missing folders: Offer from the year before, with its note, as the Names tab's rows
