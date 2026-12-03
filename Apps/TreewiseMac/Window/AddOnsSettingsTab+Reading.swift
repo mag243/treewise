@@ -20,7 +20,8 @@ extension AddOnsSettingsTab {
             control: clearCache)
         let rows = NSStackView(views: [yearBeforeRow, rowSeparator, cacheRow])
         rows.orientation = .vertical
-        rows.alignment = .leading
+        // Each row as wide as the group, also after being hidden and shown again.
+        rows.alignment = .width
         rows.spacing = Self.groupPadding.height
         let group = AddOnCardStyle.group(
             fill: AddOnCardStyle.cardFill, border: .separatorColor,
@@ -34,7 +35,6 @@ extension AddOnsSettingsTab {
                 rows.trailingAnchor.constraint(equalTo: content.trailingAnchor),
                 rows.topAnchor.constraint(equalTo: content.topAnchor),
                 rows.bottomAnchor.constraint(equalTo: content.bottomAnchor),
-                rowSeparator.widthAnchor.constraint(equalTo: rows.widthAnchor),
             ])
         }
         group.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
@@ -50,6 +50,9 @@ extension AddOnsSettingsTab {
         words.orientation = .vertical
         words.alignment = .leading
         words.spacing = Self.wordSpacing
+        // The control keeps its size at the row's end, so the controls of both rows line up.
+        control.setContentHuggingPriority(.required, for: .horizontal)
+        words.setContentHuggingPriority(.defaultLow, for: .horizontal)
         let row = NSStackView(views: [words, control])
         row.alignment = .centerY
         row.spacing = Self.spacing

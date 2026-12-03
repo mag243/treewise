@@ -19,6 +19,7 @@ final class RecognitionSection {
     private let offNote = SettingsList.note("")
     private lazy var edit = SettingsForm.button("Edit…") { [weak self] in self?.openEditor() }
     private var group = NSView()
+    private var section = NSView()
     private var line = RecognitionLine.hidden
     private var builtIn = RecognitionList()
 
@@ -33,6 +34,7 @@ final class RecognitionSection {
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = Self.spacing
+        section = stack
         Observing.follow(self) { $0.update() }
         return stack
     }
@@ -83,6 +85,8 @@ final class RecognitionSection {
     private func update() {
         // Read so a change to the list updates the line.
         let list = settings.recognition
+        // Hidden whole, so the pane's stack leaves no room for it.
+        section.isHidden = line == .hidden
         switch line {
         case .hidden:
             for view in [heading, group, offNote] { view.isHidden = true }

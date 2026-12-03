@@ -13,6 +13,8 @@ final class RecognitionWindow: NSWindowController, NSWindowDelegate, NSTableView
     private static let size = NSSize(width: 640, height: 440)
     private static let sourceWidth: CGFloat = 190
     private static let margin: CGFloat = 12
+    /// The room beside a row's text in the source list.
+    private static let cellInset: CGFloat = 2
     private static var shown: RecognitionWindow?
 
     private enum Row {
@@ -168,14 +170,30 @@ final class RecognitionWindow: NSWindowController, NSWindowDelegate, NSTableView
     {
         switch rows[row] {
         case .group(let title):
-            return NSTextField(labelWithString: title)
+            return Self.cell(title)
         case .section(let section):
             let count = model.count(of: section)
-            let label = NSTextField(
-                labelWithString: RecognitionWordsPane.title(of: section)
-                    + (count > 0 ? "  \(count)" : ""))
-            return label
+            return Self.cell(
+                RecognitionWordsPane.title(of: section) + (count > 0 ? "  \(count)" : ""))
         }
+    }
+
+    /// A row's text in a cell view, as a source list lays out its rows: the text in the
+    /// middle of its row, inside the cell.
+    private static func cell(_ text: String) -> NSTableCellView {
+        let cell = NSTableCellView()
+        let label = NSTextField(labelWithString: text)
+        label.lineBreakMode = .byTruncatingTail
+        label.translatesAutoresizingMaskIntoConstraints = false
+        cell.addSubview(label)
+        cell.textField = label
+        NSLayoutConstraint.activate([
+            label.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: cellInset),
+            label.trailingAnchor.constraint(
+                lessThanOrEqualTo: cell.trailingAnchor, constant: -cellInset),
+            label.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+        ])
+        return cell
     }
 
     func tableViewSelectionDidChange(_ notification: Notification) {
