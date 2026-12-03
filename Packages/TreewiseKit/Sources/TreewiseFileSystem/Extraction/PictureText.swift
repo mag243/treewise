@@ -50,8 +50,12 @@ enum PictureText {
     /// leave it unloaded. Returns the lines read, the word itself when all went well.
     static func warm(_ recognition: ContentExtractor.Recognition) -> [String] {
         guard let picture = wordPicture() else { return [] }
-        return recognized(in: picture, recognition: recognition)
+        let started = Date()
+        let lines = recognized(in: picture, recognition: recognition)
             .compactMap { $0.topCandidates(1).first?.string }
+        let seconds = Date().timeIntervalSince(started)
+        logger.notice("Warming the recognition took \(seconds, format: .fixed(precision: 2)) s")
+        return lines
     }
 
     /// What Vision recognizes in `picture` as `recognition` says; none when it fails.
