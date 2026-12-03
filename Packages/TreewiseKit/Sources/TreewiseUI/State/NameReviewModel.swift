@@ -92,6 +92,9 @@ public final class NameReviewModel {
     var answers: [FileItem.ID: [String: [[String: NameTemplate.Value]]]] = [:]
     /// The asking that is under way.
     var reading: Task<Void, Never>?
+    /// The logos the rounds left to read, read one after another beside the rounds, so no
+    /// round waits for them (ADR 0163).
+    var logoReading: Task<Void, Never>?
 
     @ObservationIgnored let dependencies: NameReviewDependencies
     @ObservationIgnored private let selection: [FileItem]
@@ -166,11 +169,13 @@ public final class NameReviewModel {
     /// Waits until the modules have answered.
     public func waitUntilRead() async {
         await reading?.value
+        await logoReading?.value
     }
 
     /// Stops asking, when the overview closes.
     public func stop() {
         reading?.cancel()
+        logoReading?.cancel()
     }
 
     /// Reads the folder's settings and the modules it is offered, after asking the paid

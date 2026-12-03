@@ -14,6 +14,13 @@ import TreewiseUI
         id: "contents", contentTypes: ["public.item"], neededContent: [.text, .pictureText],
         fields: [.init(name: "sender", kind: .text)], defaultTemplate: "Co {sender}",
         isFree: false, name: "Contents", contentReadTypes: ["com.adobe.pdf"])
+    /// An add-on that reads names only, off until a test turns it on.
+    private static let nameReader = AddOnDescription(
+        id: "names", contentTypes: ["public.item"], neededContent: [],
+        fields: [.init(name: "text", kind: .text)], defaultTemplate: "N {text}", isFree: true,
+        name: "Names")
+    /// How often a test lets the overview's other work run before it looks again.
+    private static let yields = 10_000
     private static let first: FileItem.ID = "Docs/first.pdf"
     private static let second: FileItem.ID = "Docs/second.pdf"
     /// A third file, beyond the two read at once, so a logo read between texts shows.
@@ -26,8 +33,10 @@ import TreewiseUI
     @MainActor
     private final class LogoHook {
         var model: NameReviewModel?
-        var onLogo: (@MainActor (NameReviewModel) -> Void)?
-        func logoAsked() { if let model { onLogo?(model) } }
+        var onLogo: (@MainActor (NameReviewModel) async -> Void)?
+        /// Whether the other add-on was asked while a logo waited.
+        var namesAskedMeanwhile = false
+        func logoAsked() async { if let model { await onLogo?(model) } }
     }
 
     private let fileSystem = ChangingFileSystem()
@@ -50,7 +59,8 @@ import TreewiseUI
 
     private func host() -> ScriptedModuleHost {
         let host = ScriptedModuleHost(
-            modules: [Self.logoReader], answers: ["contents": .success([[:]])])
+            modules: [Self.logoReader, Self.nameReader],
+            answers: ["contents": .success([[:]]), "names": .success([["text": .text("x")]])])
         host.setLogoContentValues(Self.fromLogo, for: "contents")
         return host
     }
@@ -115,6 +125,39 @@ import TreewiseUI
         let host = host()
         _ = try await review(host)
         #expect(fieldRequests(host, for: Self.first).map(\.contentValues) == [[:]])
+    }
+
+    /// The row itself takes the logo's sender, though nothing selects it.
+    @Test func aRowTakesTheLogosSender() async throws {
+        let host = host()
+        host.echoContentValues(of: "contents")
+        let model = try await review(host)
+        #expect(model.session?.entry(Self.second)?.currentName == "Co Gemeente Broekhoven.pdf")
+    }
+
+    /// A round that starts while the logos are read, as when an add-on is turned on, does
+    /// not wait for them: loading the model can take many seconds.
+    @Test func aNewRoundDoesNotWaitForTheLogos() async throws {
+        let host = host()
+        let hook = hook
+        hook.onLogo = { model in
+            guard !hook.namesAskedMeanwhile else { return }
+            await model.setModule("names", on: true)
+            for _ in 0..<Self.yields where host.askedOrder(of: "names").isEmpty {
+                await Task.yield()
+            }
+            hook.namesAskedMeanwhile = !host.askedOrder(of: "names").isEmpty
+        }
+        _ = try await review(host)
+        #expect(hook.namesAskedMeanwhile)
+    }
+
+    /// A logo read after the pattern changed proposes with the pattern of then.
+    @Test func aLogoReadLaterTakesThePatternOfThen() async throws {
+        hook.onLogo = { await $0.setTemplate("contents", to: "Co {sender} x") }
+        let host = host()
+        _ = try await review(host)
+        #expect(fieldRequests(host, for: Self.first).last?.pattern == "Co {sender} x")
     }
 
     /// The logo's answer is kept, so the next overview has it at once.

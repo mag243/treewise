@@ -12,12 +12,26 @@ struct PendingLogo: Sendable {
     let found: [String: NameTemplate.Value]
 }
 
-/// Reading the logos after every file's text, so the overview never waits for one: the
-/// model that reads them may take many seconds to load once (ADR 0163).
+/// Reading the logos after every file's text, beside the rounds, so the overview never
+/// waits for one: the model that reads them may take many seconds to load once (ADR 0163).
 extension NameReviewModel {
-    /// Reads each logo in turn, one at a time, since each takes the processor while it
-    /// is recognized; a cancelled round reads none of the rest.
-    func readLogos(_ logos: [PendingLogo]) async {
+    /// Reads `logos` after those queued before, one at a time, since each takes the
+    /// processor while it is recognized; stopping cancels them all.
+    func queueLogos(_ logos: [PendingLogo]) {
+        guard !logos.isEmpty else { return }
+        let previous = logoReading
+        logoReading = Task {
+            await withTaskCancellationHandler {
+                await previous?.value
+            } onCancel: {
+                previous?.cancel()
+            }
+            await readLogos(logos)
+        }
+    }
+
+    /// Reads each logo in turn; once cancelled, none of the rest.
+    private func readLogos(_ logos: [PendingLogo]) async {
         for (index, logo) in logos.enumerated() {
             guard !Task.isCancelled else {
                 readingCount -= logos.count - index
@@ -33,20 +47,23 @@ extension NameReviewModel {
     /// touched it: what the user did stays as the user left it.
     private func read(_ logo: PendingLogo) async {
         let item = logo.item
-        let module = logo.module
+        let id = logo.module.id
         do {
             let found = try await ask(
-                module.id, about: item, kinds: module.description.names.neededContent,
+                id, about: item, kinds: logo.module.description.names.neededContent,
                 reading: logo.reading, recognition: logo.recognition)
             // Stopped while reading, the file keeps nothing, so its logo is read next time.
             guard !Task.isCancelled else { return }
             await dependencies.contentValues?.keep(
-                found, of: item, module: module.id, reading: logo.reading)
-            guard found != logo.found, mayChange(item.id) else { return }
+                found, of: item, module: id, reading: logo.reading)
+            // The module as it is now: its pattern may have changed while the logo was read.
+            guard found != logo.found, mayChange(item.id),
+                let module = modules.first(where: { $0.id == id }), module.isOn
+            else { return }
             let values = try await fieldValues(of: item, from: module, found: found)
             guard mayChange(item.id) else { return }
-            answers[item.id, default: [:]][module.id] = values
-            refreshProposals(of: item, from: module.id)
+            answers[item.id, default: [:]][id] = values
+            refreshProposals(of: item, from: id)
             refreshConflicts()
         } catch {
             Self.logger.error("Reading a logo gave no answer: \(String(describing: error))")

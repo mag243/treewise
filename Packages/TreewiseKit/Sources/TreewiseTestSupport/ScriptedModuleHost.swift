@@ -11,6 +11,7 @@ public final class ScriptedModuleHost: AddOnHosting {
     private let contentReceived = Mutex<[(moduleID: String, request: ContentRequest)]>([])
     private let contentAnswers = Mutex<[String: [String: NameTemplate.Value]]>([:])
     private let logoAnswers = Mutex<[String: [String: NameTemplate.Value]]>([:])
+    private let echoing = Mutex<Set<String>>([])
     private let templates = Mutex<[String: [String]]>([:])
     private let licences = Mutex<[String: ModuleLicenceState]>([:])
     private let askedKeys = Mutex<[[String]]>([])
@@ -187,6 +188,12 @@ public final class ScriptedModuleHost: AddOnHosting {
         return contentAnswers.withLock { $0[moduleID] ?? [:] }
     }
 
+    /// Has a module answer with what was found in the file's contents, as Advanced File
+    /// Name Patterns does, rather than with its scripted answer.
+    public func echoContentValues(of moduleID: String) {
+        echoing.withLock { _ = $0.insert(moduleID) }
+    }
+
     /// Records the request and gives the scripted answer, held back while asked to.
     public func fieldValues(moduleID: String, request: NameRequest) async throws
         -> [[String: NameTemplate.Value]]
@@ -194,7 +201,8 @@ public final class ScriptedModuleHost: AddOnHosting {
         received.withLock { $0.append(request) }
         await arrive(moduleID: moduleID, id: request.id)
         gate.withLock { $0.open[moduleID, default: 0] -= 1 }
-        return try (answers[moduleID] ?? .failure(.moduleFailed)).get()
+        let scripted = try (answers[moduleID] ?? .failure(.moduleFailed)).get()
+        return echoing.withLock { $0.contains(moduleID) } ? [request.contentValues] : scripted
     }
 
     private func arrive(moduleID: String, id: String) async {

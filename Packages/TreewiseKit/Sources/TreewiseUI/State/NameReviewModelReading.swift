@@ -54,9 +54,9 @@ extension NameReviewModel {
         }
     }
 
-    /// Asks one module about its files, keeping its limit of requests open, and then reads
-    /// the logos the files' text left to read, so no file's text waits for a logo
-    /// (ADR 0163).
+    /// Asks one module about its files, keeping its limit of requests open, and then leaves
+    /// the logos the files' text left to read to be read beside the rounds, so neither a
+    /// file's text nor a later round waits for a logo (ADR 0163).
     private func read(_ queue: [(item: FileItem, module: NameReviewModule)]) async {
         guard let module = queue.first?.module else { return }
         let limit =
@@ -87,7 +87,7 @@ extension NameReviewModel {
         }
         // What a cancelled round did not send is not read either.
         readingCount -= queue.count - sent
-        await readLogos(logos)
+        queueLogos(logos)
     }
 
     func startReading() { readingCount += 1 }
