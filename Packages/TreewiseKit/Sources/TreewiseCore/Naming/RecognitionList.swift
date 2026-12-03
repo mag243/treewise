@@ -33,6 +33,8 @@ public struct RecognitionList: Hashable, Sendable, Codable {
     private var kindWords: [String: [Word]] = [:]
     /// The sender names, in the order added.
     public private(set) var senders: [Sender] = []
+    /// The languages of documents the user turned off (ADR 0162), by language code.
+    public private(set) var turnedOffLanguages: Set<String> = []
 
     /// Creates an empty list.
     public init() {}
@@ -45,6 +47,11 @@ public struct RecognitionList: Hashable, Sendable, Codable {
     /// The user's words for `kind`, in the order added.
     public func words(for kind: DocumentKind) -> [String] {
         kindWords[kind.rawValue]?.map(\.text) ?? []
+    }
+
+    /// Turns reading documents in a language on or off (ADR 0162).
+    public mutating func setLanguage(_ code: String, on: Bool) {
+        if on { turnedOffLanguages.remove(code) } else { turnedOffLanguages.insert(code) }
     }
 
     /// Whether it holds no word and no sender name.
@@ -114,7 +121,7 @@ public struct RecognitionList: Hashable, Sendable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case words, kinds, senders
+        case words, kinds, senders, languagesOff
     }
 
     /// Reads a list, leaving out what this version does not know.
@@ -123,6 +130,8 @@ public struct RecognitionList: Hashable, Sendable, Codable {
         fieldWords = try container.decodeIfPresent([String: [Word]].self, forKey: .words) ?? [:]
         kindWords = try container.decodeIfPresent([String: [Word]].self, forKey: .kinds) ?? [:]
         senders = try container.decodeIfPresent([Sender].self, forKey: .senders) ?? []
+        turnedOffLanguages =
+            try container.decodeIfPresent(Set<String>.self, forKey: .languagesOff) ?? []
     }
 
     /// Writes the list.
@@ -131,6 +140,9 @@ public struct RecognitionList: Hashable, Sendable, Codable {
         try container.encode(fieldWords, forKey: .words)
         try container.encode(kindWords, forKey: .kinds)
         try container.encode(senders, forKey: .senders)
+        if !turnedOffLanguages.isEmpty {
+            try container.encode(turnedOffLanguages.sorted(), forKey: .languagesOff)
+        }
     }
 
     private static func add(_ word: String, to table: inout [String: [Word]], key: String) -> Bool {
