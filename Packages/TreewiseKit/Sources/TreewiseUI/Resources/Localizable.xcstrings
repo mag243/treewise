@@ -1856,6 +1856,22 @@
         }
       }
     },
+    "Nothing fills in %@ for this file; type it in the name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts füllt %@ für diese Datei aus; tippe es in den Namen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niets vult %@ in voor dit bestand; typ het in de naam."
+          }
+        }
+      }
+    },
     "Number" : {
       "localizations" : {
         "de" : {

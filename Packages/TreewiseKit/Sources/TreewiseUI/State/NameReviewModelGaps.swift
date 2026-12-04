@@ -7,8 +7,12 @@ public enum GapReason: Hashable, Sendable {
     /// Fields that an add-on that does not work now fills, by that add-on's name; nil when
     /// no add-on Treewise knows fills them.
     case filledByAddOnThatIsOff([String], String?)
-    /// Fields the add-on that made the name fills, which it found no value for.
+    /// Fields the add-on that made the name reads from the document, which it found no
+    /// value for.
     case notFound([String])
+    /// Fields the add-on that made the name fills from elsewhere than the document, as
+    /// `{text}` from the current name, which it has no value for.
+    case noValue([String])
 }
 
 extension NameReviewModel {
@@ -30,14 +34,20 @@ extension NameReviewModel {
     }
 
     /// Why the current name of a row leaves fields open: the fields of an add-on that does
-    /// not work, grouped by that add-on, then those the add-on that made it found nothing for.
+    /// not work, grouped by that add-on, then those the add-on that made it found nothing
+    /// for in the document, then those it has no value for from elsewhere.
     public func gapReasons(of entry: NameProposalSession.Entry) -> [GapReason] {
         guard let module = module(of: entry) else { return [] }
         var byAddOn: [(name: String?, keys: [String])] = []
         var notFound: [String] = []
+        var noValue: [String] = []
         for key in entry.currentGaps {
             if Self.fills(module.description, key) {
-                notFound.append(key)
+                if Self.isReadFromTheDocument(key) {
+                    notFound.append(key)
+                } else {
+                    noValue.append(key)
+                }
                 continue
             }
             let name = modules.first { Self.fills($0.description, key) }?.description.name
@@ -49,6 +59,16 @@ extension NameReviewModel {
         }
         return byAddOn.map { .filledByAddOnThatIsOff($0.keys, $0.name) }
             + (notFound.isEmpty ? [] : [.notFound(notFound)])
+            + (noValue.isEmpty ? [] : [.noValue(noValue)])
+    }
+
+    /// Whether the field of this key takes its value from a document's contents: the fields
+    /// only contents give, and a date that says so (ADR 0159).
+    static func isReadFromTheDocument(_ key: String) -> Bool {
+        let name = key.split(separator: ":").first.map(String.init) ?? key
+        if NameTemplate.Field.fromContents.contains(where: { $0.name == name }) { return true }
+        let contentDate = NameTemplate.Field(name: "date", kind: .date, source: .content)
+        return key == contentDate.valueKey
     }
 
     /// The add-ons that are off for this folder, as without a licence, besides the one whose

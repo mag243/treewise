@@ -99,6 +99,23 @@ import TreewiseUI
         #expect(model.gapReasons(of: entry) == [.notFound(["sender"])])
     }
 
+    /// A field the add-on takes from the name, not the document, does not claim the
+    /// document was read for it.
+    @Test func saysAFieldOutsideTheDocumentHasNoValue() async throws {
+        let host = ScriptedModuleHost(
+            modules: [Self.contents],
+            answers: [
+                "contents": .success([
+                    ["date": Self.date, "sender": .text("Acme"), "number": .text("F1")]
+                ])
+            ])
+        host.setLicenceState(.licensed(licensee: "Owner"), for: "contents")
+        let model = try await model(host)
+        let entry = try #require(self.entry(model))
+        #expect(entry.currentName == "2026.03.12 ▮ - Acme - F1.pdf")
+        #expect(model.gapReasons(of: entry) == [.noValue(["text"])])
+    }
+
     @Test func leavesOutTheFieldsNoWorkingAddOnFills() async throws {
         let store = MemoryFolderSettings()
         let model = try await model(namesOnly(), store: store)

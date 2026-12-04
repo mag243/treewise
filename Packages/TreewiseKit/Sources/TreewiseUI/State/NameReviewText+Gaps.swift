@@ -26,6 +26,10 @@ extension NameReviewText {
             }
         case .notFound(let keys):
             return String(localized: "No \(list(keys)) found in the document.", bundle: .module)
+        case .noValue(let keys):
+            return String(
+                localized: "Nothing fills in \(list(keys)) for this file; type it in the name.",
+                bundle: .module)
         }
     }
 
