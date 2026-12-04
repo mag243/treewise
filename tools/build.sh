@@ -159,6 +159,9 @@ SANDBOX_TESTS="TreewiseMacUITests/SandboxVolumeTests"
 UIREVIEW_TESTS="TreewiseMacUITests/UIReviewTests"
 UIREVIEW_DIR="$BUILD_DIR/ui-review"
 UIREVIEW_CATEGORIES=" settings browser templates names proposals dialogs git "
+# The input source the Mac's UI runs type with: XCUITest loses characters in some others,
+# as every lowercase c in U.S. International - PC (ADR 0167).
+UI_INPUT_SOURCE="com.apple.keylayout.ABC"
 # The iPad's UI review (ADR 0115).
 IPAD_REVIEW_TESTS="TreewiseiOSUITests/IPadReviewTests"
 # The iPhone's UI tests, which run on the iPhone only (ADR 0132).
@@ -438,10 +441,41 @@ cmd_build() {
   ok "$IOS_SCHEME"
 }
 
+# The input source selected before the first UI run, selected again as build.sh exits.
+PREVIOUS_INPUT_SOURCE=""
+INPUT_SOURCE_SELECTED=0
+
+# Selects UI_INPUT_SOURCE for a run that types with XCUITest (ADR 0167), once; a source
+# that cannot be selected leaves the run to go on with a warning.
+input_source_select() {
+  ((INPUT_SOURCE_SELECTED)) && return 0
+  if PREVIOUS_INPUT_SOURCE="$(swift "$TOOLS_DIR/inputsource/select.swift" "$UI_INPUT_SOURCE")"; then
+    INPUT_SOURCE_SELECTED=1
+  else
+    warn "Could not select the input source $UI_INPUT_SOURCE; typed text may lose characters (ADR 0167)"
+  fi
+}
+
+# Selects the input source that was selected before input_source_select again.
+input_source_restore() {
+  ((INPUT_SOURCE_SELECTED)) || return 0
+  INPUT_SOURCE_SELECTED=0
+  [[ -n "$PREVIOUS_INPUT_SOURCE" && "$PREVIOUS_INPUT_SOURCE" != "$UI_INPUT_SOURCE" ]] || return 0
+  swift "$TOOLS_DIR/inputsource/select.swift" "$PREVIOUS_INPUT_SOURCE" >/dev/null \
+    || warn "Could not select the input source $PREVIOUS_INPUT_SOURCE again; choose it in the menu bar"
+}
+
+# What a run leaves changed, put back as build.sh exits, also when a step fails.
+restore_on_exit() {
+  screenshot_volumes_restore
+  input_source_restore
+}
+
 cmd_apptest() {
   local filter="${1:-}" only=() tests=() test
   step "macOS app tests${filter:+ ($filter)}"
   require_project
+  input_source_select
   local bundle; bundle="$(result_bundle "$MAC_SCHEME")"
   IFS=, read -ra tests <<<"$filter"
   for test in "${tests[@]}"; do only+=(-only-testing:"TreewiseMacUITests/$test"); done
@@ -495,7 +529,7 @@ cmd_screenshots() {
   cmd_sandbox reset
   step "Screenshots"
   require_project
-  trap screenshot_volumes_restore EXIT
+  input_source_select
   screenshot_volumes_rename
   local bundle="$REPORT_DIR/Screenshots.xcresult"
   rm -rf "$bundle" "$SCREENSHOT_DIR"
@@ -506,7 +540,6 @@ cmd_screenshots() {
   xcode screenshots -scheme "$MAC_SCHEME" -destination "$MAC_DESTINATION" \
     -resultBundlePath "$bundle" -only-testing:"$SCREENSHOT_TESTS" test
   screenshot_volumes_restore
-  trap - EXIT
   local exported="$SCREENSHOT_DIR/attachments"
   xcrun xcresulttool export attachments --path "$bundle" --output-path "$exported" >/dev/null
   python3 -I "$TOOLS_DIR/screenshots/name_attachments.py" "$exported" "$SCREENSHOT_DIR"
@@ -532,9 +565,9 @@ cmd_demovideos() {
   [[ -n "$scenes" ]] || fail "demovideos takes a scene: explorer, git, commands or names."
   rm -rf "$exported"
   mkdir -p "$REPORT_DIR" "$DEMOVIDEO_DIR"
+  input_source_select
   xcode demovideos-build -scheme "$DEMOVIDEO_SCHEME" -destination "$MAC_DESTINATION" \
     build-for-testing
-  trap screenshot_volumes_restore EXIT
   # xcodebuild hands TEST_RUNNER_ variables to the tests without the prefix.
   local -x TEST_RUNNER_TREEWISE_SANDBOX
   for scene in $scenes; do
@@ -550,7 +583,6 @@ cmd_demovideos() {
       --output-path "$exported/$scene" >/dev/null
   done
   screenshot_volumes_restore
-  trap - EXIT
   python3 -I "$TOOLS_DIR/demovideos/cut.py" "$exported" "$DEMOVIDEO_DIR"
   rm -rf "$exported"
   ok "Demo videos in ${DEMOVIDEO_DIR#"$ROOT_DIR"/}"
@@ -574,6 +606,7 @@ cmd_uireview() {
   local of="${categories[*]}"
   step "UI review${of:+ of ${of// /, }}${variants:+ (light and dark)}"
   require_paid_module
+  input_source_select
   local bundle; bundle="$(result_bundle UIReview)"
   rm -rf "$UIREVIEW_DIR"
   mkdir -p "$UIREVIEW_DIR"
@@ -598,6 +631,7 @@ cmd_sandboxtest() {
   cmd_sandbox reset
   step "Sandbox UI test"
   require_project
+  input_source_select
   local bundle="$REPORT_DIR/SandboxTests.xcresult"
   rm -rf "$bundle"
   mkdir -p "$REPORT_DIR"
@@ -1406,6 +1440,7 @@ run_command() {
   esac
 }
 
+trap restore_on_exit EXIT
 (($# == 0)) && set -- ci
 while (($#)); do
   c="$1"; shift
