@@ -80,10 +80,9 @@
 #   uireview    The UI review (ADR 0103): the official build's screens in the system's
 #               appearance, checked for quirks such as cut-off or overlapping controls,
 #               with a screenshot of each in build/ui-review/index.html. Ends red on a
-#               finding not in tools/uireview/allowed.txt. Followed by a category, only
-#               that one: settings, browser, templates, names, proposals, dialogs or git;
-#               and by `all`,
-#               in light and in dark. On demand only; takes the screen.
+#               finding not in tools/uireview/allowed.txt. Followed by categories, only
+#               those: settings, browser, templates, names, proposals, dialogs or git;
+#               and by `all`, in light and in dark. On demand only; takes the screen.
 #   sandboxtest The overview of proposed names from start to end on sandbox volumes made
 #               afresh (PLAN.md M7). Takes the screen, as ci does.
 #   benchmark   How long the add-ons take for a folder of 100 files (M7): the free
@@ -560,19 +559,20 @@ cmd_demovideos() {
 # The UI review (ADR 0103): runs UIReviewTests on the official build, then makes the report
 # from what they attached; red when a finding is not in tools/uireview/allowed.txt.
 cmd_uireview() {
-  local word category="" variants="" only=()
+  local word variants="" categories=() only=()
   for word in "$@"; do
     if [[ "$word" == all ]]; then
       variants=all
     elif [[ "$UIREVIEW_CATEGORIES" == *" $word "* ]]; then
-      category="$word"
+      categories+=("$word")
+      only+=(-only-testing:"$UIREVIEW_TESTS/test${word^}")
     else
-      fail "uireview takes a category (${UIREVIEW_CATEGORIES# }) and all."
+      fail "uireview takes categories (${UIREVIEW_CATEGORIES# }) and all."
     fi
   done
-  [[ -n "$category" ]] && only=(-only-testing:"$UIREVIEW_TESTS/test${category^}")
   ((${#only[@]})) || only=(-only-testing:"$UIREVIEW_TESTS")
-  step "UI review${category:+ of $category}${variants:+ (light and dark)}"
+  local of="${categories[*]}"
+  step "UI review${of:+ of ${of// /, }}${variants:+ (light and dark)}"
   require_paid_module
   local bundle; bundle="$(result_bundle UIReview)"
   rm -rf "$UIREVIEW_DIR"
