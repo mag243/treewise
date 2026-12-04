@@ -26,7 +26,8 @@ extension UIReviewTests {
         settleScreen()
         review(
             overview, as: "names-overview", appearance: appearance,
-            also: headingsWithoutContent(["In This Folder"], in: overview))
+            also: headingsWithoutContent(["In This Folder"], in: overview)
+                + bandsBelowTheLastRow(of: overview.outlines.firstMatch, in: overview))
         let header = overview.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons:'"))
             .firstMatch
         if header.waitForExistence(timeout: Self.timeout) {
