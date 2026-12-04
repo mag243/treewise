@@ -14,6 +14,8 @@ the smallest, is in the commits.
 
 ### Changed
 - **No text twice in a row in a proposed name:** when a pattern puts two fields side by side, such as `{sender} {text}`, and the old name already starts with the sender, the sender no longer stands twice. A repetition you put in the pattern yourself, such as `{sender} - {sender}`, stays.
+- **Rows easier to tell apart in Suggest Names:** every other row has a band behind it, as in the Finder's list.
+- **Open fields explained as they are:** when a proposed name leaves `{text}` open, the panel beside the list no longer says it was not found in the document, but asks you to type it in the name.
 
 ## [1.3.0] - 2026-11-30 (Mac only)
 

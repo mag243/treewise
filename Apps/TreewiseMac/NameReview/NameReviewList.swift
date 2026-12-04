@@ -33,6 +33,9 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
         outline.headerView = nil
         outline.usesAutomaticRowHeights = true
         outline.style = .inset
+        // Rows of two lines each, many alike: a band behind every other row keeps them
+        // apart, as in the Finder's list.
+        outline.usesAlternatingRowBackgroundColors = true
         outline.dataSource = self
         outline.delegate = self
         outline.target = self

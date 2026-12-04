@@ -62,7 +62,7 @@ extension UIReviewTests {
         let fromLogos = ["a2026* Gemeente Broekhoven Advies*", "a2026* Natuur en Co Rapport*"]
         let logosCame = fromLogos.allSatisfy { pattern in
             let rows = list.staticTexts.matching(
-                NSPredicate(format: "value LIKE[c] %@ AND NOT (value CONTAINS %@)", pattern, "▮"))
+                NSPredicate(format: "value LIKE %@ AND NOT (value CONTAINS %@)", pattern, "▮"))
             let all = XCTNSPredicateExpectation(
                 predicate: NSPredicate(format: "count == %d", Self.perKind), object: rows)
             return XCTWaiter().wait(for: [all], timeout: Self.proposalTimeout) == .completed
