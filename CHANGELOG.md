@@ -13,7 +13,7 @@ the smallest, is in the commits.
 - **Keywords above the keyboard on the iPad and the iPhone:** in a name pattern or a template's folder name, the bar above the keyboard has a { } Keyword button; tap it and then a keyword, with today's example on each. Swipe the bar for more.
 
 ### Changed
-- **No text twice in a row in a proposed name:** when a pattern puts two fields side by side, such as `{sender} {text}`, and the old name already starts with the sender, the sender no longer stands twice.
+- **No text twice in a row in a proposed name:** when a pattern puts two fields side by side, such as `{sender} {text}`, and the old name already starts with the sender, the sender no longer stands twice. A repetition you put in the pattern yourself, such as `{sender} - {sender}`, stays.
 
 ## [1.3.0] - 2026-11-30 (Mac only)
 

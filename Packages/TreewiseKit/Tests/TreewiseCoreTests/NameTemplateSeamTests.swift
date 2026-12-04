@@ -1,23 +1,24 @@
 import Testing
 import TreewiseCore
 
-/// No text twice in a row between two fields (ADR 0165): where two fields stand side by
-/// side, the second leaves out the whole words that repeat the end of the first.
+/// No text twice in a row between two fields (ADR 0165): where `{text}` stands side by side
+/// with another field, the second leaves out the whole words that repeat the end of the first.
 @Suite struct NameTemplateSeamTests {
     private static let fields =
         [
             NameTemplate.Field(name: "date", kind: .date),
             NameTemplate.Field(name: "sender", kind: .text),
+            NameTemplate.Field(name: "subject", kind: .text),
             NameTemplate.Field(name: "text", kind: .text),
         ]
         + NameTemplate.Field.suppliedByTreewise
 
     private func name(
-        _ pattern: String, sender: String, text: String
+        _ pattern: String, sender: String, text: String, subject: String = "Report"
     ) throws -> String? {
         try NameTemplate.parse(pattern, fields: Self.fields).get().name(from: [
             "date": .date(year: 2026, month: 6, day: 25), "sender": .text(sender),
-            "text": .text(text),
+            "subject": .text(subject), "text": .text(text),
         ])
     }
 
@@ -65,5 +66,22 @@ import TreewiseCore
     @Test func keepsFieldsThePatternsWordsKeepApart() throws {
         let made = try name("{sender} of {text}", sender: "Acme", text: "Acme report")
         #expect(made == "Acme of Acme report")
+    }
+
+    @Test func leavesOutAFieldTheTextEndsWith() throws {
+        let made = try name("{text} - {sender}", sender: "Acme", text: "Report Acme")
+        #expect(made == "Report Acme")
+    }
+
+    /// A field the pattern itself repeats stays twice: the user chose it.
+    @Test func keepsAFieldThePatternRepeats() throws {
+        let made = try name("{date:yyyy.MM.dd} {sender} - {sender}", sender: "Acme", text: "")
+        #expect(made == "2026.06.25 Acme - Acme")
+    }
+
+    /// Two fields other than `{text}` that give the same value both stay.
+    @Test func keepsTwoOtherFieldsThatSayTheSame() throws {
+        let made = try name("{sender} {subject}", sender: "Acme", text: "", subject: "Acme")
+        #expect(made == "Acme Acme")
     }
 }

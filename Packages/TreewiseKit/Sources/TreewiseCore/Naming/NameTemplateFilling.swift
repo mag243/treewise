@@ -81,16 +81,14 @@ extension NameTemplate {
 
     /// The parts written with these values. An optional part without a field is written only
     /// when `current`, the item's name, holds its text (ADR 0064).
-    /// Where two fields stand side by side, with only spaces and punctuation between them,
-    /// the second leaves out what repeats the end of the first, and goes with what stood
-    /// between them when it repeats all of it (ADR 0165).
+    /// Where `{text}` stands side by side with another field, with only spaces and
+    /// punctuation between them, the second leaves out what repeats the end of the first,
+    /// and goes with what stood between them when it repeats all of it (ADR 0165).
     static func fill(
         _ parts: [Part], with values: [String: Value], current: String, leavingGaps: Bool
     ) -> String? {
         var result = ""
-        // The last field written and the length of the name up to its end, while only
-        // spaces and punctuation follow it.
-        var seam: (value: String, end: Int)?
+        var seam: Seam?
         for part in parts {
             guard var filled = fill(part, with: values, current: current, leavingGaps: leavingGaps)
             else {
@@ -99,18 +97,21 @@ extension NameTemplate {
                 seam = nil
                 continue
             }
-            guard case .field = part else {
+            guard case .field(let field, _) = part else {
                 result += filled
                 if case .text(let text) = part, !holdsWordCharacters(text) { continue }
                 seam = nil
                 continue
             }
-            if let previous = seam {
+            if let previous = seam, isRepeatSeam(previous.field, field.name) {
                 filled = withoutRepeat(of: previous.value, in: filled)
                 if filled.isEmpty { result = String(result.prefix(previous.end)) }
             }
             result += filled
-            seam = (filled.isEmpty ? seam?.value ?? "" : filled, result.count)
+            seam =
+                filled.isEmpty
+                ? seam.map { Seam(field: $0.field, value: $0.value, end: result.count) }
+                : Seam(field: field.name, value: filled, end: result.count)
         }
         return result
     }
