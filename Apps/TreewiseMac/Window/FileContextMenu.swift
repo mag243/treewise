@@ -34,13 +34,16 @@ struct FileContextMenu {
     private func addItems(for items: [FileItem], to menu: NSMenu) {
         let groups: [[NSMenuItem]] = [
             openItems(for: items),
-            renameAndTrashItems(for: items),
+            renameItems(for: items),
             clipboardItems(for: items) + moveToItems() + otherWindowItems(),
             subjectItems(for: items),
             [
                 favoriteItem(for: items), historyItem(for: items), terminalItem(for: items),
                 CommandsMenu.item(for: items, browser: browser), showInFinderItem(for: items),
             ].compactMap(\.self),
+            // Last and on its own, far from the commands clicked most, so it is not clicked
+            // by accident; Explorer puts Delete near the end too.
+            [trashItem(for: items)],
         ]
         add(groups, to: menu)
     }
@@ -91,9 +94,9 @@ struct FileContextMenu {
         return shown
     }
 
-    /// Rename and its variants that apply, and Move to Trash; greyed where the items cannot
+    /// Rename and its variants that apply; greyed where the items cannot
     /// change.
-    private func renameAndTrashItems(for items: [FileItem]) -> [NSMenuItem] {
+    private func renameItems(for items: [FileItem]) -> [NSMenuItem] {
         let changeable = items.allSatisfy(\.canBeRenamedOrTrashed)
         var shown: [NSMenuItem] = []
         if items.count == 1 {
@@ -120,11 +123,13 @@ struct FileContextMenu {
                 shown.append(inAllYears)
             }
         }
-        shown.append(
-            item("Move to Trash", symbol: "trash", enabled: changeable) {
-                await browser.moveSelectionToTrash(undoManager: undoManager)
-            })
         return shown
+    }
+
+    private func trashItem(for items: [FileItem]) -> NSMenuItem {
+        item("Move to Trash", symbol: "trash", enabled: items.allSatisfy(\.canBeRenamedOrTrashed)) {
+            await browser.moveSelectionToTrash(undoManager: undoManager)
+        }
     }
 
     /// Cut and Copy for a selection, and Paste and Move Item Here while there is something
