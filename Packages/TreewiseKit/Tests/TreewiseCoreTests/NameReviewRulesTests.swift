@@ -132,7 +132,10 @@ import TreewiseCore
 
     @Test func straySpacesThatOtherwiseFitGetARepairAndNoReading() throws {
         let plan = try plan("Inv  12.pdf")
-        #expect(plan?.repair == NameProposal(name: "Inv 12.pdf", moduleID: NameProposal.treewiseID))
+        #expect(
+            plan?.repair
+                == NameProposal(
+                    name: "Inv 12.pdf", moduleID: NameProposal.treewiseID, repair: .spaces))
         #expect(plan?.fittingModules.isEmpty == true)
         #expect(plan?.modulesToAsk.isEmpty == true)
         #expect(plan?.isHidden == false)
@@ -162,7 +165,8 @@ import TreewiseCore
         #expect(
             plan?.repair
                 == NameProposal(
-                    name: "Ab Lumen Advies - Offerte.pdf", moduleID: NameProposal.treewiseID))
+                    name: "Ab Lumen Advies - Offerte.pdf", moduleID: NameProposal.treewiseID,
+                    repair: .spelling))
         #expect(plan?.repairsSpelling == true)
         #expect(plan?.isHidden == false)
         #expect(plan?.fittingModules == ["m"])

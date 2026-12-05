@@ -109,9 +109,13 @@ public enum NameReviewRules {
             ? spellingRepair(
                 of: item, in: folder, modules: handling.filter { fitting.contains($0.id) },
                 found: found) : nil
-        let repair = (spaces ?? spelling).map {
-            NameProposal(name: $0, moduleID: NameProposal.treewiseID)
-        }
+        let repair =
+            spaces.map {
+                NameProposal(name: $0, moduleID: NameProposal.treewiseID, repair: .spaces)
+            }
+            ?? spelling.map {
+                NameProposal(name: $0, moduleID: NameProposal.treewiseID, repair: .spelling)
+            }
         let skipped = scope == .wholeFolder && folder.alwaysSkipped.contains(name)
         let hidden = scope == .wholeFolder && (skipped || (!fitting.isEmpty && spelling == nil))
         let waits = hidden || (scope == .wholeFolder && repair != nil)

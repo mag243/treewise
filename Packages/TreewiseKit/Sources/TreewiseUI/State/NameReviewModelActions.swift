@@ -117,6 +117,22 @@ extension NameReviewModel {
         session?.approveAll(except: excluded)
     }
 
+    /// The rows whose current option repairs their name and waits for a decision, without a
+    /// conflict (ADR 0170).
+    private var repairsToApprove: [FileItem.ID] {
+        rows.filter { $0.state == .pending && $0.currentRepair != nil && conflicts[$0.id] == nil }
+            .map(\.id)
+    }
+
+    /// Whether a row's repair waits for a decision, which shows Approve Repairs.
+    public var hasRepairsToApprove: Bool { !repairsToApprove.isEmpty }
+
+    /// Approves every row whose current option repairs its name, the sender's spelling
+    /// that Approve All leaves out included (ADR 0170).
+    public func approveRepairs() {
+        for id in repairsToApprove { _ = approve(id) }
+    }
+
     /// Whether anything approved can be applied now.
     public var canApply: Bool {
         guard let renames = session?.approvedRenames, !renames.isEmpty else { return false }

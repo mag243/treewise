@@ -11,6 +11,19 @@ public struct NameProposal: Hashable, Sendable {
         case fileSystem
     }
 
+    /// The rule that made a proposal which repairs the name a file has, keeping its words
+    /// (ADR 0170).
+    public enum Repair: String, Hashable, Sendable, Codable {
+        /// Stray spaces removed (ADR 0057).
+        case spaces
+        /// Fixed text or the folder's name written as the pattern writes it (ADR 0067).
+        case fixedText
+        /// The separator after a field written as the pattern writes it (ADR 0169).
+        case separator
+        /// The sender spelled as its document spells it (ADR 0169).
+        case spelling
+    }
+
     /// The id of a proposal from Treewise itself, like repairing stray spaces.
     public static let treewiseID = "treewise"
 
@@ -22,15 +35,19 @@ public struct NameProposal: Hashable, Sendable {
     public let dateSource: DateSource?
     /// The keys of the fields it leaves open, as `sender` or `date:content` (ADR 0159).
     public let gaps: [String]
+    /// The rule that made it, when it repairs the name the file has; nil for a new name.
+    public let repair: Repair?
 
     /// Creates a proposal.
     public init(
-        name: String, moduleID: String, dateSource: DateSource? = nil, gaps: [String] = []
+        name: String, moduleID: String, dateSource: DateSource? = nil, gaps: [String] = [],
+        repair: Repair? = nil
     ) {
         self.name = name
         self.moduleID = moduleID
         self.dateSource = dateSource
         self.gaps = gaps
+        self.repair = repair
     }
 
     /// Makes the proposals for a module's ranked sets of values, in their order, each with
@@ -57,10 +74,13 @@ public struct NameProposal: Hashable, Sendable {
             siblingNames: folderNames.stems(besides: currentName),
             currentName: ProposedName.stem(of: currentName), fileYear: suggestedDate?.year)
         // A name that nearly fits comes first, written right (ADR 0067).
-        let corrected = template.correctedName(
-            context.currentName, fixed: folders, values: valueSets
-        )
-        .map { NameProposal(name: $0, moduleID: moduleID) }
+        let corrected =
+            template.correctedName(context.currentName, fixed: folders).map {
+                NameProposal(name: $0, moduleID: moduleID, repair: .fixedText)
+            }
+            ?? template.separatorWrittenRight(
+                context.currentName, fixed: folders, values: valueSets
+            ).map { NameProposal(name: $0, moduleID: moduleID, repair: .separator) }
         let made = valueSets.flatMap { values in
             // Treewise names the folders; a module cannot.
             var all = values

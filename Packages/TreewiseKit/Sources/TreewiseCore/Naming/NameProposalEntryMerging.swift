@@ -81,7 +81,7 @@ extension NameProposalSession.Entry {
             proposals.append(
                 Option(
                     name: name, moduleIDs: [proposal.moduleID], dateSource: proposal.dateSource,
-                    gaps: proposal.gaps))
+                    gaps: proposal.gaps, repair: proposal.repair))
             return
         }
         guard !proposals[index].moduleIDs.contains(proposal.moduleID) else { return }
@@ -90,6 +90,7 @@ extension NameProposalSession.Entry {
             proposals[index].name = name
             proposals[index].dateSource = proposal.dateSource
             proposals[index].gaps = proposal.gaps
+            proposals[index].repair = proposal.repair
         }
         proposals[index].moduleIDs.append(proposal.moduleID)
         proposals[index].moduleIDs.sort { rank($0) < rank($1) }

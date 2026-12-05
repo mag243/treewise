@@ -21,6 +21,7 @@ the smallest, is in the commits.
 - **The sender a PDF names best:** Advanced File Name Patterns weighs every place a PDF names its sender (a line with B.V. or GmbH, its web and mail addresses, its logo) and takes the name most of them agree on, so a division's letter gets the division's name rather than its parent's address. Where two senders are close, the row offers both, the one your folder already uses first.
 - **Typos in a sender repaired:** when a name fits the folder's pattern but spells the sender a little differently from the PDF, as `Acme Kabl` for `Acme Kabel`, Suggest Names shows it above the line with the PDF's spelling. Approve All leaves such a repair out, and one you skip is not offered again.
 - **A missing separator written in:** a name that misses only the ` - ` after its sender, as `2026.12.05 Acme Invoice`, is proposed as `2026.12.05 Acme - Invoice`, where the PDF's sender shows where the sender ends.
+- **Repairs marked and approved together:** a suggestion that only puts a name right, as stray spaces, a typo, a missing ` - ` or the sender's spelling, shows a bandage that says what it repairs, and Approve Repairs approves them all at once. A pattern whose two text fields have only a space between them says so, as Treewise can't tell where one ends.
 - **Move to Trash at the end of the context menu:** in a file's context menu it now comes last, on its own, so it is not clicked by accident right under Rename.
 
 ## [1.3.0] - 2026-11-30 (Mac only)

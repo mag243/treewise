@@ -50,6 +50,13 @@ public struct NameReviewModule: Identifiable, Hashable, Sendable {
     /// `PatternFit.minimumFits` (ADR 0067).
     public var hasTooFewNamesForAPattern: Bool { namesGiven < PatternFit.minimumFits }
 
+    /// Two text fields of the typed pattern with nothing but spaces between them, which no
+    /// repair can tell apart, for the editor to say so; nil while the pattern cannot be used
+    /// (ADR 0170).
+    public var fieldsRunTogether: (first: String, second: String)? {
+        templateProblem == nil ? template?.fieldsRunTogether : nil
+    }
+
     /// The module's id.
     public var id: String { description.id }
 }

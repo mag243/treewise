@@ -19,6 +19,10 @@ final class NameReviewController: NSViewController {
     private lazy var panel = NameReviewPanel(model: model)
     private lazy var problemBar = NameReviewProblemBar(model: model)
     private let summary = NSTextField(labelWithString: "")
+    /// Approves every repair, the sender's spelling Approve All leaves out included (ADR 0170).
+    private lazy var approveRepairs = ClosureButton(
+        title: String(localized: "Approve Repairs")
+    ) { [weak self] in self?.model.approveRepairs() }
     /// What add-ons see, at the foot (ADR 0057, ADR 0090).
     private let note = NSTextField(labelWithString: "")
     private lazy var panelView = panel.makeView(width: Self.panelWidth)
@@ -105,6 +109,7 @@ final class NameReviewController: NSViewController {
         let approveAll = ClosureButton(title: String(localized: "Approve All")) {
             model.approveAll()
         }
+        approveRepairs.setAccessibilityIdentifier("approveRepairs")
         let cancel = ClosureButton(title: String(localized: "Cancel")) { [close] in close() }
         cancel.keyEquivalent = "\u{1b}"
         rename.keyEquivalent = "\r"
@@ -112,7 +117,7 @@ final class NameReviewController: NSViewController {
         rename.bezelColor = .controlAccentColor
         let row = NSStackView()
         row.setViews([summary, note], in: .leading)
-        row.setViews([previewButton, approveAll, cancel, rename], in: .trailing)
+        row.setViews([previewButton, approveRepairs, approveAll, cancel, rename], in: .trailing)
         row.edgeInsets = NSEdgeInsets(
             top: Self.footerPadding, left: Self.footerPadding, bottom: Self.footerPadding,
             right: Self.footerPadding)
@@ -144,6 +149,7 @@ final class NameReviewController: NSViewController {
             approved == 0
             ? String(localized: "Rename") : String(localized: "Rename \(approved) Items")
         rename.isEnabled = model.canApply
+        approveRepairs.isHidden = !model.hasRepairsToApprove
         showPanel()
     }
 

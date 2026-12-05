@@ -30,7 +30,7 @@ final class UIReviewTests: XCTestCase {
         for file in [
             "Notes.md", "Documents/Taxes/2026-01-15 Invoice Acme.pdf",
             "Documents/Taxes/2026-02-15 Invoice Acme.pdf", "Documents/Taxes/scan0001.pdf",
-            "Documents/Taxes/Payment reminder.pdf",
+            "Documents/Taxes/Payment reminder.pdf", "Documents/Taxes/2026-03-15 Invoice  Acme.pdf",
         ] {
             try Data("invented".utf8).write(to: folder.appendingPathComponent(file))
         }

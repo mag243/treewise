@@ -4,7 +4,9 @@ import XCTest
 /// names`. The overview of a folder's names, with its add-ons header open, an add-on's
 /// pattern being changed with the list of its fields, a paid add-on's pattern editor
 /// with a button for each of its fields, and the notice that an add-on reads documents'
-/// text (ADR 0161), as its trial starts in Settings and in the overview.
+/// text (ADR 0161), as its trial starts in Settings and in the overview. A name with stray
+/// spaces shows a repair's bandage and Approve Repairs, and a pattern whose two text fields
+/// run together shows a hint (ADR 0170).
 extension UIReviewTests {
     @MainActor
     func testNames() throws {
@@ -28,6 +30,12 @@ extension UIReviewTests {
             overview, as: "names-overview", appearance: appearance,
             also: headingsWithoutContent(["In This Folder"], in: overview)
                 + bandsBelowTheLastRow(of: overview.outlines.firstMatch, in: overview))
+        XCTAssertTrue(
+            overview.descendants(matching: .any)["repairMark"].firstMatch.waitForExistence(
+                timeout: Self.timeout), "a name with stray spaces shows a repair's bandage")
+        XCTAssertTrue(
+            overview.buttons["approveRepairs"].waitForExistence(timeout: Self.timeout),
+            "a repair shows Approve Repairs")
         let header = overview.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons:'"))
             .firstMatch
         if header.waitForExistence(timeout: Self.timeout) {
@@ -165,6 +173,26 @@ extension UIReviewTests {
         XCTAssertTrue(overview.buttons["{sender}"].waitForExistence(timeout: Self.timeout))
         settleScreen()
         review(overview, as: "names-pattern-editor", appearance: appearance)
+        reviewPatternHint(in: overview, appearance: appearance)
+    }
+
+    /// The hint under a pattern whose sender and rest only a space parts, which no repair
+    /// can tell apart (ADR 0170); the pattern is put back afterwards.
+    @MainActor
+    private func reviewPatternHint(in overview: XCUIElement, appearance: String?) {
+        let field = overview.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: Self.timeout))
+        let original = field.value as? String ?? ""
+        press(field)
+        field.typeKey("a", modifierFlags: .command)
+        field.typeText("{date:yyyy.MM.dd} {sender} {text}")
+        XCTAssertTrue(
+            overview.staticTexts["patternHint"].waitForExistence(timeout: Self.timeout),
+            "two text fields run together show a hint")
+        settleScreen()
+        review(overview, as: "names-pattern-hint", appearance: appearance)
+        field.typeKey("a", modifierFlags: .command)
+        field.typeText(original)
     }
 
     /// An add-on's pattern being changed, with the list of its fields under a brace

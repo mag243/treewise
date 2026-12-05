@@ -1550,6 +1550,22 @@
         }
       }
     },
+    "Approve Repairs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reparaturen bestätigen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keur reparaties goed"
+          }
+        }
+      }
+    },
     "Ascending" : {
       "localizations" : {
         "de" : {
@@ -3283,6 +3299,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Past bij %@"
+          }
+        }
+      }
+    },
+    "Fixed text written as the pattern writes it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fester Text so geschrieben, wie das Muster ihn schreibt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaste tekst geschreven zoals het patroon hem schrijft"
           }
         }
       }
@@ -5929,6 +5961,28 @@
         }
       }
     },
+    "Put a separator such as “ - ” between {%@} and {%@}, or Treewise can’t tell where one ends." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setze ein Trennzeichen wie „ - “ zwischen {%1$@} und {%2$@}, sonst erkennt Treewise nicht, wo eines endet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Put a separator such as “ - ” between {%1$@} and {%2$@}, or Treewise can’t tell where one ends."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet een scheidingsteken zoals “ - ” tussen {%1$@} en {%2$@}, anders weet Treewise niet waar het ene ophoudt."
+          }
+        }
+      }
+    },
     "Quit Treewise" : {
       "localizations" : {
         "de" : {
@@ -7135,6 +7189,38 @@
         }
       }
     },
+    "Sender spelled as the document spells it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absender so geschrieben, wie das Dokument ihn schreibt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afzender gespeld zoals het document hem spelt"
+          }
+        }
+      }
+    },
+    "Separator written as the pattern writes it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trennzeichen so geschrieben, wie das Muster es schreibt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scheidingsteken geschreven zoals het patroon het schrijft"
+          }
+        }
+      }
+    },
     "Series" : {
       "localizations" : {
         "de" : {
@@ -7732,6 +7818,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gestopt: een naam kon niet worden gegeven. Een bestand heet nu %@; Herstel naamswijziging zet het terug."
+          }
+        }
+      }
+    },
+    "Stray spaces removed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überzählige Leerzeichen entfernt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Losse spaties weggehaald"
           }
         }
       }

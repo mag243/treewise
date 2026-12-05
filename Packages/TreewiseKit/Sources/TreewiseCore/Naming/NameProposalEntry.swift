@@ -25,6 +25,8 @@ extension NameProposalSession {
             public internal(set) var dateSource: NameProposal.DateSource?
             /// The keys of the fields it leaves open (ADR 0159).
             public internal(set) var gaps: [String] = []
+            /// The rule that made it, when it repairs the item's name (ADR 0170).
+            public internal(set) var repair: NameProposal.Repair?
         }
 
         /// Which of the options is current.
@@ -135,6 +137,12 @@ extension NameProposalSession {
         /// none for a name the user typed (ADR 0159).
         public var currentGaps: [String] {
             currentProposal?.gaps ?? []
+        }
+
+        /// The rule that made the current option, when it repairs the item's name; nil for a
+        /// new name and for a name the user typed (ADR 0170).
+        public var currentRepair: NameProposal.Repair? {
+            currentProposal?.repair
         }
 
         /// The personal data in the chosen proposal (ADR 0060). A name the user typed is

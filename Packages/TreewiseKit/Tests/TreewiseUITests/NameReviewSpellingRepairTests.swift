@@ -78,6 +78,28 @@ import TreewiseTestSupport
         #expect(model.rows.first?.state == .pending)
     }
 
+    /// Approve Repairs takes the repairs Approve All leaves out (ADR 0170).
+    @Test func approveRepairsApprovesTheSpellingRepair() async throws {
+        let model = try await review()
+        #expect(model.rows.first?.currentRepair == .spelling)
+        #expect(model.hasRepairsToApprove)
+        model.approveRepairs()
+        #expect(model.rows.first?.state == .approved)
+        #expect(!model.hasRepairsToApprove)
+    }
+
+    /// A pattern whose sender and rest no separator parts says so, as no repair can find
+    /// where the sender ends (ADR 0170).
+    @Test func aPatternWithTwoTextFieldsRunTogetherNamesThem() async throws {
+        let model = try await review()
+        #expect(model.modules.first?.fieldsRunTogether == nil)
+        await model.setTemplate("contents", to: "{sender} {text}")
+        #expect(
+            model.modules.first?.fieldsRunTogether.map { [$0.first, $0.second] } == [
+                "sender", "text",
+            ])
+    }
+
     @Test func aSkippedRepairIsNotOfferedAgain() async throws {
         let first = try await review()
         let id = try #require(first.rows.first?.id)

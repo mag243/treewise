@@ -101,6 +101,26 @@ extension NameTemplate {
         return written
     }
 
+    /// The first two text fields that stand side by side with nothing but spaces between
+    /// them, which no rule can tell apart in a name; nil when there are none (ADR 0170). A
+    /// date, a number or a fixed field has a form of its own, so it is never one of them.
+    public var fieldsRunTogether: (first: String, second: String)? {
+        for variant in variants {
+            let parts = variant.parts.filter { part in
+                guard case .text(let text) = part else { return true }
+                return !text.allSatisfy(\.isWhitespace)
+            }
+            for (part, next) in zip(parts, parts.dropFirst()) {
+                if case .field(let first, _) = part, first.kind == .text,
+                    case .field(let second, _) = next, second.kind == .text
+                {
+                    return (first.name, second.name)
+                }
+            }
+        }
+        return nil
+    }
+
     private static func isWordCharacter(_ character: Character) -> Bool {
         character.isLetter || character.isNumber
     }

@@ -17,6 +17,9 @@ final class AddOnPatternEditor: NSStackView {
     private let pattern: PatternFieldDriver
     private let tokens = NSStackView()
     private let problem = NSTextField(labelWithString: "")
+    /// Where two text fields run together, which the pattern allows but no repair can tell
+    /// apart (ADR 0170).
+    private let hint = NSTextField(wrappingLabelWithString: "")
     private lazy var done = ClosureButton(title: String(localized: "Done")) { [weak self] in
         self?.finish()
     }
@@ -45,10 +48,15 @@ final class AddOnPatternEditor: NSStackView {
         done.controlSize = .small
         problem.font = .preferredFont(forTextStyle: .caption1)
         problem.textColor = Tint.problem
+        hint.font = .preferredFont(forTextStyle: .caption1)
+        hint.textColor = .secondaryLabelColor
+        hint.preferredMaxLayoutWidth = Self.fieldWidth
+        hint.setAccessibilityIdentifier("patternHint")
         tokens.spacing = Self.buttonSpacing
         addArrangedSubview(pattern.field)
         addArrangedSubview(tokens)
         addArrangedSubview(problem)
+        addArrangedSubview(hint)
         show(module)
     }
 
@@ -84,6 +92,15 @@ final class AddOnPatternEditor: NSStackView {
         done.isEnabled = module.templateProblem == nil
         problem.stringValue = module.templateProblem.map(NameReviewText.text(for:)) ?? ""
         problem.isHidden = module.templateProblem == nil
+        let together = module.fieldsRunTogether
+        hint.stringValue =
+            together.map { first, second in
+                String(
+                    localized:
+                        "Put a separator such as “ - ” between {\(first)} and {\(second)}, or Treewise can’t tell where one ends."
+                )
+            } ?? ""
+        hint.isHidden = together == nil
     }
 
     /// Puts `text` in the field, as a saved or found pattern was taken.

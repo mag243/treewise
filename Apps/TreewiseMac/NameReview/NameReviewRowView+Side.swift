@@ -20,6 +20,7 @@ extension NameReviewRowView {
         position.textColor = .secondaryLabelColor
         views.append(position)
         if steps { views.append(Self.arrow("chevron.right") { model.step(id, by: .next) }) }
+        views.append(repairMark(entry.currentRepair))
         let warning = NSImageView(
             image: NSImage(
                 systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil)
@@ -29,6 +30,30 @@ extension NameReviewRowView {
         views.append(warning)
         if isSelected, let skip = skipControl(entry) { views.append(skip) }
         return views
+    }
+
+    /// A bandage where the current option repairs the name, with the rule in its tooltip;
+    /// it holds its place without one, so the columns stay put (ADR 0170).
+    private func repairMark(_ repair: NameProposal.Repair?) -> NSView {
+        let text = repair.map(Self.repairText) ?? ""
+        let mark = NSImageView(
+            image: NSImage(systemSymbolName: "bandage", accessibilityDescription: text) ?? NSImage()
+        )
+        mark.contentTintColor = .secondaryLabelColor
+        mark.alphaValue = repair == nil ? 0 : 1
+        mark.toolTip = repair == nil ? nil : text
+        mark.setAccessibilityElement(repair != nil)
+        mark.setAccessibilityIdentifier("repairMark")
+        return mark
+    }
+
+    private static func repairText(_ repair: NameProposal.Repair) -> String {
+        switch repair {
+        case .spaces: String(localized: "Stray spaces removed")
+        case .fixedText: String(localized: "Fixed text written as the pattern writes it")
+        case .separator: String(localized: "Separator written as the pattern writes it")
+        case .spelling: String(localized: "Sender spelled as the document spells it")
+        }
     }
 
     private func hasProblem(_ entry: NameProposalSession.Entry) -> Bool {
