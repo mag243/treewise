@@ -110,10 +110,14 @@ extension NameReviewModel {
                 for: .init(name: item.name, kind: item.kind, handledBy: handledBy),
                 in: .init(
                     name: folder.name, alwaysSkipped: settings.alwaysSkipped,
-                    foldersAbove: foldersAbove), scope: scope,
-                modules: reviewModules)
+                    foldersAbove: foldersAbove, declinedRepairs: settings.declinedRepairs),
+                scope: scope, modules: reviewModules,
+                found: foundInContents.compactMapValues { $0[item.id]?.values })
             plans[item.id] = plan
-            session?.setFit(item.id, moduleIDs: plan?.fittingModules ?? [])
+            // A row that repairs a fitting name's spelling offers the repair, as one that
+            // repairs spaces does, not the name as it is (ADR 0169).
+            let fitting = plan?.repairsSpelling == true ? [] : plan?.fittingModules ?? []
+            session?.setFit(item.id, moduleIDs: fitting)
             // A module without a pattern here still handles the file, so it is not out of scope.
             session?.setOutOfScope(item.id, handledBy.isEmpty)
             session?.replaceProposals(

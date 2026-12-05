@@ -16,6 +16,7 @@ extension FolderSettings {
         static let alwaysSkipped = "alwaysSkipped/"
         static let missingFoldersClosed = "missingFoldersClosed/"
         static let namesKeptApart = "namesKeptApart/"
+        static let declinedRepairs = "declinedRepairs/"
     }
 
     /// A module's template with the saved pattern it was picked from.
@@ -40,6 +41,7 @@ extension FolderSettings {
                 encoding: ModulePart(template: templates[module], link: savedPatternLinks[module]))
         }
         for name in alwaysSkipped { parts[Part.alwaysSkipped + name] = .bool(true) }
+        for key in declinedRepairs { parts[Part.declinedRepairs + key] = .bool(true) }
         for place in missingFoldersClosed {
             parts[Part.missingFoldersClosed + Self.member(place)] = .bool(true)
         }
@@ -75,6 +77,8 @@ extension FolderSettings {
     private mutating func takeMember(_ part: String) {
         if let name = part.after(Part.alwaysSkipped) {
             alwaysSkipped.insert(name)
+        } else if let key = part.after(Part.declinedRepairs) {
+            declinedRepairs.insert(key)
         } else if let place = part.after(Part.missingFoldersClosed).flatMap(Self.names) {
             missingFoldersClosed.insert(place)
         } else if let names = part.after(Part.namesKeptApart).flatMap(Self.names) {

@@ -102,6 +102,8 @@ public final class NameReviewModel {
     var recognizing: Task<Void, Never>?
     /// The add-ons that recognized again with the documents in this review, once each.
     var recognizedWithContents: Set<String> = []
+    /// Saving that the user skipped a spelling repair, for tests to wait on.
+    @ObservationIgnored var savingDeclinedRepair: Task<Void, Never>?
     /// How many documents are being read, by every queue together (ADR 0073).
     var readingSlotsInUse = 0
     /// The readings that wait for a place, first come first.
@@ -129,11 +131,6 @@ public final class NameReviewModel {
     /// The rows behind the line under the list.
     public var hiddenRows: [NameProposalSession.Entry] {
         (session?.entries ?? []).filter { plans[$0.id]?.isHidden == true && $0.edit == nil }
-    }
-
-    /// Whether the user always skips an item here.
-    public func isAlwaysSkipped(_ id: FileItem.ID) -> Bool {
-        plans[id]?.isAlwaysSkipped == true
     }
 
     /// Reads the folder and the modules, and starts asking for values.

@@ -17,6 +17,7 @@ import TreewiseCore
         settings.namesKeptApart = [["tax", "taxes"]]
         settings.madeFrom = ["t1", "t2"]
         settings.leavesOutUnfilledFields = true
+        settings.declinedRepairs = [SpellingRepair.declineKey(name: "a b.pdf", repaired: "a c.pdf")]
         return settings
     }
 

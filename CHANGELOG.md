@@ -18,6 +18,8 @@ the smallest, is in the commits.
 - **Patterns recognized with what your PDFs say:** when Advanced File Name Patterns reads a folder's PDFs, it recognizes the pattern again with what it found in them, their logos included: names that start with each document's sender, also written without spaces or shortened as in a web address, get `{sender}` in the pattern, and a number at the end that is each document's own number gets `{number}`. Recognize Again does the same. A pattern you chose or typed yourself stays.
 - **PDFs read faster:** Suggest Names reads up to four PDFs at once, so the proposals are there sooner without taking over your Mac.
 - **Open fields explained as they are:** when a proposed name leaves `{text}` open, the panel beside the list no longer says it was not found in the document, but asks you to type it in the name.
+- **The sender a PDF names best:** Advanced File Name Patterns weighs every place a PDF names its sender (a line with B.V. or GmbH, its web and mail addresses, its logo) and takes the name most of them agree on, so a division's letter gets the division's name rather than its parent's address. Where two senders are close, the row offers both, the one your folder already uses first.
+- **Typos in a sender repaired:** when a name fits the folder's pattern but spells the sender a little differently from the PDF, as `Acme Kabl` for `Acme Kabel`, Suggest Names shows it above the line with the PDF's spelling. Approve All leaves such a repair out, and one you skip is not offered again.
 - **Move to Trash at the end of the context menu:** in a file's context menu it now comes last, on its own, so it is not clicked by accident right under Rename.
 
 ## [1.3.0] - 2026-11-30 (Mac only)

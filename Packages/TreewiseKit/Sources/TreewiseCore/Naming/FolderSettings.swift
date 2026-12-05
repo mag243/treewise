@@ -40,6 +40,9 @@ public struct FolderSettings: Hashable, Sendable, Codable {
     public var templates: [String: String]
     /// The names, on disk, of the files a whole-folder review always skips.
     public var alwaysSkipped: Set<String> = []
+    /// The spelling repairs a review leaves out, as the user skipped them, by
+    /// `SpellingRepair.declineKey` (ADR 0169).
+    public var declinedRepairs: Set<String> = []
     /// The user's order of the modules, those that are off included (ADR 0065); empty
     /// until the user changes it, when the catalog's order counts.
     public var moduleOrder: [String] = []
@@ -160,7 +163,7 @@ public struct FolderSettings: Hashable, Sendable, Codable {
     private enum CodingKeys: String, CodingKey {
         case enabledModules, templates, alwaysSkipped, moduleOrder, savedPatternLinks
         case newFolders, templateBarClosed, missingFoldersClosed, offersNoMissingFolders
-        case namesKeptApart, madeFrom, leavesOutUnfilledFields
+        case namesKeptApart, madeFrom, leavesOutUnfilledFields, declinedRepairs
     }
 
     /// Reads settings; those stored before a field existed get its default.
@@ -187,6 +190,8 @@ public struct FolderSettings: Hashable, Sendable, Codable {
         madeFrom = try container.decodeIfPresent([String].self, forKey: .madeFrom) ?? []
         leavesOutUnfilledFields =
             try container.decodeIfPresent(Bool.self, forKey: .leavesOutUnfilledFields) ?? false
+        declinedRepairs =
+            try container.decodeIfPresent(Set<String>.self, forKey: .declinedRepairs) ?? []
         // Settings kept under an add-on's former id belong to its current one (ADR 0140).
         AddOnIDs.convert { handOver(from: $0, to: $1) }
     }

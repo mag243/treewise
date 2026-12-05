@@ -31,10 +31,28 @@ extension NameReviewModel {
         return session?.approve(id).map { .name($0) }
     }
 
+    /// Whether the user always skips an item here.
+    public func isAlwaysSkipped(_ id: FileItem.ID) -> Bool {
+        plans[id]?.isAlwaysSkipped == true
+    }
+
     /// Leaves a row as it is.
     public func skip(_ id: FileItem.ID) {
         session?.skip(id)
         refreshConflicts()
+        declineSpellingRepair(of: id)
+    }
+
+    /// Remembers that the user skipped the spelling repair a row offers, so the folder does
+    /// not offer it again for that spelling (ADR 0169).
+    private func declineSpellingRepair(of id: FileItem.ID) {
+        guard let plan = plans[id], plan.repairsSpelling, let repaired = plan.repair?.name,
+            let item = items.first(where: { $0.id == id })
+        else { return }
+        settings.declinedRepairs.insert(
+            SpellingRepair.declineKey(
+                name: ProposedName.shownName(fromDisk: item.name), repaired: repaired))
+        savingDeclinedRepair = Task { await saveSettings() }
     }
 
     /// Answers a key on the selected row, and says whether it did. While the user types
@@ -80,7 +98,8 @@ extension NameReviewModel {
     /// Approves every row with a usable name, a date to check included (ADR 0058). A name
     /// with personal data is left out unless the user chose only a warning (ADR 0060).
     public func approveAll() {
-        var excluded = Set(conflicts.keys)
+        // A spelling repair may come from a misread document: it needs its own approval.
+        var excluded = Set(conflicts.keys).union(plans.filter { $0.value.repairsSpelling }.keys)
         if dependencies.personalDataInNames == .leaveOutOfApproveAll, let session {
             excluded.formUnion(session.entries.filter { !$0.personalData.isEmpty }.map(\.id))
         }

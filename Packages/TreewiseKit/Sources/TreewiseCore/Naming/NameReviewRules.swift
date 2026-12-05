@@ -36,8 +36,11 @@ public enum NameReviewRules {
         public let isHidden: Bool
         /// Whether the user chose to always skip it in a whole-folder review.
         public let isAlwaysSkipped: Bool
-        /// The same name with its stray spaces repaired, if the rest of it fits.
+        /// The same name with its stray spaces repaired, if the rest of it fits, or, for a
+        /// name that fits, spelled as its document spells its sender (ADR 0169).
         public let repair: NameProposal?
+        /// Whether `repair` spells the name as its document does: it needs its own approval.
+        public let repairsSpelling: Bool
     }
 
     /// The item under review.
@@ -66,19 +69,27 @@ public enum NameReviewRules {
         public let foldersAbove: [String]
         /// The names the user always skips in it, on disk.
         public let alwaysSkipped: Set<String>
+        /// The spelling repairs the user skipped, by `SpellingRepair.declineKey`.
+        public let declinedRepairs: Set<String>
 
         /// Creates a folder.
-        public init(name: String, alwaysSkipped: Set<String>, foldersAbove: [String] = []) {
+        public init(
+            name: String, alwaysSkipped: Set<String>, foldersAbove: [String] = [],
+            declinedRepairs: Set<String> = []
+        ) {
             self.name = name
             self.foldersAbove = foldersAbove
             self.alwaysSkipped = alwaysSkipped
+            self.declinedRepairs = declinedRepairs
         }
     }
 
     /// Decides what happens to an item, or nil when a whole-folder review leaves it out.
-    /// `modules` are those that are on, in their order.
+    /// `modules` are those that are on, in their order; `found` holds, by module, what the
+    /// item's contents gave, where they were read.
     public static func plan(
-        for item: Item, in folder: Folder, scope: Scope, modules: [Module]
+        for item: Item, in folder: Folder, scope: Scope, modules: [Module],
+        found: [String: [String: NameTemplate.Value]] = [:]
     ) -> Plan? {
         let (name, kind) = (item.name, item.kind)
         // Suggest Names names files: a folder is left out of a selection too (ADR 0137).
@@ -90,16 +101,44 @@ public enum NameReviewRules {
             module.template.matches(FileName.split(candidate, kind: kind).0, fixed: fixed)
         }
         let fitting = handling.filter { fits(shown, $0) }.map(\.id)
-        let repair = ProposedName.repairingSpaces(in: shown).flatMap { repaired in
-            handling.contains { fits(repaired, $0) }
-                ? NameProposal(name: repaired, moduleID: NameProposal.treewiseID) : nil
+        let spaces = ProposedName.repairingSpaces(in: shown).flatMap { repaired in
+            handling.contains { fits(repaired, $0) } ? repaired : nil
+        }
+        let spelling =
+            spaces == nil
+            ? spellingRepair(
+                of: item, in: folder, modules: handling.filter { fitting.contains($0.id) },
+                found: found) : nil
+        let repair = (spaces ?? spelling).map {
+            NameProposal(name: $0, moduleID: NameProposal.treewiseID)
         }
         let skipped = scope == .wholeFolder && folder.alwaysSkipped.contains(name)
-        let hidden = scope == .wholeFolder && (skipped || !fitting.isEmpty)
+        let hidden = scope == .wholeFolder && (skipped || (!fitting.isEmpty && spelling == nil))
         let waits = hidden || (scope == .wholeFolder && repair != nil)
         return Plan(
             fittingModules: fitting, modulesToAsk: waits ? [] : handling.map(\.id),
             isOutOfScope: handling.isEmpty, isHidden: hidden, isAlwaysSkipped: skipped,
-            repair: repair)
+            repair: repair, repairsSpelling: spelling != nil)
+    }
+
+    /// A fitting name spelled as the first of its fitting `modules`' document values spell
+    /// it, unless the user skipped that repair (ADR 0169).
+    private static func spellingRepair(
+        of item: Item, in folder: Folder, modules: [Module],
+        found: [String: [String: NameTemplate.Value]]
+    ) -> String? {
+        let shown = ProposedName.shownName(fromDisk: item.name)
+        let fixed = NameTemplate.folderValues([folder.name] + folder.foldersAbove)
+        for module in modules {
+            guard let values = found[module.id],
+                let repaired = SpellingRepair.repairing(
+                    shown, kind: item.kind, template: module.template, fixed: fixed,
+                    values: values),
+                !folder.declinedRepairs.contains(
+                    SpellingRepair.declineKey(name: shown, repaired: repaired))
+            else { continue }
+            return repaired
+        }
+        return nil
     }
 }

@@ -144,6 +144,44 @@ import TreewiseCore
         #expect(plan?.modulesToAsk == ["paid", "free"])
     }
 
+    /// A name that fits with a typo in its sender (ADR 0169).
+    private func spellingPlan(
+        scope: NameReviewRules.Scope = .wholeFolder, declined: Set<String> = []
+    ) throws -> NameReviewRules.Plan? {
+        let fields = [NameTemplate.Field(name: "sender", kind: .text)] + Self.fields
+        let template = try NameTemplate.parse("{sender} - {text}", fields: fields).get()
+        return NameReviewRules.plan(
+            for: .init(name: "Ab Lumun Advies - Offerte.pdf", kind: .file, handledBy: ["m"]),
+            in: .init(name: "Folder", alwaysSkipped: [], declinedRepairs: declined),
+            scope: scope, modules: [.init(id: "m", template: template)],
+            found: ["m": ["sender": .text("Ab Lumen Advies")]])
+    }
+
+    @Test func aFittingNameWithATypoGetsARepairAboveTheLine() throws {
+        let plan = try spellingPlan()
+        #expect(
+            plan?.repair
+                == NameProposal(
+                    name: "Ab Lumen Advies - Offerte.pdf", moduleID: NameProposal.treewiseID))
+        #expect(plan?.repairsSpelling == true)
+        #expect(plan?.isHidden == false)
+        #expect(plan?.fittingModules == ["m"])
+    }
+
+    @Test func aRepairTheUserSkippedIsNotOfferedAgain() throws {
+        let key = SpellingRepair.declineKey(
+            name: "Ab Lumun Advies - Offerte.pdf", repaired: "Ab Lumen Advies - Offerte.pdf")
+        let plan = try spellingPlan(declined: [key])
+        #expect(plan?.repair == nil)
+        #expect(plan?.isHidden == true)
+    }
+
+    @Test func aNameWithoutWhatItsDocumentGaveGetsNoSpellingRepair() throws {
+        let plan = try plan("Inv 12.pdf")
+        #expect(plan?.repairsSpelling == false)
+        #expect(plan?.isHidden == true)
+    }
+
     @Test func aNameWithADotAndNoExtensionCanFit() throws {
         let template = try NameTemplate.parse("{text} Permit", fields: Self.fields).get()
         let plan = NameReviewRules.plan(

@@ -44,12 +44,15 @@ extension NameReviewModel {
                 let logos = await readForRecognizing(files, with: module)
                 guard !Task.isCancelled else { break }
                 if await recognizeAgain(module.id) { applyIfStillRecognized(module.id) }
+                // What the documents gave may repair the spelling of names that fit (ADR 0169).
+                replan()
                 // Again once the logos are read, so the first answer does not wait for
                 // Vision (ADR 0168, amended 2026-12-05).
                 guard !logos.isEmpty else { continue }
                 await readLogosForRecognizing(logos)
                 guard !Task.isCancelled else { break }
                 if await recognizeAgain(module.id) { applyIfStillRecognized(module.id) }
+                replan()
             }
             finishReading()
         }
