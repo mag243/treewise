@@ -11,7 +11,9 @@ extension LaunchTests {
         notes.rightClick()
         let menu = app.tables.menus.firstMatch
         XCTAssertTrue(menu.appeared(timeout: Self.launchTimeout))
-        let titles = menu.menuItems.allElementsBoundByIndex.map(\.title).filter { !$0.isEmpty }
+        // The menu's own items, not those of its submenus.
+        let titles = menu.children(matching: .menuItem).allElementsBoundByIndex.map(\.title)
+            .filter { !$0.isEmpty }
         XCTAssertEqual(titles.last, "Move to Trash", "the menu reads \(titles)")
         app.typeKey(.escape, modifierFlags: [])
     }
