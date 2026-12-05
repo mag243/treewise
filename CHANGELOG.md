@@ -16,6 +16,7 @@ the smallest, is in the commits.
 - **No text twice in a row in a proposed name:** when a pattern puts two fields side by side, such as `{sender} {text}`, and the old name already starts with the sender, the sender no longer stands twice. A repetition you put in the pattern yourself, such as `{sender} - {sender}`, stays.
 - **Rows easier to tell apart in Suggest Names:** every other row has a band behind it, as in the Finder's list.
 - **Patterns recognized with what your PDFs say:** when Advanced File Name Patterns reads a folder's PDFs, it recognizes the pattern again with what it found in them: names that start with each document's sender get `{sender}` in the pattern, and a number at the end that is each document's own number gets `{number}`. Recognize Again does the same. A pattern you chose or typed yourself stays.
+- **PDFs read faster:** Suggest Names reads several PDFs and logos at once, using at most half of your Mac's cores, so the proposals are there sooner without the fans starting.
 - **Open fields explained as they are:** when a proposed name leaves `{text}` open, the panel beside the list no longer says it was not found in the document, but asks you to type it in the name.
 
 ## [1.3.0] - 2026-11-30 (Mac only)

@@ -8,8 +8,18 @@ import os
 extension NameReviewModel {
     /// The most requests open at once for an add-on that reads only names (ADR 0073).
     static let nameReadersAtOnce = 4
-    /// The most for one that reads contents, which takes memory and processor time.
-    static let contentReadersAtOnce = 2
+    /// The most documents read at once, by every queue together: half the Mac's cores, at
+    /// least 2, so a folder is read fast without the fans and the battery noticing
+    /// (ADR 0073, amended 2026-12-05).
+    static let contentReadersAtOnce = contentReaders(
+        cores: ProcessInfo.processInfo.activeProcessorCount)
+    /// The fewest documents read at once, on a Mac with few cores.
+    static let minimumContentReaders = 2
+
+    /// How many documents a Mac with `cores` reads at once.
+    static func contentReaders(cores: Int) -> Int {
+        max(minimumContentReaders, cores / 2)
+    }
 
     /// Reads the folder and the add-ons again, and asks every add-on that gave no answer,
     /// after a problem kept the review from them.
@@ -88,6 +98,25 @@ extension NameReviewModel {
         // What a cancelled round did not send is not read either.
         readingCount -= queue.count - sent
         queueLogos(logos)
+    }
+
+    /// Waits for one of the `contentReadersAtOnce` places to read a document, which the rows,
+    /// recognizing and the logos share.
+    func takeReadingSlot() async {
+        guard readingSlotsInUse >= Self.contentReadersAtOnce else {
+            readingSlotsInUse += 1
+            return
+        }
+        await withCheckedContinuation { waitingForReadingSlot.append($0) }
+    }
+
+    /// Gives a place back, to the first that waits for one.
+    func giveReadingSlot() {
+        if waitingForReadingSlot.isEmpty {
+            readingSlotsInUse -= 1
+        } else {
+            waitingForReadingSlot.removeFirst().resume()
+        }
     }
 
     func startReading() { readingCount += 1 }
@@ -191,8 +220,10 @@ extension NameReviewModel {
         _ moduleID: String, about item: FileItem, kinds: Set<ModuleContentKind>,
         reading: ContentReading, recognition: RecognitionList
     ) async throws -> [String: NameTemplate.Value] {
-        guard !kinds.isEmpty,
-            var request = await dependencies.makeContentRequest(item, kinds, reading.pages),
+        guard !kinds.isEmpty else { return [:] }
+        await takeReadingSlot()
+        defer { giveReadingSlot() }
+        guard var request = await dependencies.makeContentRequest(item, kinds, reading.pages),
             !request.content.isEmpty
         else { return [:] }
         request.licence = licence

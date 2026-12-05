@@ -15,8 +15,7 @@ struct PendingLogo: Sendable {
 /// Reading the logos after every file's text, beside the rounds, so the overview never
 /// waits for one: the model that reads them may take many seconds to load once (ADR 0163).
 extension NameReviewModel {
-    /// Reads `logos` after those queued before, one at a time, since each takes the
-    /// processor while it is recognized; stopping cancels them all.
+    /// Reads `logos` after those queued before; stopping cancels them all.
     func queueLogos(_ logos: [PendingLogo]) {
         guard !logos.isEmpty else { return }
         let previous = logoReading
@@ -30,16 +29,25 @@ extension NameReviewModel {
         }
     }
 
-    /// Reads each logo in turn; once cancelled, none of the rest.
+    /// Reads the logos, as many at once as documents may be read (ADR 0073); once
+    /// cancelled, none of the rest.
     private func readLogos(_ logos: [PendingLogo]) async {
-        for (index, logo) in logos.enumerated() {
-            guard !Task.isCancelled else {
-                readingCount -= logos.count - index
-                return
+        let sent = await withTaskGroup(of: Void.self) { group in
+            var next = logos.makeIterator()
+            var sent = 0
+            func addNext() {
+                guard !Task.isCancelled, let logo = next.next() else { return }
+                sent += 1
+                group.addTask {
+                    await self.read(logo)
+                    await self.finishReading()
+                }
             }
-            await read(logo)
-            finishReading()
+            for _ in 0..<Self.contentReadersAtOnce { addNext() }
+            while await group.next() != nil { addNext() }
+            return sent
         }
+        readingCount -= logos.count - sent
     }
 
     /// Reads a file's logo and keeps what the module then finds, as the answer for the

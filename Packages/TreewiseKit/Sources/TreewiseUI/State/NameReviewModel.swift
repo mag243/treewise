@@ -100,6 +100,10 @@ public final class NameReviewModel {
     var foundInContents: [String: [FileItem.ID: [String: NameTemplate.Value]]] = [:]
     /// The reading of documents for recognizing the pattern again (ADR 0168).
     var recognizing: Task<Void, Never>?
+    /// How many documents are being read, by every queue together (ADR 0073).
+    var readingSlotsInUse = 0
+    /// The readings that wait for a place, first come first.
+    var waitingForReadingSlot: [CheckedContinuation<Void, Never>] = []
 
     @ObservationIgnored let dependencies: NameReviewDependencies
     @ObservationIgnored private let selection: [FileItem]

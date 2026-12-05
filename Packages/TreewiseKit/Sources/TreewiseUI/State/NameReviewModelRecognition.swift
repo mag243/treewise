@@ -83,21 +83,31 @@ extension NameReviewModel {
         return changed
     }
 
-    /// Reads `files` with `module` for recognizing, from the cache where it can; a logo is
-    /// not read for it, so a file whose text gives no sender has none here.
+    /// Reads `files` with `module` for recognizing, as many at once as documents may be
+    /// read (ADR 0073), from the cache where it can; a logo is not read for it, so a file
+    /// whose text gives no sender has none here.
     private func readForRecognizing(_ files: [FileItem], with module: NameReviewModule) async {
-        let visible = folderItems.filter { !$0.isHidden }
-        for file in files {
-            guard !Task.isCancelled else { return }
-            guard foundInContents[module.id]?[file.id] == nil else { continue }
-            if facts[file.id] == nil {
-                facts[file.id] = await dependencies.makeRequest(file, visible)
+        let unread = files.filter { foundInContents[module.id]?[$0.id] == nil }
+        await withTaskGroup(of: Void.self) { group in
+            var next = unread.makeIterator()
+            func addNext() {
+                guard !Task.isCancelled, let file = next.next() else { return }
+                group.addTask { await self.readForRecognizing(file, with: module) }
             }
-            guard let found = try? await contentValues(of: file, from: module) else { continue }
-            // A row may have read the file meanwhile, its logo too: that answer stays.
-            if foundInContents[module.id]?[file.id] == nil {
-                keepFound(found.values, of: file, from: module.id)
-            }
+            for _ in 0..<Self.contentReadersAtOnce { addNext() }
+            while await group.next() != nil { addNext() }
+        }
+    }
+
+    private func readForRecognizing(_ file: FileItem, with module: NameReviewModule) async {
+        if facts[file.id] == nil {
+            facts[file.id] = await dependencies.makeRequest(
+                file, folderItems.filter { !$0.isHidden })
+        }
+        guard let found = try? await contentValues(of: file, from: module) else { return }
+        // A row may have read the file meanwhile, its logo too: that answer stays.
+        if foundInContents[module.id]?[file.id] == nil {
+            keepFound(found.values, of: file, from: module.id)
         }
     }
 
