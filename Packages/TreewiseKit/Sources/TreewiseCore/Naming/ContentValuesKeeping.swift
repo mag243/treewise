@@ -19,11 +19,10 @@ public struct ContentReading: Hashable, Sendable, Codable {
 /// Keeps what modules found in files' contents, so a file is not read again (ADR 0059).
 public protocol ContentValuesKeeping: Sendable {
     /// What `module` found in `item` reading it as `reading` says, if kept and still current.
-    func values(of item: FileItem, module: String, reading: ContentReading) async
-        -> [String: NameTemplate.Value]?
+    func findings(of item: FileItem, module: String, reading: ContentReading) async
+        -> ContentFindings?
     /// Keeps what `module` found in `item` reading it as `reading` says.
     func keep(
-        _ values: [String: NameTemplate.Value], of item: FileItem, module: String,
-        reading: ContentReading
+        _ findings: ContentFindings, of item: FileItem, module: String, reading: ContentReading
     ) async
 }

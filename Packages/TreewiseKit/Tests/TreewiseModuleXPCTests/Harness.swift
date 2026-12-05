@@ -144,6 +144,30 @@
             ]
         }
 
+        /// Its values, with the text as the one candidate for `text`, scored a half, and
+        /// one more for every candidate past the limit a host keeps.
+        func contentFindings(for request: ContentRequest) async throws -> ContentFindings {
+            let text = NameTemplate.Value.text(request.content.text ?? "")
+            return ContentFindings(
+                values: try await contentValues(for: request),
+                candidates: ["text": Array(repeating: ScoredValue(text, score: 0.5), count: 9)])
+        }
+
+        /// With candidates, the names they came with and the best score of each; without, as
+        /// the values alone.
+        func derivedTemplates(in folder: NamesInFolder, licence: LicenceContext) -> [String] {
+            guard !folder.candidates.isEmpty else {
+                return derivedTemplates(
+                    fromNames: folder.names, folderName: folder.folderName, years: folder.years,
+                    found: folder.found, licence: licence)
+            }
+            return [
+                folder.candidates.keys.sorted().map { name in
+                    "\(name)=\(folder.candidates[name]?["sender"]?.first?.score ?? 0)"
+                }.joined(separator: " ")
+            ]
+        }
+
         func fieldValues(for request: NameRequest) async throws -> [[String: NameTemplate.Value]] {
             signal?.signal()
             guard answers else {

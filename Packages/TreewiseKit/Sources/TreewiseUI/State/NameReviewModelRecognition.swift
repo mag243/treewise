@@ -56,9 +56,8 @@ extension NameReviewModel {
     }
 
     /// Keeps what an add-on found in a file's contents, to recognize with.
-    func keepFound(_ values: [String: NameTemplate.Value], of item: FileItem, from moduleID: String)
-    {
-        foundInContents[moduleID, default: [:]][item.id] = values
+    func keepFound(_ findings: ContentFindings, of item: FileItem, from moduleID: String) {
+        foundInContents[moduleID, default: [:]][item.id] = findings
     }
 
     /// Asks `id` again which templates the folder's names follow, with what the documents
@@ -68,21 +67,21 @@ extension NameReviewModel {
     func recognizeAgain(_ id: String) async -> Bool {
         guard let module = modules.first(where: { $0.id == id }) else { return false }
         let files = folderItems.filter { !$0.isHidden && !$0.isContainer }
-        let found = (foundInContents[id] ?? [:]).reduce(
-            into: [String: [String: NameTemplate.Value]]()
-        ) { byName, entry in
-            guard !entry.value.isEmpty, let file = files.first(where: { $0.id == entry.key })
-            else { return }
-            byName[file.name] = entry.value
+        var found: [String: [String: NameTemplate.Value]] = [:]
+        var scored: [String: [String: [ScoredValue]]] = [:]
+        for (itemID, findings) in foundInContents[id] ?? [:] where !findings.isEmpty {
+            guard let file = files.first(where: { $0.id == itemID }) else { continue }
+            if !findings.values.isEmpty { found[file.name] = findings.values }
+            if !findings.candidates.isEmpty { scored[file.name] = findings.candidates }
         }
-        guard !found.isEmpty else { return false }
+        guard !found.isEmpty || !scored.isEmpty else { return false }
         let names = files.map(\.name)
         guard
             let templates = try? await dependencies.host.derivedTemplates(
                 moduleID: id,
                 in: NamesInFolder(
                     names: names, folderName: folder.name, years: years(for: module.description),
-                    found: found),
+                    found: found, candidates: scored),
                 licence: licence),
             let best = templates.first,
             let index = modules.firstIndex(where: { $0.id == id })
@@ -126,7 +125,7 @@ extension NameReviewModel {
         guard let found = try? await contentValues(of: file, from: module) else { return nil }
         // A row may have read the file meanwhile, its logo too: that answer stays.
         guard foundInContents[module.id]?[file.id] == nil else { return nil }
-        keepFound(found.values, of: file, from: module.id)
+        keepFound(found.findings, of: file, from: module.id)
         return found.logo
     }
 

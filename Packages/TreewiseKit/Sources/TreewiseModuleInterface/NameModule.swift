@@ -17,6 +17,9 @@ public protocol NameModule: AddOnModule {
     /// (ADR 0059): asked before `fieldValues`, which gets them in `NameRequest.contentValues`.
     /// Empty when the contents give none.
     func contentValues(for request: ContentRequest) async throws -> [String: NameTemplate.Value]
+    /// What a file's contents give, with every value found per field and its score
+    /// (ADR 0169); `values` holds the best, as `contentValues` gives them.
+    func contentFindings(for request: ContentRequest) async throws -> ContentFindings
     /// The template these names in a folder follow, or nil when the module recognizes none.
     func derivedTemplate(fromNames names: [String], folderName: String) -> String?
     /// The template, for a module whose licence decides whether it recognizes one; a paid
@@ -40,6 +43,9 @@ public protocol NameModule: AddOnModule {
         fromNames names: [String], folderName: String, years: FolderYears?,
         found: [String: [String: NameTemplate.Value]], licence: LicenceContext
     ) -> [String]
+    /// The templates a folder's names follow, with everything `folder` holds: the year
+    /// before, and what the contents gave with their candidates (ADR 0169).
+    func derivedTemplates(in folder: NamesInFolder, licence: LicenceContext) -> [String]
 }
 
 extension NameModule {
@@ -48,6 +54,18 @@ extension NameModule {
         -> [String: NameTemplate.Value]
     {
         [:]
+    }
+
+    /// A module that gives no candidates finds its values only.
+    public func contentFindings(for request: ContentRequest) async throws -> ContentFindings {
+        ContentFindings(values: try await contentValues(for: request))
+    }
+
+    /// A module that reads no candidates recognizes with the values alone.
+    public func derivedTemplates(in folder: NamesInFolder, licence: LicenceContext) -> [String] {
+        derivedTemplates(
+            fromNames: folder.names, folderName: folder.folderName, years: folder.years,
+            found: folder.found, licence: licence)
     }
 
     /// A module starts from its default template unless it can recognize one.

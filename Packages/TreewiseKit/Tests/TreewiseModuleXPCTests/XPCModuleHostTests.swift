@@ -76,6 +76,20 @@
             #expect(proposals == [["text": .text("Invoice")]])
         }
 
+        /// A request carries the candidates the contents gave to the module (ADR 0169).
+        @Test func carriesTheCandidatesInARequest() async throws {
+            var asked = request
+            asked.contentCandidates = ["sender": [ScoredValue(.text("Acme"), score: 0.7)]]
+            let harness = Harness(modules: [
+                StubModule(id: "m") {
+                    [["sender": $0.contentCandidates["sender"]?.first?.value ?? .text("-")]]
+                }
+            ])
+            defer { withExtendedLifetime(harness) {} }
+            let proposals = try await harness.host().fieldValues(moduleID: "m", request: asked)
+            #expect(proposals == [["sender": .text("Acme")]])
+        }
+
         /// Contents travel in a step of their own, without a name (ADR 0059).
         @Test func carriesContentsToTheModuleAndWhatItFoundBack() async throws {
             let request = ContentRequest(
@@ -85,6 +99,36 @@
             defer { withExtendedLifetime(harness) {} }
             let values = try await harness.host().contentValues(moduleID: "m", request: request)
             #expect(values["text"] == .text("Invoice"))
+        }
+
+        /// The candidates come back with the values, at most as many per field as a host
+        /// keeps (ADR 0169).
+        @Test func carriesTheCandidatesTheContentsGaveBack() async throws {
+            let request = ContentRequest(
+                id: "1", contentType: "com.adobe.pdf", byteCount: nil, created: nil,
+                modified: nil, content: ModuleContent(text: "Invoice"))
+            let harness = Harness(modules: [StubModule(id: "m")])
+            defer { withExtendedLifetime(harness) {} }
+            let findings = try await harness.host().contentFindings(moduleID: "m", request: request)
+            #expect(findings.values["text"] == .text("Invoice"))
+            #expect(findings.candidates["text"]?.count == XPCModuleHost.maximumCandidates)
+            #expect(findings.candidates["text"]?.first == ScoredValue(.text("Invoice"), score: 0.5))
+        }
+
+        /// The candidates reach the module with the names, by name (ADR 0169).
+        @Test func carriesTheCandidatesToTheModule() async throws {
+            let harness = Harness(modules: [StubModule(id: "m", derived: "{text}")])
+            defer { withExtendedLifetime(harness) {} }
+            let templates = try await harness.host().derivedTemplates(
+                moduleID: "m",
+                in: NamesInFolder(
+                    names: ["a", "b"], folderName: "Tax",
+                    candidates: [
+                        "a": ["sender": [ScoredValue(.text("Acme"), score: 0.8)]],
+                        "b": ["sender": [ScoredValue(.text("Bakker"), score: 0.4)]],
+                    ]),
+                licence: .none)
+            #expect(templates == ["a=0.8 b=0.4"])
         }
 
         @Test func carriesALargeRequest() async throws {

@@ -117,6 +117,16 @@ import TreewiseTestSupport
         #expect(found.values.allSatisfy { $0["sender"] == .text("Acme") })
     }
 
+    /// Recognizing gets every candidate the documents gave, by name (ADR 0169).
+    @Test func recognizesWithTheCandidatesTheDocumentsGave() async throws {
+        let host = host()
+        let candidates = ["sender": [ScoredValue(.text("Acme"), score: 0.7)]]
+        host.setContentCandidates(candidates, for: "contents")
+        _ = try await review(host)
+        let asked = host.candidatesAskedAbout.last { $0.moduleID == "contents" }?.candidates
+        #expect(asked == Dictionary(uniqueKeysWithValues: Self.files.map { ($0, candidates) }))
+    }
+
     @Test func takesThePatternTheDocumentsShow() async throws {
         let model = try await review(host())
         #expect(pattern(in: model) == Self.fromContents)

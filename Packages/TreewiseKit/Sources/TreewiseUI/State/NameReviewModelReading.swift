@@ -131,8 +131,8 @@ extension NameReviewModel {
     private func read(_ item: FileItem, _ module: NameReviewModule) async -> PendingLogo? {
         do {
             let found = try await contentValues(of: item, from: module)
-            keepFound(found.values, of: item, from: module.id)
-            let values = try await fieldValues(of: item, from: module, found: found.values)
+            keepFound(found.findings, of: item, from: module.id)
+            let values = try await fieldValues(of: item, from: module, found: found.findings)
             answers[item.id, default: [:]][module.id] = values
             refreshProposals(of: item, from: module.id)
             refreshConflicts()
@@ -147,14 +147,15 @@ extension NameReviewModel {
     /// What a module proposes for a file from its name and its folder, with what it
     /// `found` in the file's contents.
     func fieldValues(
-        of item: FileItem, from module: NameReviewModule, found: [String: NameTemplate.Value]
+        of item: FileItem, from module: NameReviewModule, found: ContentFindings
     ) async throws -> [[String: NameTemplate.Value]] {
         let visible = folderItems.filter { !$0.isHidden }
         var request = await dependencies.makeRequest(item, visible)
         request.folderName = folder.name
         request.pattern = module.template?.text
         request.licence = licence
-        request.contentValues = found
+        request.contentValues = found.values
+        request.contentCandidates = found.candidates
         return Self.wellFormed(
             try await dependencies.host.fieldValues(moduleID: module.id, request: request))
     }
@@ -169,13 +170,13 @@ extension NameReviewModel {
     /// anything is kept. When the text gives no sender, the logo is left to read after
     /// every file's text (ADR 0163), and nothing is kept until it is read.
     func contentValues(of item: FileItem, from module: NameReviewModule) async throws
-        -> (values: [String: NameTemplate.Value], logo: PendingLogo?)
+        -> (findings: ContentFindings, logo: PendingLogo?)
     {
         let names = module.description.names
         guard !names.neededContent.isEmpty, mayWork(module.id), dependencies.readsContents(),
             let type = facts[item.id]?.contentType,
             ModuleScope.handles(contentTypes: names.contentReadTypes, contentType: type)
-        else { return ([:], nil) }
+        else { return (ContentFindings(), nil) }
         let cache = dependencies.contentValues
         let recognition = dependencies.recognition()
         let languages = DocumentLanguages.inUse(
@@ -183,23 +184,23 @@ extension NameReviewModel {
             turnedOff: recognition.turnedOffLanguages)
         let reading = ContentReading(
             pages: names.contentPages, recognition: recognition.digest, languages: languages)
-        if let kept = await cache?.values(of: item, module: module.id, reading: reading) {
+        if let kept = await cache?.findings(of: item, module: module.id, reading: reading) {
             return (kept, nil)
         }
         // The pictures of the first page only when the text gives no sender
         // (ADR 0163): recognizing them is the costly part.
         let logo: Set<ModuleContentKind> = [.pictureText]
-        let values = try await ask(
+        let findings = try await ask(
             module.id, about: item, kinds: names.neededContent.subtracting(logo),
             reading: reading, recognition: recognition)
-        if values[Self.senderKey] == nil, !names.neededContent.isDisjoint(with: logo) {
+        if findings.values[Self.senderKey] == nil, !names.neededContent.isDisjoint(with: logo) {
             let pending = PendingLogo(
                 item: item, module: module, reading: reading, recognition: recognition,
-                found: values)
-            return (values, pending)
+                found: findings)
+            return (findings, pending)
         }
-        await cache?.keep(values, of: item, module: module.id, reading: reading)
-        return (values, nil)
+        await cache?.keep(findings, of: item, module: module.id, reading: reading)
+        return (findings, nil)
     }
 
     /// The field a logo's text can fill.
@@ -209,17 +210,17 @@ extension NameReviewModel {
     func ask(
         _ moduleID: String, about item: FileItem, kinds: Set<ModuleContentKind>,
         reading: ContentReading, recognition: RecognitionList
-    ) async throws -> [String: NameTemplate.Value] {
-        guard !kinds.isEmpty else { return [:] }
+    ) async throws -> ContentFindings {
+        guard !kinds.isEmpty else { return ContentFindings() }
         await takeReadingSlot()
         defer { giveReadingSlot() }
         guard var request = await dependencies.makeContentRequest(item, kinds, reading.pages),
             !request.content.isEmpty
-        else { return [:] }
+        else { return ContentFindings() }
         request.licence = licence
         request.recognition = recognition
         request.languages = reading.languages
-        return try await dependencies.host.contentValues(moduleID: moduleID, request: request)
-            .filter(\.value.isWellFormed)
+        return try await dependencies.host.contentFindings(moduleID: moduleID, request: request)
+            .wellFormed
     }
 }

@@ -13,15 +13,20 @@ public struct NamesInFolder: Hashable, Sendable, Codable {
     public var years: FolderYears?
     /// By name, what the contents of that name's file gave, for the files that were read.
     public var found: [String: [String: NameTemplate.Value]]
+    /// By name, per field, every value the contents of that name's file gave, the best
+    /// first, with its score (ADR 0169).
+    public var candidates: [String: [String: [ScoredValue]]]
 
     /// Creates the names of a folder.
     public init(
         names: [String], folderName: String, years: FolderYears? = nil,
-        found: [String: [String: NameTemplate.Value]] = [:]
+        found: [String: [String: NameTemplate.Value]] = [:],
+        candidates: [String: [String: [ScoredValue]]] = [:]
     ) {
         self.names = names
         self.folderName = folderName
         self.years = years
         self.found = found
+        self.candidates = candidates
     }
 }

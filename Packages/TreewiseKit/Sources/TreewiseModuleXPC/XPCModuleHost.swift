@@ -51,16 +51,25 @@
             return Array(valueSets.prefix(Self.maximumValueSets))
         }
 
-        /// Asks a module for the values a file's contents give (ADR 0059).
-        public func contentValues(moduleID: String, request: ContentRequest) async throws
-            -> [String: NameTemplate.Value]
+        /// Asks a module what a file's contents give, with at most `maximumCandidates` per
+        /// field (ADR 0059, ADR 0169).
+        public func contentFindings(moduleID: String, request: ContentRequest) async throws
+            -> ContentFindings
         {
             let encoded = try ModuleWire.encode(request)
             let data = try await ask { service, reply in
-                service.contentValues(moduleID: moduleID, request: encoded, reply: reply)
+                service.contentFindings(moduleID: moduleID, request: encoded, reply: reply)
             }
-            return try decode([String: NameTemplate.Value].self, from: data)
+            var findings = try decode(ContentFindings.self, from: data)
+            findings.candidates = findings.candidates.mapValues {
+                Array($0.prefix(Self.maximumCandidates))
+            }
+            return findings
         }
+
+        /// The most candidates per field taken from a module, so a module cannot flood the
+        /// overview.
+        public static let maximumCandidates = 5
 
         /// Asks a module which templates names might follow, the best first.
         public func derivedTemplates(

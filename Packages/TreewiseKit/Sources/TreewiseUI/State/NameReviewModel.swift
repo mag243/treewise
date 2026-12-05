@@ -97,7 +97,7 @@ public final class NameReviewModel {
     var logoReading: Task<Void, Never>?
     /// What each add-on found in the contents of each file read, by add-on and file, to
     /// recognize the folder's pattern with (ADR 0168).
-    var foundInContents: [String: [FileItem.ID: [String: NameTemplate.Value]]] = [:]
+    var foundInContents: [String: [FileItem.ID: ContentFindings]] = [:]
     /// The reading of documents for recognizing the pattern again (ADR 0168).
     var recognizing: Task<Void, Never>?
     /// The add-ons that recognized again with the documents in this review, once each.

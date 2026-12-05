@@ -9,7 +9,7 @@ struct PendingLogo: Sendable {
     let reading: ContentReading
     let recognition: RecognitionList
     /// What the text gave, shown until the logo is read.
-    let found: [String: NameTemplate.Value]
+    let found: ContentFindings
 }
 
 /// Reading the logos after every file's text, beside the rounds, so the overview never

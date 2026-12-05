@@ -24,6 +24,9 @@ public struct NameRequest: Hashable, Sendable, Codable {
     /// The values the module found in the item's contents in the step before, by key, or
     /// none (ADR 0059): this request never holds the contents themselves.
     public var contentValues: [String: NameTemplate.Value] = [:]
+    /// Per field, every value the module found in the item's contents, the best first, with
+    /// its score (ADR 0169); empty where it gave none.
+    public var contentCandidates: [String: [ScoredValue]] = [:]
     /// The name of the item's folder.
     public var folderName: String
     /// The folder's pattern for this module, which it may follow, or nil when it has none.

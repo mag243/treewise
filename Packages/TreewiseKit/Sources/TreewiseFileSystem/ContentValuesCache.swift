@@ -15,7 +15,7 @@ public actor ContentValuesCache: ContentValuesKeeping {
     /// The most entries kept.
     public static let maximumEntries = 2000
     /// The version of how Treewise extracts contents; part of `generation`.
-    public static let extractionVersion = 3
+    public static let extractionVersion = 4
 
     private static let logger = Logger(
         subsystem: LogSubsystem.name, category: "ContentValuesCache")
@@ -31,7 +31,7 @@ public actor ContentValuesCache: ContentValuesKeeping {
         let key: Key
         let size: Int64?
         let modified: Date?
-        let values: [String: NameTemplate.Value]
+        let findings: ContentFindings
         var lastUsed: Date
     }
 
@@ -72,8 +72,8 @@ public actor ContentValuesCache: ContentValuesKeeping {
     }
 
     /// What `module` found in `item` reading it as `reading` says, if kept and still current.
-    public func values(of item: FileItem, module: String, reading: ContentReading)
-        -> [String: NameTemplate.Value]?
+    public func findings(of item: FileItem, module: String, reading: ContentReading)
+        -> ContentFindings?
     {
         guard let key = key(of: item, module: module, reading: reading),
             var entry = loaded()[key]
@@ -84,18 +84,17 @@ public actor ContentValuesCache: ContentValuesKeeping {
         }
         entry.lastUsed = now()
         entries?[key] = entry
-        return entry.values
+        return entry.findings
     }
 
     /// Keeps what `module` found in `item` reading it as `reading` says.
     public func keep(
-        _ values: [String: NameTemplate.Value], of item: FileItem, module: String,
-        reading: ContentReading
+        _ findings: ContentFindings, of item: FileItem, module: String, reading: ContentReading
     ) {
         guard let key = key(of: item, module: module, reading: reading) else { return }
         var all = loaded()
         all[key] = Entry(
-            key: key, size: item.size, modified: item.modified, values: values,
+            key: key, size: item.size, modified: item.modified, findings: findings,
             lastUsed: now())
         if all.count > limit {
             let oldest = all.values.sorted { $0.lastUsed < $1.lastUsed }.prefix(all.count - limit)

@@ -48,9 +48,7 @@
                 reply(nil)
                 return
             }
-            let templates = module.derivedTemplates(
-                fromNames: decoded.folder.names, folderName: decoded.folder.folderName,
-                years: decoded.folder.years, found: decoded.folder.found, licence: decoded.licence)
+            let templates = module.derivedTemplates(in: decoded.folder, licence: decoded.licence)
             reply(try? ModuleWire.encode(Array(templates.prefix(ModuleWire.maximumTemplates))))
         }
 
@@ -81,9 +79,9 @@
             run(moduleID, reply: reply) { try await module.fieldValues(for: decoded) }
         }
 
-        /// Runs a module on a file's contents and replies with the values, or nil when it
-        /// fails (ADR 0059).
-        public func contentValues(
+        /// Runs a module on a file's contents and replies with what it found, its candidates
+        /// included, or nil when it fails (ADR 0059, ADR 0169).
+        public func contentFindings(
             moduleID: String, request: Data, reply: @escaping @Sendable (Data?) -> Void
         ) {
             guard let module = nameModule(moduleID),
@@ -92,7 +90,7 @@
                 reply(nil)
                 return
             }
-            run(moduleID, reply: reply) { try await module.contentValues(for: decoded) }
+            run(moduleID, reply: reply) { try await module.contentFindings(for: decoded) }
         }
 
         /// Runs `work` and replies with its encoded answer, or nil when it fails.

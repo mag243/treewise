@@ -29,18 +29,16 @@ public struct InProcessModuleHost: AddOnHosting {
         try await nameModule(moduleID).fieldValues(for: request)
     }
 
-    public func contentValues(moduleID: String, request: ContentRequest) async throws
-        -> [String: NameTemplate.Value]
+    public func contentFindings(moduleID: String, request: ContentRequest) async throws
+        -> ContentFindings
     {
-        try await nameModule(moduleID).contentValues(for: request)
+        try await nameModule(moduleID).contentFindings(for: request)
     }
 
     public func derivedTemplates(
         moduleID: String, in folder: NamesInFolder, licence: LicenceContext
     ) async throws -> [String] {
-        let templates = try nameModule(moduleID).derivedTemplates(
-            fromNames: folder.names, folderName: folder.folderName, years: folder.years,
-            found: folder.found, licence: licence)
+        let templates = try nameModule(moduleID).derivedTemplates(in: folder, licence: licence)
         return Array(templates.prefix(AddOnLimits.maximumTemplates))
     }
 

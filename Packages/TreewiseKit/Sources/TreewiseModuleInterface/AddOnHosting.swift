@@ -22,9 +22,10 @@ public protocol AddOnHosting: Sendable {
     /// module declared.
     func fieldValues(moduleID: String, request: NameRequest) async throws
         -> [[String: NameTemplate.Value]]
-    /// Asks a module that reads contents for the values a file's contents give (ADR 0059).
-    func contentValues(moduleID: String, request: ContentRequest) async throws
-        -> [String: NameTemplate.Value]
+    /// Asks a module that reads contents what a file's contents give (ADR 0059), with every
+    /// value it found per field and its score (ADR 0169).
+    func contentFindings(moduleID: String, request: ContentRequest) async throws
+        -> ContentFindings
     /// Asks a module which templates a folder's names might follow, the best first; none
     /// when it recognizes none (ADR 0067), with the year before and what the files' contents
     /// gave, for a module that reads them (ADR 0090, ADR 0168).
@@ -36,6 +37,13 @@ public protocol AddOnHosting: Sendable {
 }
 
 extension AddOnHosting {
+    /// Asks a module that reads contents for the best values a file's contents give.
+    public func contentValues(moduleID: String, request: ContentRequest) async throws
+        -> [String: NameTemplate.Value]
+    {
+        try await contentFindings(moduleID: moduleID, request: request).values
+    }
+
     /// Asks a module which templates a folder's names might follow, without the year before.
     public func derivedTemplates(
         moduleID: String, names: [String], folderName: String, licence: LicenceContext

@@ -9,7 +9,7 @@ public actor MemoryContentValues: ContentValuesKeeping {
         let reading: ContentReading
     }
 
-    private var kept: [Key: [String: NameTemplate.Value]] = [:]
+    private var kept: [Key: ContentFindings] = [:]
 
     /// An empty cache.
     public init() {}
@@ -19,16 +19,15 @@ public actor MemoryContentValues: ContentValuesKeeping {
     /// Whether it keeps no entry.
     public var isEmpty: Bool { kept.isEmpty }
 
-    public func values(of item: FileItem, module: String, reading: ContentReading)
-        -> [String: NameTemplate.Value]?
+    public func findings(of item: FileItem, module: String, reading: ContentReading)
+        -> ContentFindings?
     {
         kept[Key(item: item.id, module: module, reading: reading)]
     }
 
     public func keep(
-        _ values: [String: NameTemplate.Value], of item: FileItem, module: String,
-        reading: ContentReading
+        _ findings: ContentFindings, of item: FileItem, module: String, reading: ContentReading
     ) {
-        kept[Key(item: item.id, module: module, reading: reading)] = values
+        kept[Key(item: item.id, module: module, reading: reading)] = findings
     }
 }

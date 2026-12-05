@@ -24,6 +24,10 @@ public final class ScriptedModuleHost: AddOnHosting {
     >(
         [])
     private let templatesWithContents = Mutex<[String: [String]]>([:])
+    private let contentCandidates = Mutex<[String: [String: [ScoredValue]]]>([:])
+    private let askedCandidates = Mutex<
+        [(moduleID: String, candidates: [String: [String: [ScoredValue]]])]
+    >([])
     private let gate = Mutex(Gate())
 
     /// The requests being answered, and those held back until enough are open.
@@ -89,6 +93,7 @@ public final class ScriptedModuleHost: AddOnHosting {
         askedNames.withLock { $0.append(names) }
         askedYears.withLock { $0.append((moduleID, years)) }
         askedFound.withLock { $0.append((moduleID, found)) }
+        askedCandidates.withLock { $0.append((moduleID, folder.candidates)) }
         if !found.isEmpty, let list = templatesWithContents.withLock({ $0[moduleID] }) {
             return list
         }
@@ -197,16 +202,30 @@ public final class ScriptedModuleHost: AddOnHosting {
         logoAnswers.withLock { $0[moduleID] = values }
     }
 
-    /// Records the content request and gives the scripted values.
-    public func contentValues(moduleID: String, request: ContentRequest) async throws
-        -> [String: NameTemplate.Value]
+    /// Scripts the candidates a module gives beside its values (ADR 0169).
+    public func setContentCandidates(_ candidates: [String: [ScoredValue]], for moduleID: String) {
+        contentCandidates.withLock { $0[moduleID] = candidates }
+    }
+
+    /// The candidates each recognizing carried, by name, in order (ADR 0169).
+    public var candidatesAskedAbout:
+        [(moduleID: String, candidates: [String: [String: [ScoredValue]]])]
+    {
+        askedCandidates.withLock { $0 }
+    }
+
+    /// Records the content request and gives the scripted values and candidates.
+    public func contentFindings(moduleID: String, request: ContentRequest) async throws
+        -> ContentFindings
     {
         contentReceived.withLock { $0.append((moduleID, request)) }
         guard answers[moduleID] != nil else { throw NameModuleHostError.moduleFailed }
+        let candidates = contentCandidates.withLock { $0[moduleID] ?? [:] }
         if request.content.pictureText != nil, let logo = logoAnswers.withLock({ $0[moduleID] }) {
-            return logo
+            return ContentFindings(values: logo, candidates: candidates)
         }
-        return contentAnswers.withLock { $0[moduleID] ?? [:] }
+        return ContentFindings(
+            values: contentAnswers.withLock { $0[moduleID] ?? [:] }, candidates: candidates)
     }
 
     /// Has a module answer with what was found in the file's contents, as Advanced File
