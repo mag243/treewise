@@ -19,10 +19,12 @@ extension NameReviewModel {
     /// Reads the documents the folder's names are learned from, for each add-on that reads
     /// contents and may work, and then recognizes its pattern again. The overview takes the
     /// new pattern while its pattern is still the recognized one and nothing is applied.
-    /// Once per review: rows read later do not ask again, so it settles.
+    /// Once per add-on and review, also for one turned on in the overview: rows read later
+    /// do not ask again, so it settles.
     func recognizeWithContents() {
         let readers = modules.filter { module in
-            !module.description.names.neededContent.isEmpty && mayWork(module.id)
+            module.isOn && !module.description.names.neededContent.isEmpty
+                && !recognizedWithContents.contains(module.id) && mayWork(module.id)
                 && Self.replaceableOrigins.contains(module.origin)
         }
         let files = Self.spread(
@@ -30,12 +32,14 @@ extension NameReviewModel {
         guard !readers.isEmpty, files.count >= PatternFit.minimumFits,
             dependencies.readsContents()
         else { return }
+        recognizedWithContents.formUnion(readers.map(\.id))
         startReading()
-        let rows = reading
+        let (rows, before) = (reading, recognizing)
         recognizing = Task {
             // The rows' texts first, so a file a row reads is not read twice; not their
             // logos, which may take many seconds (ADR 0163).
             await rows?.value
+            await before?.value
             for module in readers {
                 await readForRecognizing(files, with: module)
                 guard !Task.isCancelled else { break }

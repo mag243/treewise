@@ -14,6 +14,7 @@ extension NameReviewModel {
         }
         session?.setModuleOrder(enabled)
         replan()
+        if on { recognizeWithContents() }
         await saveSettings()
     }
 

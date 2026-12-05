@@ -15,9 +15,14 @@ import TreewiseTestSupport
         fields: [.init(name: "sender", kind: .text), .init(name: "text", kind: .text)],
         defaultTemplate: "{text}", isFree: false, name: "Contents",
         contentReadTypes: ["com.adobe.pdf"])
+    /// An add-on that reads names only, on where the one that reads contents is off.
+    private static let names = AddOnDescription(
+        id: "names", contentTypes: ["public.item"], neededContent: [],
+        fields: [.init(name: "text", kind: .text)], defaultTemplate: "{text}", isFree: true,
+        name: "Names")
     private static let fromNames = "{text}"
     private static let fromContents = "{sender} {text}"
-    private static let names = ["Acme Invoice.pdf", "Bakker Cake.pdf", "Cobalt Quote.pdf"]
+    private static let files = ["Acme Invoice.pdf", "Bakker Cake.pdf", "Cobalt Quote.pdf"]
 
     private let fileSystem = ChangingFileSystem()
 
@@ -26,7 +31,7 @@ import TreewiseTestSupport
         fileSystem.add(
             FileItem(id: "Docs", name: "Docs", kind: .folder, parentID: "documents", volume: volume)
         )
-        for name in Self.names {
+        for name in Self.files {
             fileSystem.add(
                 FileItem(
                     id: FileItem.ID("Docs/\(name)"), name: name, kind: .file, parentID: "Docs",
@@ -38,7 +43,8 @@ import TreewiseTestSupport
     /// is given what the documents say.
     private func host() -> ScriptedModuleHost {
         let host = ScriptedModuleHost(
-            modules: [Self.contents], answers: ["contents": .success([[:]])])
+            modules: [Self.contents, Self.names],
+            answers: ["contents": .success([[:]]), "names": .success([[:]])])
         host.setContentValues(["sender": .text("Acme")], for: "contents")
         host.setDerivedTemplates([Self.fromNames], for: "contents")
         host.setDerivedTemplatesWithContents([Self.fromContents, Self.fromNames], for: "contents")
@@ -46,12 +52,13 @@ import TreewiseTestSupport
     }
 
     private func review(
-        _ host: ScriptedModuleHost, templates: [String: String] = [:], readsContents: Bool = true
+        _ host: ScriptedModuleHost, templates: [String: String] = [:], readsContents: Bool = true,
+        enabled: [String] = ["contents"]
     ) async throws -> NameReviewModel {
         let folder = try await fileSystem.item(at: "Docs")
         let store = MemoryFolderSettings()
         await store.save(
-            FolderSettings(enabledModules: ["contents"], templates: templates),
+            FolderSettings(enabledModules: enabled, templates: templates),
             forFolderAt: "Docs")
         let model = NameReviewModel(
             folder: folder, scope: .wholeFolder, selection: [],
@@ -88,7 +95,7 @@ import TreewiseTestSupport
         let host = host()
         _ = try await review(host)
         let found = host.foundAskedAbout.last { !$0.found.isEmpty }?.found
-        #expect(found?.keys.sorted() == Self.names)
+        #expect(found?.keys.sorted() == Self.files)
         #expect(found?["Bakker Cake.pdf"]?["sender"] == .text("Acme"))
     }
 
@@ -112,6 +119,20 @@ import TreewiseTestSupport
         let host = host()
         _ = try await review(host)
         #expect(host.foundAskedAbout.filter { !$0.found.isEmpty }.count == 1)
+    }
+
+    @Test func readsNoDocumentsForAnAddOnThatIsOff() async throws {
+        let host = host()
+        _ = try await review(host, enabled: ["names"])
+        #expect(host.contentRequests.isEmpty)
+    }
+
+    /// An add-on turned on in the overview recognizes with the documents too.
+    @Test func recognizesForAnAddOnTurnedOnInTheOverview() async throws {
+        let model = try await review(host(), enabled: ["names"])
+        await model.setModule("contents", on: true)
+        await model.waitUntilRead()
+        #expect(pattern(in: model) == Self.fromContents)
     }
 
     /// Recognize Again recognizes with what was read, after the user's own pattern.

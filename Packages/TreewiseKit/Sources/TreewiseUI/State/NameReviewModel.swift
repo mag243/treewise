@@ -100,6 +100,8 @@ public final class NameReviewModel {
     var foundInContents: [String: [FileItem.ID: [String: NameTemplate.Value]]] = [:]
     /// The reading of documents for recognizing the pattern again (ADR 0168).
     var recognizing: Task<Void, Never>?
+    /// The add-ons that recognized again with the documents in this review, once each.
+    var recognizedWithContents: Set<String> = []
     /// How many documents are being read, by every queue together (ADR 0073).
     var readingSlotsInUse = 0
     /// The readings that wait for a place, first come first.
@@ -173,6 +175,7 @@ public final class NameReviewModel {
             moduleOrder: enabled)
         replan()
         selectedID = rows.first?.id
+        recognizedWithContents = []
         recognizeWithContents()
     }
 
