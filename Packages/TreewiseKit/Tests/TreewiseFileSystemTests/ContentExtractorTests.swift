@@ -21,8 +21,8 @@ import TreewiseTestSupport
         return url
     }
 
-    /// Half the cores, at least 2 (ADR 0073, amended 2026-12-05).
-    @Test(arguments: [(cores: 1, documents: 2), (3, 2), (8, 4), (10, 5), (24, 12)])
+    /// Half the cores, at least 2 and at most 4 (ADR 0073, amended 2026-12-05).
+    @Test(arguments: [(cores: 1, documents: 2), (3, 2), (6, 3), (8, 4), (14, 4), (24, 4)])
     func readsHalfTheCoresWorthOfDocumentsAtOnce(cores: Int, documents: Int) {
         #expect(ContentExtractor.documentsAtOnce(cores: cores) == documents)
     }

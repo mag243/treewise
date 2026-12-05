@@ -29,25 +29,18 @@ extension NameReviewModel {
         }
     }
 
-    /// Reads the logos, as many at once as documents may be read (ADR 0073); once
-    /// cancelled, none of the rest.
+    /// Reads each logo in turn: Vision recognizes one at a time anyway, so reading more at
+    /// once is no faster and holds more pages in memory (ADR 0073, measured 2026-12-05);
+    /// once cancelled, none of the rest.
     private func readLogos(_ logos: [PendingLogo]) async {
-        let sent = await withTaskGroup(of: Void.self) { group in
-            var next = logos.makeIterator()
-            var sent = 0
-            func addNext() {
-                guard !Task.isCancelled, let logo = next.next() else { return }
-                sent += 1
-                group.addTask {
-                    await self.read(logo)
-                    await self.finishReading()
-                }
+        for (index, logo) in logos.enumerated() {
+            guard !Task.isCancelled else {
+                readingCount -= logos.count - index
+                return
             }
-            for _ in 0..<Self.contentReadersAtOnce { addNext() }
-            while await group.next() != nil { addNext() }
-            return sent
+            await read(logo)
+            finishReading()
         }
-        readingCount -= logos.count - sent
     }
 
     /// Reads a file's logo and keeps what the module then finds, as the answer for the

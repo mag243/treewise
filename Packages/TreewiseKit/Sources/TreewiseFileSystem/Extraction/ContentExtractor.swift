@@ -17,16 +17,20 @@ public struct ContentExtractor: Sendable {
     public static let maximumPages = 3
     /// The longest side of an image a module receives, in pixels.
     public static let maximumImageDimension = 1600
-    /// The most documents read at once: half the Mac's cores, at least 2, so a folder is
-    /// read fast without the fans and the battery noticing (ADR 0073, amended 2026-12-05).
+    /// The most documents read at once: half the Mac's cores, at least 2 and at most 4, so
+    /// a folder is read fast without the fans and the battery noticing (ADR 0073, amended
+    /// 2026-12-05).
     public static let documentsAtOnce = documentsAtOnce(
         cores: ProcessInfo.processInfo.activeProcessorCount)
     /// The fewest documents read at once, on a Mac with few cores.
     static let minimumDocumentsAtOnce = 2
+    /// The most: each takes about a core and a fifth, as PDFKit uses threads of its own, and
+    /// beyond 4 the time gained is small for the load (measured 2026-12-05).
+    static let maximumDocumentsAtOnce = 4
 
     /// How many documents a Mac with `cores` reads at once.
     public static func documentsAtOnce(cores: Int) -> Int {
-        max(minimumDocumentsAtOnce, cores / 2)
+        min(maximumDocumentsAtOnce, max(minimumDocumentsAtOnce, cores / 2))
     }
 
     /// The most bytes read of a plain text file. UTF-8 takes up to four per character.
