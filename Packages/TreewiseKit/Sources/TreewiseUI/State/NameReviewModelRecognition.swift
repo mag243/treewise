@@ -37,11 +37,17 @@ extension NameReviewModel {
         let (rows, before) = (reading, recognizing)
         recognizing = Task {
             // The rows' texts first, so a file a row reads is not read twice; not their
-            // logos, which may take many seconds (ADR 0163).
+            // logos yet, which may take many seconds (ADR 0163).
             await rows?.value
             await before?.value
             for module in readers {
-                await readForRecognizing(files, with: module)
+                let logos = await readForRecognizing(files, with: module)
+                guard !Task.isCancelled else { break }
+                if await recognizeAgain(module.id) { applyIfStillRecognized(module.id) }
+                // Again once the logos are read, so the first answer does not wait for
+                // Vision (ADR 0168, amended 2026-12-05).
+                guard !logos.isEmpty else { continue }
+                await readLogosForRecognizing(logos)
                 guard !Task.isCancelled else { break }
                 if await recognizeAgain(module.id) { applyIfStillRecognized(module.id) }
             }
@@ -87,32 +93,77 @@ extension NameReviewModel {
         return changed
     }
 
-    /// Reads `files` with `module` for recognizing, as many at once as documents may be
-    /// read (ADR 0073), from the cache where it can; a logo is not read for it, so a file
-    /// whose text gives no sender has none here.
-    private func readForRecognizing(_ files: [FileItem], with module: NameReviewModule) async {
+    /// Reads the texts of `files` with `module` for recognizing, as many at once as documents
+    /// may be read (ADR 0073), from the cache where it can; gives the logos still to read of
+    /// those whose text gave no sender.
+    private func readForRecognizing(_ files: [FileItem], with module: NameReviewModule) async
+        -> [PendingLogo]
+    {
         let unread = files.filter { foundInContents[module.id]?[$0.id] == nil }
-        await withTaskGroup(of: Void.self) { group in
+        return await withTaskGroup(of: PendingLogo?.self) { group in
             var next = unread.makeIterator()
+            var logos: [PendingLogo] = []
             func addNext() {
                 guard !Task.isCancelled, let file = next.next() else { return }
                 group.addTask { await self.readForRecognizing(file, with: module) }
             }
             for _ in 0..<Self.contentReadersAtOnce { addNext() }
-            while await group.next() != nil { addNext() }
+            while let logo = await group.next() {
+                if let logo { logos.append(logo) }
+                addNext()
+            }
+            return logos
         }
     }
 
-    private func readForRecognizing(_ file: FileItem, with module: NameReviewModule) async {
+    private func readForRecognizing(_ file: FileItem, with module: NameReviewModule) async
+        -> PendingLogo?
+    {
         if facts[file.id] == nil {
             facts[file.id] = await dependencies.makeRequest(
                 file, folderItems.filter { !$0.isHidden })
         }
-        guard let found = try? await contentValues(of: file, from: module) else { return }
+        guard let found = try? await contentValues(of: file, from: module) else { return nil }
         // A row may have read the file meanwhile, its logo too: that answer stays.
-        if foundInContents[module.id]?[file.id] == nil {
-            keepFound(found.values, of: file, from: module.id)
+        guard foundInContents[module.id]?[file.id] == nil else { return nil }
+        keepFound(found.values, of: file, from: module.id)
+        return found.logo
+    }
+
+    /// Reads `logos` one at a time after the logos queued before, the rows' included, and
+    /// keeps what they give as a row's logo is kept (ADR 0073, ADR 0163).
+    private func readLogosForRecognizing(_ logos: [PendingLogo]) async {
+        let previous = logoReading
+        let task = Task {
+            await withTaskCancellationHandler {
+                await previous?.value
+            } onCancel: {
+                previous?.cancel()
+            }
+            for logo in logos {
+                guard !Task.isCancelled else { return }
+                await readForRecognizing(logo)
+            }
         }
+        logoReading = task
+        await withTaskCancellationHandler {
+            await task.value
+        } onCancel: {
+            task.cancel()
+        }
+    }
+
+    private func readForRecognizing(_ logo: PendingLogo) async {
+        let id = logo.module.id
+        guard
+            let found = try? await ask(
+                id, about: logo.item, kinds: logo.module.description.names.neededContent,
+                reading: logo.reading, recognition: logo.recognition),
+            !Task.isCancelled
+        else { return }
+        await dependencies.contentValues?.keep(
+            found, of: logo.item, module: id, reading: logo.reading)
+        keepFound(found, of: logo.item, from: id)
     }
 
     /// Takes what `id` recognized as its pattern, while the pattern is still the recognized

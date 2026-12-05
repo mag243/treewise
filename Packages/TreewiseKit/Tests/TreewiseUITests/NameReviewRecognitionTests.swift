@@ -15,6 +15,12 @@ import TreewiseTestSupport
         fields: [.init(name: "sender", kind: .text), .init(name: "text", kind: .text)],
         defaultTemplate: "{text}", isFree: false, name: "Contents",
         contentReadTypes: ["com.adobe.pdf"])
+    /// The same add-on reading the logos of documents whose text gives no sender too.
+    private static let contentsAndLogos = AddOnDescription(
+        id: "contents", contentTypes: ["public.item"], neededContent: [.text, .pictureText],
+        fields: [.init(name: "sender", kind: .text), .init(name: "text", kind: .text)],
+        defaultTemplate: "{text}", isFree: false, name: "Contents",
+        contentReadTypes: ["com.adobe.pdf"])
     /// An add-on that reads names only, on where the one that reads contents is off.
     private static let names = AddOnDescription(
         id: "names", contentTypes: ["public.item"], neededContent: [],
@@ -51,6 +57,18 @@ import TreewiseTestSupport
         return host
     }
 
+    /// A host whose add-on finds each document's sender only in its logo.
+    private func logoHost() -> ScriptedModuleHost {
+        let host = ScriptedModuleHost(
+            modules: [Self.contentsAndLogos, Self.names],
+            answers: ["contents": .success([[:]]), "names": .success([[:]])])
+        host.setContentValues(["kind": .text("invoice")], for: "contents")
+        host.setLogoContentValues(["sender": .text("Acme")], for: "contents")
+        host.setDerivedTemplates([Self.fromNames], for: "contents")
+        host.setDerivedTemplatesWithContents([Self.fromContents, Self.fromNames], for: "contents")
+        return host
+    }
+
     private func review(
         _ host: ScriptedModuleHost, templates: [String: String] = [:], readsContents: Bool = true,
         enabled: [String] = ["contents"]
@@ -70,10 +88,13 @@ import TreewiseTestSupport
                         id: item.id.rawValue, name: item.name, contentType: "com.adobe.pdf",
                         byteCount: nil, created: nil, modified: nil, siblingNames: [])
                 },
-                makeContentRequest: { item, _, _ in
+                makeContentRequest: { item, kinds, _ in
                     ContentRequest(
                         id: item.id.rawValue, contentType: "com.adobe.pdf", byteCount: nil,
-                        created: nil, modified: nil, content: ModuleContent(text: "Invoice"))
+                        created: nil, modified: nil,
+                        content: ModuleContent(
+                            text: "Invoice",
+                            pictureText: kinds.contains(.pictureText) ? ["ACME"] : nil))
                 },
                 readsContents: { readsContents }))
         await model.start()
@@ -83,6 +104,17 @@ import TreewiseTestSupport
 
     private func pattern(in model: NameReviewModel) -> String? {
         model.modules.first { $0.id == "contents" }?.templateText
+    }
+
+    /// A sender only a logo gives counts too: the logos of the files read for recognizing
+    /// whose text gives none are read (ADR 0168, amended 2026-12-05).
+    @Test func readsTheLogosOfDocumentsWhoseTextGivesNoSender() async throws {
+        let host = logoHost()
+        let model = try await review(host)
+        #expect(pattern(in: model) == Self.fromContents)
+        let found = host.foundAskedAbout.last?.found ?? [:]
+        #expect(Set(found.keys) == Set(Self.files))
+        #expect(found.values.allSatisfy { $0["sender"] == .text("Acme") })
     }
 
     @Test func takesThePatternTheDocumentsShow() async throws {
