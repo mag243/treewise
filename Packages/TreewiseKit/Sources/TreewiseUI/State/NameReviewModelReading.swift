@@ -8,18 +8,8 @@ import os
 extension NameReviewModel {
     /// The most requests open at once for an add-on that reads only names (ADR 0073).
     static let nameReadersAtOnce = 4
-    /// The most documents read at once, by every queue together: half the Mac's cores, at
-    /// least 2, so a folder is read fast without the fans and the battery noticing
-    /// (ADR 0073, amended 2026-12-05).
-    static let contentReadersAtOnce = contentReaders(
-        cores: ProcessInfo.processInfo.activeProcessorCount)
-    /// The fewest documents read at once, on a Mac with few cores.
-    static let minimumContentReaders = 2
-
-    /// How many documents a Mac with `cores` reads at once.
-    static func contentReaders(cores: Int) -> Int {
-        max(minimumContentReaders, cores / 2)
-    }
+    /// The most documents read at once, by every queue together (ADR 0073).
+    static let contentReadersAtOnce = ContentExtractor.documentsAtOnce
 
     /// Reads the folder and the add-ons again, and asks every add-on that gave no answer,
     /// after a problem kept the review from them.

@@ -21,6 +21,12 @@ import TreewiseTestSupport
         return url
     }
 
+    /// Half the cores, at least 2 (ADR 0073, amended 2026-12-05).
+    @Test(arguments: [(cores: 1, documents: 2), (3, 2), (8, 4), (10, 5), (24, 12)])
+    func readsHalfTheCoresWorthOfDocumentsAtOnce(cores: Int, documents: Int) {
+        #expect(ContentExtractor.documentsAtOnce(cores: cores) == documents)
+    }
+
     @Test func givesNothingWhenNothingIsDeclared() throws {
         let content = extractor.content(of: try pdf([["Invoice"]]), kinds: [])
         #expect(content == ModuleContent())

@@ -48,12 +48,6 @@ extension NameReviewModelTests {
         #expect(host.mostOpenAtOnce[Self.paid] == limit)
     }
 
-    /// Half the cores, at least 2 (ADR 0073, amended 2026-12-05).
-    @Test(arguments: [(cores: 1, readers: 2), (3, 2), (8, 4), (10, 5), (24, 12)])
-    func readsHalfTheCoresWorthOfDocumentsAtOnce(cores: Int, readers: Int) {
-        #expect(NameReviewModel.contentReaders(cores: cores) == readers)
-    }
-
     /// The rows, recognizing and the logos share one limit: once as many documents are read
     /// as may be, the next waits for one to finish.
     @Test
@@ -88,15 +82,17 @@ extension NameReviewModelTests {
 
     @Test func asksAboutTheSelectedFileFirst() async {
         await turnOn([Self.free])
-        let files = addFiles(4, ending: "pdf")
+        let limit = NameReviewModel.contentReadersAtOnce
+        let files = addFiles(limit + 3, ending: "pdf")
+        let selected = files[files.count - 1]
         let host = bothModules()
         let model = await model(host)
-        model.selectedID = files[3].id
+        model.selectedID = selected.id
         await model.setModule(Self.paid, on: true)
         await model.waitUntilRead()
         let asked = host.askedOrder(of: Self.paid)
         #expect(asked.count == files.count)
-        // Two are asked at once, the selected one among the first.
-        #expect(asked.prefix(2).contains(files[3].id.rawValue))
+        // As many are asked at once as may be read, the selected one among the first.
+        #expect(asked.prefix(limit).contains(selected.id.rawValue))
     }
 }
