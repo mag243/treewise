@@ -40,19 +40,29 @@ extension NameReviewModel {
     public func skip(_ id: FileItem.ID) {
         session?.skip(id)
         refreshConflicts()
-        declineSpellingRepair(of: id)
+        rememberSpellingRepair(of: id, declined: true)
     }
 
-    /// Remembers that the user skipped the spelling repair a row offers, so the folder does
-    /// not offer it again for that spelling (ADR 0169).
-    private func declineSpellingRepair(of id: FileItem.ID) {
+    /// Remembers whether the user skipped the spelling repair a row offers, so the folder
+    /// does not offer a skipped one again for that spelling (ADR 0169).
+    private func rememberSpellingRepair(of id: FileItem.ID, declined: Bool) {
         guard let plan = plans[id], plan.repairsSpelling, let repaired = plan.repair?.name,
             let item = items.first(where: { $0.id == id })
         else { return }
-        settings.declinedRepairs.insert(
-            SpellingRepair.declineKey(
-                name: ProposedName.shownName(fromDisk: item.name), repaired: repaired))
-        savingDeclinedRepair = Task { await saveSettings() }
+        let key = SpellingRepair.declineKey(
+            name: ProposedName.shownName(fromDisk: item.name), repaired: repaired)
+        guard settings.declinedRepairs.contains(key) != declined else { return }
+        if declined {
+            settings.declinedRepairs.insert(key)
+        } else {
+            settings.declinedRepairs.remove(key)
+        }
+        // After the one before, so the last choice is the one kept.
+        let before = savingDeclinedRepair
+        savingDeclinedRepair = Task {
+            await before?.value
+            await saveSettings()
+        }
     }
 
     /// Answers a key on the selected row, and says whether it did. While the user types
@@ -86,6 +96,7 @@ extension NameReviewModel {
     public func undecide(_ id: FileItem.ID) {
         session?.undecide(id)
         refreshConflicts()
+        rememberSpellingRepair(of: id, declined: false)
     }
 
     /// Whether the item is a photo, whose date inside the file is the capture date. The

@@ -7,10 +7,13 @@ public enum SpellingRepair {
     /// The fields whose part a document's value may repair.
     static let repairedFields: Set<String> = ["sender"]
 
-    /// `name` with the part of each repaired field spelled as `values` spell it, keeping its
-    /// extension and the name's case, or nil when no part has a typo or the repaired name
-    /// would not fit. Spaces, hyphens and case alone are no typo, nor is a part that is only
-    /// the value's start.
+    /// `name` with the part of each repaired field spelled as `values` spell it, or nil when
+    /// no part has a typo or the repaired name would not fit. The words at the part's start
+    /// that are nearly the value, written without spaces, are repaired word by word where
+    /// the value has as many words, else letter by letter where it has as many letters,
+    /// keeping the name's case; a value in another form with letters added or left out
+    /// repairs nothing, as a misread logo may give it. Spaces, hyphens and case alone are no
+    /// typo, nor is a part that is only the value's start.
     public static func repairing(
         _ name: String, kind: ItemKind, template: NameTemplate, fixed: [String: String],
         values: [String: NameTemplate.Value]
@@ -24,10 +27,8 @@ public enum SpellingRepair {
         for mark in marks where repairedFields.contains(mark.key) {
             guard case .text(let value) = values[mark.key] else { continue }
             let part = String(stem[mark.range])
-            guard compact(part) != compact(value),
-                NearlySameText.isTypo(part.lowercased(), of: value.lowercased())
-            else { continue }
-            repaired.replaceSubrange(mark.range, with: cased(value, like: part))
+            guard let fixed = repairing(part, as: value) else { continue }
+            repaired.replaceSubrange(mark.range, with: fixed)
         }
         guard repaired != stem, template.matches(repaired, fixed: fixed) else { return nil }
         return repaired + pathExtension
@@ -39,18 +40,56 @@ public enum SpellingRepair {
         "\(name)\n\(repaired)"
     }
 
-    /// `value` written in the case of `part`, word by word where both have as many words.
-    static func cased(_ value: String, like part: String) -> String {
-        let written = value.split(separator: " ", omittingEmptySubsequences: false)
-        let words = part.split(separator: " ", omittingEmptySubsequences: false)
-        guard written.count == words.count else { return value }
-        return zip(written, words).map { word, like in
-            let (word, like) = (String(word), String(like))
-            if like == like.uppercased(), like != like.lowercased() { return word.uppercased() }
-            if like == like.lowercased(), like != like.uppercased() { return word.lowercased() }
-            if word == word.uppercased() { return word.prefix(1) + word.dropFirst().lowercased() }
-            return word
-        }.joined(separator: " ")
+    /// `part` with its first words spelled as `value`, the most words first, or nil when no
+    /// start of it is `value` with a typo.
+    static func repairing(_ part: String, as value: String) -> String? {
+        let read = compact(value)
+        let valueWords = value.split(separator: " ").map(String.init)
+        let words = part.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
+        for count in stride(from: words.count, through: 1, by: -1) {
+            let start = Array(words.prefix(count))
+            let written = compact(start.joined(separator: " "))
+            guard written != read, NearlySameText.isTypo(written, of: read) else { continue }
+            let spelled =
+                valueWords.count == count
+                ? zip(valueWords, start).map { cased($0, like: $1) }.joined(separator: " ")
+                : spelled(start.joined(separator: " "), as: read)
+            guard let spelled else { continue }
+            let rest = words.dropFirst(count).joined(separator: " ")
+            return spelled + (rest.isEmpty ? "" : " " + rest)
+        }
+        return nil
+    }
+
+    /// `word` in the case of `like`: all capitals, all small, or a capital first where `word`
+    /// is written in one case; else as `word` has it.
+    static func cased(_ word: String, like: String) -> String {
+        let hasCase = { (text: String) in text.uppercased() != text.lowercased() }
+        if hasCase(like), like == like.uppercased() { return word.uppercased() }
+        if hasCase(like), like == like.lowercased() { return word.lowercased() }
+        let oneCase = word == word.uppercased() || word == word.lowercased()
+        if like.first?.isUppercase == true, oneCase {
+            return word.prefix(1).uppercased() + word.dropFirst().lowercased()
+        }
+        return word
+    }
+
+    /// `text` with its letters and digits, in order, replaced by those of `letters`, each in
+    /// the case of the one it replaces; its other characters stay. Nil where the counts
+    /// differ, as a letter whose lower case is written with more characters makes them.
+    private static func spelled(_ text: String, as letters: String) -> String? {
+        let replaced = text.filter { $0.isLetter || $0.isNumber }
+        guard replaced.count == letters.count else { return nil }
+        var next = letters.makeIterator()
+        var spelled = ""
+        for character in text {
+            guard character.isLetter || character.isNumber, let letter = next.next() else {
+                spelled.append(character)
+                continue
+            }
+            spelled += character.isUppercase ? letter.uppercased() : String(letter)
+        }
+        return spelled
     }
 
     /// `text` in lower case with only its letters and digits.

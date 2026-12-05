@@ -30,7 +30,23 @@ import TreewiseCore
                 == "Ab Lumen Advies - Offerte.pdf")
     }
 
+    /// A document often gives a sender shorter, or as its web address writes it: the words
+    /// it is nearly the start of are repaired, in the name's own form.
+    @Test(arguments: ["Ab Lumen", "Ablumen", "AB LUMEN RUIMTELIJK ADVIES"])
+    func repairsTheStartOfASenderInTheNamesForm(read: String) throws {
+        #expect(
+            try repaired("Ab Lumun Ruimtelijk Advies - Offerte.pdf", sender: read)
+                == "Ab Lumen Ruimtelijk Advies - Offerte.pdf")
+    }
+
+    @Test func repairsALetterLeftOut() throws {
+        #expect(
+            try repaired("Milieudient Noord - Besluit.pdf", sender: "Milieudienst Noord")
+                == "Milieudienst Noord - Besluit.pdf")
+    }
+
     @Test(arguments: [
+        ("Marvello Floors", "Mavello-floors"),  // another form, as a misread logo gives
         ("Cobalt Floors", "Cobalt-floors"),  // only spaces, hyphens and case differ
         ("Cobalt", "Cobalt Floors"),  // the name holds its start
         ("Delta Drukwerk", "Ember Bouw"),  // another sender

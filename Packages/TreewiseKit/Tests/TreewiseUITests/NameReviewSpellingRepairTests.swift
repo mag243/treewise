@@ -87,4 +87,15 @@ import TreewiseTestSupport
         let again = try await review()
         #expect(again.rows.isEmpty)
     }
+
+    @Test func aRepairSkippedAndTakenBackIsOfferedAgain() async throws {
+        let first = try await review()
+        let id = try #require(first.rows.first?.id)
+        first.skip(id)
+        await first.savingDeclinedRepair?.value
+        first.undecide(id)
+        await first.savingDeclinedRepair?.value
+        let again = try await review()
+        #expect(again.rows.map(\.originalName) == [Self.typo])
+    }
 }
