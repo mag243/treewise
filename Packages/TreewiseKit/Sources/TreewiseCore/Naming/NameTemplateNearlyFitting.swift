@@ -7,9 +7,12 @@ extension NameTemplate {
     private static func looseGroupName(_ index: Int) -> String { "fixed\(index)" }
 
     /// The name written right: with its fixed text and `fixed` values as the template
-    /// writes them, where the name has them nearly (`NearlySameText`). Nil when the name
-    /// already fits, or when it does not nearly fit.
-    public func correctedName(_ name: String, fixed: [String: String] = [:]) -> String? {
+    /// writes them, where the name has them nearly (`NearlySameText`), or else with the
+    /// separator after a field written right where a value in `values` shows that field's
+    /// end (ADR 0169). Nil when the name already fits, or when it does not nearly fit.
+    public func correctedName(
+        _ name: String, fixed: [String: String] = [:], values: [[String: Value]] = []
+    ) -> String? {
         guard !matches(name, fixed: fixed) else { return nil }
         for variant in variants {
             if let corrected = Self.corrected(name, variant.parts, fixed: fixed),
@@ -18,7 +21,7 @@ extension NameTemplate {
                 return corrected
             }
         }
-        return nil
+        return separatorWrittenRight(name, fixed: fixed, values: values)
     }
 
     /// The most ways to place the loose groups that are tried for one name.

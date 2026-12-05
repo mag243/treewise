@@ -46,7 +46,7 @@ public struct NameProposal: Hashable, Sendable {
     ///     series; the item's own name among them is left out.
     ///   - currentName: The item's name, which puts the part it fits first. When it nearly
     ///     fits, it comes first itself, with the template's fixed text and the folder's name
-    ///     written right.
+    ///     written right, or the separator after a field where the values show its end.
     public static func make(
         from valueSets: [[String: NameTemplate.Value]], template: NameTemplate, moduleID: String,
         folderName: String, foldersAbove: [String] = [], suggestedDate: SuggestedDate?,
@@ -57,8 +57,10 @@ public struct NameProposal: Hashable, Sendable {
             siblingNames: folderNames.stems(besides: currentName),
             currentName: ProposedName.stem(of: currentName), fileYear: suggestedDate?.year)
         // A name that nearly fits comes first, written right (ADR 0067).
-        let corrected = template.correctedName(context.currentName, fixed: folders)
-            .map { NameProposal(name: $0, moduleID: moduleID) }
+        let corrected = template.correctedName(
+            context.currentName, fixed: folders, values: valueSets
+        )
+        .map { NameProposal(name: $0, moduleID: moduleID) }
         let made = valueSets.flatMap { values in
             // Treewise names the folders; a module cannot.
             var all = values
