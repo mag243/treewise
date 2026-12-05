@@ -64,18 +64,20 @@ struct ContentReadingBenchmarks {
         try await compare("logos of \(Self.logoDocuments) letters", urls, kinds: [.pictureText])
     }
 
-    /// Times reading `urls` one at a time and `documentsAtOnce` at a time, and records both
-    /// and the gain.
+    /// Times reading `urls` one at a time and `documentsAtOnce` at a time, and records both,
+    /// the gain, and how many cores were busy on average: the processor time the process
+    /// used over the time that passed.
     private func compare(_ what: String, _ urls: [URL], kinds: Set<ModuleContentKind>)
         async throws
     {
         let serial = await median { await read(urls, kinds: kinds, atOnce: 1) }
         let atOnce = ContentExtractor.documentsAtOnce
         let parallel = await median { await read(urls, kinds: kinds, atOnce: atOnce) }
-        let gain = serial / parallel
+        let gain = serial.wall / parallel.wall
         let line =
-            "Reading the \(what): one at a time \(Self.text(serial)), \(atOnce) at a time "
-            + "\(Self.text(parallel)), \(gain.formatted(.number.precision(.fractionLength(1))))× "
+            "Reading the \(what): one at a time \(Self.text(serial.wall)) using "
+            + "\(Self.cores(serial)) cores, \(atOnce) at a time \(Self.text(parallel.wall)) using "
+            + "\(Self.cores(parallel)) cores, \(gain.formatted(.number.precision(.fractionLength(1))))× "
             + "as fast (median of \(Self.runs), \(ProcessInfo.processInfo.activeProcessorCount) cores)"
         Attachment.record(line, named: "Reading the \(what).txt")
     }
@@ -94,14 +96,27 @@ struct ContentReadingBenchmarks {
         }
     }
 
-    private func median(_ body: () async -> Void) async -> Duration {
-        var durations: [Duration] = []
+    /// The run of median duration: the time that passed and the processor time used.
+    private func median(_ body: () async -> Void) async -> (wall: Duration, processor: Duration) {
+        var measured: [(wall: Duration, processor: Duration)] = []
         for _ in 0..<Self.runs {
-            let start = ContinuousClock.now
+            let (start, used) = (ContinuousClock.now, Self.processorTime())
             await body()
-            durations.append(ContinuousClock.now - start)
+            measured.append((ContinuousClock.now - start, Self.processorTime() - used))
         }
-        return durations.sorted()[Self.runs / 2]
+        return measured.sorted { $0.wall < $1.wall }[Self.runs / 2]
+    }
+
+    /// The processor time this process has used, over all its threads.
+    private static func processorTime() -> Duration {
+        var time = timespec()
+        clock_gettime(CLOCK_PROCESS_CPUTIME_ID, &time)
+        return .seconds(time.tv_sec) + .nanoseconds(time.tv_nsec)
+    }
+
+    /// How many cores were busy on average during `run`.
+    private static func cores(_ run: (wall: Duration, processor: Duration)) -> String {
+        (run.processor / run.wall).formatted(.number.precision(.fractionLength(1)))
     }
 
     private static func text(_ duration: Duration) -> String {
