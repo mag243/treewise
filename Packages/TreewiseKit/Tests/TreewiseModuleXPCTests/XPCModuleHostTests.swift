@@ -125,6 +125,19 @@
             #expect(templates == ["2026 x y"])
         }
 
+        /// What the contents of the files gave reaches the module, by name (ADR 0168).
+        @Test func carriesWhatTheContentsGaveToTheModule() async throws {
+            let harness = Harness(modules: [StubModule(id: "m", derived: "{text}")])
+            defer { withExtendedLifetime(harness) {} }
+            let templates = try await harness.host().derivedTemplates(
+                moduleID: "m",
+                in: NamesInFolder(
+                    names: ["a", "b"], folderName: "Tax",
+                    found: ["a": ["sender": .text("Acme")], "b": ["sender": .text("Bakker")]]),
+                licence: .none)
+            #expect(templates == ["a=Acme b=Bakker"])
+        }
+
         @Test func carriesTheFolderNameToTheModule() async throws {
             let harness = Harness(modules: [StubModule(id: "m", derived: "{text}")])
             defer { withExtendedLifetime(harness) {} }

@@ -49,8 +49,8 @@
                 return
             }
             let templates = module.derivedTemplates(
-                fromNames: decoded.names, folderName: decoded.folderName, years: decoded.years,
-                licence: decoded.licence)
+                fromNames: decoded.folder.names, folderName: decoded.folder.folderName,
+                years: decoded.folder.years, found: decoded.folder.found, licence: decoded.licence)
             reply(try? ModuleWire.encode(Array(templates.prefix(ModuleWire.maximumTemplates))))
         }
 

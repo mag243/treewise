@@ -56,6 +56,7 @@ extension NameReviewModel {
             guard !Task.isCancelled else { return }
             await dependencies.contentValues?.keep(
                 found, of: item, module: id, reading: logo.reading)
+            keepFound(found, of: item, from: id)
             // The module as it is now: its pattern may have changed while the logo was read.
             guard found != logo.found, mayChange(item.id),
                 let module = modules.first(where: { $0.id == id }), module.isOn

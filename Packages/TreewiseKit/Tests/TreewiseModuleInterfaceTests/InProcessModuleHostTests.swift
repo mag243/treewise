@@ -54,6 +54,18 @@ import TreewiseModuleInterface
         #expect(templates.first == "{text} Trip 1")
     }
 
+    /// A module that reads no contents recognizes from the names, whatever the contents gave
+    /// (ADR 0168).
+    @Test func givesAModuleThatReadsNoContentsTheNamesAlone() async throws {
+        let templates = try await host.derivedTemplates(
+            moduleID: "echo",
+            in: NamesInFolder(
+                names: ["a"], folderName: "Trip", found: ["a": ["sender": .text("Acme")]]),
+            licence: .none)
+
+        #expect(templates.first == "{text} Trip 1")
+    }
+
     @Test func refusesAModuleItDoesNotRun() async {
         await #expect(throws: NameModuleHostError.moduleFailed) {
             try await host.fieldValues(moduleID: "advanced", request: request("Beach.jpg"))

@@ -33,6 +33,13 @@ public protocol NameModule: AddOnModule {
         fromNames names: [String], folderName: String, years: FolderYears?,
         licence: LicenceContext
     ) -> [String]
+    /// The templates, for a module that reads contents (ADR 0168): `found` holds, by name,
+    /// the values the contents of that name's file gave, for the names whose file was read.
+    /// Values only, never contents (ADR 0059).
+    func derivedTemplates(
+        fromNames names: [String], folderName: String, years: FolderYears?,
+        found: [String: [String: NameTemplate.Value]], licence: LicenceContext
+    ) -> [String]
 }
 
 extension NameModule {
@@ -69,5 +76,13 @@ extension NameModule {
         licence: LicenceContext
     ) -> [String] {
         derivedTemplates(fromNames: names, folderName: folderName, licence: licence)
+    }
+
+    /// A module that reads no contents recognizes from the names alone.
+    public func derivedTemplates(
+        fromNames names: [String], folderName: String, years: FolderYears?,
+        found: [String: [String: NameTemplate.Value]], licence: LicenceContext
+    ) -> [String] {
+        derivedTemplates(fromNames: names, folderName: folderName, years: years, licence: licence)
     }
 }

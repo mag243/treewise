@@ -19,6 +19,11 @@ public final class ScriptedModuleHost: AddOnHosting {
     private let modulesFail = Mutex(false)
     private let askedNames = Mutex<[[String]]>([])
     private let askedYears = Mutex<[(moduleID: String, years: FolderYears?)]>([])
+    private let askedFound = Mutex<
+        [(moduleID: String, found: [String: [String: NameTemplate.Value]])]
+    >(
+        [])
+    private let templatesWithContents = Mutex<[String: [String]]>([:])
     private let gate = Mutex(Gate())
 
     /// The requests being answered, and those held back until enough are open.
@@ -64,13 +69,29 @@ public final class ScriptedModuleHost: AddOnHosting {
         askedYears.withLock { $0 }
     }
 
+    /// What the contents gave, by name, in each question for templates, by module id, in
+    /// order (ADR 0168).
+    public var foundAskedAbout: [(moduleID: String, found: [String: [String: NameTemplate.Value]])]
+    {
+        askedFound.withLock { $0 }
+    }
+    /// Scripts the templates a module derives once it is given what contents gave, the best
+    /// first (ADR 0168).
+    public func setDerivedTemplatesWithContents(_ list: [String], for moduleID: String) {
+        templatesWithContents.withLock { $0[moduleID] = list }
+    }
+
     /// The scripted templates, if any.
     public func derivedTemplates(
-        moduleID: String, names: [String], folderName: String, years: FolderYears?,
-        licence: LicenceContext
+        moduleID: String, in folder: NamesInFolder, licence: LicenceContext
     ) async throws -> [String] {
+        let (names, years, found) = (folder.names, folder.years, folder.found)
         askedNames.withLock { $0.append(names) }
         askedYears.withLock { $0.append((moduleID, years)) }
+        askedFound.withLock { $0.append((moduleID, found)) }
+        if !found.isEmpty, let list = templatesWithContents.withLock({ $0[moduleID] }) {
+            return list
+        }
         return templates.withLock { $0[moduleID] ?? [] }
     }
 

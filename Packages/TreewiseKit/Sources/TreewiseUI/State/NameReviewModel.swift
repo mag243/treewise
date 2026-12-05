@@ -95,6 +95,11 @@ public final class NameReviewModel {
     /// The logos the rounds left to read, read one after another beside the rounds, so no
     /// round waits for them (ADR 0163).
     var logoReading: Task<Void, Never>?
+    /// What each add-on found in the contents of each file read, by add-on and file, to
+    /// recognize the folder's pattern with (ADR 0168).
+    var foundInContents: [String: [FileItem.ID: [String: NameTemplate.Value]]] = [:]
+    /// The reading of documents for recognizing the pattern again (ADR 0168).
+    var recognizing: Task<Void, Never>?
 
     @ObservationIgnored let dependencies: NameReviewDependencies
     @ObservationIgnored private let selection: [FileItem]
@@ -164,16 +169,19 @@ public final class NameReviewModel {
             moduleOrder: enabled)
         replan()
         selectedID = rows.first?.id
+        recognizeWithContents()
     }
 
     /// Waits until the modules have answered.
     public func waitUntilRead() async {
+        await recognizing?.value
         await reading?.value
         await logoReading?.value
     }
 
     /// Stops asking, when the overview closes.
     public func stop() {
+        recognizing?.cancel()
         reading?.cancel()
         logoReading?.cancel()
     }
@@ -298,7 +306,7 @@ public final class NameReviewModel {
 
     /// The templates a module recognized, with how many of the folder's names each fits,
     /// as Treewise's own matcher counts them, not the module.
-    private func candidates(
+    func candidates(
         _ templates: [String], for description: AddOnDescription, names: [String],
         fixed: [String: String]? = nil
     ) -> [PatternCandidate] {

@@ -36,11 +36,11 @@ public struct InProcessModuleHost: AddOnHosting {
     }
 
     public func derivedTemplates(
-        moduleID: String, names: [String], folderName: String, years: FolderYears?,
-        licence: LicenceContext
+        moduleID: String, in folder: NamesInFolder, licence: LicenceContext
     ) async throws -> [String] {
         let templates = try nameModule(moduleID).derivedTemplates(
-            fromNames: names, folderName: folderName, years: years, licence: licence)
+            fromNames: folder.names, folderName: folder.folderName, years: folder.years,
+            found: folder.found, licence: licence)
         return Array(templates.prefix(AddOnLimits.maximumTemplates))
     }
 

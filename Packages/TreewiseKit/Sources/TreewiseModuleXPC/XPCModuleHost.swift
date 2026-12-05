@@ -64,12 +64,10 @@
 
         /// Asks a module which templates names might follow, the best first.
         public func derivedTemplates(
-            moduleID: String, names: [String], folderName: String, years: FolderYears?,
-            licence: LicenceContext
+            moduleID: String, in folder: NamesInFolder, licence: LicenceContext
         ) async throws -> [String] {
             let encoded = try ModuleWire.encode(
-                ModuleWire.NamesOfFolder(
-                    names: names, folderName: folderName, years: years, licence: licence))
+                ModuleWire.NamesOfFolder(folder: folder, licence: licence))
             let data = try await ask { service, reply in
                 service.derivedTemplate(moduleID: moduleID, names: encoded, reply: reply)
             }

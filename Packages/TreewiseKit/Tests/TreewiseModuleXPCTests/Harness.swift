@@ -69,6 +69,23 @@
             return ["\(years.year) " + years.namesYearBefore.joined(separator: " ")]
         }
 
+        /// With what contents gave, a template that tells each name's sender (ADR 0168).
+        func derivedTemplates(
+            fromNames names: [String], folderName: String, years: FolderYears?,
+            found: [String: [String: NameTemplate.Value]], licence: LicenceContext
+        ) -> [String] {
+            guard !found.isEmpty else {
+                return derivedTemplates(
+                    fromNames: names, folderName: folderName, years: years, licence: licence)
+            }
+            return [
+                found.keys.sorted().map { name in
+                    guard case .text(let sender) = found[name]?["sender"] else { return name }
+                    return "\(name)=\(sender)"
+                }.joined(separator: " ")
+            ]
+        }
+
         /// The derived template and the alternatives after it.
         func derivedTemplates(
             fromNames names: [String], folderName: String, licence: LicenceContext

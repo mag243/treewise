@@ -112,6 +112,7 @@ extension NameReviewModel {
     private func read(_ item: FileItem, _ module: NameReviewModule) async -> PendingLogo? {
         do {
             let found = try await contentValues(of: item, from: module)
+            keepFound(found.values, of: item, from: module.id)
             let values = try await fieldValues(of: item, from: module, found: found.values)
             answers[item.id, default: [:]][module.id] = values
             refreshProposals(of: item, from: module.id)
@@ -148,7 +149,7 @@ extension NameReviewModel {
     /// answer too, so a file it finds nothing in is not read again; a failure throws before
     /// anything is kept. When the text gives no sender, the logo is left to read after
     /// every file's text (ADR 0163), and nothing is kept until it is read.
-    private func contentValues(of item: FileItem, from module: NameReviewModule) async throws
+    func contentValues(of item: FileItem, from module: NameReviewModule) async throws
         -> (values: [String: NameTemplate.Value], logo: PendingLogo?)
     {
         let names = module.description.names

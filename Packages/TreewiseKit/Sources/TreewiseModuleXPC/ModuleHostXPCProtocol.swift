@@ -31,11 +31,9 @@
         /// The most templates sent and taken for one folder, on both sides of the connection.
         static let maximumTemplates = AddOnLimits.maximumTemplates
 
-        /// A folder's names and its name, for recognizing a template.
+        /// A folder's names, for recognizing a template, with its licence context.
         struct NamesOfFolder: Codable {
-            let names: [String]
-            let folderName: String
-            let years: FolderYears?
+            let folder: NamesInFolder
             let licence: LicenceContext
         }
 

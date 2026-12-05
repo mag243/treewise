@@ -1,0 +1,130 @@
+import Foundation
+import Testing
+import TreewiseCore
+import TreewiseModuleInterface
+import TreewiseTestSupport
+
+@testable import TreewiseUI
+
+/// The folder's pattern recognized again with what its documents say (ADR 0168): the names
+/// alone give `{text}`; with each document's sender the add-on gives `{sender} {text}`.
+@MainActor
+@Suite struct NameReviewRecognitionTests {
+    private static let contents = AddOnDescription(
+        id: "contents", contentTypes: ["public.item"], neededContent: [.text],
+        fields: [.init(name: "sender", kind: .text), .init(name: "text", kind: .text)],
+        defaultTemplate: "{text}", isFree: false, name: "Contents",
+        contentReadTypes: ["com.adobe.pdf"])
+    private static let fromNames = "{text}"
+    private static let fromContents = "{sender} {text}"
+    private static let names = ["Acme Invoice.pdf", "Bakker Cake.pdf", "Cobalt Quote.pdf"]
+
+    private let fileSystem = ChangingFileSystem()
+
+    init() async throws {
+        let volume = try await fileSystem.item(at: "documents").volume
+        fileSystem.add(
+            FileItem(id: "Docs", name: "Docs", kind: .folder, parentID: "documents", volume: volume)
+        )
+        for name in Self.names {
+            fileSystem.add(
+                FileItem(
+                    id: FileItem.ID("Docs/\(name)"), name: name, kind: .file, parentID: "Docs",
+                    volume: volume))
+        }
+    }
+
+    /// A host whose add-on recognizes `{text}` from the names and `{sender} {text}` once it
+    /// is given what the documents say.
+    private func host() -> ScriptedModuleHost {
+        let host = ScriptedModuleHost(
+            modules: [Self.contents], answers: ["contents": .success([[:]])])
+        host.setContentValues(["sender": .text("Acme")], for: "contents")
+        host.setDerivedTemplates([Self.fromNames], for: "contents")
+        host.setDerivedTemplatesWithContents([Self.fromContents, Self.fromNames], for: "contents")
+        return host
+    }
+
+    private func review(
+        _ host: ScriptedModuleHost, templates: [String: String] = [:], readsContents: Bool = true
+    ) async throws -> NameReviewModel {
+        let folder = try await fileSystem.item(at: "Docs")
+        let store = MemoryFolderSettings()
+        await store.save(
+            FolderSettings(enabledModules: ["contents"], templates: templates),
+            forFolderAt: "Docs")
+        let model = NameReviewModel(
+            folder: folder, scope: .wholeFolder, selection: [],
+            dependencies: .init(
+                operations: fileSystem, host: host, store: store,
+                defaultPattern: "{text}", addOns: AddOnPreferences(),
+                makeRequest: { item, _ in
+                    NameRequest(
+                        id: item.id.rawValue, name: item.name, contentType: "com.adobe.pdf",
+                        byteCount: nil, created: nil, modified: nil, siblingNames: [])
+                },
+                makeContentRequest: { item, _, _ in
+                    ContentRequest(
+                        id: item.id.rawValue, contentType: "com.adobe.pdf", byteCount: nil,
+                        created: nil, modified: nil, content: ModuleContent(text: "Invoice"))
+                },
+                readsContents: { readsContents }))
+        await model.start()
+        await model.waitUntilRead()
+        return model
+    }
+
+    private func pattern(in model: NameReviewModel) -> String? {
+        model.modules.first { $0.id == "contents" }?.templateText
+    }
+
+    @Test func takesThePatternTheDocumentsShow() async throws {
+        let model = try await review(host())
+        #expect(pattern(in: model) == Self.fromContents)
+    }
+
+    /// Every name fits `{text}`, so no row reads its document; recognizing reads them.
+    @Test func readsTheDocumentsOfNamesThatAlreadyFit() async throws {
+        let host = host()
+        _ = try await review(host)
+        let found = host.foundAskedAbout.last { !$0.found.isEmpty }?.found
+        #expect(found?.keys.sorted() == Self.names)
+        #expect(found?["Bakker Cake.pdf"]?["sender"] == .text("Acme"))
+    }
+
+    @Test func keepsTheUsersOwnPattern() async throws {
+        let host = host()
+        let model = try await review(host, templates: ["contents": "{text} x"])
+        #expect(pattern(in: model) == "{text} x")
+        #expect(host.foundAskedAbout.allSatisfy { $0.found.isEmpty })
+    }
+
+    /// Before this Mac said that add-ons read documents (ADR 0161), nothing is read.
+    @Test func keepsThePatternFromTheNamesWhenDocumentsAreNotRead() async throws {
+        let host = host()
+        let model = try await review(host, readsContents: false)
+        #expect(pattern(in: model) == Self.fromNames)
+        #expect(host.contentRequests.isEmpty)
+    }
+
+    /// Recognizing again once per review: rows read later do not ask once more.
+    @Test func asksWithWhatTheDocumentsSayOnce() async throws {
+        let host = host()
+        _ = try await review(host)
+        #expect(host.foundAskedAbout.filter { !$0.found.isEmpty }.count == 1)
+    }
+
+    /// Recognize Again recognizes with what was read, after the user's own pattern.
+    @Test func recognizesAgainWithWhatWasRead() async throws {
+        let host = host()
+        let model = try await review(host)
+        await model.setTemplate("contents", to: "{text} x")
+        await model.resetTemplate("contents")
+        #expect(pattern(in: model) == Self.fromContents)
+    }
+
+    @Test func spreadsTheFilesReadOverTheFolder() {
+        #expect(NameReviewModel.spread(Array(0..<10), atMost: 4) == [0, 2, 5, 7])
+        #expect(NameReviewModel.spread(Array(0..<3), atMost: 4) == [0, 1, 2])
+    }
+}

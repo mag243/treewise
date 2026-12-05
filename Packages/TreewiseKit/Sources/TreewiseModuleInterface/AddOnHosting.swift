@@ -26,12 +26,10 @@ public protocol AddOnHosting: Sendable {
     func contentValues(moduleID: String, request: ContentRequest) async throws
         -> [String: NameTemplate.Value]
     /// Asks a module which templates a folder's names might follow, the best first; none
-    /// when it recognizes none (ADR 0067). `years` holds the folder's year and the names a
-    /// year before, for a module that reads them (ADR 0090).
-    func derivedTemplates(
-        moduleID: String, names: [String], folderName: String, years: FolderYears?,
-        licence: LicenceContext
-    ) async throws -> [String]
+    /// when it recognizes none (ADR 0067), with the year before and what the files' contents
+    /// gave, for a module that reads them (ADR 0090, ADR 0168).
+    func derivedTemplates(moduleID: String, in folder: NamesInFolder, licence: LicenceContext)
+        async throws -> [String]
     /// Asks a module what its licence lets it do; nil when it needs no licence (ADR 0071).
     func licenceState(moduleID: String, licence: LicenceContext) async throws
         -> ModuleLicenceState?
@@ -43,7 +41,18 @@ extension AddOnHosting {
         moduleID: String, names: [String], folderName: String, licence: LicenceContext
     ) async throws -> [String] {
         try await derivedTemplates(
-            moduleID: moduleID, names: names, folderName: folderName, years: nil,
+            moduleID: moduleID, in: NamesInFolder(names: names, folderName: folderName),
+            licence: licence)
+    }
+
+    /// Asks a module which templates a folder's names might follow, from the names alone.
+    public func derivedTemplates(
+        moduleID: String, names: [String], folderName: String, years: FolderYears?,
+        licence: LicenceContext
+    ) async throws -> [String] {
+        try await derivedTemplates(
+            moduleID: moduleID,
+            in: NamesInFolder(names: names, folderName: folderName, years: years),
             licence: licence)
     }
 }

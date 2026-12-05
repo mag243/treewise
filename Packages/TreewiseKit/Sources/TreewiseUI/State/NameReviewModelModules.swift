@@ -56,9 +56,12 @@ extension NameReviewModel {
 
     /// Returns to what the module recognizes in this folder, or to its default.
     public func resetTemplate(_ id: String) async {
-        guard let index = modules.firstIndex(where: { $0.id == id }) else { return }
+        guard modules.contains(where: { $0.id == id }) else { return }
         settings.templates[id] = nil
         settings.unlinkSavedPattern(for: id)
+        // Recognized anew, with what the documents read so far say (ADR 0168).
+        await recognizeAgain(id)
+        guard let index = modules.firstIndex(where: { $0.id == id }) else { return }
         applyRecognized(to: &modules[index])
         replan()
         await saveSettings()
