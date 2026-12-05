@@ -49,7 +49,25 @@ struct ContentReadingBenchmarks {
         }
         try await compare(
             "texts of \(Self.textDocuments) PDFs of \(Self.pages) pages", urls, kinds: [.text])
+        await curve(urls, kinds: [.text])
     }
+
+    /// How the time and the cores busy go with how many are read at once, to see where
+    /// more stops paying.
+    private func curve(_ urls: [URL], kinds: Set<ModuleContentKind>) async {
+        let levels = Set(Self.levels + [ContentExtractor.documentsAtOnce]).sorted()
+        var parts: [String] = []
+        for level in levels {
+            let run = await median { await read(urls, kinds: kinds, atOnce: level) }
+            parts.append("\(level) at a time \(Self.text(run.wall)) using \(Self.cores(run)) cores")
+        }
+        Attachment.record(
+            "Reading the texts at once: " + parts.joined(separator: "; "),
+            named: "Reading the texts at once.txt")
+    }
+
+    /// How many at once the curve tries, besides the Mac's own limit.
+    private static let levels = [1, 2, 4, 6, 8]
 
     @Test(.needsTextRecognition) func readingLogosAtOnce() async throws {
         let urls = try (0..<Self.logoDocuments).map { index in
