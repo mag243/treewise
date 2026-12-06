@@ -25,3 +25,6 @@ recognition-number | cutShortWithRoom | text "Kinds of document"  # shows whole 
 recognition-senders | cutShortWithRoom | text "Kinds of document"  # shows whole in the heading font
 recognition-languages-unfolded | cutShortWithRoom | text "Kinds of document"  # shows whole in the heading font
 recognition-languages-one-folded | cutShortWithRoom | text "Kinds of document"  # shows whole in the heading font
+# The History window's bar under a diff cut short is a status bar, kept low on purpose; its
+# small Show All button sits closer to the window's bottom than a row of dialog buttons.
+git-history-part | bottomRowLow | button "Show All"  # a status bar's button, low by design
