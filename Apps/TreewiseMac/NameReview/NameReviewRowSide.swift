@@ -2,9 +2,10 @@ import AppKit
 import TreewiseCore
 import TreewiseUI
 
-/// The side of a row in the overview: a repair's mark, a warning, the position among the
-/// options with arrows to step through them and, for the selected row, Skip. As a value, what decides the
-/// views it makes, so a side measured once is as large as every side like it.
+/// The side of a row in the overview: a warning or a repair's mark, the position among the
+/// options with arrows to step through them and, for the selected row, Skip. As a value,
+/// what decides the views it makes, so a side measured once is as large as every side
+/// like it.
 struct NameReviewRowSide: Hashable {
     /// What the selected row offers beside its name.
     enum Skip: Hashable {
@@ -24,6 +25,9 @@ struct NameReviewRowSide: Hashable {
     let repair: NameProposal.Repair?
     let hasProblem: Bool
     let skip: Skip
+
+    /// The width of the place of a row's mark: that of the wider symbol, the warning.
+    static let markWidth: CGFloat = 20
 
     /// The stack a side's views go in.
     @MainActor
@@ -60,9 +64,8 @@ extension NameReviewRowSide {
     /// The side's views, which act on the row of `id`.
     @MainActor
     func views(id: FileItem.ID, model: NameReviewModel) -> [NSView] {
-        // The marks first, so the position stands beside Skip, with no room between them
-        // where a row has no mark.
-        var views: [NSView] = [repairMark, warning]
+        // The mark first, so the position stands beside Skip.
+        var views: [NSView] = [mark]
         if steps {
             views.append(Self.arrow("chevron.left") { model.step(id, by: .previous) })
         }
@@ -76,31 +79,22 @@ extension NameReviewRowSide {
         return views
     }
 
-    /// A warning where the row has a problem; it holds its place without one.
+    /// The row's mark, in one place of a fixed width, which stays empty without one: a
+    /// warning where the row has a problem, else a bandage where the current option repairs
+    /// the name. The rule of a repair is in the tooltip of either, so a row with both says
+    /// so under its warning (ADR 0170).
     @MainActor
-    private var warning: NSView {
-        let warning = NSImageView(
-            image: NSImage(
-                systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil)
-                ?? NSImage())
-        warning.contentTintColor = Tint.problem
-        warning.alphaValue = hasProblem ? 1 : 0
-        return warning
-    }
-
-    /// A bandage where the current option repairs the name, with the rule in its tooltip;
-    /// it holds its place without one, so the columns stay put (ADR 0170).
-    @MainActor
-    private var repairMark: NSView {
-        let text = repair.map(Self.repairText) ?? ""
+    private var mark: NSView {
+        let text = repair.map(Self.repairText)
+        let symbol = hasProblem ? "exclamationmark.triangle.fill" : "bandage"
         let mark = NSImageView(
-            image: NSImage(systemSymbolName: "bandage", accessibilityDescription: text) ?? NSImage()
-        )
-        mark.contentTintColor = .secondaryLabelColor
-        mark.alphaValue = repair == nil ? 0 : 1
-        mark.toolTip = repair == nil ? nil : text
-        mark.setAccessibilityElement(repair != nil)
-        mark.setAccessibilityIdentifier("repairMark")
+            image: NSImage(systemSymbolName: symbol, accessibilityDescription: text) ?? NSImage())
+        mark.contentTintColor = hasProblem ? Tint.problem : .secondaryLabelColor
+        mark.alphaValue = hasProblem || repair != nil ? 1 : 0
+        mark.toolTip = text
+        mark.setAccessibilityElement(hasProblem || repair != nil)
+        mark.setAccessibilityIdentifier(hasProblem ? "problemMark" : "repairMark")
+        mark.widthAnchor.constraint(equalToConstant: Self.markWidth).isActive = true
         return mark
     }
 
