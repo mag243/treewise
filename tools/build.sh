@@ -163,6 +163,7 @@ UIREVIEW_CATEGORIES=" settings browser templates names proposals dialogs git "
 # The tests of a category beside its own walk, test<Category>.
 uireview_more_tests() {
   case "$1" in
+    settings) echo testRecognitionLanguages ;;
     names) echo testNameRows testKeptSpelling testLargeFolder ;;
   esac
 }

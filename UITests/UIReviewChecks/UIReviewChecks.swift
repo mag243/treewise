@@ -105,6 +105,7 @@ enum UIReviewChecks {
         found += shortColumns(lists)
         #if canImport(AppKit)
             found += bottomRowShort(leaves, window: window.frame)
+            found += bottomRowLow(leaves, window: window.frame)
         #endif
         if isSettingsPane {
             found += notSpanning(lists, window: window.frame)

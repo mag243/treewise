@@ -23,3 +23,5 @@ git-history-part | outsideWindow | element 52 "historyDiff"  # scrolls
 # font; the check measures in the list's font, so a long heading looks cut short.
 recognition-number | cutShortWithRoom | text "Kinds of document"  # shows whole in the heading font
 recognition-senders | cutShortWithRoom | text "Kinds of document"  # shows whole in the heading font
+recognition-languages-unfolded | cutShortWithRoom | text "Kinds of document"  # shows whole in the heading font
+recognition-languages-one-folded | cutShortWithRoom | text "Kinds of document"  # shows whole in the heading font

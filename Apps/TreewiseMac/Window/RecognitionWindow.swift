@@ -81,6 +81,7 @@ final class RecognitionWindow: NSWindowController, NSWindowDelegate, NSTableView
         split.alignment = .top
         sourceScroll.widthAnchor.constraint(equalToConstant: Self.sourceWidth).isActive = true
         sourceScroll.heightAnchor.constraint(equalTo: split.heightAnchor).isActive = true
+        words.view.heightAnchor.constraint(equalTo: split.heightAnchor).isActive = true
         let stack = NSStackView(views: [split, NSBox.separator(), footer()])
         stack.orientation = .vertical
         // Every part as wide as the window, so the footer's Done goes to its end.

@@ -184,7 +184,7 @@ final class UIReviewTests: XCTestCase {
     // MARK: - Setting up
 
     @MainActor
-    func launch(appearance: String?) throws -> XCUIApplication {
+    func launch(appearance: String?, with more: [String] = []) throws -> XCUIApplication {
         let app = XCUIApplication()
         let root = try XCTUnwrap(root)
         app.launchArguments =
@@ -192,7 +192,7 @@ final class UIReviewTests: XCTestCase {
                 "-TreewiseRoot", root.path, "-ApplePersistenceIgnoreState", "YES",
                 // A command as if it came through sync, for Settings › Commands (ADR 0155).
                 "-TreewiseSyncedCommand", "Lazygit: lazygit",
-            ] + (appearance.map { ["-TreewiseAppearance", $0] } ?? [])
+            ] + (appearance.map { ["-TreewiseAppearance", $0] } ?? []) + more
         app.launch()
         XCTAssertTrue(
             app.tables.staticTexts["Notes.md"].waitForExistence(timeout: Self.timeout),

@@ -6,7 +6,8 @@ import TreewiseUI
 /// what its words are for, the user's words in a table with + and −, or the sender names in
 /// two columns with a search field, and the add-on's own words below, folded per language
 /// with a switch each, under a line that says which languages documents are read in
-/// (ADR 0162).
+/// (ADR 0162). The table takes the height the rest leaves, and where the rest leaves too
+/// little the pane scrolls, so the window's buttons below it stay where they are.
 @MainActor
 final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDelegate,
     NSTextFieldDelegate, NSSearchFieldDelegate
@@ -14,7 +15,8 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
     private static let margin: CGFloat = 14
     private static let spacing: CGFloat = 8
     private static let width: CGFloat = 420
-    private static let tableHeight: CGFloat = 190
+    /// The least height of the table: its header and a few rows.
+    private static let leastTableHeight: CGFloat = 96
     private static let wordColumn = NSUserInterfaceItemIdentifier("word")
     private static let documentColumn = NSUserInterfaceItemIdentifier("document")
     private static let namesColumn = NSUserInterfaceItemIdentifier("names")
@@ -88,7 +90,9 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
         scroll.hasVerticalScroller = true
         scroll.borderType = .bezelBorder
         scroll.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
-        scroll.heightAnchor.constraint(equalToConstant: Self.tableHeight).isActive = true
+        scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: Self.leastTableHeight)
+            .isActive = true
+        scroll.setContentHuggingPriority(.init(1), for: .vertical)
         let add = ActionButton(title: String(localized: "Add"), symbol: "plus") { [weak self] in
             self?.addRow()
         }
@@ -102,7 +106,39 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
         stack.edgeInsets = NSEdgeInsets(
             top: Self.margin, left: Self.margin, bottom: Self.margin, right: Self.margin)
         Observing.follow(self) { $0.update() }
-        return stack
+        return scrolling(stack)
+    }
+
+    /// `stack` in a scroll view: as high as what shows of it while its parts fit, the table
+    /// taking what is left, and higher, scrolling, once they do not.
+    private func scrolling(_ stack: NSStackView) -> NSView {
+        let document = FlippedView()
+        document.addSubview(stack)
+        let pane = NSScrollView()
+        pane.documentView = document
+        pane.hasVerticalScroller = true
+        pane.autohidesScrollers = true
+        pane.drawsBackground = false
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        document.translatesAutoresizingMaskIntoConstraints = false
+        let shown = pane.contentView
+        // Weaker than what keeps a text or a button whole, so the parts decide the height
+        // once they need more than shows.
+        let fits = document.heightAnchor.constraint(equalTo: shown.heightAnchor)
+        fits.priority = .defaultLow
+        NSLayoutConstraint.activate([
+            document.topAnchor.constraint(equalTo: shown.topAnchor),
+            document.leadingAnchor.constraint(equalTo: shown.leadingAnchor),
+            document.widthAnchor.constraint(equalTo: shown.widthAnchor),
+            document.heightAnchor.constraint(greaterThanOrEqualTo: shown.heightAnchor),
+            fits,
+            stack.leadingAnchor.constraint(equalTo: document.leadingAnchor),
+            stack.topAnchor.constraint(equalTo: document.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: document.bottomAnchor),
+            pane.widthAnchor.constraint(
+                greaterThanOrEqualToConstant: Self.width + 2 * Self.margin),
+        ])
+        return pane
     }
 
     private func update() {

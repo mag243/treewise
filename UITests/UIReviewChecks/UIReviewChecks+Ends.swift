@@ -11,6 +11,25 @@ extension UIReviewChecks {
     /// The most room after the last button of a window's bottom row: about two margins.
     static let bottomRowEnd: CGFloat = 2 * settingsMargin
 
+    /// The least room under a button of a window's bottom row.
+    static let bottomRowFoot: CGFloat = 8
+
+    /// A button of a window's bottom row against the window's bottom or cut by it, as a
+    /// row that what is above it pushed down.
+    static func bottomRowLow(_ leaves: [Placed], window: CGRect) -> [UIReviewFinding] {
+        leaves.compactMap { item in
+            let frame = item.snapshot.frame
+            guard item.snapshot.elementType == .button, item.list == nil, !frame.isEmpty,
+                frame.minY > window.midY, window.maxY - frame.maxY < bottomRowFoot,
+                !item.snapshot.title.isEmpty || !item.snapshot.label.isEmpty
+            else { return nil }
+            return finding(
+                "bottomRowLow", item.snapshot,
+                "\(window.maxY - frame.maxY) under it to the window's bottom, less than \(bottomRowFoot)"
+            )
+        }
+    }
+
     /// A table with a header whose columns stop short of its width, so an empty column
     /// shows at its end.
     static func shortColumns(_ lists: [any XCUIElementSnapshot]) -> [UIReviewFinding] {

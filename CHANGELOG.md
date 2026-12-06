@@ -6,6 +6,9 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
+### Fixed
+- **The Recognition window with a language's words unfolded:** the buttons at its foot stay whole, no room opens between the languages when one is folded again, and the list of your words grows with the window.
+
 ## [1.4.0] - 2026-12-06
 
 Smarter patterns and templates, repairs in Suggest Names, and a list that stays quick in large folders.
