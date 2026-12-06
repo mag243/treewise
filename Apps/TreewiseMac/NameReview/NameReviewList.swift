@@ -11,17 +11,20 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
     let outline = NameReviewOutline()
     let nameField = NameReviewField()
     /// The group of names that already fit.
-    private let fittingGroup = NameReviewFittingGroup()
+    let fittingGroup = NameReviewFittingGroup()
     /// The outline's items for the files, one object for each, as an outline knows its
     /// items by identity.
-    private var items: [FileItem.ID: NameReviewRowItem] = [:]
-    private var shownIDs: [FileItem.ID] = []
-    private(set) var shownHidden: [FileItem.ID] = []
+    var items: [FileItem.ID: NameReviewRowItem] = [:]
+    var shownIDs: [FileItem.ID] = []
+    var shownHidden: [FileItem.ID] = []
     private var shownSelection: FileItem.ID?
     private var isApplyingState = false
     private(set) lazy var sizer = NameReviewRowSizer(model: model)
-    /// What decided the height each row has in the outline.
-    var measured: [FileItem.ID: NameReviewRowContent] = [:]
+    /// The look of each row the outline asked for, whose names and side decided the height
+    /// the row has there.
+    var looks: [FileItem.ID: NameReviewRowLook] = [:]
+    /// What the look of each row came from, when the list last followed the review.
+    var inputs: [FileItem.ID: NameReviewRowInput] = [:]
     /// The width the outline gives a row's view, at the top and in the group.
     var rowWidths = RowWidths()
     private var columnObserver: (any NSObjectProtocol)?
@@ -64,41 +67,26 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
         return scroll
     }
 
+    /// Follows the review: places the rows that came or went, shows the rows whose look
+    /// changed, and selects the review's row.
     private func update() {
         let ids = model.rows.map(\.id)
         let hidden = model.hiddenRows.map(\.id)
-        _ = model.session
-        _ = model.conflicts
-        _ = model.readingCount
         isApplyingState = true
         defer { isApplyingState = false }
-        if ids != shownIDs || hidden != shownHidden {
-            shownIDs = ids
-            shownHidden = hidden
-            measured = [:]
-            outline.reloadData()
-            widthChanged()
-        } else {
-            showRows()
-            measureRows(.changed)
+        if ids != shownIDs || hidden != shownHidden { place(ids, hidden: hidden) }
+        showChangedRows()
+        let title = hiddenLine
+        if title != fittingGroup.title {
+            fittingGroup.title = title
+            let row = outline.row(forItem: fittingGroup)
+            if row >= 0 {
+                (outline.view(atColumn: 0, row: row, makeIfNecessary: false)
+                    as? NameReviewFittingGroupView)?
+                    .show(title)
+            }
         }
-        fittingGroup.title = hiddenLine
         selectModelRow()
-    }
-
-    /// Shows every row the list has made as the review has it now, without making them
-    /// again, so the name being typed keeps its editor. That is more than the rows on
-    /// screen: the list makes some beyond its edge ahead of a scroll, and shows them as
-    /// they were made when they scroll into sight.
-    private func showRows() {
-        outline.enumerateAvailableRowViews { rowView, row in
-            let view = rowView.view(atColumn: 0)
-            (view as? NameReviewRowView)?
-                .show(
-                    isSelected: (outline.item(atRow: row) as? NameReviewRowItem)?.id
-                        == model.selectedID)
-            (view as? NameReviewFittingGroupView)?.show(fittingGroup.title)
-        }
     }
 
     private func selectModelRow() {
@@ -187,12 +175,11 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
     /// The height a row needs for its names at the width the outline gives its view: the
     /// outline knows every row's height from the start, so it keeps its place as it scrolls.
     func outlineView(_ outlineView: NSOutlineView, heightOfRowByItem item: Any) -> CGFloat {
-        guard let id = (item as? NameReviewRowItem)?.id, let content = content(of: id) else {
+        guard let id = (item as? NameReviewRowItem)?.id, let look = look(of: id) else {
             return Self.groupRowHeight
         }
-        measured[id] = content
         let inGroup = outlineView.level(forItem: item) > 0
-        return sizer.layout(of: content, id: id, width: rowWidth(inGroup: inGroup)).height
+        return sizer.layout(of: look.content, id: id, width: rowWidth(inGroup: inGroup)).height
     }
 
     func outlineViewItemDidExpand(_ notification: Notification) {
@@ -209,7 +196,7 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
         }
         guard let id = (item as? NameReviewRowItem)?.id else { return nil }
         let view = NameReviewRowView(id: id, model: model, nameField: nameField, sizer: sizer)
-        view.show(isSelected: id == model.selectedID)
+        if let look = look(of: id) { view.show(look) }
         return view
     }
 
@@ -242,7 +229,7 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
         outline.row(forItem: item(for: id))
     }
 
-    private func item(for id: FileItem.ID) -> NameReviewRowItem {
+    func item(for id: FileItem.ID) -> NameReviewRowItem {
         if let item = items[id] { return item }
         let item = NameReviewRowItem(id: id)
         items[id] = item

@@ -8,6 +8,7 @@ import TreewiseUI
 /// window's one name field, and offers its other options and Skip. A name wider than the
 /// row leaves it goes on to a next line, and the row is as high as its names need: the
 /// row places its parts itself, by `NameReviewRowLayout`, which the list measures it by.
+/// It draws from a `NameReviewRowLook` alone, and only the parts that changed.
 @MainActor
 final class NameReviewRowView: NSView {
     private static let fittingIconSize: CGFloat = 16
@@ -25,7 +26,7 @@ final class NameReviewRowView: NSView {
     /// What shows under the original name: `newName`, the name field, or nothing.
     private var shownNewName: NSView?
     private let side = NameReviewRowSide.makeStack()
-    private var content: NameReviewRowContent?
+    private var look: NameReviewRowLook?
 
     /// A row for `id`, which edits its name in `nameField` while selected, and is laid
     /// out by `sizer`, as the list measures it.
@@ -40,6 +41,7 @@ final class NameReviewRowView: NSView {
         super.init(frame: .zero)
         original.textColor = .secondaryLabelColor
         icon.imageScaling = .scaleProportionallyUpOrDown
+        icon.image = ItemIcon.image(for: id)
         for view in [icon, original, side] { addSubview(view) }
     }
 
@@ -57,8 +59,8 @@ final class NameReviewRowView: NSView {
     /// got the row's height from, so the names have the room they need.
     override func layout() {
         super.layout()
-        guard let content else { return }
-        let layout = sizer.layout(of: content, id: id, width: bounds.width)
+        guard let look else { return }
+        let layout = sizer.layout(of: look.content, id: id, width: bounds.width)
         let height = bounds.height
         if let approval {
             let size = approval.fittingSize
@@ -76,30 +78,40 @@ final class NameReviewRowView: NSView {
         side.frame = layout.sideFrame(inRowOfHeight: height)
     }
 
-    /// Shows the row's file as the review has it now.
-    func show(isSelected: Bool) {
-        guard let entry = model.session?.entry(id) else { return }
-        let content = NameReviewRowContent(entry, isSelected: isSelected, model: model)
-        self.content = content
-        alphaValue = entry.state == .skipped ? Self.skippedAlpha : 1
-        showApproval(of: entry)
-        iconSide = entry.restsFitting ? Self.fittingIconSize : NameReviewRowLayout.iconSize
-        icon.image = ItemIcon.image(for: entry.id)
-        original.stringValue = entry.originalName
-        showNewName(content.newName, of: entry)
-        side.setViews(content.side.views(id: id, model: model), in: .leading)
-        // Its size at once: a stack without room for its views has constraints that clash.
-        side.setFrameSize(sizer.sideSize(content.side, id: id))
+    /// Shows the row as `look` has it; nothing where it shows that already, and of its
+    /// approval and its side only what changed, so their controls stay as they are.
+    func show(_ look: NameReviewRowLook) {
+        let old = self.look
+        guard look != old else { return }
+        self.look = look
+        alphaValue = look.isSkipped ? Self.skippedAlpha : 1
+        if look.approval != old?.approval { showApproval(look.approval) }
+        iconSide = look.restsFitting ? Self.fittingIconSize : NameReviewRowLayout.iconSize
+        original.stringValue = look.content.original
+        if look.content.newName != old?.content.newName || look.field != old?.field
+            || look.isConflicting != old?.isConflicting || look.dateFromFile != old?.dateFromFile
+        {
+            showNewName(look)
+        }
+        if look.content.side != old?.content.side {
+            side.setViews(look.content.side.views(id: id, model: model), in: .leading)
+            // Its size at once: a stack without room for its views has constraints that
+            // clash.
+            side.setFrameSize(sizer.sideSize(look.content.side, id: id))
+        }
         needsLayout = true
     }
 
     // MARK: - Approval
 
-    private func showApproval(of entry: NameProposalSession.Entry) {
+    private func showApproval(_ shown: NameReviewRowLook.Approval) {
         approval?.removeFromSuperview()
         approval = nil
         let view: NSView
-        if entry.restsFitting {
+        switch shown {
+        case .none:
+            return
+        case .fits:
             let check = NSImageView(
                 image: NSImage(
                     systemSymbolName: "checkmark",
@@ -107,17 +119,15 @@ final class NameReviewRowView: NSView {
             check.contentTintColor = .systemGreen
             check.toolTip = String(localized: "Already fits")
             view = check
-        } else if !entry.isOutOfScope {
+        case .box(let isOn):
             let model = model
             let id = id
             let box = ClosureCheckbox(title: "") { approved in
                 if approved { model.approve(id) } else { model.undecide(id) }
             }
             box.setAccessibilityLabel(String(localized: "Approve"))
-            box.state = entry.state == .approved ? .on : .off
+            box.state = isOn ? .on : .off
             view = box
-        } else {
-            return
         }
         // Before the icon, as the row reads.
         addSubview(view, positioned: .below, relativeTo: icon)
@@ -127,19 +137,17 @@ final class NameReviewRowView: NSView {
     // MARK: - The new name
 
     /// Puts what the row shows under the original name in its place, after it.
-    private func showNewName(
-        _ shown: NameReviewRowContent.NewName, of entry: NameProposalSession.Entry
-    ) {
+    private func showNewName(_ look: NameReviewRowLook) {
         let view: NSView?
-        switch shown {
+        switch look.content.newName {
         case .none:
             view = nil
         case .field(let name):
-            showField(name, of: entry)
+            showField(name, look)
             view = nameField.field
         case .name(let name):
-            newName.attributedStringValue = marked(name, entry)
-            newName.textColor = model.conflicts[entry.id] == nil ? .labelColor : .systemRed
+            newName.attributedStringValue = marked(name, dateFromFile: look.dateFromFile)
+            newName.textColor = look.isConflicting ? .systemRed : .labelColor
             view = newName
         case .empty(let words):
             newName.attributedStringValue = NSAttributedString(
@@ -161,19 +169,19 @@ final class NameReviewRowView: NSView {
         shownNewName = view
     }
 
-    private func showField(_ name: String, of entry: NameProposalSession.Entry) {
+    private func showField(_ name: String, _ look: NameReviewRowLook) {
         nameField.show(
-            name, placeholder: NameReviewRowContent.emptyText(entry, model: model),
-            marks: model.fieldMarks(of: entry.id).map {
+            name, placeholder: look.field?.placeholder ?? "",
+            marks: (look.field?.marks ?? []).map {
                 ColoredRange(range: NSRange($0.range, in: name), colorIndex: $0.colorIndex)
             },
-            lookMarks: lookMarks(in: name, entry))
+            lookMarks: lookMarks(in: name, dateFromFile: look.dateFromFile))
         let model = model
         let id = id
         nameField.onChange = { model.edit(id, to: $0) }
         nameField.onFinish = { model.finishEditing(id) }
         nameField.onStep =
-            (entry.position?.count ?? 0) > 1
+            look.field?.steps == true
             ? { direction in
                 model.step(id, by: direction)
                 return model.session?.entry(id)?.currentName
@@ -181,10 +189,10 @@ final class NameReviewRowView: NSView {
     }
 
     /// The gap, or the date of a name whose date needs a look.
-    private func lookMarks(in name: String, _ entry: NameProposalSession.Entry) -> [ColoredRange] {
-        guard
-            let mark = NameReviewLook.mark(in: name, dateFromFile: entry.currentDateSource != nil)
-        else { return [] }
+    private func lookMarks(in name: String, dateFromFile: Bool) -> [ColoredRange] {
+        guard let mark = NameReviewLook.mark(in: name, dateFromFile: dateFromFile) else {
+            return []
+        }
         let range = NSRange(mark.range, in: name)
         switch mark.kind {
         case .gap: return [ColoredRange(range: range, tint: .gap)]
@@ -193,10 +201,10 @@ final class NameReviewRowView: NSView {
     }
 
     /// Colours a gap, and the date of a name whose date needs a look.
-    private func marked(_ name: String, _ entry: NameProposalSession.Entry) -> NSAttributedString {
+    private func marked(_ name: String, dateFromFile: Bool) -> NSAttributedString {
         let text = NSMutableAttributedString(
             string: name, attributes: [.font: NameRowTextMeasure.font(.newName)])
-        for mark in lookMarks(in: name, entry) {
+        for mark in lookMarks(in: name, dateFromFile: dateFromFile) {
             text.addAttribute(.backgroundColor, value: mark.color, range: mark.range)
         }
         return text

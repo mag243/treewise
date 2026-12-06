@@ -4,7 +4,8 @@ import TreewiseUI
 
 /// The heights of the overview's rows. The outline asks the list for each row's height,
 /// which comes from the row's names at the width its view gets; the list tells the outline
-/// which rows to ask again: those whose names or side changed, and all when the width did.
+/// which rows to ask again: those whose names or side changed (`showChangedRows`), and
+/// all when the width did.
 extension NameReviewList {
     static let groupRowHeight: CGFloat = 24
 
@@ -18,17 +19,8 @@ extension NameReviewList {
     enum Remeasure {
         /// Every row.
         case all
-        /// The rows whose names or side are not what their height came from.
-        case changed
         /// The rows the outline has made views for.
         case made
-    }
-
-    /// What the row of `id` shows that decides its height.
-    func content(of id: FileItem.ID) -> NameReviewRowContent? {
-        model.session?.entry(id).map {
-            NameReviewRowContent($0, isSelected: id == model.selectedID, model: model)
-        }
     }
 
     /// The width of a row's view, in the group or at the top; the column's until the
@@ -54,8 +46,6 @@ extension NameReviewList {
         measureRows(outline.inLiveResize ? .made : .all)
     }
 
-    /// Has the outline ask the height of rows again, at once: a row that grows as its name
-    /// is typed must not show the name over the next row meanwhile.
     func measureRows(_ which: Remeasure) {
         var rows = IndexSet()
         switch which {
@@ -63,12 +53,13 @@ extension NameReviewList {
             rows = IndexSet(integersIn: 0..<outline.numberOfRows)
         case .made:
             outline.enumerateAvailableRowViews { _, row in rows.insert(row) }
-        case .changed:
-            for row in 0..<outline.numberOfRows {
-                guard let id = id(atRow: row), let was = measured[id] else { continue }
-                if content(of: id) != was { rows.insert(row) }
-            }
         }
+        measureRows(rows)
+    }
+
+    /// Has the outline ask the height of `rows` again, at once: a row that grows as its
+    /// name is typed must not show the name over the next row meanwhile.
+    func measureRows(_ rows: IndexSet) {
         guard !rows.isEmpty else { return }
         NSAnimationContext.runAnimationGroup { context in
             context.duration = 0
