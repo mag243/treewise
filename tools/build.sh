@@ -163,7 +163,7 @@ UIREVIEW_CATEGORIES=" settings browser templates names proposals dialogs git "
 # The tests of a category beside its own walk, test<Category>.
 uireview_more_tests() {
   case "$1" in
-    names) echo testNameRows ;;
+    names) echo testNameRows testKeptSpelling ;;
   esac
 }
 # The input source the Mac's UI runs type with: XCUITest loses characters in some others,

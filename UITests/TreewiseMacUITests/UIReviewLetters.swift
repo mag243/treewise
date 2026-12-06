@@ -54,7 +54,8 @@ enum UIReviewLetters {
         }
     }
 
-    private static func write(_ kind: Kind, dated date: String, to url: URL) throws {
+    /// Writes one letter of `kind` to `url`, with `date` as a line of its text.
+    static func write(_ kind: Kind, dated date: String, to url: URL) throws {
         var box = CGRect(origin: .zero, size: pageSize)
         guard let context = CGContext(url as CFURL, mediaBox: &box, nil) else {
             throw CocoaError(.fileWriteUnknown)
