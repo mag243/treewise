@@ -37,6 +37,10 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
         outline.addTableColumn(column)
         outline.outlineTableColumn = column
         outline.headerView = nil
+        // The column fills the outline, so one that grew to indent the group's rows would
+        // make the outline wider than what shows of it, and an inset outline then draws its
+        // rows from edge to edge. The group's rows indent within the column's width.
+        outline.autoresizesOutlineColumn = false
         outline.style = .inset
         // Rows of two lines each, many alike: a band behind every other row keeps them
         // apart, as in the Finder's list.

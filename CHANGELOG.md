@@ -27,6 +27,7 @@ the smallest, is in the commits.
 
 ### Fixed
 - **Suggest Names with long names:** rows of names that run onto a next line no longer overlap, and the list no longer jumps or springs back while you scroll.
+- **Suggest Names with the names that already fit opened:** the rows keep their margins and round corners, and their ends stay in sight.
 
 ## [1.3.0] - 2026-11-30 (Mac only)
 

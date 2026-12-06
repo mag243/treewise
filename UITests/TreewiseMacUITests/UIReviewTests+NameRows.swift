@@ -78,6 +78,7 @@ extension UIReviewTests {
         of group: XCUIElement, in list: XCUIElement, of overview: XCUIElement, appearance: String?,
         wheelDown: inout CGFloat?
     ) -> [UIReviewFinding] {
+        let closedWidth = list.frame.width
         if !Self.text(Self.fittingName(0), in: list).exists { press(group) }
         let last = Self.text(Self.fittingName(Self.longNameCount - 1), in: list)
         XCTAssertTrue(last.waitForExistence(timeout: Self.timeout), "the names that fit show")
@@ -87,8 +88,21 @@ extension UIReviewTests {
         review(overview, as: "name-rows-scrolled-down", appearance: appearance)
         let first = Self.text(Self.otherName(0), in: list)
         let up = scrollSteadily(to: first, in: list, of: overview, wheelDown: &wheelDown)
-        return down.findings + up.findings
+        return down.findings + up.findings + widened(list, from: closedWidth)
             + heightChanges(down.heights + up.heights, "with the group open")
+    }
+
+    /// The list wider with the group open than it was closed: it filled what shows of it, so
+    /// its rows then run from edge to edge, without the margins and round corners of an
+    /// inset list, and their ends are out of sight.
+    @MainActor
+    private func widened(_ list: XCUIElement, from closed: CGFloat) -> [UIReviewFinding] {
+        guard list.frame.width > closed + 1 else { return [] }
+        return [
+            UIReviewFinding(
+                check: "listWiderThanShown", element: "outline",
+                detail: "\(list.frame.width) wide with the group open, \(closed) closed")
+        ]
     }
 
     /// Turns the wheel over `list` until `element` shows whole, always the same way. Which
