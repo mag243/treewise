@@ -2,8 +2,8 @@ import AppKit
 import TreewiseCore
 import TreewiseUI
 
-/// The side of a row in the overview: the other options, the position among them, a
-/// repair's mark, a warning and, for the selected row, Skip. As a value, what decides the
+/// The side of a row in the overview: a repair's mark, a warning, the position among the
+/// options with arrows to step through them and, for the selected row, Skip. As a value, what decides the
 /// views it makes, so a side measured once is as large as every side like it.
 struct NameReviewRowSide: Hashable {
     /// What the selected row offers beside its name.
@@ -60,7 +60,9 @@ extension NameReviewRowSide {
     /// The side's views, which act on the row of `id`.
     @MainActor
     func views(id: FileItem.ID, model: NameReviewModel) -> [NSView] {
-        var views: [NSView] = []
+        // The marks first, so the position stands beside Skip, with no room between them
+        // where a row has no mark.
+        var views: [NSView] = [repairMark, warning]
         if steps {
             views.append(Self.arrow("chevron.left") { model.step(id, by: .previous) })
         }
@@ -70,16 +72,20 @@ extension NameReviewRowSide {
         position.textColor = .secondaryLabelColor
         views.append(position)
         if steps { views.append(Self.arrow("chevron.right") { model.step(id, by: .next) }) }
-        views.append(repairMark)
+        if let skip = skipControl(id: id, model: model) { views.append(skip) }
+        return views
+    }
+
+    /// A warning where the row has a problem; it holds its place without one.
+    @MainActor
+    private var warning: NSView {
         let warning = NSImageView(
             image: NSImage(
                 systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil)
                 ?? NSImage())
         warning.contentTintColor = Tint.problem
         warning.alphaValue = hasProblem ? 1 : 0
-        views.append(warning)
-        if let skip = skipControl(id: id, model: model) { views.append(skip) }
-        return views
+        return warning
     }
 
     /// A bandage where the current option repairs the name, with the rule in its tooltip;
