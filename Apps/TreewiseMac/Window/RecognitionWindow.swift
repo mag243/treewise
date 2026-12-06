@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// The Recognition list's editor in a window of its own, as Mail's rules (ADR 0159): the
 /// fields, kinds and sender names in a source list on the left, the user's words for the
-/// one chosen on the right, and Export…, Import… and Done below.
+/// one chosen on the right, and Export…, Import… and Done under those.
 @MainActor
 final class RecognitionWindow: NSWindowController, NSWindowDelegate, NSTableViewDataSource,
     NSTableViewDelegate
@@ -76,19 +76,21 @@ final class RecognitionWindow: NSWindowController, NSWindowDelegate, NSTableView
         sourceScroll.documentView = source
         sourceScroll.hasVerticalScroller = true
         sourceScroll.drawsBackground = false
-        let split = NSStackView(views: [sourceScroll, words.view])
+        // The buttons belong to the words, so they stand under those; the source list runs
+        // down to the window's bottom, as a sidebar does.
+        let side = NSStackView(views: [words.view, NSBox.separator(), footer()])
+        side.orientation = .vertical
+        // Every part as wide as the side, so the footer's Done goes to its end.
+        side.alignment = .width
+        side.spacing = 0
+        words.view.setContentHuggingPriority(.defaultLow, for: .vertical)
+        let split = NSStackView(views: [sourceScroll, side])
         split.spacing = 0
         split.alignment = .top
         sourceScroll.widthAnchor.constraint(equalToConstant: Self.sourceWidth).isActive = true
         sourceScroll.heightAnchor.constraint(equalTo: split.heightAnchor).isActive = true
-        words.view.heightAnchor.constraint(equalTo: split.heightAnchor).isActive = true
-        let stack = NSStackView(views: [split, NSBox.separator(), footer()])
-        stack.orientation = .vertical
-        // Every part as wide as the window, so the footer's Done goes to its end.
-        stack.alignment = .width
-        stack.spacing = 0
-        split.setContentHuggingPriority(.defaultLow, for: .vertical)
-        return stack
+        side.heightAnchor.constraint(equalTo: split.heightAnchor).isActive = true
+        return split
     }
 
     private func footer() -> NSView {

@@ -11,6 +11,14 @@ extension UIReviewChecks {
     /// The most room after the last button of a window's bottom row: about two margins.
     static let bottomRowEnd: CGFloat = 2 * settingsMargin
 
+    /// What a Mac window's bottom shows amiss: its row of buttons and its sidebar.
+    static func windowEnds(
+        _ leaves: [Placed], lists: [any XCUIElementSnapshot], window: CGRect
+    ) -> [UIReviewFinding] {
+        bottomRowShort(leaves, window: window) + bottomRowLow(leaves, window: window)
+            + sidebarShort(lists, window: window)
+    }
+
     /// The least room under a button of a window's bottom row.
     static let bottomRowFoot: CGFloat = 8
 
@@ -27,6 +35,27 @@ extension UIReviewChecks {
                 "bottomRowLow", item.snapshot,
                 "\(window.maxY - frame.maxY) under it to the window's bottom, less than \(bottomRowFoot)"
             )
+        }
+    }
+
+    /// The least part of a window's height a list at its start takes to count as a sidebar.
+    static let sidebarPart: CGFloat = 0.6
+
+    /// A sidebar, a list at the window's start over most of its height, that stops before
+    /// the window's bottom, as one with a row of buttons running under it: a sidebar is a
+    /// column down to the bottom.
+    static func sidebarShort(_ lists: [any XCUIElementSnapshot], window: CGRect)
+        -> [UIReviewFinding]
+    {
+        lists.compactMap { list in
+            let frame = list.frame
+            guard abs(frame.minX - window.minX) <= tolerance, frame.width < window.width / 2,
+                frame.height > window.height * sidebarPart,
+                window.maxY - frame.maxY > tolerance
+            else { return nil }
+            return finding(
+                "sidebarShort", list,
+                "ends \(window.maxY - frame.maxY) before the window's bottom")
         }
     }
 
