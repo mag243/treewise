@@ -31,6 +31,9 @@ public struct NameReviewDependencies: Sendable {
     let contentValues: (any ContentValuesKeeping)?
     /// The user's words and sender names, which add-ons read contents with (ADR 0159).
     let recognition: @MainActor @Sendable () -> RecognitionList
+    /// Gives the files of a sender as the document writes it the user's own spelling, as a
+    /// sender name in the Recognition list (ADR 0171).
+    let keepSender: @MainActor @Sendable (_ inDocument: String, _ inNames: String) -> Void
     /// Whether add-ons may read documents' text: not before this Mac said they do (ADR
     /// 0161).
     let readsContents: @MainActor @Sendable () -> Bool
@@ -62,6 +65,7 @@ public struct NameReviewDependencies: Sendable {
         makeContentRequest: @escaping MakeContentRequest = { _, _, _ in nil },
         contentValues: (any ContentValuesKeeping)? = nil,
         recognition: @escaping @MainActor @Sendable () -> RecognitionList = { RecognitionList() },
+        keepSender: @escaping @MainActor @Sendable (String, String) -> Void = { _, _ in },
         readsContents: @escaping @MainActor @Sendable () -> Bool = { true },
         preferredLanguages: @escaping @MainActor @Sendable () -> [String] = {
             Locale.preferredLanguages
@@ -76,6 +80,7 @@ public struct NameReviewDependencies: Sendable {
         self.makeContentRequest = makeContentRequest
         self.contentValues = contentValues
         self.recognition = recognition
+        self.keepSender = keepSender
         self.readsContents = readsContents
         self.preferredLanguages = preferredLanguages
         self.addOns = addOns

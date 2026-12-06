@@ -66,6 +66,15 @@ import TreewiseCore
         #expect(list.senderCount == 1)
     }
 
+    /// Keeping one's own spelling sets the name of the document form (ADR 0171).
+    @Test func settingASenderChangesTheNameOfItsDocumentForm() {
+        var list = RecognitionList()
+        list.setSender(inDocument: "Kleine Bakker", inNames: "Kleine Bakker")
+        list.setSender(inDocument: "kleine bakker", inNames: "kleine bakker")
+        list.setSender(inDocument: "Acme", inNames: " ")
+        #expect(list.senders == [.init(inDocument: "Kleine Bakker", inNames: "kleine bakker")])
+    }
+
     @Test func keepsASenderOnceAndNoHalfOne() {
         var list = RecognitionList()
         list.addSender(inDocument: "Acme B.V.", inNames: "Acme")

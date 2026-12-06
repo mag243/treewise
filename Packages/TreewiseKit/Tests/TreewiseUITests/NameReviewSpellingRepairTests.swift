@@ -20,6 +20,12 @@ import TreewiseTestSupport
 
     private let fileSystem = ChangingFileSystem()
     private let store = MemoryFolderSettings()
+    private let recognition = RecognitionBox()
+
+    /// The Recognition list a review reads and keeps a sender's spelling in.
+    @MainActor private final class RecognitionBox {
+        var list = RecognitionList()
+    }
 
     init() async throws {
         let volume = try await fileSystem.item(at: "documents").volume
@@ -58,6 +64,10 @@ import TreewiseTestSupport
                     ContentRequest(
                         id: item.id.rawValue, contentType: "com.adobe.pdf", byteCount: nil,
                         created: nil, modified: nil, content: ModuleContent(text: "Invoice"))
+                },
+                recognition: { [recognition] in recognition.list },
+                keepSender: { [recognition] document, names in
+                    recognition.list.setSender(inDocument: document, inNames: names)
                 },
                 readsContents: { true }))
         await model.start()
@@ -98,6 +108,26 @@ import TreewiseTestSupport
             model.modules.first?.fieldsRunTogether.map { [$0.first, $0.second] } == [
                 "sender", "text",
             ])
+    }
+
+    @Test func theSenderAsTheNameWritesItCanBeKept() async throws {
+        let model = try await review()
+        let id = try #require(model.rows.first?.id)
+        #expect(model.keepableSpelling(of: id) == "Acme Kabl")
+    }
+
+    /// Keeping `Acme Kabl` makes it the right spelling, so the names that write the
+    /// document's `Acme Kabel` are the ones repaired now (ADR 0171).
+    @Test func keepingTheSendersSpellingMakesItTheRightOne() async throws {
+        let model = try await review()
+        let id = try #require(model.rows.first?.id)
+        await model.keepSpelling(of: id)
+        #expect(recognition.list.senders == [.init(inDocument: "Acme Kabel", inNames: "Acme Kabl")])
+        #expect(
+            Set(model.rows.map(\.originalName)) == [
+                "Acme Kabel - Cake.pdf", "Acme Kabel - Quote.pdf",
+            ])
+        #expect(model.rows.allSatisfy { $0.currentName?.hasPrefix("Acme Kabl - ") == true })
     }
 
     @Test func aSkippedRepairIsNotOfferedAgain() async throws {

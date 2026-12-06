@@ -100,6 +100,8 @@ extension NameReviewModel {
             namingTemplate(of: module).map { NameReviewRules.Module(id: module.id, template: $0) }
         }
         var pending: [(item: FileItem, module: NameReviewModule)] = []
+        let spellings = senderSpellings()
+        let forms = senderForms(templates: reviewModules.map(\.template))
         for item in items {
             guard let contentType = facts[item.id]?.contentType else { continue }
             let handledBy = on.filter {
@@ -110,7 +112,8 @@ extension NameReviewModel {
                 for: .init(name: item.name, kind: item.kind, handledBy: handledBy),
                 in: .init(
                     name: folder.name, alwaysSkipped: settings.alwaysSkipped,
-                    foldersAbove: foldersAbove, declinedRepairs: settings.declinedRepairs),
+                    foldersAbove: foldersAbove, declinedRepairs: settings.declinedRepairs,
+                    senderSpellings: spellings, senderForms: forms),
                 scope: scope, modules: reviewModules,
                 found: foundInContents.compactMapValues { $0[item.id]?.values })
             plans[item.id] = plan
@@ -141,8 +144,16 @@ extension NameReviewModel {
             session?.replaceProposals([], from: moduleID, for: item.id)
             return
         }
+        let spellings = senderSpellings()
+        // A new name writes its sender as the folder's repairs do (ADR 0171).
+        let spelled = values.map { set in
+            guard case .text(let sender) = set["sender"],
+                let right = spellings.rightSpelling(of: sender)
+            else { return set }
+            return set.merging(["sender": .text(right)]) { _, new in new }
+        }
         let proposals = NameProposal.make(
-            from: values, template: template, moduleID: moduleID, folderName: folder.name,
+            from: spelled, template: template, moduleID: moduleID, folderName: folder.name,
             foldersAbove: foldersAbove, suggestedDate: facts[item.id]?.suggestedDate,
             folderNames: folderNames, currentName: item.name)
         session?.replaceProposals(proposals, from: moduleID, for: item.id)

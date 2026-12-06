@@ -98,6 +98,20 @@ public struct RecognitionList: Hashable, Sendable, Codable {
         return true
     }
 
+    /// Gives the files of a sender as the document writes it this name, adding the sender
+    /// name or changing the one of that document form (ADR 0171); nothing when either form
+    /// is empty.
+    public mutating func setSender(inDocument: String, inNames: String) {
+        let document = Self.trimmed(inDocument)
+        let names = Self.trimmed(inNames)
+        guard !document.isEmpty, !names.isEmpty else { return }
+        if let index = senders.firstIndex(where: { Self.same($0.inDocument, document) }) {
+            senders[index] = Sender(inDocument: senders[index].inDocument, inNames: names)
+        } else {
+            senders.append(Sender(inDocument: document, inNames: names))
+        }
+    }
+
     /// Removes the sender name of this document form, whatever its case.
     public mutating func removeSender(inDocument: String) {
         senders.removeAll { Self.same($0.inDocument, Self.trimmed(inDocument)) }

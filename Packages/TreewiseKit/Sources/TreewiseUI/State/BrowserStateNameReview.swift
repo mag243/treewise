@@ -91,6 +91,9 @@ extension BrowserState {
                 },
                 contentValues: contentValues,
                 recognition: { [settings] in settings.recognition },
+                keepSender: { [settings] document, names in
+                    settings.recognition.setSender(inDocument: document, inNames: names)
+                },
                 readsContents: { [settings] in settings.showedContentsNotice }))
     }
 

@@ -72,16 +72,25 @@ public enum NameReviewRules {
         public let alwaysSkipped: Set<String>
         /// The spelling repairs the user skipped, by `SpellingRepair.declineKey`.
         public let declinedRepairs: Set<String>
+        /// The right spelling of each sender the folder knows (ADR 0171); when it knows
+        /// none, the item's own document's sender is the one it knows.
+        public let senderSpellings: SenderSpellings
+        /// The parts the folder's names give the sender, which say which short form of a
+        /// sender it uses (ADR 0171).
+        public let senderForms: [String]
 
         /// Creates a folder.
         public init(
             name: String, alwaysSkipped: Set<String>, foldersAbove: [String] = [],
-            declinedRepairs: Set<String> = []
+            declinedRepairs: Set<String> = [], senderSpellings: SenderSpellings = .init(),
+            senderForms: [String] = []
         ) {
             self.name = name
             self.foldersAbove = foldersAbove
             self.alwaysSkipped = alwaysSkipped
             self.declinedRepairs = declinedRepairs
+            self.senderSpellings = senderSpellings
+            self.senderForms = senderForms
         }
     }
 
@@ -148,8 +157,9 @@ public enum NameReviewRules {
         return nil
     }
 
-    /// A fitting name spelled as the first of its fitting `modules`' document values spell
-    /// it, unless the user skipped that repair (ADR 0169).
+    /// A fitting name with its sender spelled right, by the first of its fitting `modules`
+    /// whose pattern it then fits, unless the user skipped that repair (ADR 0169, ADR
+    /// 0171).
     private static func spellingRepair(
         of item: Item, in folder: Folder, modules: [Module],
         found: [String: [String: NameTemplate.Value]]
@@ -157,10 +167,14 @@ public enum NameReviewRules {
         let shown = ProposedName.shownName(fromDisk: item.name)
         let fixed = NameTemplate.folderValues([folder.name] + folder.foldersAbove)
         for module in modules {
-            guard let values = found[module.id],
+            var spellings = folder.senderSpellings
+            if spellings.isEmpty, case .text(let sender) = found[module.id]?["sender"] {
+                spellings = SenderSpellings(documents: [sender])
+            }
+            guard !spellings.isEmpty,
                 let repaired = SpellingRepair.repairing(
                     shown, kind: item.kind, template: module.template, fixed: fixed,
-                    values: values),
+                    spellings: spellings, forms: folder.senderForms),
                 !folder.declinedRepairs.contains(
                     SpellingRepair.declineKey(name: shown, repaired: repaired))
             else { continue }

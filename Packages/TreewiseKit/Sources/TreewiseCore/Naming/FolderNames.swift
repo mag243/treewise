@@ -4,7 +4,8 @@ import Foundation
 /// proposes names for there, not once per file.
 public struct FolderNames: Hashable, Sendable {
     private let names: [String]
-    private let stems: [String]
+    /// The names without their extensions, in order.
+    public let stems: [String]
 
     /// The folder's names, with their extensions.
     public init(_ names: [String]) {
