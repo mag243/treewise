@@ -4307,6 +4307,22 @@
         }
       }
     },
+    "Keep “%@” as the Spelling" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ als Schreibweise behalten"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd “%@” aan als schrijfwijze"
+          }
+        }
+      }
+    },
     "Kept for 30 days on this Mac." : {
       "localizations" : {
         "de" : {
@@ -4401,6 +4417,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Soort"
+          }
+        }
+      }
+    },
+    "Kind of document written as the pattern writes it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentart so geschrieben, wie das Muster sie schreibt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soort document geschreven zoals het patroon het schrijft"
           }
         }
       }

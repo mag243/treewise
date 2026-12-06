@@ -22,6 +22,7 @@ the smallest, is in the commits.
 - **Typos in a sender repaired:** when a name fits the folder's pattern but spells the sender a little differently from the PDF, as `Acme Kabl` for `Acme Kabel`, Suggest Names shows it above the line with the PDF's spelling. Approve All leaves such a repair out, and one you skip is not offered again.
 - **A missing separator written in:** a name that misses only the ` - ` after its sender, as `2026.12.05 Acme Invoice`, is proposed as `2026.12.05 Acme - Invoice`, where the PDF's sender shows where the sender ends.
 - **Repairs marked and approved together:** a suggestion that only puts a name right, as stray spaces, a typo, a missing ` - ` or the sender's spelling, shows a bandage that says what it repairs, and Approve Repairs approves them all at once. A pattern whose two text fields have only a space between them says so, as Treewise can't tell where one ends.
+- **One word per kind of document:** a name that writes its kind otherwise than the folder's pattern, as `Nota`, `Invoice` or `factuur` where the folder writes `Factuur`, is shown above the line with the folder's word, and Approve All takes it. The word comes from the language most of the folder's names are in, whatever your Mac's language. Keep “Nota” as the Spelling in the Skip menu writes your own word into the folder's pattern instead.
 - **Move to Trash at the end of the context menu:** in a file's context menu it now comes last, on its own, so it is not clicked by accident right under Rename.
 
 ## [1.3.0] - 2026-11-30 (Mac only)

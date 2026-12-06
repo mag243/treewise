@@ -22,6 +22,8 @@ public struct NameProposal: Hashable, Sendable {
         case separator
         /// The sender spelled as its document spells it (ADR 0169).
         case spelling
+        /// The kind of document written as the pattern writes it (ADR 0171).
+        case kind
     }
 
     /// The id of a proposal from Treewise itself, like repairing stray spaces.

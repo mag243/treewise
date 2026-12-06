@@ -36,8 +36,9 @@ public enum NameReviewRules {
         public let isHidden: Bool
         /// Whether the user chose to always skip it in a whole-folder review.
         public let isAlwaysSkipped: Bool
-        /// The same name with its stray spaces repaired, if the rest of it fits, or, for a
-        /// name that fits, spelled as its document spells its sender (ADR 0169).
+        /// The same name with its kind of document written as the pattern writes it (ADR
+        /// 0171), or its stray spaces repaired, if the rest of it fits, or, for a name that
+        /// fits, spelled as its document spells its sender (ADR 0169).
         public let repair: NameProposal?
         /// Whether `repair` spells the name as its document does: it needs its own approval.
         public let repairsSpelling: Bool
@@ -101,28 +102,50 @@ public enum NameReviewRules {
             module.template.matches(FileName.split(candidate, kind: kind).0, fixed: fixed)
         }
         let fitting = handling.filter { fits(shown, $0) }.map(\.id)
-        let spaces = ProposedName.repairingSpaces(in: shown).flatMap { repaired in
+        let spacesRepaired = ProposedName.repairingSpaces(in: shown)
+        let kindWritten = kindRepair(
+            of: spacesRepaired ?? shown, kind: kind, modules: handling, fixed: fixed)
+        let spaces = spacesRepaired.flatMap { repaired in
             handling.contains { fits(repaired, $0) } ? repaired : nil
         }
         let spelling =
-            spaces == nil
+            spaces == nil && kindWritten == nil
             ? spellingRepair(
                 of: item, in: folder, modules: handling.filter { fitting.contains($0.id) },
                 found: found) : nil
         let repair =
-            spaces.map {
+            kindWritten.map {
+                NameProposal(name: $0, moduleID: NameProposal.treewiseID, repair: .kind)
+            }
+            ?? spaces.map {
                 NameProposal(name: $0, moduleID: NameProposal.treewiseID, repair: .spaces)
             }
             ?? spelling.map {
                 NameProposal(name: $0, moduleID: NameProposal.treewiseID, repair: .spelling)
             }
         let skipped = scope == .wholeFolder && folder.alwaysSkipped.contains(name)
-        let hidden = scope == .wholeFolder && (skipped || (!fitting.isEmpty && spelling == nil))
+        let hidden =
+            scope == .wholeFolder
+            && (skipped || (!fitting.isEmpty && spelling == nil && kindWritten == nil))
         let waits = hidden || (scope == .wholeFolder && repair != nil)
         return Plan(
             fittingModules: fitting, modulesToAsk: waits ? [] : handling.map(\.id),
             isOutOfScope: handling.isEmpty, isHidden: hidden, isAlwaysSkipped: skipped,
             repair: repair, repairsSpelling: spelling != nil)
+    }
+
+    /// `name` with its kind of document written as the first of `modules` whose pattern
+    /// it then fits writes it, from the word in the name alone (ADR 0171).
+    private static func kindRepair(
+        of name: String, kind: ItemKind, modules: [Module], fixed: [String: String]
+    ) -> String? {
+        let (stem, pathExtension) = FileName.split(name, kind: kind)
+        for module in modules {
+            if let written = module.template.kindWrittenRight(stem, fixed: fixed) {
+                return written + pathExtension
+            }
+        }
+        return nil
     }
 
     /// A fitting name spelled as the first of its fitting `modules`' document values spell

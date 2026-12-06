@@ -85,15 +85,19 @@ extension NameReviewModel {
         return unfilledKeys(of: module)
     }
 
-    /// The template a module's names are made and read with: its own, or without the
-    /// fields it cannot fill when the folder leaves them out.
+    /// The template a module's names are made and read with: its own, a plain `{kind}`
+    /// written in the folder's language, or without the fields it cannot fill when the
+    /// folder leaves them out.
     func namingTemplate(of module: NameReviewModule) -> NameTemplate? {
-        guard let template = module.template, settings.leavesOutUnfilledFields else {
-            return module.template
-        }
+        guard let template = module.template?.writingKinds(in: kindLanguage) else { return nil }
+        guard settings.leavesOutUnfilledFields else { return template }
         let keys = unfilledKeys(of: module)
         return keys.isEmpty ? template : template.leavingOut(Set(keys)) ?? template
     }
+
+    /// The language a plain `{kind}` is written in here: the one most kind words in the
+    /// folder's names are in, else the app's (ADR 0171).
+    var kindLanguage: String { folderNames.kindLanguage ?? DocumentKind.appLanguage }
 
     /// The fields of a module's pattern that it cannot fill.
     func unfilledKeys(of module: NameReviewModule) -> [String] {

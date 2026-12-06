@@ -53,6 +53,7 @@ extension NameReviewRowView {
         case .fixedText: String(localized: "Fixed text written as the pattern writes it")
         case .separator: String(localized: "Separator written as the pattern writes it")
         case .spelling: String(localized: "Sender spelled as the document spells it")
+        case .kind: String(localized: "Kind of document written as the pattern writes it")
         }
     }
 
@@ -93,6 +94,12 @@ extension NameReviewRowView {
             ClosureMenuItem(String(localized: "Always Skip")) {
                 Task { await model.alwaysSkip(id) }
             })
+        if let word = model.keepableSpelling(of: id) {
+            menu.addItem(
+                ClosureMenuItem(String(localized: "Keep “\(word)” as the Spelling")) {
+                    Task { await model.keepSpelling(of: id) }
+                })
+        }
         skip.menu = menu
         skip.setAccessibilityLabel(String(localized: "Skip"))
         return skip

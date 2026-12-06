@@ -47,6 +47,24 @@ public enum DocumentKind: String, Hashable, Sendable, CaseIterable {
         self = kind
     }
 
+    /// The language most of the kind words in `names` are in, by whole words in any case,
+    /// a tie going to the first in `languages`; nil when they hold none (ADR 0171).
+    public static func language(ofNames names: [String]) -> String? {
+        var counts: [String: Int] = [:]
+        for name in names {
+            let words = name.lowercased().split { !$0.isLetter }.joined(separator: " ")
+            let padded = " \(words) "
+            for language in languages {
+                let found = allCases.flatMap { $0.words(in: language) }.count {
+                    padded.contains(" \($0.lowercased()) ")
+                }
+                counts[language, default: 0] += found
+            }
+        }
+        let most = languages.max { (counts[$0] ?? 0) < (counts[$1] ?? 0) }
+        return most.flatMap { (counts[$0] ?? 0) > 0 ? $0 : nil }
+    }
+
     /// The language of the app, when Treewise has words in it, else English.
     public static var appLanguage: String {
         let code = Locale.current.language.languageCode?.identifier ?? "en"

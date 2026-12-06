@@ -114,9 +114,9 @@ extension NameReviewModel {
                 scope: scope, modules: reviewModules,
                 found: foundInContents.compactMapValues { $0[item.id]?.values })
             plans[item.id] = plan
-            // A row that repairs a fitting name's spelling offers the repair, as one that
-            // repairs spaces does, not the name as it is (ADR 0169).
-            let fitting = plan?.repairsSpelling == true ? [] : plan?.fittingModules ?? []
+            // A row that repairs a fitting name offers the repair, as one that repairs
+            // spaces does, not the name as it is (ADR 0169, ADR 0171).
+            let fitting = plan?.repair != nil ? [] : plan?.fittingModules ?? []
             session?.setFit(item.id, moduleIDs: fitting)
             // A module without a pattern here still handles the file, so it is not out of scope.
             session?.setOutOfScope(item.id, handledBy.isEmpty)

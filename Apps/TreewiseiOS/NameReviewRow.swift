@@ -141,6 +141,11 @@ struct NameReviewRow: View {
             Button("Skip") { model.skip(entry.id) }
             Button("Always Skip") { Task { await model.alwaysSkip(entry.id) } }
                 .tint(.orange)
+            if let word = model.keepableSpelling(of: entry.id) {
+                Button("Keep “\(word)” as the Spelling") {
+                    Task { await model.keepSpelling(of: entry.id) }
+                }
+            }
         }
     }
 }

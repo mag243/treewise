@@ -10,7 +10,12 @@ public struct FolderNames: Hashable, Sendable {
     public init(_ names: [String]) {
         self.names = names
         self.stems = names.map(ProposedName.stem(of:))
+        self.kindLanguage = DocumentKind.language(ofNames: names)
     }
+
+    /// The language most of the kind words in the names are in; nil when they hold none
+    /// (ADR 0171).
+    public let kindLanguage: String?
 
     /// The stems of every name but `name`: the names around a file.
     public func stems(besides name: String) -> [String] {
