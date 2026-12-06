@@ -134,7 +134,7 @@ final class UIReviewTests: XCTestCase {
 
     /// How far one turn of the scroll wheel moves a list, and how many turns are tried.
     private static let scrollStep: CGFloat = 40
-    private static let mostScrollSteps = 30
+    static let mostScrollSteps = 30
 
     /// Presses `element` as a person would: in `list`, scrolled into view first, and only
     /// when the pointer can reach it where it shows. One out of view, or under an edge or
@@ -155,10 +155,12 @@ final class UIReviewTests: XCTestCase {
 
     /// Turns the scroll wheel over `list` until `element` shows whole in it.
     @MainActor
-    private func scroll(_ element: XCUIElement, intoViewOf list: XCUIElement) {
+    func scroll(
+        _ element: XCUIElement, intoViewOf list: XCUIElement, steps: Int = mostScrollSteps
+    ) {
         let shown = visibleFrame(of: list)
         var step = element.frame.midY > shown.midY ? -Self.scrollStep : Self.scrollStep
-        for _ in 0..<Self.mostScrollSteps {
+        for _ in 0..<steps {
             guard !shown.contains(element.frame) else { return }
             let before = abs(element.frame.midY - shown.midY)
             list.scroll(byDeltaX: 0, deltaY: step)

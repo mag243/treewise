@@ -107,25 +107,33 @@ extension UIReviewTests {
         let root = try XCTUnwrap(root)
         let folder = root.appendingPathComponent("Documents/Letters")
         try UIReviewLetters.write(Self.letterCount, to: folder)
-        try seedPattern(for: folder, root: root)
+        try seedPattern(
+            Self.pattern, module: Self.advanced, for: folder, id: Self.folderID, root: root)
     }
 
-    /// The folder's settings as Treewise keeps them: its id on the folder, and Advanced
-    /// File Name Patterns on with the pattern the names fit.
-    private func seedPattern(for folder: URL, root: URL) throws {
-        let id = Array(Self.folderID.utf8)
+    /// The folder's settings as Treewise keeps them: `id` on the folder, and `module` on
+    /// with the pattern the names fit, beside the settings other folders have.
+    func seedPattern(
+        _ pattern: String, module: String, for folder: URL, id folderID: String, root: URL
+    ) throws {
+        let id = Array(folderID.utf8)
         guard setxattr(folder.path, Self.folderIDAttribute, id, id.count, 0, 0) == 0 else {
             throw CocoaError(.fileWriteUnknown)
         }
         let record: [String: Any] = [
             "path": folder.path, "isOnFolder": true,
             "settings": [
-                "enabledModules": [Self.advanced], "templates": [Self.advanced: Self.pattern],
+                "enabledModules": [module], "templates": [module: pattern],
             ],
         ]
         let settings = settingsFolder(of: root)
         try FileManager.default.createDirectory(at: settings, withIntermediateDirectories: true)
-        try JSONSerialization.data(withJSONObject: [Self.folderID: record])
-            .write(to: settings.appendingPathComponent("folder-settings.json"))
+        let file = settings.appendingPathComponent("folder-settings.json")
+        var records =
+            (try? Data(contentsOf: file)).flatMap {
+                try? JSONSerialization.jsonObject(with: $0) as? [String: Any]
+            } ?? [:]
+        records[folderID] = record
+        try JSONSerialization.data(withJSONObject: records).write(to: file)
     }
 }

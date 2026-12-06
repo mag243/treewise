@@ -3,13 +3,14 @@ import TreewiseCore
 
 /// The name of the selected row, as text to edit. A name wider than the row goes on to a
 /// next line, as the original name above it does, so the whole name is read before it is
-/// approved. Starting on a gap selects the gap.
+/// approved; the row gives the field the height its name needs (`NameReviewRowLayout`).
+/// Starting on a gap selects the gap.
 /// Until the user types, ↑ and ↓ step to the previous and next option and put the cursor
 /// at the end of its name (ADR 0064); after that, and with one option, they do what they
 /// always do.
 @MainActor
 final class NameReviewField: NSObject, NSTextFieldDelegate {
-    let field = GapSelectingField(string: "")
+    let field = NameReviewField.makeField()
     var onChange: (String) -> Void = { _ in }
     var onFinish: () -> Void = {}
     /// Steps to another option and gives its name; nil when the row has one option.
@@ -21,6 +22,13 @@ final class NameReviewField: NSObject, NSTextFieldDelegate {
 
     override init() {
         super.init()
+        field.delegate = self
+    }
+
+    /// A field as the overview edits a name in: without a border, and wrapping, so a name
+    /// wider than the row goes on to a next line.
+    static func makeField() -> GapSelectingField {
+        let field = GapSelectingField(string: "")
         field.isBordered = false
         field.drawsBackground = false
         field.focusRingType = .none
@@ -29,7 +37,7 @@ final class NameReviewField: NSObject, NSTextFieldDelegate {
         field.cell?.isScrollable = false
         field.lineBreakMode = .byWordWrapping
         field.maximumNumberOfLines = 0
-        field.delegate = self
+        return field
     }
 
     /// Shows `text`, unless it is being typed in, with what the pattern's fields filled in
@@ -88,29 +96,6 @@ final class NameReviewField: NSObject, NSTextFieldDelegate {
 /// A field that selects a name's gap as soon as it gets the focus, by a click or by Tab,
 /// so what is typed replaces the gap.
 final class GapSelectingField: MarkingTextField {
-    /// As high as the name needs at the width it wraps at, which an editable field does
-    /// not work out by itself.
-    override var intrinsicContentSize: NSSize {
-        guard preferredMaxLayoutWidth > 0, let cell else { return super.intrinsicContentSize }
-        let bounds = NSRect(
-            x: 0, y: 0, width: preferredMaxLayoutWidth, height: .greatestFiniteMagnitude)
-        return NSSize(
-            width: NSView.noIntrinsicMetric, height: ceil(cell.cellSize(forBounds: bounds).height))
-    }
-
-    override var preferredMaxLayoutWidth: CGFloat {
-        didSet { invalidateIntrinsicContentSize() }
-    }
-
-    override var stringValue: String {
-        didSet { invalidateIntrinsicContentSize() }
-    }
-
-    override func textDidChange(_ notification: Notification) {
-        super.textDidChange(notification)
-        invalidateIntrinsicContentSize()
-    }
-
     override func becomeFirstResponder() -> Bool {
         let became = super.becomeFirstResponder()
         if became { selectGap() }

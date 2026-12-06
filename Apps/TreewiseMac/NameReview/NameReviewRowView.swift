@@ -5,120 +5,99 @@ import TreewiseUI
 /// One file in the overview's list: two lines, the original above the new name, in one
 /// size and starting at one place, so differences stand out. A name that already fits
 /// shows once, as it asks nothing of the user. The selected row edits its name in the
-/// window's one name field, and offers its other options and Skip.
+/// window's one name field, and offers its other options and Skip. A name wider than the
+/// row leaves it goes on to a next line, and the row is as high as its names need: the
+/// row places its parts itself, by `NameReviewRowLayout`, which the list measures it by.
 @MainActor
 final class NameReviewRowView: NSView {
-    private static let iconSize: CGFloat = 28
     private static let fittingIconSize: CGFloat = 16
-    private static let approvalWidth: CGFloat = 18
-    private static let spacing: CGFloat = 8
-    private static let sideSpacing: CGFloat = 4
     private static let skippedAlpha: CGFloat = 0.5
-    private static let verticalPadding: CGFloat = 4
 
     let id: FileItem.ID
     let model: NameReviewModel
     private let nameField: NameReviewField
-    private let approval = NSView()
+    private let sizer: NameReviewRowSizer
+    private var approval: NSView?
     private let icon = NSImageView()
-    private lazy var iconWidth = icon.widthAnchor.constraint(equalToConstant: Self.iconSize)
-    private lazy var iconHeight = icon.heightAnchor.constraint(equalToConstant: Self.iconSize)
+    private var iconSide = NameReviewRowLayout.iconSize
     private let original = NSTextField(wrappingLabelWithString: "")
     private let newName = NSTextField(wrappingLabelWithString: "")
-    private let names = NSStackView()
-    private let side = NSStackView()
+    /// What shows under the original name: `newName`, the name field, or nothing.
+    private var shownNewName: NSView?
+    private let side = NameReviewRowSide.makeStack()
+    private var content: NameReviewRowContent?
 
-    /// A row for `id`, which edits its name in `nameField` while selected.
-    init(id: FileItem.ID, model: NameReviewModel, nameField: NameReviewField) {
+    /// A row for `id`, which edits its name in `nameField` while selected, and is laid
+    /// out by `sizer`, as the list measures it.
+    init(
+        id: FileItem.ID, model: NameReviewModel, nameField: NameReviewField,
+        sizer: NameReviewRowSizer
+    ) {
         self.id = id
         self.model = model
         self.nameField = nameField
+        self.sizer = sizer
         super.init(frame: .zero)
-        names.orientation = .vertical
-        names.alignment = .leading
-        names.spacing = 0
-        // A stack view hugs its views by its own priority, not by content hugging: the
-        // names take the width the row leaves, and the side keeps to its own.
-        names.setHuggingPriority(.init(1), for: .horizontal)
-        for label in [original, newName, nameField.field] {
-            label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        }
-        side.spacing = Self.sideSpacing
-        side.setHuggingPriority(.required, for: .horizontal)
         original.textColor = .secondaryLabelColor
         icon.imageScaling = .scaleProportionallyUpOrDown
-        let iconBox = NSView()
-        iconBox.addSubview(icon)
-        icon.translatesAutoresizingMaskIntoConstraints = false
-        let row = NSStackView(views: [approval, iconBox, names, side])
-        row.spacing = Self.spacing
-        row.alignment = .centerY
-        row.distribution = .fill
-        row.edgeInsets = NSEdgeInsets(
-            top: Self.verticalPadding, left: 0, bottom: Self.verticalPadding, right: 0)
-        row.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(row)
-        NSLayoutConstraint.activate([
-            row.leadingAnchor.constraint(equalTo: leadingAnchor),
-            row.trailingAnchor.constraint(equalTo: trailingAnchor),
-            row.topAnchor.constraint(equalTo: topAnchor),
-            row.bottomAnchor.constraint(equalTo: bottomAnchor),
-            approval.widthAnchor.constraint(equalToConstant: Self.approvalWidth),
-            // The names of every row start at one place.
-            iconBox.widthAnchor.constraint(equalToConstant: Self.iconSize),
-            iconBox.heightAnchor.constraint(equalToConstant: Self.iconSize),
-            icon.centerXAnchor.constraint(equalTo: iconBox.centerXAnchor),
-            icon.centerYAnchor.constraint(equalTo: iconBox.centerYAnchor),
-            iconWidth, iconHeight,
-        ])
+        for view in [icon, original, side] { addSubview(view) }
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    /// Wraps the names at the width the row gives them, and has the list measure the
-    /// row's height again when that changes how many lines they take.
-    override func layout() {
-        super.layout()
-        let width = names.frame.width
-        var changed = false
-        for label in [original, newName, nameField.field]
-        where label.preferredMaxLayoutWidth != width {
-            label.preferredMaxLayoutWidth = width
-            changed = true
-        }
-        guard changed, let table = enclosingTable else { return }
-        let row = table.row(for: self)
-        if row >= 0 { table.noteHeightOfRows(withIndexesChanged: [row]) }
+    override var isFlipped: Bool { true }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        super.setFrameSize(newSize)
+        needsLayout = true
     }
 
-    private var enclosingTable: NSTableView? {
-        var view = superview
-        while let current = view, !(current is NSTableView) { view = current.superview }
-        return view as? NSTableView
+    /// Places the row's parts at the width the list gives it, by the calculation the list
+    /// got the row's height from, so the names have the room they need.
+    override func layout() {
+        super.layout()
+        guard let content else { return }
+        let layout = sizer.layout(of: content, id: id, width: bounds.width)
+        let height = bounds.height
+        if let approval {
+            let size = approval.fittingSize
+            let start = ((NameReviewRowLayout.approvalWidth - size.width) / 2).rounded()
+            approval.frame = NameReviewRowLayout.centred(size, at: start, inRowOfHeight: height)
+        }
+        let inset = ((NameReviewRowLayout.iconSize - iconSide) / 2).rounded()
+        icon.frame = NameReviewRowLayout.centred(
+            NSSize(width: iconSide, height: iconSide),
+            at: NameReviewRowLayout.approvalWidth + NameReviewRowLayout.spacing + inset,
+            inRowOfHeight: height)
+        let names = layout.nameFrames(inRowOfHeight: height)
+        original.frame = names[0]
+        if names.count > 1 { shownNewName?.frame = names[1] }
+        side.frame = layout.sideFrame(inRowOfHeight: height)
     }
 
     /// Shows the row's file as the review has it now.
     func show(isSelected: Bool) {
         guard let entry = model.session?.entry(id) else { return }
+        let content = NameReviewRowContent(entry, isSelected: isSelected, model: model)
+        self.content = content
         alphaValue = entry.state == .skipped ? Self.skippedAlpha : 1
         showApproval(of: entry)
-        let side = entry.restsFitting ? Self.fittingIconSize : Self.iconSize
+        iconSide = entry.restsFitting ? Self.fittingIconSize : NameReviewRowLayout.iconSize
         icon.image = ItemIcon.image(for: entry.id)
-        iconWidth.constant = side
-        iconHeight.constant = side
         original.stringValue = entry.originalName
-        names.setViews(
-            entry.restsFitting && !isSelected
-                ? [original] : [original, newNameView(entry, isSelected)],
-            in: .leading)
-        self.side.setViews(sideViews(entry, isSelected), in: .leading)
+        showNewName(content.newName, of: entry)
+        side.setViews(content.side.views(id: id, model: model), in: .leading)
+        // Its size at once: a stack without room for its views has constraints that clash.
+        side.setFrameSize(sizer.sideSize(content.side, id: id))
+        needsLayout = true
     }
 
     // MARK: - Approval
 
     private func showApproval(of entry: NameProposalSession.Entry) {
-        for view in approval.subviews { view.removeFromSuperview() }
+        approval?.removeFromSuperview()
+        approval = nil
         let view: NSView
         if entry.restsFitting {
             let check = NSImageView(
@@ -140,59 +119,65 @@ final class NameReviewRowView: NSView {
         } else {
             return
         }
-        view.translatesAutoresizingMaskIntoConstraints = false
-        approval.addSubview(view)
-        NSLayoutConstraint.activate([
-            view.centerXAnchor.constraint(equalTo: approval.centerXAnchor),
-            view.centerYAnchor.constraint(equalTo: approval.centerYAnchor),
-            approval.heightAnchor.constraint(greaterThanOrEqualTo: view.heightAnchor),
-        ])
+        // Before the icon, as the row reads.
+        addSubview(view, positioned: .below, relativeTo: icon)
+        approval = view
     }
 
     // MARK: - The new name
 
-    private func newNameView(_ entry: NameProposalSession.Entry, _ isSelected: Bool) -> NSView {
-        // A name that fits is edited from itself (ADR 0138).
-        let name = entry.nameToEdit ?? ""
-        if isSelected, !entry.isOutOfScope {
-            nameField.show(
-                name, placeholder: emptyText(entry),
-                marks: model.fieldMarks(of: entry.id).map {
-                    ColoredRange(range: NSRange($0.range, in: name), colorIndex: $0.colorIndex)
-                },
-                lookMarks: lookMarks(in: name, entry))
-            let model = model
-            let id = id
-            nameField.onChange = { model.edit(id, to: $0) }
-            nameField.onFinish = { model.finishEditing(id) }
-            nameField.onStep =
-                (entry.position?.count ?? 0) > 1
-                ? { direction in
-                    model.step(id, by: direction)
-                    return model.session?.entry(id)?.currentName
-                } : nil
-            return nameField.field
-        }
-        if let current = entry.currentName {
-            newName.attributedStringValue = marked(current, entry)
+    /// Puts what the row shows under the original name in its place, after it.
+    private func showNewName(
+        _ shown: NameReviewRowContent.NewName, of entry: NameProposalSession.Entry
+    ) {
+        let view: NSView?
+        switch shown {
+        case .none:
+            view = nil
+        case .field(let name):
+            showField(name, of: entry)
+            view = nameField.field
+        case .name(let name):
+            newName.attributedStringValue = marked(name, entry)
             newName.textColor = model.conflicts[entry.id] == nil ? .labelColor : .systemRed
-        } else {
+            view = newName
+        case .empty(let words):
             newName.attributedStringValue = NSAttributedString(
-                string: emptyText(entry),
+                string: words,
                 attributes: [
-                    .font: NSFontManager.shared.convert(
-                        .systemFont(ofSize: NSFont.systemFontSize), toHaveTrait: .italicFontMask),
+                    .font: NameRowTextMeasure.font(.empty),
                     .foregroundColor: NSColor.tertiaryLabelColor,
                 ])
+            view = newName
         }
-        return newName
+        // The one name field moves to the row that is selected: a row only lets go of
+        // what it still holds.
+        if let old = shownNewName, old !== view, old.superview === self {
+            old.removeFromSuperview()
+        }
+        if let view, view.superview !== self {
+            addSubview(view, positioned: .above, relativeTo: original)
+        }
+        shownNewName = view
     }
 
-    private func emptyText(_ entry: NameProposalSession.Entry) -> String {
-        if entry.isOutOfScope { return String(localized: "Not for these add-ons. Stays as it is.") }
-        return model.readingCount > 0
-            ? String(localized: "Reading the file…")
-            : String(localized: "No proposal. Type a name.")
+    private func showField(_ name: String, of entry: NameProposalSession.Entry) {
+        nameField.show(
+            name, placeholder: NameReviewRowContent.emptyText(entry, model: model),
+            marks: model.fieldMarks(of: entry.id).map {
+                ColoredRange(range: NSRange($0.range, in: name), colorIndex: $0.colorIndex)
+            },
+            lookMarks: lookMarks(in: name, entry))
+        let model = model
+        let id = id
+        nameField.onChange = { model.edit(id, to: $0) }
+        nameField.onFinish = { model.finishEditing(id) }
+        nameField.onStep =
+            (entry.position?.count ?? 0) > 1
+            ? { direction in
+                model.step(id, by: direction)
+                return model.session?.entry(id)?.currentName
+            } : nil
     }
 
     /// The gap, or the date of a name whose date needs a look.
@@ -210,7 +195,7 @@ final class NameReviewRowView: NSView {
     /// Colours a gap, and the date of a name whose date needs a look.
     private func marked(_ name: String, _ entry: NameProposalSession.Entry) -> NSAttributedString {
         let text = NSMutableAttributedString(
-            string: name, attributes: [.font: NSFont.systemFont(ofSize: NSFont.systemFontSize)])
+            string: name, attributes: [.font: NameRowTextMeasure.font(.newName)])
         for mark in lookMarks(in: name, entry) {
             text.addAttribute(.backgroundColor, value: mark.color, range: mark.range)
         }

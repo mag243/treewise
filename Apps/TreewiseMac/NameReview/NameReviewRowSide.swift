@@ -3,38 +3,89 @@ import TreewiseCore
 import TreewiseUI
 
 /// The side of a row in the overview: the other options, the position among them, a
-/// warning and, for the selected row, Skip.
-extension NameReviewRowView {
-    func sideViews(_ entry: NameProposalSession.Entry, _ isSelected: Bool) -> [NSView] {
-        let model = model
-        let id = id
-        let steps = isSelected && (entry.position?.count ?? 0) > 1
+/// repair's mark, a warning and, for the selected row, Skip. As a value, what decides the
+/// views it makes, so a side measured once is as large as every side like it.
+struct NameReviewRowSide: Hashable {
+    /// What the selected row offers beside its name.
+    enum Skip: Hashable {
+        case none
+        case backInList
+        case undoSkip
+        /// The menu with Skip, with the spelling the user can keep.
+        case menu(keepWord: String?)
+    }
+
+    private static let spacing: CGFloat = 4
+
+    /// Whether arrows step through the options.
+    let steps: Bool
+    /// The position among the options, as `1/3`.
+    let position: String
+    let repair: NameProposal.Repair?
+    let hasProblem: Bool
+    let skip: Skip
+
+    /// The stack a side's views go in.
+    @MainActor
+    static func makeStack() -> NSStackView {
+        let stack = NSStackView()
+        stack.spacing = spacing
+        return stack
+    }
+}
+
+extension NameReviewRowSide {
+    /// The side of the row of `entry` as the review has it now.
+    @MainActor
+    init(_ entry: NameProposalSession.Entry, isSelected: Bool, model: NameReviewModel) {
+        steps = isSelected && (entry.position?.count ?? 0) > 1
+        position = entry.position.map { "\($0.index + 1)/\($0.count)" } ?? ""
+        repair = entry.currentRepair
+        hasProblem =
+            model.conflicts[entry.id] != nil || !entry.personalData.isEmpty
+            || (entry.currentName != nil && entry.problem != nil && entry.problem != .unchanged)
+        if !isSelected {
+            skip = .none
+        } else if model.isAlwaysSkipped(entry.id) {
+            skip = .backInList
+        } else if entry.state == .skipped {
+            skip = .undoSkip
+        } else if entry.restsFitting || entry.isOutOfScope {
+            skip = .none
+        } else {
+            skip = .menu(keepWord: model.keepableSpelling(of: entry.id))
+        }
+    }
+
+    /// The side's views, which act on the row of `id`.
+    @MainActor
+    func views(id: FileItem.ID, model: NameReviewModel) -> [NSView] {
         var views: [NSView] = []
         if steps {
             views.append(Self.arrow("chevron.left") { model.step(id, by: .previous) })
         }
-        let position = NSTextField(
-            labelWithString: entry.position.map { "\($0.index + 1)/\($0.count)" } ?? "")
+        let position = NSTextField(labelWithString: position)
         position.font = .monospacedDigitSystemFont(
             ofSize: NSFont.smallSystemFontSize, weight: .regular)
         position.textColor = .secondaryLabelColor
         views.append(position)
         if steps { views.append(Self.arrow("chevron.right") { model.step(id, by: .next) }) }
-        views.append(repairMark(entry.currentRepair))
+        views.append(repairMark)
         let warning = NSImageView(
             image: NSImage(
                 systemSymbolName: "exclamationmark.triangle.fill", accessibilityDescription: nil)
                 ?? NSImage())
         warning.contentTintColor = Tint.problem
-        warning.alphaValue = hasProblem(entry) ? 1 : 0
+        warning.alphaValue = hasProblem ? 1 : 0
         views.append(warning)
-        if isSelected, let skip = skipControl(entry) { views.append(skip) }
+        if let skip = skipControl(id: id, model: model) { views.append(skip) }
         return views
     }
 
     /// A bandage where the current option repairs the name, with the rule in its tooltip;
     /// it holds its place without one, so the columns stay put (ADR 0170).
-    private func repairMark(_ repair: NameProposal.Repair?) -> NSView {
+    @MainActor
+    private var repairMark: NSView {
         let text = repair.map(Self.repairText) ?? ""
         let mark = NSImageView(
             image: NSImage(systemSymbolName: "bandage", accessibilityDescription: text) ?? NSImage()
@@ -57,11 +108,7 @@ extension NameReviewRowView {
         }
     }
 
-    private func hasProblem(_ entry: NameProposalSession.Entry) -> Bool {
-        model.conflicts[entry.id] != nil || !entry.personalData.isEmpty
-            || (entry.currentName != nil && entry.problem != nil && entry.problem != .unchanged)
-    }
-
+    @MainActor
     private static func arrow(_ symbol: String, run: @escaping @MainActor () -> Void)
         -> NSButton
     {
@@ -71,18 +118,26 @@ extension NameReviewRowView {
         return button
     }
 
-    private func skipControl(_ entry: NameProposalSession.Entry) -> NSView? {
-        let model = model
-        let id = id
-        if model.isAlwaysSkipped(id) {
+    @MainActor
+    private func skipControl(id: FileItem.ID, model: NameReviewModel) -> NSView? {
+        switch skip {
+        case .none:
+            return nil
+        case .backInList:
             return LinkButton(String(localized: "Back in List")) {
                 Task { await model.stopAlwaysSkipping(id) }
             }
-        }
-        if entry.state == .skipped {
+        case .undoSkip:
             return LinkButton(String(localized: "Undo Skip")) { model.undecide(id) }
+        case .menu(let keepWord):
+            return Self.skipMenu(id: id, model: model, keepWord: keepWord)
         }
-        guard !entry.restsFitting, !entry.isOutOfScope else { return nil }
+    }
+
+    @MainActor
+    private static func skipMenu(id: FileItem.ID, model: NameReviewModel, keepWord: String?)
+        -> NSView
+    {
         let skip = NSPopUpButton(frame: .zero, pullsDown: true)
         skip.isBordered = false
         skip.controlSize = .small
@@ -94,9 +149,9 @@ extension NameReviewRowView {
             ClosureMenuItem(String(localized: "Always Skip")) {
                 Task { await model.alwaysSkip(id) }
             })
-        if let word = model.keepableSpelling(of: id) {
+        if let keepWord {
             menu.addItem(
-                ClosureMenuItem(String(localized: "Keep “\(word)” as the Spelling")) {
+                ClosureMenuItem(String(localized: "Keep “\(keepWord)” as the Spelling")) {
                     Task { await model.keepSpelling(of: id) }
                 })
         }

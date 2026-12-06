@@ -82,7 +82,8 @@
 #               with a screenshot of each in build/ui-review/index.html. Ends red on a
 #               finding not in tools/uireview/allowed.txt. Followed by categories, only
 #               those: settings, browser, templates, names, proposals, dialogs or git;
-#               and by `all`, in light and in dark. On demand only; takes the screen.
+#               or by one of their tests, as testNameRows, only that one; and by `all`,
+#               in light and in dark. On demand only; takes the screen.
 #   sandboxtest The overview of proposed names from start to end on sandbox volumes made
 #               afresh (PLAN.md M7). Takes the screen, as ci does.
 #   benchmark   How long the add-ons take for a folder of 100 files (M7): the free
@@ -159,6 +160,12 @@ SANDBOX_TESTS="TreewiseMacUITests/SandboxVolumeTests"
 UIREVIEW_TESTS="TreewiseMacUITests/UIReviewTests"
 UIREVIEW_DIR="$BUILD_DIR/ui-review"
 UIREVIEW_CATEGORIES=" settings browser templates names proposals dialogs git "
+# The tests of a category beside its own walk, test<Category>.
+uireview_more_tests() {
+  case "$1" in
+    names) echo testNameRows ;;
+  esac
+}
 # The input source the Mac's UI runs type with: XCUITest loses characters in some others,
 # as every lowercase c in U.S. International - PC (ADR 0167).
 UI_INPUT_SOURCE="com.apple.keylayout.ABC"
@@ -598,8 +605,15 @@ cmd_uireview() {
     elif [[ "$UIREVIEW_CATEGORIES" == *" $word "* ]]; then
       categories+=("$word")
       only+=(-only-testing:"$UIREVIEW_TESTS/test${word^}")
+      local test
+      for test in $(uireview_more_tests "$word"); do
+        only+=(-only-testing:"$UIREVIEW_TESTS/$test")
+      done
+    elif [[ "$word" =~ ^test[A-Z][A-Za-z]*$ ]]; then
+      categories+=("$word")
+      only+=(-only-testing:"$UIREVIEW_TESTS/$word")
     else
-      fail "uireview takes categories (${UIREVIEW_CATEGORIES# }) and all."
+      fail "uireview takes categories (${UIREVIEW_CATEGORIES# }), a test of one, and all."
     fi
   done
   ((${#only[@]})) || only=(-only-testing:"$UIREVIEW_TESTS")
@@ -1481,9 +1495,10 @@ while (($#)); do
     done
     run_command "$c" "${words[@]}"
   elif [[ "$c" == uireview ]]; then
-    # uireview takes a category and `all` as its next words.
+    # uireview takes a category, a test of one and `all` as its next words.
     words=()
-    while (($#)) && [[ "$1" == all || "$UIREVIEW_CATEGORIES" == *" $1 "* ]]; do
+    while (($#)) && [[ "$1" == all || "$UIREVIEW_CATEGORIES" == *" $1 "* \
+      || "$1" =~ ^test[A-Z][A-Za-z]*$ ]]; do
       words+=("$1"); shift
     done
     run_command "$c" "${words[@]}"

@@ -25,6 +25,9 @@ the smallest, is in the commits.
 - **One word per kind of document:** a name that writes its kind otherwise than the folder's pattern, as `Nota`, `Invoice` or `factuur` where the folder writes `Factuur`, is shown above the line with the folder's word. Approve All takes it, unless the word only nearly names the kind, as `Letters`, and one you skip is not offered again. The word comes from the language most of the folder's names are in, whatever your Mac's language. Keep “Nota” as the Spelling in the Skip menu writes your own word into the folder's pattern instead.
 - **Move to Trash at the end of the context menu:** in a file's context menu it now comes last, on its own, so it is not clicked by accident right under Rename.
 
+### Fixed
+- **Suggest Names with long names:** rows of names that run onto a next line no longer overlap, and the list no longer jumps or springs back while you scroll.
+
 ## [1.3.0] - 2026-11-30 (Mac only)
 
 Your own commands in the terminal, and keywords that complete as you type.

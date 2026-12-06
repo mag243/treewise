@@ -7,18 +7,24 @@ import TreewiseUI
 /// they ask nothing. Selecting a row edits its name; the list follows the selection.
 @MainActor
 final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDelegate {
-    private let model: NameReviewModel
-    private let outline = NameReviewOutline()
+    let model: NameReviewModel
+    let outline = NameReviewOutline()
     let nameField = NameReviewField()
     /// The group of names that already fit.
-    private let fittingGroup = FittingGroup()
+    private let fittingGroup = NameReviewFittingGroup()
     /// The outline's items for the files, one object for each, as an outline knows its
     /// items by identity.
-    private var items: [FileItem.ID: RowItem] = [:]
+    private var items: [FileItem.ID: NameReviewRowItem] = [:]
     private var shownIDs: [FileItem.ID] = []
-    private var shownHidden: [FileItem.ID] = []
+    private(set) var shownHidden: [FileItem.ID] = []
     private var shownSelection: FileItem.ID?
     private var isApplyingState = false
+    private(set) lazy var sizer = NameReviewRowSizer(model: model)
+    /// What decided the height each row has in the outline.
+    var measured: [FileItem.ID: NameReviewRowContent] = [:]
+    /// The width the outline gives a row's view, at the top and in the group.
+    var rowWidths = RowWidths()
+    private var columnObserver: (any NSObjectProtocol)?
 
     init(model: NameReviewModel) {
         self.model = model
@@ -31,7 +37,6 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
         outline.addTableColumn(column)
         outline.outlineTableColumn = column
         outline.headerView = nil
-        outline.usesAutomaticRowHeights = true
         outline.style = .inset
         // Rows of two lines each, many alike: a band behind every other row keeps them
         // apart, as in the Finder's list.
@@ -41,6 +46,12 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
         outline.target = self
         outline.doubleAction = #selector(editClickedRow)
         outline.keys = { [weak self] event in self?.handle(event) ?? false }
+        outline.liveResizeEnded = { [weak self] in self?.measureRows(.all) }
+        columnObserver = NotificationCenter.default.addObserver(
+            forName: NSTableView.columnDidResizeNotification, object: outline, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.widthChanged() }
+        }
         let scroll = NSScrollView()
         scroll.documentView = outline
         scroll.hasVerticalScroller = true
@@ -60,9 +71,12 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
         if ids != shownIDs || hidden != shownHidden {
             shownIDs = ids
             shownHidden = hidden
+            measured = [:]
             outline.reloadData()
+            widthChanged()
         } else {
             showRows()
+            measureRows(.changed)
         }
         fittingGroup.title = hiddenLine
         selectModelRow()
@@ -73,16 +87,14 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
     /// screen: the list makes some beyond its edge ahead of a scroll, and shows them as
     /// they were made when they scroll into sight.
     private func showRows() {
-        var shown = IndexSet()
         outline.enumerateAvailableRowViews { rowView, row in
-            shown.insert(row)
             let view = rowView.view(atColumn: 0)
             (view as? NameReviewRowView)?
-                .show(isSelected: (outline.item(atRow: row) as? RowItem)?.id == model.selectedID)
-            (view as? FittingGroupView)?.show(fittingGroup.title)
+                .show(
+                    isSelected: (outline.item(atRow: row) as? NameReviewRowItem)?.id
+                        == model.selectedID)
+            (view as? NameReviewFittingGroupView)?.show(fittingGroup.title)
         }
-        guard !shown.isEmpty else { return }
-        outline.noteHeightOfRows(withIndexesChanged: shown)
     }
 
     private func selectModelRow() {
@@ -114,7 +126,7 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
 
     @objc private func editClickedRow() {
         let row = outline.clickedRow
-        guard let id = (outline.item(atRow: row) as? RowItem)?.id else { return }
+        guard let id = (outline.item(atRow: row) as? NameReviewRowItem)?.id else { return }
         model.selectedID = id
         edit(id)
     }
@@ -156,28 +168,43 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
 
     func outlineView(_ outlineView: NSOutlineView, numberOfChildrenOfItem item: Any?) -> Int {
         if item == nil { return shownIDs.count + (shownHidden.isEmpty ? 0 : 1) }
-        return item is FittingGroup ? shownHidden.count : 0
+        return item is NameReviewFittingGroup ? shownHidden.count : 0
     }
 
     func outlineView(_ outlineView: NSOutlineView, child index: Int, ofItem item: Any?) -> Any {
-        if item is FittingGroup { return self.item(for: shownHidden[index]) }
+        if item is NameReviewFittingGroup { return self.item(for: shownHidden[index]) }
         return index < shownIDs.count ? self.item(for: shownIDs[index]) : fittingGroup
     }
 
     func outlineView(_ outlineView: NSOutlineView, isItemExpandable item: Any) -> Bool {
-        item is FittingGroup
+        item is NameReviewFittingGroup
+    }
+
+    /// The height a row needs for its names at the width the outline gives its view: the
+    /// outline knows every row's height from the start, so it keeps its place as it scrolls.
+    func outlineView(_ outlineView: NSOutlineView, heightOfRowByItem item: Any) -> CGFloat {
+        guard let id = (item as? NameReviewRowItem)?.id, let content = content(of: id) else {
+            return Self.groupRowHeight
+        }
+        measured[id] = content
+        let inGroup = outlineView.level(forItem: item) > 0
+        return sizer.layout(of: content, id: id, width: rowWidth(inGroup: inGroup)).height
+    }
+
+    func outlineViewItemDidExpand(_ notification: Notification) {
+        widthChanged()
     }
 
     func outlineView(
         _ outlineView: NSOutlineView, viewFor tableColumn: NSTableColumn?, item: Any
     ) -> NSView? {
-        if item is FittingGroup {
-            let view = FittingGroupView { [weak self] in self?.toggleFittingGroup() }
+        if item is NameReviewFittingGroup {
+            let view = NameReviewFittingGroupView { [weak self] in self?.toggleFittingGroup() }
             view.show(fittingGroup.title)
             return view
         }
-        guard let id = (item as? RowItem)?.id else { return nil }
-        let view = NameReviewRowView(id: id, model: model, nameField: nameField)
+        guard let id = (item as? NameReviewRowItem)?.id else { return nil }
+        let view = NameReviewRowView(id: id, model: model, nameField: nameField, sizer: sizer)
         view.show(isSelected: id == model.selectedID)
         return view
     }
@@ -191,93 +218,30 @@ final class NameReviewList: NSObject, NSOutlineViewDataSource, NSOutlineViewDele
     }
 
     func outlineView(_ outlineView: NSOutlineView, shouldSelectItem item: Any) -> Bool {
-        !(item is FittingGroup)
+        !(item is NameReviewFittingGroup)
     }
 
     func outlineViewSelectionDidChange(_ notification: Notification) {
         guard !isApplyingState,
-            let id = (outline.item(atRow: outline.selectedRow) as? RowItem)?.id
+            let id = (outline.item(atRow: outline.selectedRow) as? NameReviewRowItem)?.id
         else { return }
         model.selectedID = id
     }
 
-    private func item(for id: FileItem.ID) -> RowItem {
+    /// The file of the row at `row`; nil for the group's row.
+    func id(atRow row: Int) -> FileItem.ID? {
+        (outline.item(atRow: row) as? NameReviewRowItem)?.id
+    }
+
+    /// The row of the file `id`; negative while its group is closed.
+    func row(of id: FileItem.ID) -> Int {
+        outline.row(forItem: item(for: id))
+    }
+
+    private func item(for id: FileItem.ID) -> NameReviewRowItem {
         if let item = items[id] { return item }
-        let item = RowItem(id: id)
+        let item = NameReviewRowItem(id: id)
         items[id] = item
         return item
-    }
-}
-
-/// The item of a file in the outline.
-@MainActor
-private final class RowItem: NSObject {
-    let id: FileItem.ID
-
-    init(id: FileItem.ID) {
-        self.id = id
-    }
-}
-
-/// The item of the group of names that already fit.
-@MainActor
-private final class FittingGroup: NSObject {
-    var title = ""
-}
-
-/// The row of the group of names that already fit: a button that opens and closes it.
-@MainActor
-private final class FittingGroupView: NSTableCellView {
-    private let label: ClosureButton
-
-    init(toggle: @escaping @MainActor () -> Void) {
-        label = ClosureButton(title: "", run: toggle)
-        super.init(frame: .zero)
-        label.isBordered = false
-        label.font = .preferredFont(forTextStyle: .caption1)
-        label.contentTintColor = .secondaryLabelColor
-        label.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(label)
-        NSLayoutConstraint.activate([
-            label.leadingAnchor.constraint(equalTo: leadingAnchor),
-            label.centerYAnchor.constraint(equalTo: centerYAnchor),
-        ])
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { nil }
-
-    func show(_ title: String) {
-        label.title = title
-    }
-}
-
-/// The outline of the overview, which hands its keys to the overview before its own.
-@MainActor
-private final class NameReviewOutline: NSOutlineView {
-    var keys: (NSEvent) -> Bool = { _ in false }
-
-    override func keyDown(with event: NSEvent) {
-        if !keys(event) { super.keyDown(with: event) }
-    }
-
-    /// The alternating bands behind the rows only: below the last row AppKit runs them on
-    /// at its own row height, out of step with rows of two lines, so that space stays plain.
-    override func drawBackground(inClipRect clipRect: NSRect) {
-        let rowsEnd = numberOfRows > 0 ? rect(ofRow: numberOfRows - 1).maxY : bounds.minY
-        var rows = clipRect
-        rows.size.height = max(0, min(clipRect.maxY, rowsEnd) - clipRect.minY)
-        if rows.height > 0 {
-            NSGraphicsContext.saveGraphicsState()
-            rows.clip()
-            super.drawBackground(inClipRect: rows)
-            NSGraphicsContext.restoreGraphicsState()
-        }
-        let below = NSRect(
-            x: clipRect.minX, y: max(clipRect.minY, rowsEnd), width: clipRect.width,
-            height: max(0, clipRect.maxY - max(clipRect.minY, rowsEnd)))
-        guard below.height > 0 else { return }
-        (NSColor.alternatingContentBackgroundColors.first ?? backgroundColor).setFill()
-        below.fill()
     }
 }

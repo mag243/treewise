@@ -6,7 +6,7 @@ import XCTest
 /// with a button for each of its fields, and the notice that an add-on reads documents'
 /// text (ADR 0161), as its trial starts in Settings and in the overview. A name with stray
 /// spaces shows a repair's bandage and Approve Repairs, and a pattern whose two text fields
-/// run together shows a hint (ADR 0170).
+/// run together shows a hint (ADR 0170). `testNameRows` belongs to this category too.
 extension UIReviewTests {
     @MainActor
     func testNames() throws {
