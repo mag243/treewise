@@ -597,6 +597,18 @@ cmd_demovideos() {
 
 # The UI review (ADR 0103): runs UIReviewTests on the official build, then makes the report
 # from what they attached; red when a finding is not in tools/uireview/allowed.txt.
+# What AppKit said of the app's layout during the review: constraints that cannot all hold
+# and a view of a negative size are quirks too, though AppKit recovers and no screen shows
+# them (ADR 0103). Lists them by test and fails when there are any.
+uireview_layout_warnings() {
+  local log="$LOG_DIR/uireview.log" found
+  found="$(grep -oE 'test[A-Za-z]+\] : (Conflicting constraints detected|Invalid view geometry[^.]*)' \
+    "$log" | sort | uniq -c || true)"
+  [[ -z "$found" ]] && return 0
+  printf '    layout warnings from AppKit, in %s:\n%s\n' "${log#"$ROOT_DIR"/}" "$found" >&2
+  return 1
+}
+
 cmd_uireview() {
   local word variants="" categories=() only=()
   for word in "$@"; do
@@ -636,6 +648,7 @@ cmd_uireview() {
   python3 -I "$TOOLS_DIR/uireview/report.py" "$exported" "$UIREVIEW_DIR" \
     "$TOOLS_DIR/uireview/allowed.txt" || rc=$?
   rm -rf "$exported"
+  uireview_layout_warnings || rc=$?
   ((rc == 0)) || fail "The UI review found quirks: ${UIREVIEW_DIR#"$ROOT_DIR"/}/index.html"
   ok "No quirks found: ${UIREVIEW_DIR#"$ROOT_DIR"/}/index.html"
 }

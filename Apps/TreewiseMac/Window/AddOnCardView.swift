@@ -24,7 +24,7 @@ final class AddOnCardView: NSView {
     private static let headerSpacing: CGFloat = 10
     private static let bodySpacing: CGFloat = 8
     private static let selectedEdge: CGFloat = 2
-    private static let edge: CGFloat = 1
+    private static let edge = AddOnCardStyle.edge
     /// The room between a card's title and the line under it.
     private static let titleSpacing: CGFloat = 1
     /// The body starts under the name, past the icon.
@@ -56,13 +56,14 @@ final class AddOnCardView: NSView {
         self.licence = licence
         self.actions = actions
         super.init(frame: .zero)
+        let edge = isSelected ? Self.selectedEdge : Self.edge
         let box = AddOnCardStyle.group(
             fill: AddOnCardStyle.cardFill,
             border: isSelected ? .controlAccentColor : .separatorColor,
-            radius: AddOnCardStyle.cardRadius,
-            borderWidth: isSelected ? Self.selectedEdge : Self.edge)
+            radius: AddOnCardStyle.cardRadius, borderWidth: edge)
         box.contentViewMargins = Self.padding
-        let inner = width - 2 * Self.padding.width
+        // The edge takes its width from the card's inside, beside the padding.
+        let inner = width - 2 * (Self.padding.width + edge)
         let header = header()
         headerView = header
         Self.prefer(header.widthAnchor.constraint(equalToConstant: inner))

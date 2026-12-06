@@ -41,9 +41,13 @@ enum AddOnCardStyle {
         return NSColor.white.withAlphaComponent(isDark ? darkFill : lightFill)
     }
 
-    /// A rounded group of `fill` with an edge of `border`.
+    /// The width of a group's edge.
+    static let edge: CGFloat = 1
+
+    /// A rounded group of `fill` with an edge of `border`. The edge takes its width from
+    /// the group's inside, beside the margins.
     static func group(
-        fill: NSColor, border: NSColor, radius: CGFloat, borderWidth: CGFloat = 1
+        fill: NSColor, border: NSColor, radius: CGFloat, borderWidth: CGFloat = edge
     ) -> NSBox {
         let box = NSBox()
         box.boxType = .custom

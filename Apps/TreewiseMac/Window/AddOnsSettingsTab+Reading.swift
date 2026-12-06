@@ -6,8 +6,10 @@ import TreewiseUI
 /// contents, which Clear empties (ADR 0059).
 extension AddOnsSettingsTab {
     /// The width of a row of Reading and of the line between rows: the group's, less its
-    /// padding.
-    static var readingRowWidth: CGFloat { width - 2 * groupPadding.width }
+    /// padding and its edge.
+    static var readingRowWidth: CGFloat {
+        width - 2 * (groupPadding.width + AddOnCardStyle.edge)
+    }
 
     /// The year before as a switch (ADR 0090) and what add-ons found in contents with Clear
     /// (ADR 0059), each with its title and note, in one group.
@@ -50,7 +52,7 @@ extension AddOnsSettingsTab {
     private func readingRow(title: String, note: NSTextField, control: NSView) -> NSView {
         let label = NSTextField(labelWithString: title)
         note.preferredMaxLayoutWidth =
-            Self.width - 2 * Self.groupPadding.width - control.fittingSize.width - Self.spacing
+            Self.readingRowWidth - control.fittingSize.width - Self.spacing
         let words = NSStackView(views: [label, note])
         words.orientation = .vertical
         words.alignment = .leading

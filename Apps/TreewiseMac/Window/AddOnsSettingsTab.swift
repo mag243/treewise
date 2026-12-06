@@ -140,7 +140,6 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
         contextMenu = SettingsListMenu(for: table) { [weak self] row in
             self?.cardMenuItems(for: row) ?? []
         }
-        scroll.documentView = table
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
         scroll.drawsBackground = false
@@ -150,6 +149,9 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
         // Above and below the cards; beside them, each row keeps the room itself.
         scroll.contentInsets = NSEdgeInsets(
             top: Self.listInset, left: 0, bottom: Self.listInset, right: 0)
+        // The table comes last. A scroll view that has no size yet lays out the table it
+        // holds when its insets change, and gives it a width below zero.
+        scroll.documentView = table
         scroll.setContentHuggingPriority(.defaultLow, for: .vertical)
         scroll.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
         scroll.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
