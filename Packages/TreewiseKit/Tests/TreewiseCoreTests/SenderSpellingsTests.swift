@@ -31,6 +31,12 @@ import TreewiseCore
         #expect(spellings.rightSpelling(of: "Kleine Bakker") == "kleine bakker")
     }
 
+    @Test func theUsersSenderNameWithItsWordsRunTogetherJoinsAValuesWords() {
+        let spellings = SenderSpellings(
+            kept: [.init(inDocument: "Kleine Bakker", inNames: "Kleine-Bakker")])
+        #expect(spellings.rightSpelling(of: "Kleine Bakker") == "Kleine-Bakker")
+    }
+
     @Test func spellingsOfOneSenderDifferOnlyInCasePunctuationAndLegalForm() {
         #expect(SenderSpellings.sameSender("Kleine-Bakker B.V.", "kleine bakker"))
         #expect(!SenderSpellings.sameSender("Kleine Bakker", "Kleine Bakkerij"))

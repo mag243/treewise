@@ -142,6 +142,17 @@ import TreewiseCore
                 == "Acme Kabl - Offerte.pdf")
     }
 
+    /// The user's own spelling says where its words break, so it joins a name's words too.
+    @Test(arguments: [("Kleine Bakker", "Kleine-Bakker"), ("Ab Lumen", "Ablumen")])
+    func aKeptSpellingWithItsWordsRunTogetherJoinsTheNamesWords(
+        written: String, kept: String
+    ) throws {
+        #expect(
+            try repaired(
+                "\(written) - Brood.pdf", documents: [written],
+                kept: [.init(inDocument: written, inNames: kept)]) == "\(kept) - Brood.pdf")
+    }
+
     /// A file whose own document gives no sender is repaired from what other documents gave.
     @Test func aSpellingFromAnotherDocumentRepairsTheName() throws {
         #expect(

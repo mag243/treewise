@@ -12,6 +12,9 @@ public struct SenderSpellings: Hashable, Sendable {
         public let text: String
         /// Whether it says which letters are capitals: not when it is all capitals.
         public let saysCase: Bool
+        /// Whether the user kept it: then it also says where its words break, which a
+        /// document's form with fewer words, as a web address, does not.
+        public let isKept: Bool
     }
 
     /// The legal forms left out of a spelling, compared in small letters without dots.
@@ -36,7 +39,7 @@ public struct SenderSpellings: Hashable, Sendable {
         for sender in kept {
             let text = Self.withoutLegalForm(sender.inNames)
             guard !Self.key(text).isEmpty else { continue }
-            let spelling = Spelling(text: text, saysCase: true)
+            let spelling = Spelling(text: text, saysCase: true, isKept: true)
             spellings[Self.key(text)] = spelling
             if !Self.key(sender.inDocument).isEmpty {
                 spellings[Self.key(sender.inDocument)] = spelling
@@ -70,13 +73,13 @@ public struct SenderSpellings: Hashable, Sendable {
     }
 
     /// The right spelling of the sender `value` names with the same letters, where it says
-    /// which letters are capitals, differs from `value` and joins none of its words; nil
-    /// otherwise. A value an add-on
-    /// gives for a new name is written with it, as the folder's repairs are (ADR 0171).
+    /// which letters are capitals and differs from `value`; nil otherwise, and where a
+    /// documents' spelling would join words of `value`. A value an add-on gives for a new
+    /// name is written with it, as the folder's repairs are (ADR 0171).
     public func rightSpelling(of value: String) -> String? {
         let words = { (text: String) in text.split(separator: " ").count }
         guard let found = spellings[Self.key(value)], let spelling = found, spelling.saysCase,
-            spelling.text != value, words(spelling.text) >= words(value)
+            spelling.text != value, spelling.isKept || words(spelling.text) >= words(value)
         else { return nil }
         return spelling.text
     }
@@ -112,6 +115,6 @@ public struct SenderSpellings: Hashable, Sendable {
         guard let most = pool.values.max() else { return nil }
         let top = pool.filter { $0.value == most }.map(\.key)
         guard top.count == 1 else { return nil }
-        return Spelling(text: top[0], saysCase: saysCase(top[0]))
+        return Spelling(text: top[0], saysCase: saysCase(top[0]), isKept: false)
     }
 }
