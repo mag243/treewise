@@ -153,6 +153,14 @@ import TreewiseCore
                 kept: [.init(inDocument: written, inNames: kept)]) == "\(kept) - Brood.pdf")
     }
 
+    @Test func aKeptSpellingWithItsWordsRunTogetherRepairsATypoToo() throws {
+        #expect(
+            try repaired(
+                "Kleine Baker - Brood.pdf", documents: ["Kleine Bakker"],
+                kept: [.init(inDocument: "Kleine Bakker", inNames: "Kleine-Bakker")])
+                == "Kleine-Bakker - Brood.pdf")
+    }
+
     /// A file whose own document gives no sender is repaired from what other documents gave.
     @Test func aSpellingFromAnotherDocumentRepairsTheName() throws {
         #expect(

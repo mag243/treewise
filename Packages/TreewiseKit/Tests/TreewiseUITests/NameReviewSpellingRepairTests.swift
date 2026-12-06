@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import Testing
 import TreewiseCore
 import TreewiseModuleInterface
@@ -21,6 +22,12 @@ import TreewiseTestSupport
     private let fileSystem = ChangingFileSystem()
     private let store = MemoryFolderSettings()
     private let recognition = RecognitionBox()
+    /// The names of the files whose documents a review read.
+    private let read = ReadNames()
+
+    private final class ReadNames: Sendable {
+        let names = Mutex<Set<String>>([])
+    }
 
     /// The Recognition list a review reads and keeps a sender's spelling in.
     @MainActor private final class RecognitionBox {
@@ -60,8 +67,9 @@ import TreewiseTestSupport
                         id: item.id.rawValue, name: item.name, contentType: "com.adobe.pdf",
                         byteCount: nil, created: nil, modified: nil, siblingNames: [])
                 },
-                makeContentRequest: { item, _, _ in
-                    ContentRequest(
+                makeContentRequest: { [read] item, _, _ in
+                    read.names.withLock { _ = $0.insert(item.name) }
+                    return ContentRequest(
                         id: item.id.rawValue, contentType: "com.adobe.pdf", byteCount: nil,
                         created: nil, modified: nil, content: ModuleContent(text: "Invoice"))
                 },
@@ -80,6 +88,34 @@ import TreewiseTestSupport
         #expect(model.rows.map(\.originalName) == [Self.typo])
         #expect(model.rows.first?.currentName == "Acme Kabel - Invoice.pdf")
         #expect(model.hiddenRows.count == 2)
+    }
+
+    /// A folder whose pattern is saved reads its documents for the senders' spellings too,
+    /// though its pattern is not recognized again (ADR 0171).
+    @Test func aSavedPatternStillRepairsASendersSpelling() async throws {
+        await store.save(
+            FolderSettings(
+                enabledModules: ["contents"], templates: ["contents": "{sender} - {text}"]),
+            forFolderAt: "Docs")
+        let model = try await review()
+        #expect(model.rows.map(\.originalName) == [Self.typo])
+        #expect(model.rows.first?.currentName == "Acme Kabel - Invoice.pdf")
+    }
+
+    /// Every document is read for the senders' spellings, not only those the pattern is
+    /// recognized from first.
+    @Test func everyDocumentIsReadForTheSpellings() async throws {
+        let volume = try await fileSystem.item(at: "documents").volume
+        let count = 2 * NameReviewModel.recognitionReads
+        let more = (0..<count).map { "Acme Kabel - Note \($0).pdf" }
+        for name in more {
+            fileSystem.add(
+                FileItem(
+                    id: FileItem.ID("Docs/\(name)"), name: name, kind: .file, parentID: "Docs",
+                    volume: volume))
+        }
+        _ = try await review()
+        #expect(read.names.withLock { $0 } == Set(Self.files + more))
     }
 
     @Test func approveAllLeavesTheRepairOut() async throws {
@@ -128,6 +164,25 @@ import TreewiseTestSupport
                 "Acme Kabel - Cake.pdf", "Acme Kabel - Quote.pdf",
             ])
         #expect(model.rows.allSatisfy { $0.currentName?.hasPrefix("Acme Kabl - ") == true })
+    }
+
+    /// A spelling that runs the sender's words together is no short form: it can be kept,
+    /// and then the names that write the words apart are repaired to it (ADR 0171).
+    @Test func aSpellingWithItsWordsRunTogetherCanBeKept() async throws {
+        let joined = "Acme-Kabel - Letter.pdf"
+        let volume = try await fileSystem.item(at: "documents").volume
+        fileSystem.add(
+            FileItem(
+                id: FileItem.ID("Docs/\(joined)"), name: joined, kind: .file, parentID: "Docs",
+                volume: volume))
+        let model = try await review()
+        let id = try #require(model.rows.first { $0.originalName == joined }?.id)
+        #expect(model.keepableSpelling(of: id) == "Acme-Kabel")
+        await model.keepSpelling(of: id)
+        #expect(
+            Set(model.rows.compactMap(\.currentName)) == [
+                "Acme-Kabel - Invoice.pdf", "Acme-Kabel - Cake.pdf", "Acme-Kabel - Quote.pdf",
+            ])
     }
 
     @Test func aSkippedRepairIsNotOfferedAgain() async throws {

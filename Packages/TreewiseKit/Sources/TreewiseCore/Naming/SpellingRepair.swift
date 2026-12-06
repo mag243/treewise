@@ -130,17 +130,18 @@ public enum SpellingRepair {
     /// are capitals, else in the case of `written`; letter by letter in `written`'s form where
     /// the two have as many letters but not as many words, as a web address writes a name.
     /// Nil where neither fits, as a form with letters added or left out, and where `target`
-    /// writes the same letters in fewer words, unless it `joins`: only a spelling the user
-    /// kept joins a name's words.
+    /// writes the same letters in fewer words: it never joins a name's words. A `target`
+    /// that `joins`, as only a spelling the user kept does, is written as it is.
     static func spelled(
         _ written: String, as target: String, saysCase: Bool, joins: Bool = false
     ) -> String? {
+        if joins { return target }
         let targetWords = target.split(separator: " ").map(String.init)
         let writtenWords = written.split(separator: " ").map(String.init)
         let sameLetters = SenderSpellings.key(written) == SenderSpellings.key(target)
         // A web address or a logo runs the words together, which says nothing of where
         // they break.
-        if sameLetters, !joins, targetWords.count < writtenWords.count { return nil }
+        if sameLetters, targetWords.count < writtenWords.count { return nil }
         if saysCase, sameLetters || targetWords.count == writtenWords.count { return target }
         if targetWords.count == writtenWords.count {
             return zip(targetWords, writtenWords).map { cased($0, like: $1) }.joined(

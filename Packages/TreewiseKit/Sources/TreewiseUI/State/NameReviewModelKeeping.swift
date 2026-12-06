@@ -93,11 +93,15 @@ extension NameReviewModel {
                 writtenWords.removeLast()
                 rightWords.removeLast()
             }
-            // A short form is the folder's choice, not a spelling to keep everywhere.
-            guard writtenWords.count == rightWords.count else { return nil }
-            return .sender(
-                written: writtenWords.joined(separator: " "),
-                right: rightWords.joined(separator: " "))
+            let kept = writtenWords.joined(separator: " ")
+            let spelled = rightWords.joined(separator: " ")
+            // A short form is the folder's choice, not a spelling to keep everywhere; the
+            // same letters in other words, as with a hyphen, are a spelling.
+            guard
+                writtenWords.count == rightWords.count
+                    || SenderSpellings.sameSender(kept, spelled)
+            else { return nil }
+            return .sender(written: kept, right: spelled)
         }
         return nil
     }

@@ -6,8 +6,9 @@ import TreewiseModuleInterface
 /// alone cannot tell that the part after a date is each document's sender, so an add-on
 /// that reads contents is asked again with the values it found, once they are read.
 extension NameReviewModel {
-    /// The most files read for recognizing, beside the rows: enough to judge a pattern on,
-    /// few enough that a folder of hundreds of documents is not all read for it.
+    /// How many documents are read before the pattern is recognized with them a first time,
+    /// and at a time after that: enough to judge a pattern on, so a folder of hundreds of
+    /// documents gets its pattern before all are read.
     static let recognitionReads = 50
 
     /// Where the pattern may still be replaced by a better recognized one: not the user's
@@ -16,22 +17,19 @@ extension NameReviewModel {
         .derived, .moduleDefault, .notRecognized,
     ]
 
-    /// Reads the documents the folder's names are learned from, for each add-on that reads
-    /// contents and may work, and then recognizes its pattern again. The overview takes the
-    /// new pattern while its pattern is still the recognized one and nothing is applied.
-    /// Once per add-on and review, also for one turned on in the overview: rows read later
-    /// do not ask again, so it settles.
+    /// Reads the folder's documents for each add-on that reads contents and may work: the
+    /// senders they give say how each sender is spelled, whatever the pattern (ADR 0171),
+    /// and a pattern that is still the recognized one is recognized again with them. The
+    /// first `recognitionReads` documents, spread over the folder, give a first answer; the
+    /// rest follow, and then the logos. Once per add-on and review, also for one turned on
+    /// in the overview: rows read later do not ask again, so it settles.
     func recognizeWithContents() {
         let readers = modules.filter { module in
             module.isOn && !module.description.names.neededContent.isEmpty
                 && !recognizedWithContents.contains(module.id) && mayWork(module.id)
-                && Self.replaceableOrigins.contains(module.origin)
         }
-        let files = Self.spread(
-            folderItems.filter { !$0.isHidden && !$0.isContainer }, atMost: Self.recognitionReads)
-        guard !readers.isEmpty, files.count >= PatternFit.minimumFits,
-            dependencies.readsContents()
-        else { return }
+        let files = folderItems.filter { !$0.isHidden && !$0.isContainer }
+        guard !readers.isEmpty, !files.isEmpty, dependencies.readsContents() else { return }
         recognizedWithContents.formUnion(readers.map(\.id))
         startReading()
         let (rows, before) = (reading, recognizing)
@@ -41,21 +39,52 @@ extension NameReviewModel {
             await rows?.value
             await before?.value
             for module in readers {
-                let logos = await readForRecognizing(files, with: module)
-                guard !Task.isCancelled else { break }
-                if await recognizeAgain(module.id) { applyIfStillRecognized(module.id) }
-                // What the documents gave may repair the spelling of names that fit (ADR 0169).
-                replan()
-                // Again once the logos are read, so the first answer does not wait for
-                // Vision (ADR 0168, amended 2026-12-05).
-                guard !logos.isEmpty else { continue }
-                await readLogosForRecognizing(logos)
-                guard !Task.isCancelled else { break }
-                if await recognizeAgain(module.id) { applyIfStillRecognized(module.id) }
-                replan()
+                guard await readEveryDocument(files, with: module) else { break }
             }
             finishReading()
         }
+    }
+
+    /// Reads `files` with `module`, the first part and then the rest part by part, then
+    /// their logos, and takes what each part gave; false when it was cancelled.
+    private func readEveryDocument(_ files: [FileItem], with module: NameReviewModule) async
+        -> Bool
+    {
+        let first = Self.spread(files, atMost: Self.recognitionReads)
+        let firstIDs = Set(first.map(\.id))
+        let rest = files.filter { !firstIDs.contains($0.id) }
+        // A pattern is judged on enough names only.
+        let recognizes = files.count >= PatternFit.minimumFits
+        var logos = await readForRecognizing(first, with: module)
+        guard !Task.isCancelled else { return false }
+        await take(whatWasReadFor: module.id, recognizing: recognizes)
+        for part in stride(from: 0, to: rest.count, by: Self.recognitionReads) {
+            let files = Array(rest[part..<min(part + Self.recognitionReads, rest.count)])
+            logos += await readForRecognizing(files, with: module)
+            guard !Task.isCancelled else { return false }
+            let isLast = part + Self.recognitionReads >= rest.count
+            await take(whatWasReadFor: module.id, recognizing: recognizes && isLast)
+        }
+        // Again once the logos are read, so the first answers do not wait for Vision
+        // (ADR 0168).
+        guard !logos.isEmpty else { return true }
+        await readLogosForRecognizing(logos)
+        guard !Task.isCancelled else { return false }
+        await take(whatWasReadFor: module.id, recognizing: recognizes)
+        return true
+    }
+
+    /// Plans the rows again with what the documents read so far gave, which may repair the
+    /// spelling of names that fit (ADR 0169), after recognizing the pattern of `id` again
+    /// where it is `recognizing` and that pattern is still the recognized one.
+    private func take(whatWasReadFor id: String, recognizing: Bool) async {
+        let replaceable = modules.first { $0.id == id }.map {
+            Self.replaceableOrigins.contains($0.origin)
+        }
+        if recognizing, replaceable == true, await recognizeAgain(id) {
+            applyIfStillRecognized(id)
+        }
+        replan()
     }
 
     /// Keeps what an add-on found in a file's contents, to recognize with.
