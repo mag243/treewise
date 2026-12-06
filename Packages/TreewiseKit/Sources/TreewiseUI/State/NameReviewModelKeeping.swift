@@ -93,6 +93,8 @@ extension NameReviewModel {
                 writtenWords.removeLast()
                 rightWords.removeLast()
             }
+            // A short form is the folder's choice, not a spelling to keep everywhere.
+            guard writtenWords.count == rightWords.count else { return nil }
             return .sender(
                 written: writtenWords.joined(separator: " "),
                 right: rightWords.joined(separator: " "))

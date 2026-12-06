@@ -40,8 +40,12 @@ public enum NameReviewRules {
         /// 0171), or its stray spaces repaired, if the rest of it fits, or, for a name that
         /// fits, spelled as its document spells its sender (ADR 0169).
         public let repair: NameProposal?
-        /// Whether `repair` spells the name as its document does: it needs its own approval.
+        /// Whether `repair` spells the name as its document does.
         public let repairsSpelling: Bool
+        /// Whether `repair` may be wrong, so Approve All leaves it out: a sender's spelling,
+        /// which a misread document may give, or a kind read from a word that only nearly
+        /// names it (ADR 0171).
+        public let needsOwnApproval: Bool
     }
 
     /// The item under review.
@@ -113,7 +117,8 @@ public enum NameReviewRules {
         let fitting = handling.filter { fits(shown, $0) }.map(\.id)
         let spacesRepaired = ProposedName.repairingSpaces(in: shown)
         let kindWritten = kindRepair(
-            of: spacesRepaired ?? shown, kind: kind, modules: handling, fixed: fixed)
+            of: spacesRepaired ?? shown, shown: shown, kind: kind, modules: handling,
+            folder: folder)
         let spaces = spacesRepaired.flatMap { repaired in
             handling.contains { fits(repaired, $0) } ? repaired : nil
         }
@@ -123,15 +128,8 @@ public enum NameReviewRules {
                 of: item, in: folder, modules: handling.filter { fitting.contains($0.id) },
                 found: found) : nil
         let repair =
-            kindWritten.map {
-                NameProposal(name: $0, moduleID: NameProposal.treewiseID, repair: .kind)
-            }
-            ?? spaces.map {
-                NameProposal(name: $0, moduleID: NameProposal.treewiseID, repair: .spaces)
-            }
-            ?? spelling.map {
-                NameProposal(name: $0, moduleID: NameProposal.treewiseID, repair: .spelling)
-            }
+            proposal(kindWritten?.name, .kind) ?? proposal(spaces, .spaces)
+            ?? proposal(spelling, .spelling)
         let skipped = scope == .wholeFolder && folder.alwaysSkipped.contains(name)
         let hidden =
             scope == .wholeFolder
@@ -140,19 +138,32 @@ public enum NameReviewRules {
         return Plan(
             fittingModules: fitting, modulesToAsk: waits ? [] : handling.map(\.id),
             isOutOfScope: handling.isEmpty, isHidden: hidden, isAlwaysSkipped: skipped,
-            repair: repair, repairsSpelling: spelling != nil)
+            repair: repair, repairsSpelling: spelling != nil,
+            needsOwnApproval: spelling != nil || kindWritten?.exact == false)
+    }
+
+    /// Treewise's proposal of a repaired name.
+    private static func proposal(_ name: String?, _ repair: NameProposal.Repair) -> NameProposal? {
+        name.map { NameProposal(name: $0, moduleID: NameProposal.treewiseID, repair: repair) }
     }
 
     /// `name` with its kind of document written as the first of `modules` whose pattern
-    /// it then fits writes it, from the word in the name alone (ADR 0171).
+    /// it then fits writes it, from the word in the name alone, and whether that word names
+    /// the kind exactly; nil too where the user skipped that repair of `shown` (ADR 0171).
     private static func kindRepair(
-        of name: String, kind: ItemKind, modules: [Module], fixed: [String: String]
-    ) -> String? {
+        of name: String, shown: String, kind: ItemKind, modules: [Module], folder: Folder
+    ) -> (name: String, exact: Bool)? {
+        let fixed = NameTemplate.folderValues([folder.name] + folder.foldersAbove)
         let (stem, pathExtension) = FileName.split(name, kind: kind)
         for module in modules {
-            if let written = module.template.kindWrittenRight(stem, fixed: fixed) {
-                return written + pathExtension
+            guard let written = module.template.kindWrittenRight(stem, fixed: fixed) else {
+                continue
             }
+            let repaired = written + pathExtension
+            let key = SpellingRepair.declineKey(name: shown, repaired: repaired)
+            guard !folder.declinedRepairs.contains(key) else { return nil }
+            let word = module.template.kindWord(in: stem, fixed: fixed)
+            return (repaired, word.flatMap(DocumentKind.named(exactly:)) != nil)
         }
         return nil
     }

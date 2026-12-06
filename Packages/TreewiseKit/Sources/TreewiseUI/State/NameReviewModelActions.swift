@@ -43,10 +43,11 @@ extension NameReviewModel {
         rememberSpellingRepair(of: id, declined: true)
     }
 
-    /// Remembers whether the user skipped the spelling repair a row offers, so the folder
-    /// does not offer a skipped one again for that spelling (ADR 0169).
+    /// Remembers whether the user skipped the spelling or kind repair a row offers, so the
+    /// folder does not offer a skipped one again for that spelling (ADR 0169, ADR 0171).
     private func rememberSpellingRepair(of id: FileItem.ID, declined: Bool) {
-        guard let plan = plans[id], plan.repairsSpelling, let repaired = plan.repair?.name,
+        guard let plan = plans[id], let repair = plan.repair,
+            plan.repairsSpelling || repair.repair == .kind, let repaired = plan.repair?.name,
             let item = items.first(where: { $0.id == id })
         else { return }
         let key = SpellingRepair.declineKey(
@@ -109,8 +110,8 @@ extension NameReviewModel {
     /// Approves every row with a usable name, a date to check included (ADR 0058). A name
     /// with personal data is left out unless the user chose only a warning (ADR 0060).
     public func approveAll() {
-        // A spelling repair may come from a misread document: it needs its own approval.
-        var excluded = Set(conflicts.keys).union(plans.filter { $0.value.repairsSpelling }.keys)
+        // A repair that may be wrong needs its own approval (ADR 0169, ADR 0171).
+        var excluded = Set(conflicts.keys).union(plans.filter { $0.value.needsOwnApproval }.keys)
         if dependencies.personalDataInNames == .leaveOutOfApproveAll, let session {
             excluded.formUnion(session.entries.filter { !$0.personalData.isEmpty }.map(\.id))
         }

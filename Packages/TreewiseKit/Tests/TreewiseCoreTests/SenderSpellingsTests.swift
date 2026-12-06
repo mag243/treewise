@@ -15,6 +15,10 @@ import TreewiseCore
             SenderSpellings(documents: ["Kleine Bakker"]).rightSpelling(of: "Kleine Bakker") == nil)
     }
 
+    @Test func aSpellingWithItsWordsRunTogetherChangesNoValue() {
+        #expect(SenderSpellings(documents: ["Ablumen"]).rightSpelling(of: "Ab Lumen") == nil)
+    }
+
     @Test func aSpellingInCapitalsChangesNoValue() {
         #expect(
             SenderSpellings(documents: ["KLEINE BAKKER"]).rightSpelling(of: "Kleine Bakker") == nil)

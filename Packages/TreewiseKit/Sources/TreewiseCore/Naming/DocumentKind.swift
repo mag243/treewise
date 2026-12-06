@@ -31,15 +31,21 @@ public enum DocumentKind: String, Hashable, Sendable, CaseIterable {
     /// Its words in every language.
     public var allWords: [String] { Self.languages.flatMap(words(in:)) }
 
+    /// The kind a word names exactly, in any of the languages and any case; nil for a word
+    /// that only nearly names one.
+    public static func named(exactly word: String) -> DocumentKind? {
+        let trimmed = word.trimmingCharacters(in: .whitespaces)
+        return allCases.first { kind in
+            kind.allWords.contains { $0.caseInsensitiveCompare(trimmed) == .orderedSame }
+        }
+    }
+
     /// The kind a word names, in any of the languages, allowing a typo by
     /// `NearlySameText`'s rule; nil for a word Treewise does not know.
     public init?(word: String) {
         let trimmed = word.trimmingCharacters(in: .whitespaces)
-        let exact = Self.allCases.first { kind in
-            kind.allWords.contains { $0.caseInsensitiveCompare(trimmed) == .orderedSame }
-        }
         guard
-            let kind = exact
+            let kind = Self.named(exactly: trimmed)
                 ?? Self.allCases.first(where: { kind in
                     kind.allWords.contains { NearlySameText.matches(trimmed, $0) }
                 })

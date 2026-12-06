@@ -84,6 +84,13 @@ import TreewiseCore
                 == "Kleine Bakker - Brood.pdf")
     }
 
+    /// A web address or a logo runs a sender's words together, which says nothing about
+    /// where they break, so it never joins a name's words.
+    @Test(arguments: [("Cobalt Floors", "Cobalt-floors"), ("Ab Lumen Advies", "Ablumen")])
+    func aFormWithItsWordsRunTogetherJoinsNoWords(written: String, read: String) throws {
+        #expect(try repaired("\(written) - Offerte.pdf", sender: read) == nil)
+    }
+
     @Test func aDocumentInCapitalsSaysNothingAboutCase() throws {
         #expect(try repaired("kleine bakker - Brood.pdf", sender: "KLEINE BAKKER") == nil)
     }

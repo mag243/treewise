@@ -70,11 +70,13 @@ public struct SenderSpellings: Hashable, Sendable {
     }
 
     /// The right spelling of the sender `value` names with the same letters, where it says
-    /// which letters are capitals and differs from `value`; nil otherwise. A value an add-on
+    /// which letters are capitals, differs from `value` and joins none of its words; nil
+    /// otherwise. A value an add-on
     /// gives for a new name is written with it, as the folder's repairs are (ADR 0171).
     public func rightSpelling(of value: String) -> String? {
+        let words = { (text: String) in text.split(separator: " ").count }
         guard let found = spellings[Self.key(value)], let spelling = found, spelling.saysCase,
-            spelling.text != value
+            spelling.text != value, words(spelling.text) >= words(value)
         else { return nil }
         return spelling.text
     }
