@@ -57,10 +57,12 @@ extension AddOnsSettingsTab {
         words.orientation = .vertical
         words.alignment = .leading
         words.spacing = Self.wordSpacing
-        // The control keeps its size at the row's end, so the controls of both rows line up.
+        // The control keeps its size at the row's end, so the controls of both rows line up:
+        // the words take the room that is left, which a stack leaves at its end otherwise.
         control.setContentHuggingPriority(.required, for: .horizontal)
         words.setHuggingPriority(.defaultLow, for: .horizontal)
         let row = NSStackView(views: [words, control])
+        row.distribution = .fill
         row.alignment = .centerY
         row.spacing = Self.spacing
         // A width of its own, kept while the group's stack hides and shows it again.
