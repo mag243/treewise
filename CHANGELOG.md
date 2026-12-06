@@ -6,6 +6,10 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-06
+
+The Recognition window keeps its buttons in sight.
+
 ### Fixed
 - **The Recognition window with a language's words unfolded:** the buttons at its foot stay whole, no room opens between the languages when one is folded again, the list of your words grows with the window, and the list on the left runs down to the bottom, with the buttons under the words.
 
