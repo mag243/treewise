@@ -3,6 +3,36 @@
     <channel>
         <title>Treewise</title>
         <item>
+            <title>1.4.0</title>
+            <pubDate>Sun, 06 Dec 2026 20:17:21 +0100</pubDate>
+            <sparkle:version>2026.1206.201402</sparkle:version>
+            <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[Smarter patterns and templates, repairs in Suggest Names, and a list that stays quick in large folders.
+
+### New
+- **Smarter recognition of names:** File Name Patterns finds more patterns in names: years, quarters after a Q, halves after an H and months after a year that continue a series, dates anywhere in a name and with month names, fixed words in the middle, and names that follow one of several patterns, with each candidate to pick from. It learns where a yearly series ends from a complete year, also from the same folder a year before, which Settings > Add-ons can turn off.
+- **Templates recognize years, months and quarters:** Save Folder Structure as Template writes a year as `{year}`, and folders for each month, quarter or half as one folder that repeats, so the template makes any year's folders. Also on the iPad.
+- **Keywords above the keyboard on the iPad and the iPhone:** in a name pattern or a template's folder name, the bar above the keyboard has a { } Keyword button; tap it and then a keyword, with today's example on each. Swipe the bar for more.
+- **Repairs in Suggest Names:** a name that fits the folder's pattern but for a slip is shown above the line put right, with a bandage that says what it repairs: stray spaces, or its kind of document written otherwise than the folder writes it, as `Nota`, `Invoice` or `factuur` where the folder writes `Factuur`. Approve Repairs approves them all at once, and one you skip is not offered again. The word for a kind comes from the language most of the folder's names are in, whatever your Mac's language; Keep “Nota” as the Spelling in the Skip menu writes your own word into the folder's pattern instead.
+- **A first look at names from your PDFs on the Mac:** Advanced File Name Patterns, which is not for sale yet and can be tried for 14 days, reads a PDF's date, sender, kind of document and number, so `scan0042.pdf` becomes `2026.03.14 Acme - Invoice 2026-0113.pdf`, and proposes one spelling for each sender. The text stays on your Mac. The first time the add-on is on, on each Mac, it says so once, with Keep On and Turn Off.
+
+### Improved
+- **No text twice in a row in a proposed name:** when a pattern puts two fields side by side, such as `{sender} {text}`, and the old name already starts with the sender, the sender no longer stands twice. A repetition you put in the pattern yourself, such as `{sender} - {sender}`, stays.
+- **Open fields explained as they are:** when a proposed name leaves `{text}` open, the panel beside the list no longer says it was not found in the document, but asks you to type it in the name.
+- **Rows easier to tell apart in Suggest Names:** every other row has a band behind it, as in the Finder's list.
+- **Suggest Names stays quick in a large folder:** scrolling and typing stay smooth in a folder of hundreds of files while the proposals come in.
+- **A pattern that cannot tell its fields apart says so:** a pattern whose two text fields have only a space between them shows a hint, as Treewise can't tell where one ends.
+- **Move to Trash at the end of the context menu:** in a file's context menu it now comes last, on its own, so it is not clicked by accident right under Rename.
+
+### Fixed
+- **Suggest Names with long names:** rows of names that run onto a next line no longer overlap, and the list no longer jumps or springs back while you scroll.
+- **Suggest Names with the names that already fit opened:** the rows keep their margins and round corners, and their ends stay in sight.
+- **Warnings beside the list in Suggest Names:** a long warning runs onto a next line instead of up against the window's edge.
+]]></description>
+            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.4.0/Treewise-1.4.0-2026.1206.201402.zip" length="8822627" type="application/octet-stream" sparkle:edSignature="nnQUHNhhZqL3IOfPZkWfX7kbmTTZH45oOhAX/6j5s1rVgAxEAEaNKQRv06bMxADA/n1+MCxnT4nP5qloNGueDQ=="/>
+        </item>
+        <item>
             <title>1.3.0</title>
             <pubDate>Mon, 30 Nov 2026 17:46:55 +0100</pubDate>
             <sparkle:version>2026.1130.174402</sparkle:version>
@@ -182,26 +212,6 @@
 - Settings › Add-ons no longer shows an add-on twice after it is dragged.
 ]]></description>
             <enclosure url="https://github.com/mag243/treewise/releases/download/v0.9.0/Treewise-0.9.0-2026.1116.115202.zip" length="5908613" type="application/octet-stream" sparkle:edSignature="aq5LiITQNcNJp7TG/to9gsD8Agrj7N+izmldF4mv7UDXHdZlsOMwx4Lo92UP1yFWjOQ6F25D+HNLsYFiGBepAg=="/>
-        </item>
-        <item>
-            <title>0.8.5</title>
-            <pubDate>Fri, 13 Nov 2026 19:57:45 +0100</pubDate>
-            <sparkle:version>2026.1113.195502</sparkle:version>
-            <sparkle:shortVersionString>0.8.5</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[### Added
-- The Advanced Folder Pattern add-on learns a series that starts again each year from a complete year: where it ends, a list of numbers it skips, and how wide they are written, as `{seq:24:1}` or `{seq:5,10,15,20}`. In a folder per year it can read the names in the same folder a year before, as `Administration/2025/Tax` beside `Administration/2026/Tax`, so a new year's folder gets last year's pattern at once. Settings > Add-ons has Also read names in the same folder a year before, on by default; only names are read.
-- Halves after an H, as `H1` and `H2`, continue as a series of two.
-
-### Changed
-- Settings > Add-ons shows each add-on as a card with its licence as a coloured badge and a switch. Selecting a card opens it and folds the others; the list fills the tab and scrolls to the card selected. What an add-on recognizes shows with an example of each field, as `{seq:4}` 1–4, coloured by kind.
-- Advanced Folder Pattern learns a list from one complete year whose numbers step evenly, as 2, 4, 6, 8, and such a list comes before the months.
-- The sidebar can be made wider, up to 400 points, and starts at 260. Each window keeps its sidebar's width, also after a restart, and a new window starts at the width last chosen. When the window is made narrower, the sidebar gives way first. The sidebar's button stands at the right over the sidebar, away from the window's buttons.
-
-### Fixed
-- The Settings window is titled by the tab chosen, instead of Untitled.
-]]></description>
-            <enclosure url="https://github.com/mag243/treewise/releases/download/v0.8.5/Treewise-0.8.5-2026.1113.195502.zip" length="5016456" type="application/octet-stream" sparkle:edSignature="X/jCsTmvucvOiGPXFksogDC0UQ8RsAGU0cKAVp3inqrjnnuaj47dCsTsZxxzjC5lu3uE9ONsc/skhWecK9A3Cg=="/>
         </item>
     </channel>
 </rss>
