@@ -10,6 +10,8 @@ final class NameReviewPanel: NSObject {
     private static let neighbourSpacing: CGFloat = 3
     private static let neighbourRadius: CGFloat = 3
     private static let newOpacity: CGFloat = 0.2
+    /// The width a warning's icon takes beside its text.
+    private static let warningIconWidth: CGFloat = 18
 
     private let model: NameReviewModel
     private let preview = QuickLookView()
@@ -165,10 +167,13 @@ final class NameReviewPanel: NSObject {
                 systemSymbolName: "exclamationmark.triangle", accessibilityDescription: nil)
                 ?? NSImage())
         icon.contentTintColor = Tint.problem
+        icon.widthAnchor.constraint(equalToConstant: Self.warningIconWidth).isActive = true
         let label = caption(text)
         label.textColor = Tint.problem
         let line = NSStackView(views: [icon, label])
         line.alignment = .firstBaseline
+        // The text shares the panel's width with its icon, so it wraps that much sooner.
+        label.preferredMaxLayoutWidth = textWidth - Self.warningIconWidth - line.spacing
         return line
     }
 
