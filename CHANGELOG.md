@@ -6,30 +6,29 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-06
+
+Smarter patterns and templates, repairs in Suggest Names, and a list that stays quick in large folders.
+
 ### New
 - **Smarter recognition of names:** File Name Patterns finds more patterns in names: years, quarters after a Q, halves after an H and months after a year that continue a series, dates anywhere in a name and with month names, fixed words in the middle, and names that follow one of several patterns, with each candidate to pick from. It learns where a yearly series ends from a complete year, also from the same folder a year before, which Settings > Add-ons can turn off.
 - **Templates recognize years, months and quarters:** Save Folder Structure as Template writes a year as `{year}`, and folders for each month, quarter or half as one folder that repeats, so the template makes any year's folders. Also on the iPad.
-- **Advanced File Name Patterns reads your PDFs on the Mac:** it fills in a name with the date, the sender, the kind of document and its number from a PDF's first pages, so `scan0042.pdf` becomes `2026.03.14 Acme - Invoice 2026-0113.pdf`. An American document that writes the month first, as `04/13/2026`, gets its own dates too. When a PDF names its sender only in its logo, or shortened in its web or mail address, it reads the logo's text, on your Mac. It reads each document in its own language, among your Mac's languages and English; Settings > Names > Recognition shows its words per language, each with a switch. The text stays on your Mac. The first time the add-on is on, on each Mac, it says so once, with Keep On and Turn Off.
 - **Keywords above the keyboard on the iPad and the iPhone:** in a name pattern or a template's folder name, the bar above the keyboard has a { } Keyword button; tap it and then a keyword, with today's example on each. Swipe the bar for more.
+- **Repairs in Suggest Names:** a name that fits the folder's pattern but for a slip is shown above the line put right, with a bandage that says what it repairs: stray spaces, or its kind of document written otherwise than the folder writes it, as `Nota`, `Invoice` or `factuur` where the folder writes `Factuur`. Approve Repairs approves them all at once, and one you skip is not offered again. The word for a kind comes from the language most of the folder's names are in, whatever your Mac's language; Keep “Nota” as the Spelling in the Skip menu writes your own word into the folder's pattern instead.
+- **A first look at names from your PDFs on the Mac:** Advanced File Name Patterns, which is not for sale yet and can be tried for 14 days, reads a PDF's date, sender, kind of document and number, so `scan0042.pdf` becomes `2026.03.14 Acme - Invoice 2026-0113.pdf`, and proposes one spelling for each sender. The text stays on your Mac. The first time the add-on is on, on each Mac, it says so once, with Keep On and Turn Off.
 
-### Changed
+### Improved
 - **No text twice in a row in a proposed name:** when a pattern puts two fields side by side, such as `{sender} {text}`, and the old name already starts with the sender, the sender no longer stands twice. A repetition you put in the pattern yourself, such as `{sender} - {sender}`, stays.
-- **Rows easier to tell apart in Suggest Names:** every other row has a band behind it, as in the Finder's list.
-- **Patterns recognized with what your PDFs say:** when Advanced File Name Patterns reads a folder's PDFs, it recognizes the pattern again with what it found in them, their logos included: names that start with each document's sender, also written without spaces or shortened as in a web address, get `{sender}` in the pattern, and a number at the end that is each document's own number gets `{number}`. Recognize Again does the same. A pattern you chose or typed yourself stays.
-- **Suggest Names stays quick while it reads:** the list changes only the rows a change touches, so scrolling and typing stay smooth in a folder of hundreds of files while their PDFs are read.
-- **PDFs read faster:** Suggest Names reads up to four PDFs at once, so the proposals are there sooner without taking over your Mac.
 - **Open fields explained as they are:** when a proposed name leaves `{text}` open, the panel beside the list no longer says it was not found in the document, but asks you to type it in the name.
-- **The sender a PDF names best:** Advanced File Name Patterns weighs every place a PDF names its sender (a line with B.V. or GmbH, its web and mail addresses, its logo) and takes the name most of them agree on, so a division's letter gets the division's name rather than its parent's address. Where two senders are close, the row offers both, the one your folder already uses first.
-- **One spelling per sender:** when a name fits the folder's pattern but writes the sender otherwise than its right spelling, as `Acme Kabl`, `acme kabel` or `Acme-Kabel` for `Acme Kabel`, Suggest Names shows it above the line spelled right, also for a scan whose own text names no sender. The right spelling is the one your PDFs give (capitals and small letters over a logo in capitals, the one most of them give where they differ), without B.V. or GmbH. A short form such as `Acme` is fine where the folder writes it everywhere. Approve All leaves such a repair out, one you skip is not offered again, and Keep “Acme Kabl” as the Spelling in the Skip menu makes yours the right one, also one with a hyphen, as a sender name in Settings > Names > Recognition. Every PDF in the folder is read for it, whatever the folder's pattern.
-- **A missing separator written in:** a name that misses only the ` - ` after its sender, as `2026.12.05 Acme Invoice`, is proposed as `2026.12.05 Acme - Invoice`, where the PDF's sender shows where the sender ends.
-- **Repairs marked and approved together:** a suggestion that only puts a name right, as stray spaces, a typo, a missing ` - ` or the sender's spelling, shows a bandage that says what it repairs, and Approve Repairs approves them all at once. A pattern whose two text fields have only a space between them says so, as Treewise can't tell where one ends.
-- **One word per kind of document:** a name that writes its kind otherwise than the folder's pattern, as `Nota`, `Invoice` or `factuur` where the folder writes `Factuur`, is shown above the line with the folder's word. Approve All takes it, unless the word only nearly names the kind, as `Letters`, and one you skip is not offered again. The word comes from the language most of the folder's names are in, whatever your Mac's language. Keep “Nota” as the Spelling in the Skip menu writes your own word into the folder's pattern instead.
+- **Rows easier to tell apart in Suggest Names:** every other row has a band behind it, as in the Finder's list.
+- **Suggest Names stays quick in a large folder:** scrolling and typing stay smooth in a folder of hundreds of files while the proposals come in.
+- **A pattern that cannot tell its fields apart says so:** a pattern whose two text fields have only a space between them shows a hint, as Treewise can't tell where one ends.
 - **Move to Trash at the end of the context menu:** in a file's context menu it now comes last, on its own, so it is not clicked by accident right under Rename.
 
 ### Fixed
 - **Suggest Names with long names:** rows of names that run onto a next line no longer overlap, and the list no longer jumps or springs back while you scroll.
-- **Warnings beside the list in Suggest Names:** a long warning runs onto a next line instead of up against the window's edge.
 - **Suggest Names with the names that already fit opened:** the rows keep their margins and round corners, and their ends stay in sight.
+- **Warnings beside the list in Suggest Names:** a long warning runs onto a next line instead of up against the window's edge.
 
 ## [1.3.0] - 2026-11-30 (Mac only)
 
