@@ -80,6 +80,7 @@ ARTWORKS = (
     Artwork("search-3840x2560.png", (3840, 2560), "APP_STORE_SEARCH_RESULTS_ASSET"),
 )
 ARTWORK_CATEGORY = "CREATIVE_ASSETS"
+ARTWORK_FEATURE = "APP_STORE_VERSIONS"
 # The App Stores an iPad and iPhone app's artwork is placed in.
 ARTWORK_PLATFORMS = {"IPHONE_APP_STORE", "IPAD_APP_STORE", "ANY"}
 # An image in the asset library can be placed from this state on.
@@ -321,17 +322,30 @@ def artwork_of(locale: str, folder: Path) -> dict[Artwork, Path]:
 
 def artwork_groups(client: asc.Client) -> dict[Artwork, list[str]]:
     """The placement groups each image goes in, read from App Store Connect's reference
-    data, as Apple asks: the groups of the iPhone's and the iPad's App Store that take an
-    image of that size at that place."""
-    fields = "placementTypes,imageSpecs,placementProfileGroups"
+    data, as Apple asks: the groups an App Store version allows at that place, of the
+    iPhone's and the iPad's App Store, that take an image of that size."""
+    fields = "features,placementTypes,imageSpecs,placementProfileGroups"
     data = client.get("/v1/appAssetLibraryRefData", {"fields[appAssetLibraryRefData]": fields})["data"]
     reference = (data[0] if isinstance(data, list) else data)["attributes"]
     platforms = {
         each["placementProfileGroupId"]: each.get("platform") for each in reference.get("placementProfileGroups", [])
     }
+    policies = [
+        policy
+        for feature in reference.get("features", [])
+        if feature.get("featureId") == ARTWORK_FEATURE
+        for policy in feature.get("placementPolicies", [])
+    ]
     groups = {}
     for artwork in ARTWORKS:
         width, height = artwork.size
+        allowed = {
+            group
+            for policy in policies
+            if policy.get("placementType") == artwork.placement
+            for limit in policy.get("groupLimits", [])
+            for group in limit.get("groupIds", [])
+        }
         specs = {
             spec["specId"]
             for spec in reference.get("imageSpecs", [])
@@ -347,10 +361,11 @@ def artwork_groups(client: asc.Client) -> dict[Artwork, list[str]]:
             for kind in kinds
             for mapping in kind.get("specMappings", [])
             if specs & set(mapping.get("specs", []))
+            and mapping["placementGroupId"] in allowed
             and platforms.get(mapping["placementGroupId"], "ANY") in ARTWORK_PLATFORMS
         ]
         if not groups[artwork]:
-            sys.exit(f"App Store Connect takes no image of {width} × {height} as {artwork.placement}.")
+            sys.exit(f"App Store Connect takes no image of {width} × {height} as {artwork.placement} on a version.")
     return groups
 
 
