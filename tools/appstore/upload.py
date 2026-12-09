@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Uploads the iOS app's listing to App Store Connect (ADR 0118, 0145): listing.md's text
 and the iPad's and the iPhone's screenshots, to the version being prepared; the iPhone
-Duo's are uploaded by hand, as the API has no display type for them. Owner only: it needs the API key in
+Duo's are uploaded by hand, as the API has no display type for them. Also the artwork of
+the product page's header and of the search result (ADR 0174). Owner only: it needs the API key in
 ~/.config/treewise, and writes to the App Store listing.
 
     python3 tools/appstore/upload.py metadata --dry-run      # what would change, sending nothing
     python3 tools/appstore/upload.py metadata
     python3 tools/appstore/upload.py screenshots [--locale nl-NL] [--device iphone]
+    python3 tools/appstore/upload.py artwork [--locale nl-NL]
     python3 tools/appstore/upload.py all
 
 A dry run reads App Store Connect and prints every write it would make. Builds are
@@ -29,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PROJECT = ROOT / "Treewise.xcodeproj" / "project.pbxproj"
 BUNDLE_ID = "me.m-domain.treewise"
 SCREENSHOTS = ROOT / "build" / "appstore" / "screenshots"
+ARTWORK = ROOT / "build" / "appstore" / "artwork"
 
 
 @dataclass(frozen=True)
@@ -59,6 +62,28 @@ MAX_SCREENSHOTS = 10
 EDITABLE = "PREPARE_FOR_SUBMISSION,DEVELOPER_REJECTED,REJECTED,METADATA_REJECTED,INVALID_BINARY"
 PROCESSING_WAIT = 180
 PROCESSING_POLL = 3
+
+
+
+@dataclass(frozen=True)
+class Artwork:
+    """One image of the artwork (ADR 0174): its file in a locale's folder, its size and
+    where the App Store shows it."""
+
+    file: str
+    size: tuple[int, int]
+    placement: str
+
+
+ARTWORKS = (
+    Artwork("header-3840x1646.png", (3840, 1646), "PRODUCT_PAGE_HEADER_ASSET"),
+    Artwork("search-3840x2560.png", (3840, 2560), "APP_STORE_SEARCH_RESULTS_ASSET"),
+)
+ARTWORK_CATEGORY = "CREATIVE_ASSETS"
+# The App Stores an iPad and iPhone app's artwork is placed in.
+ARTWORK_PLATFORMS = {"IPHONE_APP_STORE", "IPAD_APP_STORE", "ANY"}
+# An image in the asset library can be placed from this state on.
+PLACEABLE = {"PREPARE_FOR_SUBMISSION", "COMPLETE", "READY_FOR_REVIEW", "ACCEPTED", "APPROVED"}
 
 VERSION_FIELDS = ("description", "keywords", "promotionalText", "whatsNew", "supportUrl", "marketingUrl")
 INFO_FIELDS = ("subtitle", "privacyPolicyUrl")
@@ -276,15 +301,133 @@ def upload_device_screenshots(
             upload_screenshot(client, set_id, shot, locale)
 
 
+def artwork_of(locale: str, folder: Path) -> dict[Artwork, Path]:
+    """The locale's images that are there, each checked against its size."""
+    found, problems = {}, []
+    for artwork in ARTWORKS:
+        path = folder / locale / artwork.file
+        if not path.exists():
+            continue
+        size, alpha = png_size(path)
+        if size != artwork.size:
+            problems.append(f"{artwork.file}: {size[0]} × {size[1]}, not {artwork.size[0]} × {artwork.size[1]}")
+        if alpha:
+            problems.append(f"{artwork.file}: has an alpha channel")
+        found[artwork] = path
+    if problems:
+        sys.exit(f"Artwork for {locale}:\n  " + "\n  ".join(problems))
+    return found
+
+
+def artwork_groups(client: asc.Client) -> dict[Artwork, list[str]]:
+    """The placement groups each image goes in, read from App Store Connect's reference
+    data, as Apple asks: the groups of the iPhone's and the iPad's App Store that take an
+    image of that size at that place."""
+    fields = "placementTypes,imageSpecs,placementProfileGroups"
+    data = client.get("/v1/appAssetLibraryRefData", {"fields[appAssetLibraryRefData]": fields})["data"]
+    reference = (data[0] if isinstance(data, list) else data)["attributes"]
+    platforms = {
+        each["placementProfileGroupId"]: each.get("platform") for each in reference.get("placementProfileGroups", [])
+    }
+    groups = {}
+    for artwork in ARTWORKS:
+        width, height = artwork.size
+        specs = {
+            spec["specId"]
+            for spec in reference.get("imageSpecs", [])
+            if artwork.placement in spec.get("compatiblePlacementTypes", [])
+            and spec["dimensions"]["minWidth"] <= width <= spec["dimensions"]["maxWidth"]
+            and spec["dimensions"]["minHeight"] <= height <= spec["dimensions"]["maxHeight"]
+        }
+        kinds = [each for each in reference.get("placementTypes", []) if each["placementTypeId"] == artwork.placement]
+        if kinds and ARTWORK_CATEGORY not in kinds[0].get("acceptsAssetCategories", []):
+            sys.exit(f"{artwork.placement} does not take the category {ARTWORK_CATEGORY}.")
+        groups[artwork] = [
+            mapping["placementGroupId"]
+            for kind in kinds
+            for mapping in kind.get("specMappings", [])
+            if specs & set(mapping.get("specs", []))
+            and platforms.get(mapping["placementGroupId"], "ANY") in ARTWORK_PLATFORMS
+        ]
+        if not groups[artwork]:
+            sys.exit(f"App Store Connect takes no image of {width} × {height} as {artwork.placement}.")
+    return groups
+
+
+def upload_library_image(client: asc.Client, library: str, path: Path, name: str) -> str:
+    """Adds the image to the app's asset library and waits until it can be placed.
+    Returns its id, empty in a dry run."""
+    data = path.read_bytes()
+    attributes = {"fileName": name, "fileSize": len(data), "category": ARTWORK_CATEGORY, "referenceName": name}
+    reserved = client.write("POST", "/v1/appAssetLibraryImages", resource(
+        "appAssetLibraryImages", "", attributes, assetLibrary=("appAssetLibraries", library)
+    ))
+    if client.dry_run:
+        return ""
+    image_id = reserved["data"]["id"]
+    for operation in reserved["data"]["attributes"].get("uploadOperations", []):
+        client.put_file_part(operation, data)
+    client.write("PATCH", f"/v1/appAssetLibraryImages/{image_id}", resource(
+        "appAssetLibraryImages", image_id, {"uploaded": True}
+    ))
+    deadline = time.time() + PROCESSING_WAIT
+    while time.time() < deadline:
+        attributes = client.get(f"/v1/appAssetLibraryImages/{image_id}")["data"]["attributes"]
+        if attributes.get("state") in PLACEABLE:
+            return image_id
+        if attributes.get("state") == "FAILED":
+            sys.exit(f"App Store Connect could not process {name}: {attributes.get('stateDetails')}")
+        time.sleep(PROCESSING_POLL)
+    sys.exit(f"{name} was not processed within {PROCESSING_WAIT} seconds.")
+
+
+def upload_artwork(records: Listing, locales: list[str], folder: Path) -> None:
+    """Places each locale's header and search result on the version, in place of the ones
+    there. An image it replaces stays in the asset library, as another page may use it."""
+    print("\n# Artwork")
+    images = {locale: artwork_of(locale, folder) for locale in locales}
+    if not any(images.values()):
+        print(f"  none in {folder}, left as it is")
+        return
+    client = records.client
+    library = client.get(f"/v1/apps/{records.app_id}/assetLibrary")["data"]["id"]
+    groups = artwork_groups(client)
+    localizations = records.version_localizations()
+    for locale in locales:
+        if not images[locale]:
+            print(f"  {locale}: none in {folder / locale}, left as it is")
+            continue
+        localization = localizations[locale]["id"]
+        # A locale added in a dry run has no record yet, nor placements.
+        new = localization.startswith("<")
+        for artwork, path in images[locale].items():
+            print(f"  {locale}: {artwork.file} → {artwork.placement} ({', '.join(groups[artwork])})")
+            image_id = upload_library_image(client, library, path, f"{locale}-{artwork.file}")
+            placed = [] if new else client.get(
+                f"/v1/appStoreVersionLocalizations/{localization}/placements",
+                {"filter[placementType]": artwork.placement},
+            )["data"]
+            for old in placed:
+                client.write("DELETE", f"/v1/appAssetLibraryPlacements/{old['id']}")
+            for group in groups[artwork]:
+                body = resource(
+                    "appAssetLibraryPlacements", "", {"placementType": artwork.placement, "placementGroup": group},
+                    image=("appAssetLibraryImages", image_id or "<new image>"),
+                    appStoreVersionLocalization=("appStoreVersionLocalizations", localization),
+                )
+                client.write("POST", "/v1/appAssetLibraryPlacements", body)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("metadata", "screenshots", "all"))
+    parser.add_argument("what", choices=("metadata", "screenshots", "artwork", "all"))
     parser.add_argument("--dry-run", action="store_true", help="read App Store Connect and print the writes")
-    parser.add_argument("--locale", choices=listing.LOCALES, help="only this locale's screenshots")
+    parser.add_argument("--locale", choices=listing.LOCALES, help="only this locale's screenshots and artwork")
     parser.add_argument("--device", choices=sorted(DEVICES), help="only this device's screenshots")
     parser.add_argument(
         "--screenshots", type=Path, default=SCREENSHOTS, help="a folder per device, then per locale, of PNGs"
     )
+    parser.add_argument("--artwork", type=Path, default=ARTWORK, help="a folder per locale with the artwork's PNGs")
     arguments = parser.parse_args()
 
     values = listing.read()
@@ -301,8 +444,10 @@ def main() -> int:
     print(f"Treewise {version} → App Store Connect version {shown.get('versionString')} ({state}){dry_run}")
     if arguments.what in ("metadata", "all"):
         upload_metadata(records, values, version)
+    locales = [arguments.locale] if arguments.locale else list(listing.LOCALES)
+    if arguments.what in ("artwork", "all"):
+        upload_artwork(records, locales, arguments.artwork)
     if arguments.what in ("screenshots", "all"):
-        locales = [arguments.locale] if arguments.locale else list(listing.LOCALES)
         devices = [arguments.device] if arguments.device else list(DEVICES)
         upload_screenshots(credentials, arguments.dry_run, locales, devices, arguments.screenshots)
     return 0
