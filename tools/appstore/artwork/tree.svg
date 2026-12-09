@@ -1,0 +1,23 @@
+<!-- The tree of the App Store artwork (ADR 0174): a trunk, branches and seven folders.
+     Its crown ends at y = 540; the trunk runs on to the bottom for a picture cut off below. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="692" viewBox="0 0 380 692">
+  <g fill="none" stroke="#C79A4D" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 540 V76 Q150 60 166 60 H206"/>
+    <path d="M150 220 H206"/>
+    <path d="M150 350 H206"/>
+    <path d="M234 84 V114 Q234 130 250 130 H288"/>
+    <path d="M234 244 V274 Q234 290 250 290 H288"/>
+    <path d="M150 484 Q150 416 204 416 H226"/>
+    <path d="M150 520 Q150 440 100 440 H84"/>
+  </g>
+  <path d="M132 692 L146 400 H154 L168 692 Z" fill="#C79A4D"/>
+  <g fill="#F7C843">
+    <path transform="translate(206 39) scale(.55)" d="M0 10 Q0 0 10 0 L40 0 Q48 0 53 6 L59 14 L92 14 Q102 14 102 24 L102 66 Q102 76 92 76 L10 76 Q0 76 0 66 Z"/>
+    <path transform="translate(288 109) scale(.55)" d="M0 10 Q0 0 10 0 L40 0 Q48 0 53 6 L59 14 L92 14 Q102 14 102 24 L102 66 Q102 76 92 76 L10 76 Q0 76 0 66 Z"/>
+    <path transform="translate(206 199) scale(.55)" d="M0 10 Q0 0 10 0 L40 0 Q48 0 53 6 L59 14 L92 14 Q102 14 102 24 L102 66 Q102 76 92 76 L10 76 Q0 76 0 66 Z"/>
+    <path transform="translate(288 269) scale(.55)" d="M0 10 Q0 0 10 0 L40 0 Q48 0 53 6 L59 14 L92 14 Q102 14 102 24 L102 66 Q102 76 92 76 L10 76 Q0 76 0 66 Z"/>
+    <path transform="translate(206 329) scale(.55)" d="M0 10 Q0 0 10 0 L40 0 Q48 0 53 6 L59 14 L92 14 Q102 14 102 24 L102 66 Q102 76 92 76 L10 76 Q0 76 0 66 Z"/>
+    <path transform="translate(226 395) scale(.55)" d="M0 10 Q0 0 10 0 L40 0 Q48 0 53 6 L59 14 L92 14 Q102 14 102 24 L102 66 Q102 76 92 76 L10 76 Q0 76 0 66 Z"/>
+    <path transform="translate(28 419) scale(.55)" d="M0 10 Q0 0 10 0 L40 0 Q48 0 53 6 L59 14 L92 14 Q102 14 102 24 L102 66 Q102 76 92 76 L10 76 Q0 76 0 66 Z"/>
+  </g>
+</svg>

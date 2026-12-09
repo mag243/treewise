@@ -38,6 +38,11 @@
 #               for tools/appstore/upload.py; `--iphone` on the iPhone 16 Pro, `--duo`
 #               on the iPhone Duo, folded and open; `--show` to watch; `--dark` in dark
 #               mode, in build/appstore/screenshots-dark/, for the header's artwork.
+#   appstoreartwork  The App Store's artwork (ADR 0174), the product page's header and the
+#               search result, in English, Dutch and German, in build/appstore/artwork/:
+#               the tree of tools/appstore/artwork/ beside the iPad's and the iPhone's
+#               first dark screenshot, which `appstorescreenshots --dark` and
+#               `appstorescreenshots --iphone --dark` make first.
 #   duo         Folds or reads the pinned iPhone Duo simulator through duoctl (ADR 0145),
 #               booted first: `duo open`, `duo close`, `duo state`; every word after duo
 #               goes to duoctl.
@@ -147,7 +152,7 @@ LOG_DIR="$BUILD_DIR/logs"
 REPORT_DIR="$BUILD_DIR/reports"
 EXPORT_OPTIONS="$TOOLS_DIR/ExportOptions-mac.plist"
 MAC_DESTINATION="platform=macOS,arch=$(uname -m)"
-COMMANDS=" check format test crossvolume benchmark probe coverage build apptest iostest iosuitest iosreview run package export appstorescreenshots duo fixture sandbox icon publish screenshots demovideos sandboxtest uireview official run-official downloads quick verify ci all clean help "
+COMMANDS=" check format test crossvolume benchmark probe coverage build apptest iostest iosuitest iosreview run package export appstorescreenshots appstoreartwork duo fixture sandbox icon publish screenshots demovideos sandboxtest uireview official run-official downloads quick verify ci all clean help "
 # The UI tests that make the download page's screenshots, not run by apptest (ADR 0041).
 SCREENSHOT_TESTS="TreewiseMacUITests/ScreenshotTests"
 BENCHMARK_TESTS="TreewiseMacUITests/BenchmarkTests"
@@ -181,6 +186,7 @@ DUO_TESTS="TreewiseiOSUITests/DuoTests"
 IPHONE_REVIEW_TESTS="TreewiseiOSUITests/IPhoneReviewTests"
 APPSTORE_SCREENSHOT_TESTS="TreewiseiOSUITests/AppStoreScreenshotTests"
 APPSTORE_SCREENSHOT_DIR="$BUILD_DIR/appstore/screenshots"
+APPSTORE_ARTWORK_DIR="$BUILD_DIR/appstore/artwork"
 IPAD_REVIEW_DIR="$BUILD_DIR/ui-review-ipad"
 IPAD_REVIEW_SCREENS=" start browser names settings templates "
 SCREENSHOT_DIR="$BUILD_DIR/screenshots"
@@ -870,6 +876,21 @@ cmd_appstorescreenshots() {
   esac
 }
 
+# The App Store's artwork (ADR 0174): the header and the search result in each language of
+# the listing, composed from the tree's drawing and the first dark screenshot of the iPad
+# and of the iPhone, in build/appstore/artwork/<locale>/, which it replaces.
+cmd_appstoreartwork() {
+  step "App Store artwork"
+  local shots="$APPSTORE_SCREENSHOT_DIR-dark"
+  [[ -d "$shots/ipad" ]] || fail "No dark iPad screenshots. Run: tools/build.sh appstorescreenshots --dark"
+  [[ -d "$shots/iphone" ]] \
+    || fail "No dark iPhone screenshots. Run: tools/build.sh appstorescreenshots --iphone --dark"
+  rm -rf "$APPSTORE_ARTWORK_DIR"
+  swift "$TOOLS_DIR/appstore/artwork/render.swift" "$TOOLS_DIR/appstore/artwork/tree.svg" \
+    "$shots" "$APPSTORE_ARTWORK_DIR" || fail "Could not compose the artwork"
+  ok "Artwork: ${APPSTORE_ARTWORK_DIR#"$ROOT_DIR"/}/"
+}
+
 # The walk of the device [2] (ipad, iphone, duo-outer or duo-inner) on the simulator [1],
 # its screenshots in build/appstore/screenshots/[2]/, which it replaces; the dark ones in
 # build/appstore/screenshots-dark/[2]/, so the set the uploader sends stays the light one.
@@ -1463,6 +1484,7 @@ run_command() {
     duo) cmd_duo "${@:2}" ;;
     sandbox) timed sandbox cmd_sandbox "${2:-}" ;;
     icon) timed icon cmd_icon ;;
+    appstoreartwork) timed appstoreartwork cmd_appstoreartwork ;;
     clean) timed clean cmd_clean ;;
     downloads) timed downloads cmd_downloads ;;
     official) timed official cmd_official ;;
