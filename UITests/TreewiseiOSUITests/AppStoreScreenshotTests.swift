@@ -5,7 +5,8 @@ import XCTest
 /// The App Store's screenshots of the iOS app (ADR 0118, 0145): the demo folders in English,
 /// Dutch and German, each screen kept as `appstore-<device>-<locale>-<NN-name>`, which
 /// `tools/build.sh appstorescreenshots` copies out for the uploader. The device's walk is the
-/// one `APPSTORE_DEVICE` names. Not a test of behaviour: `iosuitest` skips this class.
+/// one `APPSTORE_DEVICE` names, in dark mode when `APPSTORE_APPEARANCE` is `dark`, for the
+/// artwork of the product page's header. Not a test of behaviour: `iosuitest` skips this class.
 final class AppStoreScreenshotTests: XCTestCase {
     static let timeout: TimeInterval = 10
     /// How long a screen settles before it is kept: a menu or a sheet opens with an animation
@@ -86,13 +87,19 @@ final class AppStoreScreenshotTests: XCTestCase {
             ]),
     ]
 
+    /// Whether the walk shows the app in dark mode, as `tools/build.sh` asks with `--dark`.
+    private static var isDark: Bool {
+        ProcessInfo.processInfo.environment["APPSTORE_APPEARANCE"] == "dark"
+    }
+
     override func setUp() {
         continueAfterFailure = false
     }
 
     @MainActor
     func testScreenshots() throws {
-        XCUIDevice.shared.appearance = .light
+        XCUIDevice.shared.appearance = Self.isDark ? .dark : .light
+        defer { XCUIDevice.shared.appearance = .light }
         for language in Self.languages {
             switch Device.current {
             case .ipad: walkIPad(language)
@@ -113,6 +120,8 @@ final class AppStoreScreenshotTests: XCTestCase {
             "-AppleLanguages", "(\(language.code))",
             "-AppleLocale", language.locale.replacingOccurrences(of: "-", with: "_"),
         ]
+        // The simulator does not take `XCUIDevice.appearance` over in the app's own views.
+        if Self.isDark { app.launchArguments += ["-TreewiseTestAppearance", "dark"] }
         app.launch()
         let documents = sidebar(of: app).staticTexts[language.documents]
         if documents.waitForExistence(timeout: Self.timeout), documents.isHittable {

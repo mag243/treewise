@@ -36,7 +36,8 @@
 #   appstorescreenshots  The App Store screenshots (ADR 0118, 0145) on the pinned 13-inch
 #               iPad, in English, Dutch and German, in build/appstore/screenshots/ipad/,
 #               for tools/appstore/upload.py; `--iphone` on the iPhone 16 Pro, `--duo`
-#               on the iPhone Duo, folded and open; `--show` to watch.
+#               on the iPhone Duo, folded and open; `--show` to watch; `--dark` in dark
+#               mode, in build/appstore/screenshots-dark/, for the header's artwork.
 #   duo         Folds or reads the pinned iPhone Duo simulator through duoctl (ADR 0145),
 #               booted first: `duo open`, `duo close`, `duo state`; every word after duo
 #               goes to duoctl.
@@ -838,15 +839,17 @@ cmd_iosreview() {
 # --show opens Simulator.
 cmd_appstorescreenshots() {
   local show="" device=ipad word
+  APPSTORE_APPEARANCE=light
   for word in "$@"; do
     case "$word" in
       --show) show=--show ;;
       --iphone) device=iphone ;;
       --duo) device=duo ;;
-      *) fail "appstorescreenshots takes --iphone, --duo and --show." ;;
+      --dark) APPSTORE_APPEARANCE=dark ;;
+      *) fail "appstorescreenshots takes --iphone, --duo, --dark and --show." ;;
     esac
   done
-  step "App Store screenshots ($device)"
+  step "App Store screenshots ($device, $APPSTORE_APPEARANCE)"
   require_project
   local udid
   case "$device" in
@@ -868,11 +871,14 @@ cmd_appstorescreenshots() {
 }
 
 # The walk of the device [2] (ipad, iphone, duo-outer or duo-inner) on the simulator [1],
-# its screenshots in build/appstore/screenshots/[2]/, which it replaces.
+# its screenshots in build/appstore/screenshots/[2]/, which it replaces; the dark ones in
+# build/appstore/screenshots-dark/[2]/, so the set the uploader sends stays the light one.
 appstore_walk() {
   local udid="$1" device="$2"
   local bundle; bundle="$(result_bundle "AppStoreScreenshots-$device")"
-  local folder="$APPSTORE_SCREENSHOT_DIR/$device"
+  local output="$APPSTORE_SCREENSHOT_DIR"
+  [[ "$APPSTORE_APPEARANCE" == dark ]] && output="$APPSTORE_SCREENSHOT_DIR-dark"
+  local folder="$output/$device"
   rm -rf "$folder"
   mkdir -p "$folder"
   xcrun simctl boot "$udid" 2>/dev/null || true
@@ -883,12 +889,13 @@ appstore_walk() {
     --wifiBars 3 "${cellular[@]}"
   # xcodebuild hands TEST_RUNNER_ variables to the tests without the prefix.
   local -x TEST_RUNNER_APPSTORE_DEVICE="$device"
+  local -x TEST_RUNNER_APPSTORE_APPEARANCE="$APPSTORE_APPEARANCE"
   xcode "appstorescreenshots-$device" -scheme "$IOS_SCHEME" -destination "id=$udid" \
     -resultBundlePath "$bundle" -only-testing:"$APPSTORE_SCREENSHOT_TESTS" test
   xcrun simctl status_bar "$udid" clear
   local exported="$folder/attachments"
   xcrun xcresulttool export attachments --path "$bundle" --output-path "$exported" >/dev/null
-  python3 -I "$TOOLS_DIR/appstore/collect_screenshots.py" "$exported" "$APPSTORE_SCREENSHOT_DIR"
+  python3 -I "$TOOLS_DIR/appstore/collect_screenshots.py" "$exported" "$output"
   rm -rf "$exported"
   ok "Screenshots in ${folder#"$ROOT_DIR"/}"
 }
@@ -1495,9 +1502,9 @@ while (($#)); do
     done
     run_command "$c" "${words[@]}"
   elif [[ "$c" == appstorescreenshots ]]; then
-    # appstorescreenshots takes --iphone, --duo and --show as its next words.
+    # appstorescreenshots takes --iphone, --duo, --dark and --show as its next words.
     words=()
-    while (($#)) && [[ "$1" == --iphone || "$1" == --duo || "$1" == --show ]]; do
+    while (($#)) && [[ "$1" == --iphone || "$1" == --duo || "$1" == --dark || "$1" == --show ]]; do
       words+=("$1"); shift
     done
     run_command "$c" "${words[@]}"
