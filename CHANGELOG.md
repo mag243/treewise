@@ -9,6 +9,7 @@ the smallest, is in the commits.
 ### Fixed
 - **No sender and number twice in a proposed name:** with a pattern as `{date:yyyy.MM.dd} {sender} - {number} - {text}`, a file whose name already held the sender and the number got them twice, as `Acme - 90091 - Acme - 90091 - Change of meter`. `{text}` now leaves out what the fields before it together already say.
 - **The sender of a scanned PDF:** Advanced File Name Patterns found nothing in a PDF without text of its own, as a scan. It now reads the sender from the logo there too.
+- **Sender and number of an invoice:** Advanced File Name Patterns reads the sender from the line that says who to pay, as `t.n.v. Acme B.V.`, also where that name runs over the end of a line, and no longer takes a bank's line for the sender. It takes an invoice's own number before a project number, and no number joined to your customer number.
 
 ## [1.4.1] - 2026-12-06
 
