@@ -216,7 +216,7 @@ swift_format() {
 swift_dirs() {
   local d
   for d in "${SWIFT_DIRS[@]}"; do
-    [[ -d "$ROOT_DIR/$d" ]] && find "$ROOT_DIR/$d" -name '*.swift' -print -quit | grep -q . && echo "$d"
+    [[ -d "$ROOT_DIR/$d" ]] && [[ -n "$(find "$ROOT_DIR/$d" -name '*.swift' -print -quit)" ]] && echo "$d"
   done
   return 0
 }
@@ -987,7 +987,7 @@ NOTARY_PROFILE="${TREEWISE_NOTARY_PROFILE:-treewise-notary}"
 
 require_signing() {
   [[ -f "$EXPORT_OPTIONS" ]] || fail "No tools/ExportOptions-mac.plist"
-  security find-identity -v -p codesigning | grep -q "\"$SIGNING_CERTIFICATE: " \
+  grep -q "\"$SIGNING_CERTIFICATE: " <<<"$(security find-identity -v -p codesigning)" \
     || fail "No \"$SIGNING_CERTIFICATE\" certificate in the keychain; signing a release needs one."
 }
 
@@ -1199,7 +1199,7 @@ sandbox_mount() { printf "/Volumes/Treewise Sandbox %s" "$1"; }
 
 sandbox_image() { printf "%s/%s.sparseimage" "$SANDBOX_DIR" "$1"; }
 
-sandbox_attached() { hdiutil info | grep -qF "$(sandbox_image "$1")"; }
+sandbox_attached() { grep -qF "$(sandbox_image "$1")" <<<"$(hdiutil info)"; }
 
 # The disks of every attached sandbox image, also of an image replaced since
 # it was attached, which keeps its path in `hdiutil info`.

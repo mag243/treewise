@@ -19,7 +19,7 @@ if ! [[ "$subject" =~ $pattern ]]; then
 fi
 
 attribution='co-authored-by:|generated with|claude-session:|claude\.ai/code|noreply@anthropic\.com'
-if grep -v '^#' "$msg_file" | grep -qiE "$attribution"; then
+if grep -qiE "$attribution" <<<"$(grep -v '^#' "$msg_file")"; then
   echo "Commit message contains AI attribution, which is not allowed (see CLAUDE.md, Git and commits)." >&2
   exit 1
 fi
