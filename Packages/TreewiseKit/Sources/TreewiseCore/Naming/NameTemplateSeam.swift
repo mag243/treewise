@@ -7,13 +7,11 @@ extension NameTemplate {
     static let restOfNameField = "text"
 
     /// The last field written while only spaces and punctuation follow it: its name, its
-    /// value, the length of the name up to its end, and where the run of fields it ends
-    /// began in the name: fields with only spaces and punctuation between them.
+    /// value and the length of the name up to its end.
     struct Seam {
         let field: String
         let value: String
         let end: Int
-        let runStart: Int
     }
 
     /// Whether a repetition between these two fields, side by side, is left out: only next
@@ -22,12 +20,26 @@ extension NameTemplate {
         first == restOfNameField || second == restOfNameField
     }
 
-    /// What the field `next` is compared with: all the run of fields before it wrote when it
-    /// is the rest of the name, which starts with the first of them, else the field beside it.
-    static func compared(for next: String, at seam: Seam, in written: String) -> String {
-        guard next == restOfNameField else { return seam.value }
-        let characters = Array(written)
-        return String(characters[seam.runStart..<min(seam.end, characters.count)])
+    /// The rest of a name without what the fields written before it already say: for each
+    /// of `earlier` in turn, once, the whole words at its start that are that field's value,
+    /// where a mark as ` - ` or the end follows them. After a space alone the words belong
+    /// to what follows, as `Acme` in "Acme Watch warranty".
+    static func withoutLeading(_ earlier: [String], in rest: String) -> String {
+        var rest = rest
+        for value in earlier {
+            let said = wordRanges(in: value).map { folded(value[$0]) }
+            let words = wordRanges(in: rest)
+            guard !said.isEmpty, words.count >= said.count,
+                words.prefix(said.count).map({ folded(rest[$0]) }) == said
+            else { continue }
+            let end = words[said.count - 1].upperBound
+            let next = words.count > said.count ? words[said.count].lowerBound : rest.endIndex
+            guard next == rest.endIndex || rest[end..<next].contains(where: { !$0.isWhitespace })
+            else { continue }
+            rest = String(rest[end...])
+                .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
+        }
+        return rest
     }
 
     /// `next` without the whole words at its start that repeat the end of `previous`, the

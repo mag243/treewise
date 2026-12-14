@@ -2,7 +2,8 @@ import Testing
 import TreewiseCore
 
 /// No text twice in a row between two fields (ADR 0165): where `{text}` stands side by side
-/// with another field, the second leaves out the whole words that repeat the end of the first.
+/// with another field, the second leaves out the whole words that repeat the end of the
+/// first, and `{text}` leaves out at its start what an earlier field says before a mark.
 @Suite struct NameTemplateSeamTests {
     private static let fields =
         [
@@ -73,9 +74,8 @@ import TreewiseCore
         #expect(made == "Report Acme")
     }
 
-    /// A run of fields before `{text}` counts as one: the rest of an old name starts with
-    /// the first of them, not with the one beside it.
-    @Test func leavesOutARunOfFieldsTheTextRepeats() throws {
+    /// The rest of an old name starts with the first field, not with the one beside it.
+    @Test func leavesOutEveryEarlierFieldTheTextStartsWith() throws {
         let made = try name(
             "{date:yyyy.MM.dd} {sender} - {subject} - {text}", sender: "Acme",
             text: "Acme - 90091 - Change of meter", subject: "90091")
@@ -83,15 +83,39 @@ import TreewiseCore
     }
 
     /// The pattern may join the fields otherwise than the old name did.
-    @Test func leavesOutARunJoinedOtherwiseThanInTheText() throws {
+    @Test func leavesOutEarlierFieldsJoinedOtherwiseThanInTheText() throws {
         let made = try name(
             "{sender} {subject} - {text}", sender: "Acme",
             text: "Acme - 90091 - Change of meter", subject: "90091")
         #expect(made == "Acme 90091 - Change of meter")
     }
 
-    /// The pattern's own words end a run of fields.
-    @Test func keepsARunThePatternsWordsEnd() throws {
+    /// A field between them that the old name does not hold, as a kind's word.
+    @Test func leavesOutAnEarlierFieldTheTextStartsWith() throws {
+        let made = try name(
+            "{sender} - {subject} - {text}", sender: "Acme",
+            text: "Acme - 90091 - Change of meter", subject: "Invoice")
+        #expect(made == "Acme - Invoice - 90091 - Change of meter")
+    }
+
+    /// Without a mark after it, the word belongs to what follows it.
+    @Test func keepsAnEarlierFieldsWordThatStartsAPhrase() throws {
+        let made = try name(
+            "{sender} - {subject} - {text}", sender: "Acme", text: "Acme Watch warranty",
+            subject: "Invoice")
+        #expect(made == "Acme - Invoice - Acme Watch warranty")
+    }
+
+    /// Only once: what the old name itself said twice stays.
+    @Test func keepsWhatTheTextSaysAgainAfterAnEarlierField() throws {
+        let made = try name(
+            "{sender} - {subject} - {text}", sender: "Acme", text: "Acme - Acme Business contract",
+            subject: "Invoice")
+        #expect(made == "Acme - Invoice - Acme Business contract")
+    }
+
+    /// No mark stands after the first field in the text.
+    @Test func keepsEarlierFieldsTheTextJoinsWithWords() throws {
         let made = try name(
             "{sender} no {subject} - {text}", sender: "Acme", text: "Acme no 90091 - Change",
             subject: "90091")

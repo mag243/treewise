@@ -83,13 +83,14 @@ extension NameTemplate {
     /// when `current`, the item's name, holds its text (ADR 0064).
     /// Where `{text}` stands side by side with another field, with only spaces and
     /// punctuation between them, the second leaves out what repeats the end of the first,
-    /// and goes with what stood between them when it repeats all of it; `{text}` after a run
-    /// of fields leaves out what repeats the end of all the run wrote (ADR 0165).
+    /// and goes with what stood between them when it repeats all of it; `{text}` leaves out
+    /// at its start what a field written before it says, where a mark follows (ADR 0165).
     static func fill(
         _ parts: [Part], with values: [String: Value], current: String, leavingGaps: Bool
     ) -> String? {
         var result = ""
         var seam: Seam?
+        var written: [String] = []
         for part in parts {
             guard var filled = fill(part, with: values, current: current, leavingGaps: leavingGaps)
             else {
@@ -104,19 +105,17 @@ extension NameTemplate {
                 seam = nil
                 continue
             }
+            if field.name == restOfNameField { filled = withoutLeading(written, in: filled) }
             if let previous = seam, isRepeatSeam(previous.field, field.name) {
-                let before = compared(for: field.name, at: previous, in: result)
-                filled = withoutRepeat(of: before, in: filled)
+                filled = withoutRepeat(of: previous.value, in: filled)
                 if filled.isEmpty { result = String(result.prefix(previous.end)) }
             }
-            let runStart = seam?.runStart ?? result.count
             result += filled
+            written.append(filled)
             seam =
                 filled.isEmpty
-                ? seam.map {
-                    Seam(field: $0.field, value: $0.value, end: result.count, runStart: runStart)
-                }
-                : Seam(field: field.name, value: filled, end: result.count, runStart: runStart)
+                ? seam.map { Seam(field: $0.field, value: $0.value, end: result.count) }
+                : Seam(field: field.name, value: filled, end: result.count)
         }
         return result
     }
