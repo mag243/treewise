@@ -18,6 +18,7 @@ extension BrowserState {
     @discardableResult
     public func newFolder(named name: String, undoManager: UndoManager?) async -> FileItem? {
         guard canAddItems else { return nil }
+        let name = FileName.onOneLine(name)
         let folder = layout.focusedPane.activeTab.folder
         if let place = ArchivePath(folder) {
             return await newFolderInArchive(at: place, named: name, undoManager: undoManager)

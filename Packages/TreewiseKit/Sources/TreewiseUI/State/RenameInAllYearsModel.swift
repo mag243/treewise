@@ -119,7 +119,9 @@ public final class RenameInAllYearsModel {
     }
 
     /// The new name without spaces around it.
-    public var trimmedName: String { newName.trimmingCharacters(in: .whitespaces) }
+    public var trimmedName: String {
+        FileName.onOneLine(newName).trimmingCharacters(in: .whitespaces)
+    }
 
     /// What happens to each folder with the new name.
     public var plan: OneFolderName { OneFolderName(places, to: trimmedName) }

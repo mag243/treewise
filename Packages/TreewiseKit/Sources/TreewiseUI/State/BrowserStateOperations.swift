@@ -189,8 +189,10 @@ extension BrowserState {
         return outcome
     }
 
-    /// Renames an item, unless it is one that keeps its name (ADR 0049).
+    /// Renames an item, unless it is one that keeps its name (ADR 0049); a name over two
+    /// lines goes on one (ADR 0018).
     public func rename(_ item: FileItem, to name: String, undoManager: UndoManager?) async {
+        let name = FileName.onOneLine(name)
         guard name != item.name, item.canBeRenamedOrTrashed else { return }
         if let place = ArchivePath(item.id) {
             await renameInArchive(item, at: place, to: name, undoManager: undoManager)

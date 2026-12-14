@@ -29,11 +29,22 @@ public enum FileName {
     }
 
     /// Whether a name can be given to an item: not empty or only spaces, not `.` or `..`,
-    /// and without `/` or `:` (which Finder shows as each other).
+    /// without `/` or `:` (which Finder shows as each other), and on one line.
     public static func isValid(_ name: String) -> Bool {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         return !trimmed.isEmpty && name != "." && name != ".." && !name.contains("/")
-            && !name.contains(":")
+            && !name.contains(":") && !name.contains(where: \.isNewline)
+    }
+
+    /// `name` on one line: each line break, with the spaces around it, is one space, and
+    /// none at the start or the end. A name copied from a document may run over two lines,
+    /// which a disk can hold and no list shows well. A name on one line is returned as it is.
+    public static func onOneLine(_ name: String) -> String {
+        guard name.contains(where: \.isNewline) else { return name }
+        return name.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
     }
 
     /// The name without its extension.

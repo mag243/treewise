@@ -61,7 +61,7 @@ public final class FolderTemplatesModel {
 
     /// Renames a template; an empty name, or one another template has, is not taken.
     public func rename(_ id: String, to name: String, undoManager: UndoManager?) async {
-        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        let trimmed = FileName.onOneLine(name).trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return refuse(.emptyName) }
         guard !templates.contains(where: { $0.id != id && $0.name == trimmed }) else {
             return refuse(.nameTaken(trimmed))
@@ -179,7 +179,7 @@ public final class FolderTemplatesModel {
         _ path: [String], of id: String, to name: String, undoManager: UndoManager?
     ) async -> [String]? {
         await edit(id, named: "Rename", undoManager: undoManager) {
-            try $0.renaming(path, to: name)
+            try $0.renaming(path, to: FileName.onOneLine(name))
         }
     }
 

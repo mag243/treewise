@@ -9,14 +9,14 @@ public enum ProposedName {
     /// so a `/` on screen cannot point to another folder.
     private static let pathSeparators = CharacterSet(charactersIn: ":")
 
-    /// Returns the full name for a proposal: trimmed, and with the item's
+    /// Returns the full name for a proposal: trimmed, on one line, and with the item's
     /// extension unless the proposal has it already.
     ///
     /// Postcondition: a success is valid by `problem(inEdit:)` and starts without a dot.
     public static func resolve(
         _ proposal: NameProposal, for original: String, kind: ItemKind
     ) -> Result<String, ProposedNameProblem> {
-        let trimmed = proposal.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = FileName.onOneLine(proposal.name).trimmingCharacters(in: .whitespaces)
         if let problem = problem(inEdit: trimmed) { return .failure(problem) }
         if trimmed.hasPrefix(".") { return .failure(.startsWithDot) }
         let (_, pathExtension) = FileName.split(original, kind: kind)

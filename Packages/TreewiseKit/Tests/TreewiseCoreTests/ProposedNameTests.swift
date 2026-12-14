@@ -34,6 +34,10 @@ import TreewiseCore
         #expect(resolve("  Invoice \n") == .success("Invoice.pdf"))
     }
 
+    @Test func putsAProposalOverTwoLinesOnOne() {
+        #expect(resolve("Invoice for\nMarch") == .success("Invoice for March.pdf"))
+    }
+
     @Test(arguments: ["", "   ", "\n"])
     func rejectsAnEmptyName(_ name: String) {
         #expect(resolve(name) == .failure(.empty))
@@ -86,7 +90,8 @@ import TreewiseCore
         #expect(resolve("a - " + NameTemplate.gap) == .success("a - " + NameTemplate.gap + ".pdf"))
     }
 
-    @Test(arguments: ["a\u{0}b", "a\nb", "a\u{7F}b"])
+    /// A line break is no such character here: it becomes a space (ADR 0018).
+    @Test(arguments: ["a\u{0}b", "a\tb", "a\u{7F}b"])
     func rejectsControlCharacters(_ name: String) {
         #expect(resolve(name) == .failure(.containsControlCharacter))
     }

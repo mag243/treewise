@@ -23,4 +23,21 @@ import TreewiseCore
         #expect(split.stem == stem)
         #expect(split.pathExtension == pathExtension)
     }
+
+    /// A name copied from a document may run over two lines: a line break becomes one space.
+    @Test(arguments: [
+        ("Invoice for\nMarch.pdf", "Invoice for March.pdf"),
+        ("Invoice for \r\n  March.pdf", "Invoice for March.pdf"),
+        ("Invoice\u{2028}March", "Invoice March"),
+        ("\nInvoice\n\nMarch\n", "Invoice March"),
+        ("Invoice  March ", "Invoice  March "),
+    ])
+    func putsANameOnOneLine(_ name: String, _ expected: String) {
+        #expect(FileName.onOneLine(name) == expected)
+    }
+
+    @Test(arguments: ["a\nb", "a\r\nb", "a\u{2028}b"])
+    func rejectsANameOverTwoLines(_ name: String) {
+        #expect(!FileName.isValid(name))
+    }
 }
