@@ -22,6 +22,24 @@ import TreewiseModuleInterface
                 == "{date:yyyy.MM.dd} Tax - <Sales {year}.Q{seq:4}|Payroll {year}.{seq:12}|{text}>")
     }
 
+    /// A choice describes a folder of a few kinds of names. Pairs of names that happen to
+    /// be alike among many others are no such kinds: the folder then has the plain pattern.
+    @Test func offersNoChoiceWhoseSeriesHoldTooFewOfTheNames() {
+        let names = [
+            "2025.02.03 Acme Home - 31-205518 - Phase 1 contract.pdf",
+            "2025.04.07 Acme Home - 32-205604 - Phase 2 contract.pdf",
+            "2025.05.12 Town Hall - 5830117264 - Notice of fees.pdf",
+            "2025.08.01 Town Hall - 5830259041 - Notice of fees.pdf",
+            "2025.03.09 Bakery - R41907 - Cake for the party.pdf",
+            "2025.06.21 Waterworks - 38250467 - New meter 10 pipes.pdf",
+            "2025.09.30 Garden Centre - TS418802 - Hedge and soil.pdf",
+            "2025.11.02 Print Shop - 90358 - 40 posters.pdf",
+        ]
+        #expect(
+            FileNamePatternsModule().derivedTemplate(fromNames: names, folderName: "Bills")
+                == "{date:yyyy.MM.dd} {text}")
+    }
+
     @Test func findsTheSeriesTheFreeModuleReadsAsText() {
         let names = [
             "2026.01.16 Taxes - VAT 2025.Q4.pdf", "2026.01.21 Taxes - Payroll 2025.12.pdf",

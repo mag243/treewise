@@ -6,6 +6,9 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
+### Changed
+- **No long pattern of pairs:** in a folder with many kinds of names, File Name Patterns proposed one long pattern with a part for every two names that looked alike. It now proposes such a choice only where its parts hold most of the folder's names, and the plain pattern otherwise, as `{date:yyyy.MM.dd} {text}`.
+
 ### Fixed
 - **No sender and number twice in a proposed name:** with a pattern as `{date:yyyy.MM.dd} {sender} - {kind:Invoice} - {text}`, a file whose name already started with the sender got it twice, as `Acme - Invoice - Acme - 90091 - Change of meter`. `{text}` now leaves out at its start what a keyword before it already says.
 - **The sender of a scanned PDF:** Advanced File Name Patterns found nothing in a PDF without text of its own, as a scan. It now reads the sender from the logo there too.
