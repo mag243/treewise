@@ -7,11 +7,13 @@ extension NameTemplate {
     static let restOfNameField = "text"
 
     /// The last field written while only spaces and punctuation follow it: its name, its
-    /// value and the length of the name up to its end.
+    /// value, the length of the name up to its end, and where the run of fields it ends
+    /// began in the name: fields with only spaces and punctuation between them.
     struct Seam {
         let field: String
         let value: String
         let end: Int
+        let runStart: Int
     }
 
     /// Whether a repetition between these two fields, side by side, is left out: only next
@@ -20,31 +22,33 @@ extension NameTemplate {
         first == restOfNameField || second == restOfNameField
     }
 
+    /// What the field `next` is compared with: all the run of fields before it wrote when it
+    /// is the rest of the name, which starts with the first of them, else the field beside it.
+    static func compared(for next: String, at seam: Seam, in written: String) -> String {
+        guard next == restOfNameField else { return seam.value }
+        let characters = Array(written)
+        return String(characters[seam.runStart..<min(seam.end, characters.count)])
+    }
+
     /// `next` without the whole words at its start that repeat the end of `previous`, the
-    /// longest such run, ignoring case and accents, and without the spaces and punctuation
-    /// that then lead it; `next` as it is when it repeats nothing. Empty when it repeats all.
+    /// longest such run, ignoring case, accents and what stands between the words, and
+    /// without the spaces and punctuation that then lead it; `next` as it is when it repeats
+    /// nothing. Empty when it repeats all.
     static func withoutRepeat(of previous: String, in next: String) -> String {
         let words = wordRanges(in: next)
-        guard let first = words.first else { return next }
-        for last in words.reversed() {
-            let start = next[first.lowerBound..<last.upperBound]
-            if ends(previous, with: String(start)) {
-                return String(next[last.upperBound...])
-                    .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
-            }
+        let said = wordRanges(in: previous).map { folded(previous[$0]) }
+        let saying = words.map { folded(next[$0]) }
+        for count in stride(from: min(said.count, saying.count), to: 0, by: -1)
+        where Array(said.suffix(count)) == Array(saying.prefix(count)) {
+            return String(next[words[count - 1].upperBound...])
+                .trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters))
         }
         return next
     }
 
-    /// Whether `text` ends with `end` as whole words, ignoring case and accents.
-    private static func ends(_ text: String, with end: String) -> Bool {
-        guard
-            let found = text.range(
-                of: end, options: [.caseInsensitive, .diacriticInsensitive, .anchored, .backwards])
-        else { return false }
-        guard found.lowerBound > text.startIndex else { return true }
-        let before = text[text.index(before: found.lowerBound)]
-        return !(before.isLetter || before.isNumber)
+    /// A word as it is compared: without case and accents.
+    private static func folded(_ word: Substring) -> String {
+        word.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
     }
 
     /// The ranges of the words in `text`: runs of letters and digits.

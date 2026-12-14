@@ -73,6 +73,31 @@ import TreewiseCore
         #expect(made == "Report Acme")
     }
 
+    /// A run of fields before `{text}` counts as one: the rest of an old name starts with
+    /// the first of them, not with the one beside it.
+    @Test func leavesOutARunOfFieldsTheTextRepeats() throws {
+        let made = try name(
+            "{date:yyyy.MM.dd} {sender} - {subject} - {text}", sender: "Acme",
+            text: "Acme - 90091 - Change of meter", subject: "90091")
+        #expect(made == "2026.06.25 Acme - 90091 - Change of meter")
+    }
+
+    /// The pattern may join the fields otherwise than the old name did.
+    @Test func leavesOutARunJoinedOtherwiseThanInTheText() throws {
+        let made = try name(
+            "{sender} {subject} - {text}", sender: "Acme",
+            text: "Acme - 90091 - Change of meter", subject: "90091")
+        #expect(made == "Acme 90091 - Change of meter")
+    }
+
+    /// The pattern's own words end a run of fields.
+    @Test func keepsARunThePatternsWordsEnd() throws {
+        let made = try name(
+            "{sender} no {subject} - {text}", sender: "Acme", text: "Acme no 90091 - Change",
+            subject: "90091")
+        #expect(made == "Acme no 90091 - Acme no 90091 - Change")
+    }
+
     /// A field the pattern itself repeats stays twice: the user chose it.
     @Test func keepsAFieldThePatternRepeats() throws {
         let made = try name("{date:yyyy.MM.dd} {sender} - {sender}", sender: "Acme", text: "")

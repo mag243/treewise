@@ -6,6 +6,9 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
+### Fixed
+- **No sender and number twice in a proposed name:** with a pattern as `{date:yyyy.MM.dd} {sender} - {number} - {text}`, a file whose name already held the sender and the number got them twice, as `Acme - 90091 - Acme - 90091 - Change of meter`. `{text}` now leaves out what the fields before it together already say.
+
 ## [1.4.1] - 2026-12-06
 
 The Recognition window keeps its buttons in sight.

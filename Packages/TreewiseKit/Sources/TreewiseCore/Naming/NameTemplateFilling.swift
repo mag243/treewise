@@ -83,7 +83,8 @@ extension NameTemplate {
     /// when `current`, the item's name, holds its text (ADR 0064).
     /// Where `{text}` stands side by side with another field, with only spaces and
     /// punctuation between them, the second leaves out what repeats the end of the first,
-    /// and goes with what stood between them when it repeats all of it (ADR 0165).
+    /// and goes with what stood between them when it repeats all of it; `{text}` after a run
+    /// of fields leaves out what repeats the end of all the run wrote (ADR 0165).
     static func fill(
         _ parts: [Part], with values: [String: Value], current: String, leavingGaps: Bool
     ) -> String? {
@@ -104,14 +105,18 @@ extension NameTemplate {
                 continue
             }
             if let previous = seam, isRepeatSeam(previous.field, field.name) {
-                filled = withoutRepeat(of: previous.value, in: filled)
+                let before = compared(for: field.name, at: previous, in: result)
+                filled = withoutRepeat(of: before, in: filled)
                 if filled.isEmpty { result = String(result.prefix(previous.end)) }
             }
+            let runStart = seam?.runStart ?? result.count
             result += filled
             seam =
                 filled.isEmpty
-                ? seam.map { Seam(field: $0.field, value: $0.value, end: result.count) }
-                : Seam(field: field.name, value: filled, end: result.count)
+                ? seam.map {
+                    Seam(field: $0.field, value: $0.value, end: result.count, runStart: runStart)
+                }
+                : Seam(field: field.name, value: filled, end: result.count, runStart: runStart)
         }
         return result
     }
