@@ -19,6 +19,17 @@ final class ClosureMenuItem: NSMenuItem {
         isEnabled = enabled
     }
 
+    @available(*, unavailable)
+    required init(coder: NSCoder) {
+        fatalError("ClosureMenuItem is made in code only")
+    }
+
+    @objc private func run() {
+        handler()
+    }
+}
+
+extension NSMenuItem {
     /// Shows `image` beside the title.
     func show(_ image: NSImage?) {
         self.image = image
@@ -27,14 +38,5 @@ final class ClosureMenuItem: NSMenuItem {
         #if compiler(>=6.4)
             if #available(macOS 27, *) { preferredImageVisibility = .visible }
         #endif
-    }
-
-    @available(*, unavailable)
-    required init(coder: NSCoder) {
-        fatalError("ClosureMenuItem is made in code only")
-    }
-
-    @objc private func run() {
-        handler()
     }
 }

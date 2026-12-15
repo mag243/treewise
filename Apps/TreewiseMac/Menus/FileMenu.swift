@@ -17,6 +17,7 @@ enum FileMenu {
                 MenuItem.make(
                     "New Folder", #selector(Window.newFolder(_:)), key: "n",
                     modifiers: [.command, .shift]),
+            ] + FileMenuTemplates.shared.items + [
                 MenuItem.make("Open", #selector(Window.openSelection(_:)), key: down),
                 MenuItem.make(
                     "Open on Other Side", #selector(Window.openSelectionInOtherWindow(_:)),

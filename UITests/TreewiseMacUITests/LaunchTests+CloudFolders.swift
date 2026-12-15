@@ -35,8 +35,8 @@ extension LaunchTests {
     /// How often the File menu is read in a row, each read making it update its own items.
     private static let menuReads = 40
 
-    /// The File menu adds its template items each time it is read; the other items stay the
-    /// same, so a read never sees an item twice, as one replaced while it is read.
+    /// The File menu updates its template items each time it is read; every item stays
+    /// where it is, so a read never sees an item twice.
     @MainActor
     func testTheFileMenuShowsRenameOnceWhileReadAgainAndAgain() throws {
         let app = try launchWithCloudFolder()
