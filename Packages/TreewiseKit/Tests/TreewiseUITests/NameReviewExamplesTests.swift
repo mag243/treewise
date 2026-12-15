@@ -62,9 +62,9 @@ import TreewiseTestSupport
         return host
     }
 
-    private func review(_ host: ScriptedModuleHost, own: String? = nil) async throws
-        -> NameReviewModel
-    {
+    private func review(
+        _ host: ScriptedModuleHost, own: String? = nil, waitingUntilRead: Bool = true
+    ) async throws -> NameReviewModel {
         let folder = try await fileSystem.item(at: "Docs")
         await store.save(
             FolderSettings(enabledModules: ["names"], templates: own.map { ["names": $0] } ?? [:]),
@@ -90,7 +90,7 @@ import TreewiseTestSupport
                 },
                 readsContents: { true }))
         await model.start()
-        await model.waitUntilRead()
+        if waitingUntilRead { await model.waitUntilRead() }
         return model
     }
 
@@ -181,5 +181,16 @@ import TreewiseTestSupport
         await model.keepPattern()
         #expect(await store.settings(forFolderAt: "Docs")?.templates["names"] == Self.fromExamples)
         #expect(!model.offersKeepingPattern)
+    }
+
+    /// The documents may still add to the examples' pattern, so it is not offered to keep
+    /// while they are read (ADR 0176).
+    @Test func offersNoKeepingOfTheExamplesPatternWhileDocumentsAreRead() async throws {
+        let model = try await review(hostThatReadsContents(), waitingUntilRead: false)
+        #expect(model.readingCount > 0)
+        #expect(!model.offersKeepingPattern)
+        await model.waitUntilRead()
+        #expect(model.modules.first?.templateText == Self.withSender)
+        #expect(model.offersKeepingPattern)
     }
 }

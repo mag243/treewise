@@ -1,5 +1,6 @@
 import Testing
 import TreewiseCore
+import TreewiseTestSupport
 import TreewiseUI
 
 /// A folder's pattern is kept when names are renamed with it, or when asked (ADR 0176).
@@ -85,5 +86,35 @@ extension NameReviewModelTests {
         let again = await model(host())
         #expect(again.modules.first?.templateText == doc.text)
         #expect(again.newerSavedPattern(for: Self.free)?.text == "Doc {text} v2")
+    }
+
+    /// Trying a pattern stores nothing, so a folder never reviewed stays so.
+    @Test func tryingAPatternStoresNothing() async throws {
+        _ = addFile("scan.txt")
+        let model = await model(host())
+        #expect(await stored == nil)
+        await model.setTemplate(Self.free, to: "Mine {text}")
+        await model.useFoundPattern("Found {text}", for: Self.free)
+        let doc = try #require(model.savedPatternChoices(for: Self.free).first).pattern
+        await model.useSavedPattern(doc.id, for: Self.free)
+        await model.resetTemplate(Self.free)
+        #expect(await stored == nil)
+    }
+
+    /// Another choice saved while an add-on has taken over another's pattern (ADR 0067)
+    /// leaves that pattern to be taken over again.
+    @Test func anotherChoiceSavedKeepsAPatternTakenOverFromAnotherAddOn() async {
+        let item = addFile("scan.txt")
+        await store.save(
+            FolderSettings(enabledModules: [Self.free], templates: [Self.free: "Mine {text}"]),
+            forFolderAt: "review")
+        let replacing = ScriptedModuleHost(
+            modules: [Self.freeDescription, Self.advancedDescription],
+            answers: ["advanced": .success([["text": .text("New")]])])
+        let first = await model(replacing)
+        await first.alwaysSkip(item.id)
+        let again = await model(replacing)
+        #expect(again.modules.first?.templateText == "Mine {text}")
+        #expect(again.modules.first?.isOn == true)
     }
 }

@@ -36,14 +36,12 @@ extension NameReviewModel {
         await setTemplate(moduleID, to: pattern.text)
         guard modules.first(where: { $0.id == moduleID })?.templateProblem == nil else { return }
         settings.use(pattern, for: moduleID)
-        await saveSettings()
     }
 
     /// Takes a pattern found in the folder; the folder follows no saved pattern then.
     public func useFoundPattern(_ text: String, for moduleID: String) async {
         await setTemplate(moduleID, to: text)
         settings.unlinkSavedPattern(for: moduleID)
-        await saveSettings()
     }
 
     /// The saved pattern the add-on's pattern here was picked from, when it has been changed
@@ -61,7 +59,6 @@ extension NameReviewModel {
         else { return }
         dependencies.changeSavedPattern(pattern.id, text)
         if let updated = linkedSavedPattern(of: moduleID) { settings.use(updated, for: moduleID) }
-        await saveSettings()
     }
 
     /// The newer version of the saved pattern the add-on uses here unchanged, to offer with

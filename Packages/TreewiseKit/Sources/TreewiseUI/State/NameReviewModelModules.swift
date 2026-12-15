@@ -32,7 +32,8 @@ extension NameReviewModel {
 
     /// Takes what was typed as a module's template. One that cannot be used shows why,
     /// and the last usable one stays in force. Names follow without asking the module.
-    /// Spaces at its ends are dropped.
+    /// Spaces at its ends are dropped. Nothing is stored until the pattern is kept
+    /// (ADR 0176).
     public func setTemplate(_ id: String, to written: String) async {
         guard let index = modules.firstIndex(where: { $0.id == id }) else { return }
         // A space at either end belongs to no name, so the pattern does not keep it.
@@ -51,7 +52,6 @@ extension NameReviewModel {
                 text == modules[index].recognized ? originOfRecognized(modules[index]) : .user
             settings.changeTemplate(text, for: id, savedText: linkedSavedPattern(of: id)?.text)
             replan()
-            await saveSettings()
         }
     }
 
@@ -68,7 +68,6 @@ extension NameReviewModel {
         guard let index = modules.firstIndex(where: { $0.id == id }) else { return }
         applyRecognized(to: &modules[index])
         replan()
-        await saveSettings()
     }
 
     /// Uses the user's own default pattern in this folder, which then keeps it.
@@ -202,8 +201,9 @@ extension NameReviewModel {
     /// add-on's pattern differs from the folder's own or comes from the examples (ADR 0176).
     public var offersKeepingPattern: Bool {
         guard outcome == nil, session?.approvedRenames.isEmpty != false else { return false }
+        // The documents being read may still add to the examples' pattern (ADR 0168).
         return !settings.hasPattern(of: keptPattern)
-            || modules.contains { $0.isOn && $0.origin == .examples }
+            || (readingCount == 0 && modules.contains { $0.isOn && $0.origin == .examples })
     }
 
     /// Makes each add-on's pattern as the review shows it the folder's own, with the saved
