@@ -32,7 +32,8 @@ extension LaunchTests {
         let app = try launchApp()
         let review = try openReview(of: Self.oddName, in: app)
         pickSaved(in: review, app: app)
-        review.buttons["Cancel"].firstMatch.click()
+        // Cancel would keep nothing of the pattern picked (ADR 0176).
+        review.buttons["Save Pattern"].firstMatch.click()
         changeSavedPatternInSettings(app: app)
 
         let again = try reopenReview(of: Self.oddName, in: app)

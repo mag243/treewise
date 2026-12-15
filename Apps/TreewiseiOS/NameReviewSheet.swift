@@ -106,7 +106,7 @@ struct NameReviewSheet: View {
         }
         ToolbarItem(placement: .confirmationAction) {
             Button(renameTitle) { rename() }
-                .disabled(!model.canApply)
+                .disabled(!model.canApply && !model.offersKeepingPattern)
         }
         ToolbarItemGroup(placement: .bottomBar) {
             Text("\(approved) of \(model.rows.count) approved")
@@ -135,8 +135,11 @@ struct NameReviewSheet: View {
         model.rows.filter { $0.state == .approved }.count
     }
 
+    /// With nothing approved the button keeps a changed pattern instead (ADR 0176).
     private var renameTitle: String {
-        approved <= 1 ? String(localized: "Rename") : String(localized: "Rename \(approved) Items")
+        if model.offersKeepingPattern { return String(localized: "Save Pattern") }
+        return approved <= 1
+            ? String(localized: "Rename") : String(localized: "Rename \(approved) Items")
     }
 
     /// What lies behind the line: files that already fit, and those always skipped.
@@ -149,6 +152,13 @@ struct NameReviewSheet: View {
     }
 
     private func rename() {
+        if model.offersKeepingPattern {
+            Task {
+                await model.keepPattern()
+                dismiss()
+            }
+            return
+        }
         Task {
             await model.apply()
             guard let outcome = model.outcome else { return }

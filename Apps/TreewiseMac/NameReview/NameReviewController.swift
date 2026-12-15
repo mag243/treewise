@@ -145,10 +145,16 @@ final class NameReviewController: NSViewController {
             : String(
                 localized: "Add-ons see only files they handle, and cannot reach the internet.")
         note.toolTip = note.stringValue
-        rename.title =
-            approved == 0
-            ? String(localized: "Rename") : String(localized: "Rename \(approved) Items")
-        rename.isEnabled = model.canApply
+        // With nothing approved the button keeps a changed pattern instead (ADR 0176).
+        let keepsPattern = model.offersKeepingPattern
+        if keepsPattern {
+            rename.title = String(localized: "Save Pattern")
+        } else {
+            rename.title =
+                approved == 0
+                ? String(localized: "Rename") : String(localized: "Rename \(approved) Items")
+        }
+        rename.isEnabled = keepsPattern || model.canApply
         approveRepairs.isHidden = !model.hasRepairsToApprove
         showPanel()
     }
@@ -170,6 +176,14 @@ final class NameReviewController: NSViewController {
         let model = model
         let browser = browser
         let fileUndo = fileUndo
+        if model.offersKeepingPattern {
+            let close = close
+            Task {
+                await model.keepPattern()
+                close()
+            }
+            return
+        }
         Task {
             await model.apply()
             if let outcome = model.outcome {

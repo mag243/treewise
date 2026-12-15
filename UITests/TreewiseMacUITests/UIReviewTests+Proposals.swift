@@ -38,7 +38,8 @@ extension UIReviewTests {
         field.typeKey(.return, modifierFlags: [])
         expectProposalsWithoutAClick(in: overview, as: "proposals-after-the-change")
         review(overview, as: "proposals-after-the-change", appearance: nil)
-        press(overview.buttons["Cancel"].firstMatch)
+        // Cancel would keep nothing of the changed pattern (ADR 0176).
+        press(overview.buttons["Save Pattern"].firstMatch)
         XCTAssertTrue(overview.waitForNonExistence(timeout: Self.timeout))
         expectProposalsWithoutAClick(in: openOverview(in: app), as: "proposals-opened-again")
         app.terminate()

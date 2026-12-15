@@ -14,7 +14,8 @@ extension LaunchTests {
         XCTAssertTrue(
             proposal(beginningWith: "Trip ", in: review).appeared(
                 timeout: Self.launchTimeout), "the typed pattern proposes the name")
-        review.buttons["Cancel"].firstMatch.click()
+        // Cancel would keep nothing of the pattern typed (ADR 0176).
+        review.buttons["Save Pattern"].firstMatch.click()
 
         clearFolderSettings(in: app)
 
