@@ -3314,6 +3314,22 @@
         }
       }
     },
+    "Save Folder Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordnereinstellungen sichern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar mapinstellingen"
+          }
+        }
+      }
+    },
     "Save Pattern" : {
       "localizations" : {
         "de" : {
@@ -3411,6 +3427,7 @@
       }
     },
     "Save for This Folder" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

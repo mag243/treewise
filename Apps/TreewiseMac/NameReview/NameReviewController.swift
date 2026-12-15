@@ -148,12 +148,18 @@ final class NameReviewController: NSViewController {
         // With nothing approved the button keeps a changed pattern instead (ADR 0176).
         let keepsSettings = model.offersKeepingSettings
         if keepsSettings {
-            rename.title = String(localized: "Save for This Folder")
+            rename.title = String(localized: "Save Folder Settings")
         } else {
             rename.title =
                 approved == 0
                 ? String(localized: "Rename") : String(localized: "Rename \(approved) Items")
         }
+        rename.toolTip =
+            keepsSettings
+            ? String(
+                localized:
+                    "Keeps the pattern and the add-ons for this folder, without renaming a file.")
+            : nil
         rename.isEnabled = keepsSettings || model.canApply
         approveRepairs.isHidden = !model.hasRepairsToApprove
         showPanel()

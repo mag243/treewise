@@ -4355,6 +4355,22 @@
         }
       }
     },
+    "Keeps the pattern and the add-ons for this folder, without renaming a file." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichert das Muster und die Add-ons für diesen Ordner, ohne eine Datei umzubenennen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaart het patroon en de add-ons voor deze map, zonder een bestand te hernoemen."
+          }
+        }
+      }
+    },
     "Kept for 30 days on this Mac." : {
       "localizations" : {
         "de" : {
@@ -7012,6 +7028,22 @@
         }
       }
     },
+    "Save Folder Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordnereinstellungen sichern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar mapinstellingen"
+          }
+        }
+      }
+    },
     "Save Folder Structure as Template" : {
       "localizations" : {
         "de" : {
@@ -7125,6 +7157,7 @@
       }
     },
     "Save for This Folder" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {

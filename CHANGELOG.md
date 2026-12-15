@@ -7,10 +7,10 @@ the smallest, is in the commits.
 ## [Unreleased]
 
 ### Added
-- **Suggest names by example:** select at least three files that already have the names you want and choose Suggest Names ▸ By Example of Selection…. Treewise recognizes the pattern in those files and proposes names for the whole folder with it; the pattern becomes the folder's when you rename with it or choose Save for This Folder. On the Mac, the iPad and the iPhone.
+- **Suggest names by example:** select at least three files that already have the names you want and choose Suggest Names ▸ By Example of Selection…. Treewise recognizes the pattern in those files and proposes names for the whole folder with it; the pattern becomes the folder's when you rename with it or choose Save Folder Settings. On the Mac, the iPad and the iPhone.
 
 ### Changed
-- **Cancel leaves the folder as it was:** what you change in the name overview for the folder, such as its pattern, which add-ons are on and files always skipped, is kept when you rename. With nothing approved, the Rename button reads Save for This Folder and keeps it without renaming. Before, every such change was saved at once, also when you closed the overview with Cancel.
+- **Cancel leaves the folder as it was:** what you change in the name overview for the folder, such as its pattern, which add-ons are on and files always skipped, is kept when you rename. With nothing approved, the Rename button reads Save Folder Settings and keeps it without renaming. Before, every such change was saved at once, also when you closed the overview with Cancel.
 - **A sender is part of a folder's pattern only where nearly all names share it:** the text after the date becomes fixed in the recognized pattern when at least four in five names have it, not a bare majority, so a mixed folder gets `{date:yyyy.MM.dd} {text}` and its files no proposals with another sender's name.
 - **No long pattern of pairs:** in a folder with many kinds of names, File Name Patterns proposed one long pattern with a part for every two names that looked alike. It now proposes such a choice only where its parts hold most of the folder's names and each part at least three names and a tenth of them, and the plain pattern otherwise, as `{date:yyyy.MM.dd} {text}`.
 - **A pattern with sender and number where some documents were misread:** Advanced File Name Patterns no longer counts a document it read wrongly against the pattern, so a folder of invoices named `date sender - number - subject` gets `{date:yyyy.MM.dd} {sender} - {number} - {text}`.
