@@ -107,7 +107,10 @@ enum PatternRecognizer {
         }
         // Only a series with a pattern of its own and enough names is a part of a choice
         // and holds its names.
-        let parts = patterns.filter { isPart($0.count, of: named.count) }
+        let large = patterns.filter { isPart($0.count, of: named.count) }
+        let shared = sharedStart(of: large.map(\.pieces))
+        // A series alike in nothing past what all share is `{text}`, as the names in none.
+        let parts = large.filter { !isTextAlone($0.pieces.dropFirst(shared)) }
         let general = parts.map(\.pieces)
         let held = parts.map(\.count).reduce(0, +)
         let leftovers = named.count - held
@@ -220,16 +223,26 @@ enum PatternRecognizer {
         }.map(\.element)
     }
 
+    /// How many pieces all `groups` share at their start.
+    private static func sharedStart(of groups: [[Piece]]) -> Int {
+        guard let first = groups.first else { return 0 }
+        var shared = 0
+        while groups.allSatisfy({ $0.count > shared && $0[shared] == first[shared] }) {
+            shared += 1
+        }
+        return shared
+    }
+
+    /// Whether `pieces` are `{text}` and nothing else.
+    private static func isTextAlone(_ pieces: ArraySlice<Piece>) -> Bool {
+        pieces.map(\.text).joined() == "{text}"
+    }
+
     /// The groups as a choice of parts after what they share at the start, with `{text}`
     /// as a last part for the names in no group.
     private static func choice(of groups: [[Piece]], withText: Bool) -> String? {
         guard groups.count >= 2 else { return nil }
-        var shared = 0
-        while groups.allSatisfy({ $0.count > shared }),
-            groups.allSatisfy({ $0[shared] == groups[0][shared] })
-        {
-            shared += 1
-        }
+        let shared = sharedStart(of: groups)
         guard shared > 0 else { return nil }
         let parts = groups.map { $0.dropFirst(shared).map(\.text).joined() }
         guard parts.allSatisfy({ !$0.isEmpty }) else { return nil }
