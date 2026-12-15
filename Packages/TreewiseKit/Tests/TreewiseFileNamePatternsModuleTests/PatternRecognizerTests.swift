@@ -13,6 +13,7 @@ import TreewiseModuleInterface
 
     @Test func findsAChoiceOfPartsWithTheirSeries() {
         let names = [
+            "2025.07.16 Tax - Sales 2025.Q2.pdf",
             "2025.10.15 Tax - Sales 2025.Q3.pdf", "2026.01.16 Tax - Sales 2025.Q4.pdf",
             "2025.12.18 Tax - Payroll 2025.11.pdf", "2026.01.21 Tax - Payroll 2025.12.pdf",
             "2026.02.18 Tax - Payroll 2026.01.pdf", "2026.03.02 Tax - Letter about the audit.pdf",
@@ -44,6 +45,7 @@ import TreewiseModuleInterface
         let names = [
             "2026.01.16 Taxes - VAT 2025.Q4.pdf", "2026.01.21 Taxes - Payroll 2025.12.pdf",
             "2026.02.18 Taxes - Payroll 2026.01.pdf", "2026.04.16 Taxes - VAT 2026.Q1.pdf",
+            "2026.03.18 Taxes - Payroll 2026.02.pdf", "2026.07.16 Taxes - VAT 2026.Q2.pdf",
         ]
         #expect(
             recognize(names)
@@ -89,6 +91,7 @@ import TreewiseModuleInterface
         [
             "2026.01.16 Taxes - VAT 2025.Q4.pdf", "2026.01.21 Taxes - Payroll 2025.12.pdf",
             "2026.02.18 Taxes - Payroll 2026.01.pdf", "2026.04.16 Taxes - VAT 2026.Q1.pdf",
+            "2026.03.18 Taxes - Payroll 2026.02.pdf", "2026.07.16 Taxes - VAT 2026.Q2.pdf",
         ],
         [
             "2025.03.17 Green Advice - Offer survey - 9 Oak Lane.pdf",
@@ -109,9 +112,11 @@ import TreewiseModuleInterface
 
     @Test func offersOtherPatternsAfterTheBestOne() {
         let names = [
+            "2025.07.16 Tax - Sales 2025.Q2.pdf",
             "2025.10.15 Tax - Sales 2025.Q3.pdf", "2026.01.16 Tax - Sales 2025.Q4.pdf",
             "2025.12.18 Tax - Payroll 2025.11.pdf", "2026.01.21 Tax - Payroll 2025.12.pdf",
-            "2026.02.18 Tax - Payroll 2026.01.pdf", "2026.03.02 Tax - Letter about the audit.pdf",
+            "2026.02.18 Tax - Payroll 2026.01.pdf", "2026.03.18 Tax - Payroll 2026.02.pdf",
+            "2026.03.02 Tax - Letter about the audit.pdf",
         ]
         let templates = FileNamePatternsModule().derivedTemplates(
             fromNames: names, folderName: "Documents", licence: .none)
@@ -212,6 +217,37 @@ import TreewiseModuleInterface
             recognize(Self.taxLetters, folder: "Belastingen")
                 == "{date:yyyy.MM.dd} Belastingdienst - <Omzetbelasting {year}.Q{seq:4}|Loonheffingen {year}.{seq:12}[ correctie]|{text}>"
         )
+    }
+
+    /// Two names that happen to be alike are no kind of the folder: a part of a choice
+    /// holds at least three names (ADR 0064).
+    @Test func makesNoPartOfAChoiceFromTwoNames() {
+        let names =
+            Array(Self.taxLetters.prefix(9)) + [
+                "2025.06.11 Belastingdienst - Kenmerk 4411.pdf",
+                "2025.08.19 Belastingdienst - Kenmerk 5522.pdf",
+                "2025.09.03 Belastingdienst - Brief over betalingsregeling.pdf",
+            ]
+        #expect(
+            recognize(names, folder: "Belastingen")
+                == "{date:yyyy.MM.dd} Belastingdienst - <Omzetbelasting {year}.Q{seq:4}|Loonheffingen {year}.{seq:12}[ correctie]|{text}>"
+        )
+    }
+
+    /// Nor are three names among many: a part holds at least a tenth of the names.
+    @Test func makesNoPartOfAChoiceFromAFewNamesAmongMany() {
+        let quarters = (0..<16).map { index in
+            let year = 2010 + index / 4
+            return "\(year).04.22 Belastingdienst - Omzetbelasting \(year).Q\(index % 4 + 1).pdf"
+        }
+        let months = (0..<16).map { index in
+            let (year, month) = (2010 + index / 12, String(format: "%02d", index % 12 + 1))
+            return "\(year).02.1\(index % 10) Belastingdienst - Loonheffingen \(year).\(month).pdf"
+        }
+        let few = (1...3).map { "2025.06.1\($0) Belastingdienst - Kenmerk 44\($0)1.pdf" }
+        let recognized = recognize(quarters + months + few, folder: "Belastingen")
+        #expect(recognized?.contains("<Omzetbelasting") == true)
+        #expect(recognized?.contains("Kenmerk") == false)
     }
 
     @Test func offersTheTaxFoldersPatternsTheBestFirst() {

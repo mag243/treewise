@@ -13,6 +13,9 @@ enum PatternRecognizer {
     /// choice to be offered: with fewer, most names are of no kind, and the pairs among
     /// them that happen to be alike are no kinds of the folder (ADR 0064).
     private static let choiceShare = (numerator: 3, denominator: 4)
+    /// The share of the names a series holds, at the least, to be a part of a choice, beside
+    /// `PatternFit.minimumFits` of them: fewer are no kind of the folder (ADR 0064).
+    private static let partShare = (numerator: 1, denominator: 10)
     /// The years a four-digit number counts as one, as in Treewise.
     static let years = YearFolders.years
     /// The signs a template reads as its own, which an ending written as fixed text cannot hold.
@@ -94,8 +97,7 @@ enum PatternRecognizer {
         let series = withEndings(groups.filter { $0.count >= minimumGroup }, among: groups)
         // The names a pattern is counted against decide what is fixed text.
         let ownDecides = names.count >= PatternFit.minimumFits
-        // Only a series with a pattern of its own is a part of a choice and holds its names.
-        let parts = series.compactMap { serie in
+        let patterns = series.compactMap { serie in
             generalize(serie.names, thisYear: years?.year, ownDecides: ownDecides).map { pieces in
                 (
                     pieces: pieces + (serie.ending.map { [.literal("[" + $0 + "]")] } ?? []),
@@ -103,10 +105,13 @@ enum PatternRecognizer {
                 )
             }
         }
+        // Only a series with a pattern of its own and enough names is a part of a choice
+        // and holds its names.
+        let parts = patterns.filter { isPart($0.count, of: named.count) }
         let general = parts.map(\.pieces)
-        let leftovers = named.count - series.map(\.names.count).reduce(0, +)
-        var candidates = general.map { $0.map(\.text).joined() }
         let held = parts.map(\.count).reduce(0, +)
+        let leftovers = named.count - held
+        var candidates = patterns.map { $0.pieces.map(\.text).joined() }
         if held * choiceShare.denominator >= named.count * choiceShare.numerator,
             let choice = choice(of: general, withText: leftovers > 0)
         {
@@ -114,6 +119,13 @@ enum PatternRecognizer {
         }
         return ranked(
             candidates + also, for: counted(names, folderName: folderName, years: years))
+    }
+
+    /// Whether a series of `count` names among `names` is a part of a choice: at least
+    /// three names, and a tenth of them all.
+    private static func isPart(_ count: Int, of names: Int) -> Bool {
+        count >= PatternFit.minimumFits
+            && count * partShare.denominator >= names * partShare.numerator
     }
 
     /// The names of the folder and of the same folder a year before, tokenized each by the

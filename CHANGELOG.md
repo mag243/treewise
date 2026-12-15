@@ -7,7 +7,7 @@ the smallest, is in the commits.
 ## [Unreleased]
 
 ### Changed
-- **No long pattern of pairs:** in a folder with many kinds of names, File Name Patterns proposed one long pattern with a part for every two names that looked alike. It now proposes such a choice only where its parts hold most of the folder's names, and the plain pattern otherwise, as `{date:yyyy.MM.dd} {text}`.
+- **No long pattern of pairs:** in a folder with many kinds of names, File Name Patterns proposed one long pattern with a part for every two names that looked alike. It now proposes such a choice only where its parts hold most of the folder's names and each part at least three names and a tenth of them, and the plain pattern otherwise, as `{date:yyyy.MM.dd} {text}`.
 - **A pattern with sender and number where some documents were misread:** Advanced File Name Patterns no longer counts a document it read wrongly against the pattern, so a folder of invoices named `date sender - number - subject` gets `{date:yyyy.MM.dd} {sender} - {number} - {text}`.
 
 ### Fixed
