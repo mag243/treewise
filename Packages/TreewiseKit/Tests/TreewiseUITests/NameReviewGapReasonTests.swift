@@ -124,6 +124,7 @@ import TreewiseUI
         #expect(entry.currentName == "2026.03.12 x.pdf")
         #expect(model.leavesOutUnfilledFields)
         #expect(model.leftOutFields(of: entry) == ["sender", "number"])
+        await model.keepSettings()
         #expect(await store.settings(forFolderAt: "Docs")?.leavesOutUnfilledFields == true)
     }
 

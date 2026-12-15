@@ -39,6 +39,7 @@ extension NameReviewModelTests {
         _ = addFile("scan.pdf")
         let first = await model(twoModules())
         await first.moveModule(Self.paid, to: 0)
+        await first.keepSettings()
         let again = await model(twoModules())
         #expect(again.modules.map(\.id) == [Self.paid, Self.free])
     }

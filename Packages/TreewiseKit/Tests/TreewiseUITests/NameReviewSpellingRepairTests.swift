@@ -189,7 +189,7 @@ import TreewiseTestSupport
         let first = try await review()
         let id = try #require(first.rows.first?.id)
         first.skip(id)
-        await first.savingDeclinedRepair?.value
+        await first.keepSettings()
         #expect(first.rows.first?.state == .skipped)
         let again = try await review()
         #expect(again.rows.isEmpty)
@@ -199,9 +199,9 @@ import TreewiseTestSupport
         let first = try await review()
         let id = try #require(first.rows.first?.id)
         first.skip(id)
-        await first.savingDeclinedRepair?.value
+        await first.keepSettings()
         first.undecide(id)
-        await first.savingDeclinedRepair?.value
+        await first.keepSettings()
         let again = try await review()
         #expect(again.rows.map(\.originalName) == [Self.typo])
     }

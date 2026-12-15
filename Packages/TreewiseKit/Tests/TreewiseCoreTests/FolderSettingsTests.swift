@@ -146,29 +146,6 @@ import TreewiseCore
         #expect(reviewed.enabledModules == ["free"])
     }
 
-    /// What a review saves besides the pattern leaves the stored pattern as it is
-    /// (ADR 0176).
-    @Test func keepsTheStoredPatternOfOtherSettings() {
-        var stored = FolderSettings(enabledModules: ["a"], templates: ["a": "{number}"])
-        stored.savedPatternLinks = ["a": SavedPatternLink(id: "p", version: 2)]
-        var reviewed = FolderSettings(
-            enabledModules: ["a", "b"], templates: ["a": "{text}", "b": "{date}"])
-        reviewed.alwaysSkipped = ["x"]
-        reviewed.keepPattern(of: stored)
-        #expect(reviewed.templates == ["a": "{number}"])
-        #expect(reviewed.savedPatternLinks == stored.savedPatternLinks)
-        #expect(reviewed.enabledModules == ["a", "b"])
-        #expect(reviewed.alwaysSkipped == ["x"])
-    }
-
-    @Test func aFolderNeverStoredHasNoPatternToKeep() {
-        var reviewed = FolderSettings(enabledModules: ["a"], templates: ["a": "{text}"])
-        reviewed.savedPatternLinks = ["a": SavedPatternLink(id: "p", version: 1)]
-        reviewed.keepPattern(of: nil)
-        #expect(reviewed.templates.isEmpty)
-        #expect(reviewed.savedPatternLinks.isEmpty)
-    }
-
     @Test func settingsSurviveEncoding() throws {
         var settings = FolderSettings(enabledModules: ["a"], templates: ["a": "{number}"])
         settings.alwaysSkipped = ["b"]

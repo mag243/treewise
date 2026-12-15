@@ -138,6 +138,7 @@ import TreewiseUI
         #expect(model.isFirstReview)
         #expect(model.modules.map(\.isOn) == [true])
         await model.alwaysSkip(FileItem.ID("review/a.txt"))
+        await model.keepSettings()
         let saved = await store.settings(forFolderAt: "review")
         #expect(saved?.newFolders == .template(id: "client"))
         #expect(saved?.enabledModules == [Self.free])
@@ -208,6 +209,7 @@ import TreewiseUI
             model.session?.entry(item.id)?.proposals.map(\.name) == [
                 "Co North.pdf", "Doc Free.pdf",
             ])
+        await model.keepSettings()
         #expect(
             await store.settings(forFolderAt: "review")?.enabledModules == [Self.paid, Self.free])
     }
@@ -253,7 +255,7 @@ import TreewiseUI
         #expect(host.requests.count == asked)
         #expect(model.modules.first?.origin == .user)
         #expect(await store.settings(forFolderAt: "review")?.templates[Self.free] == nil)
-        await model.keepPattern()
+        await model.keepSettings()
         #expect(await store.settings(forFolderAt: "review")?.templates[Self.free] == "File {text}")
     }
 

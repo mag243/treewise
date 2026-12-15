@@ -61,9 +61,9 @@ public final class NameReviewModel {
     public internal(set) var outcome: BatchRenameOutcome?
     /// What each item's plan says.
     var plans: [FileItem.ID: NameReviewRules.Plan] = [:]
-    /// The settings whose patterns the folder has kept: as the review opened, and since as
-    /// last kept (ADR 0176).
-    var keptPattern = FolderSettings(enabledModules: [], templates: [:])
+    /// The settings the folder has kept: as the review opened, and since as last kept
+    /// (ADR 0176).
+    var keptSettings = FolderSettings(enabledModules: [], templates: [:])
     /// The folder's settings.
     var settings = FolderSettings(enabledModules: [], templates: [:])
     /// The keys and the trial's dates this review asks paid modules with (ADR 0071).
@@ -108,8 +108,6 @@ public final class NameReviewModel {
     var recognizing: Task<Void, Never>?
     /// The add-ons that recognized again with the documents in this review, once each.
     var recognizedWithContents: Set<String> = []
-    /// Saving that the user skipped a spelling repair, for tests to wait on.
-    @ObservationIgnored var savingDeclinedRepair: Task<Void, Never>?
     /// How many documents are being read, by every queue together (ADR 0073).
     var readingSlotsInUse = 0
     /// The readings that wait for a place, first come first.
@@ -159,7 +157,7 @@ public final class NameReviewModel {
         }
         let (descriptions, catalog) = await loadSettings()
         await dropStaleSavedPatternLinks(descriptions)
-        keptPattern = settings
+        keptSettings = settings
         yearBefore = await readYearBefore(for: descriptions)
         // Subfolders get no names proposed, so they do not count against a pattern.
         let names = visible.filter { !$0.isContainer }.map(\.name)

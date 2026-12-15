@@ -25,12 +25,11 @@ extension NameReviewModel {
         modules.contains { $0.isOn && !unfilledKeys(of: $0).isEmpty }
     }
 
-    /// Turns leaving out such fields on or off for this folder, and saves it.
+    /// Turns leaving out such fields on or off for this folder.
     public func leaveOutUnfilledFields(_ on: Bool) async {
         guard settings.leavesOutUnfilledFields != on else { return }
         settings.leavesOutUnfilledFields = on
         replan()
-        await saveSettings()
     }
 
     /// Why the current name of a row leaves fields open: the fields of an add-on that does

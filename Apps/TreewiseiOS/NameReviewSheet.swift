@@ -106,7 +106,7 @@ struct NameReviewSheet: View {
         }
         ToolbarItem(placement: .confirmationAction) {
             Button(renameTitle) { rename() }
-                .disabled(!model.canApply && !model.offersKeepingPattern)
+                .disabled(!model.canApply && !model.offersKeepingSettings)
         }
         ToolbarItemGroup(placement: .bottomBar) {
             Text("\(approved) of \(model.rows.count) approved")
@@ -137,7 +137,7 @@ struct NameReviewSheet: View {
 
     /// With nothing approved the button keeps a changed pattern instead (ADR 0176).
     private var renameTitle: String {
-        if model.offersKeepingPattern { return String(localized: "Save for This Folder") }
+        if model.offersKeepingSettings { return String(localized: "Save for This Folder") }
         return approved <= 1
             ? String(localized: "Rename") : String(localized: "Rename \(approved) Items")
     }
@@ -152,9 +152,9 @@ struct NameReviewSheet: View {
     }
 
     private func rename() {
-        if model.offersKeepingPattern {
+        if model.offersKeepingSettings {
             Task {
-                await model.keepPattern()
+                await model.keepSettings()
                 dismiss()
             }
             return

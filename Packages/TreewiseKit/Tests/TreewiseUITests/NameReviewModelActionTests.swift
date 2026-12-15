@@ -12,6 +12,7 @@ extension NameReviewModelTests {
         let model = await model(host())
         await model.alwaysSkip(item.id)
         #expect(model.rows.isEmpty)
+        await model.keepSettings()
         #expect(await store.settings(forFolderAt: "review")?.alwaysSkipped == ["Budget.txt"])
         await model.stopAlwaysSkipping(item.id)
         #expect(model.rows.map(\.id) == [item.id])
@@ -180,7 +181,7 @@ extension NameReviewModelTests {
         await model.waitUntilRead()
         #expect(model.session?.entry(item.id)?.currentName == "Std New.txt")
         #expect(await store.settings(forFolderAt: "review")?.templates[Self.free] == nil)
-        await model.keepPattern()
+        await model.keepSettings()
         #expect(await store.settings(forFolderAt: "review")?.templates[Self.free] == "Std {text}")
     }
 

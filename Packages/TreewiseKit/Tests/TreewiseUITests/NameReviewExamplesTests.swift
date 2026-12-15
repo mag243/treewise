@@ -177,10 +177,10 @@ import TreewiseTestSupport
     /// The examples' pattern can be kept for a later time, without renaming (ADR 0176).
     @Test func keepsTheExamplesPatternWhenAsked() async throws {
         let model = try await review(host())
-        #expect(model.offersKeepingPattern)
-        await model.keepPattern()
+        #expect(model.offersKeepingSettings)
+        await model.keepSettings()
         #expect(await store.settings(forFolderAt: "Docs")?.templates["names"] == Self.fromExamples)
-        #expect(!model.offersKeepingPattern)
+        #expect(!model.offersKeepingSettings)
     }
 
     /// The documents may still add to the examples' pattern, so it is not offered to keep
@@ -188,10 +188,10 @@ import TreewiseTestSupport
     @Test func offersNoKeepingOfTheExamplesPatternWhileDocumentsAreRead() async throws {
         let model = try await review(hostThatReadsContents(), waitingUntilRead: false)
         #expect(model.readingCount > 0)
-        #expect(!model.offersKeepingPattern)
+        #expect(!model.offersKeepingSettings)
         await model.waitUntilRead()
         #expect(model.modules.first?.templateText == Self.withSender)
-        #expect(model.offersKeepingPattern)
+        #expect(model.offersKeepingSettings)
     }
 
     /// The examples' documents are read before the other files', so the pattern they give

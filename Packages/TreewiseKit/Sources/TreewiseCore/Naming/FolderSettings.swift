@@ -99,21 +99,6 @@ public struct FolderSettings: Hashable, Sendable, Codable {
         madeFrom = other.madeFrom
     }
 
-    /// Takes each module's pattern and the saved pattern it follows from `other`, the
-    /// settings as stored, keeping the rest of these: a pattern is stored only when the user
-    /// keeps it (ADR 0176). Nil is a folder never stored, which has no pattern.
-    public mutating func keepPattern(of other: FolderSettings?) {
-        templates = other?.templates ?? [:]
-        savedPatternLinks = other?.savedPatternLinks ?? [:]
-    }
-
-    /// Whether these settings hold the same patterns as `other`, with the saved patterns
-    /// they follow.
-    public func hasPattern(of other: FolderSettings?) -> Bool {
-        templates == (other?.templates ?? [:])
-            && savedPatternLinks == (other?.savedPatternLinks ?? [:])
-    }
-
     /// Whether the folder was ever reviewed: then a module is on, which a folder kept only
     /// for what it says of templates has not.
     public var isReviewed: Bool { !enabledModules.isEmpty }

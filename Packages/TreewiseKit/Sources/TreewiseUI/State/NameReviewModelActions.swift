@@ -58,12 +58,6 @@ extension NameReviewModel {
         } else {
             settings.declinedRepairs.remove(key)
         }
-        // After the one before, so the last choice is the one kept.
-        let before = savingDeclinedRepair
-        savingDeclinedRepair = Task {
-            await before?.value
-            await saveSettings()
-        }
     }
 
     /// Answers a key on the selected row, and says whether it did. While the user types
@@ -153,7 +147,7 @@ extension NameReviewModel {
         case .ready(let steps):
             outcome = await dependencies.operations.applyBatch(steps)
             // Renaming with a pattern keeps it (ADR 0176).
-            if outcome?.renamed.isEmpty == false { await keepPattern() }
+            if outcome?.renamed.isEmpty == false { await keepSettings() }
         }
     }
 
