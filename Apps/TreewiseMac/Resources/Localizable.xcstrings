@@ -1766,6 +1766,22 @@
         }
       }
     },
+    "By Example of Selection…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Beispiel der Auswahl …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naar voorbeeld van selectie…"
+          }
+        }
+      }
+    },
     "Can't read the sync file of %@, so changes made there don't arrive here." : {
       "localizations" : {
         "de" : {
@@ -3719,6 +3735,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gevonden in deze map"
+          }
+        }
+      }
+    },
+    "Found in the Selected Files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den ausgewählten Dateien gefunden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gevonden in de geselecteerde bestanden"
           }
         }
       }
@@ -7898,6 +7930,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stel namen voor"
+          }
+        }
+      }
+    },
+    "Suggest Names by Example…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namen nach Beispiel vorschlagen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel namen voor naar voorbeeld…"
           }
         }
       }

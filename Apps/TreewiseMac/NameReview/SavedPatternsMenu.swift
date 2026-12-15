@@ -3,6 +3,7 @@ import TreewiseCore
 import TreewiseUI
 
 /// The menu of patterns beside an add-on's pattern: first the patterns the add-on found in
+/// the files selected as examples, each with how many of them fit it (ADR 0175), and in
 /// this folder, each with how many names fit it (ADR 0067), then the saved patterns by name
 /// (ADR 0068), each with its text in the colours of its fields and the current one checked;
 /// a saved one the add-on cannot use is dimmed, with the reason as its tooltip. Then Save
@@ -18,6 +19,7 @@ final class SavedPatternsMenu: NSButton {
 
     var choices: () -> [SavedPatternChoice] = { [] }
     var found: () -> (candidates: [PatternCandidate], current: String) = { ([], "") }
+    var examples: () -> [PatternCandidate] = { [] }
     var use: (SavedPattern.ID) -> Void = { _ in }
     var useFound: (String) -> Void = { _ in }
     var toUpdate: () -> String? = { nil }
@@ -62,13 +64,17 @@ final class SavedPatternsMenu: NSButton {
         let menu = NSMenu()
         menu.autoenablesItems = false
         let (candidates, current) = found()
-        if !candidates.isEmpty {
-            menu.addItem(.sectionHeader(title: String(localized: "Found in This Folder")))
-            for candidate in candidates {
+        let groups = [
+            (String(localized: "Found in the Selected Files"), examples()),
+            (String(localized: "Found in This Folder"), candidates),
+        ].filter { !$0.1.isEmpty }
+        for (title, patterns) in groups {
+            menu.addItem(.sectionHeader(title: title))
+            for candidate in patterns {
                 menu.addItem(item(for: candidate, isCurrent: candidate.text == current))
             }
-            menu.addItem(.sectionHeader(title: String(localized: "Saved")))
         }
+        if !groups.isEmpty { menu.addItem(.sectionHeader(title: String(localized: "Saved"))) }
         for choice in choices() { menu.addItem(item(for: choice)) }
         menu.addItem(.separator())
         if let name = toUpdate() {

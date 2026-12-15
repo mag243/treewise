@@ -29,6 +29,23 @@ extension BrowserState {
         await makeNameReview(of: [], host: host, store: store)
     }
 
+    /// Whether names can be suggested by example of the selection: it holds the fewest
+    /// files a pattern is recognized in (ADR 0175).
+    public var canSuggestNamesByExample: Bool {
+        canSuggestNames
+            && selectedItems.count(where: { !$0.isContainer }) >= PatternFit.minimumFits
+    }
+
+    /// A review of the focused folder's files with the pattern recognized in the selected
+    /// files, or nil when those are too few (ADR 0175).
+    public func makeExampleNameReview(
+        host: any AddOnHosting, store: any FolderSettingsStoring
+    ) async -> NameReviewModel? {
+        guard canSuggestNamesByExample else { return nil }
+        return await makeNameReview(
+            of: [], examples: selectedItems.filter { !$0.isContainer }, host: host, store: store)
+    }
+
     /// Whether proposals can be asked for while renaming this item: one file in a folder
     /// whose items can change (ADR 0066).
     public func canSuggestName(for item: FileItem) -> Bool {
@@ -44,16 +61,18 @@ extension BrowserState {
     }
 
     private func makeNameReview(
-        of selection: [FileItem], host: any AddOnHosting, store: any FolderSettingsStoring
+        of selection: [FileItem], examples: [FileItem] = [], host: any AddOnHosting,
+        store: any FolderSettingsStoring
     ) async -> NameReviewModel? {
         guard let folder = try? await fileSystem.item(at: layout.focusedPane.activeTab.folder)
         else { return nil }
-        return await makeNameReview(of: selection, in: folder, host: host, store: store)
+        return await makeNameReview(
+            of: selection, examples: examples, in: folder, host: host, store: store)
     }
 
     private func makeNameReview(
-        of selection: [FileItem], in folder: FileItem, host: any AddOnHosting,
-        store: any FolderSettingsStoring
+        of selection: [FileItem], examples: [FileItem] = [], in folder: FileItem,
+        host: any AddOnHosting, store: any FolderSettingsStoring
     ) async -> NameReviewModel? {
         guard let operations else { return nil }
         let builder = NameRequestBuilder()
@@ -61,7 +80,7 @@ extension BrowserState {
         let settings = settings
         return NameReviewModel(
             folder: folder, scope: selection.isEmpty ? .wholeFolder : .selection,
-            selection: selection,
+            selection: selection, examples: examples,
             dependencies: .init(
                 operations: operations, host: host, store: store,
                 defaultPattern: settings.defaultNamePattern,

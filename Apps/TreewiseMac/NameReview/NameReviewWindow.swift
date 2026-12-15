@@ -46,6 +46,20 @@ enum NameReviewWindow {
         }
     }
 
+    /// Opens a review of the files of the browser's folder, with the pattern recognized in
+    /// the selected files (ADR 0175).
+    static func showByExample(of browser: BrowserState, undoManager: UndoManager?) {
+        Task {
+            // The folder's settings may have changed on another device (ADR 0144).
+            await SyncWatcher.refresh()
+            guard
+                let model = await browser.makeExampleNameReview(
+                    host: AppServices.moduleHost, store: AppServices.folderSettings)
+            else { return }
+            await open(model, browser: browser, undoManager: undoManager)
+        }
+    }
+
     /// Shows the overview and starts its reading, after the notice that an add-on reads
     /// documents' text, when it is due: nothing is read before the answer (ADR 0161).
     private static func open(

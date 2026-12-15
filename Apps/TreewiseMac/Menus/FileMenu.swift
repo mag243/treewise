@@ -49,6 +49,9 @@ enum FileMenu {
             MenuItem.make("Suggest Names…", #selector(Window.suggestNames(_:))),
             MenuItem.make(
                 "Suggest Names for Whole Folder…", #selector(Window.suggestNamesForFolder(_:))),
+            MenuItem.make(
+                "Suggest Names by Example…",
+                #selector(Window.suggestNamesByExample(_:))),
             MenuItem.make("Extract All…", #selector(Window.extractAll(_:))),
             MenuItem.make("Compress to ZIP", #selector(Window.compressToZip(_:))),
             compress,

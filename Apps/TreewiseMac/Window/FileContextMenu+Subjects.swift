@@ -89,16 +89,23 @@ extension FileContextMenu {
         return submenu("Folder Structure", symbol: "folder.badge.gearshape", shown)
     }
 
-    /// Suggest Names ▸: for the selection first, then for the whole folder.
+    /// Suggest Names ▸: for the selection first, then for the whole folder, then for the
+    /// whole folder by example of the selection (ADR 0175).
     private func suggestNamesMenu() -> NSMenuItem {
         let selection = ClosureMenuItem(
             String(localized: "For Selection…"), symbol: "text.badge.star"
         ) { [browser, undoManager] in
             NameReviewWindow.show(for: browser, undoManager: undoManager)
         }
+        let byExample = ClosureMenuItem(
+            String(localized: "By Example of Selection…"), symbol: "text.badge.star",
+            enabled: browser.canSuggestNamesByExample
+        ) { [browser, undoManager] in
+            NameReviewWindow.showByExample(of: browser, undoManager: undoManager)
+        }
         let menu = submenu(
             "Suggest Names", symbol: "text.badge.star",
-            [selection, suggestNamesForFolderItem(title: "For Whole Folder…")])
+            [selection, suggestNamesForFolderItem(title: "For Whole Folder…"), byExample])
         menu.isEnabled = browser.canSuggestNames
         return menu
     }

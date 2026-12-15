@@ -3007,6 +3007,22 @@
         }
       }
     },
+    "no pattern in the %lld selected files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein Muster in den %lld ausgewählten Dateien"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geen patroon in de %lld geselecteerde bestanden"
+          }
+        }
+      }
+    },
     "no pattern recognized in this folder" : {
       "localizations" : {
         "de" : {
@@ -3057,6 +3073,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "herkend uit %1$lld van %2$lld namen"
+          }
+        }
+      }
+    },
+    "recognized in the %lld selected files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in den %lld ausgewählten Dateien erkannt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "herkend in de %lld geselecteerde bestanden"
           }
         }
       }

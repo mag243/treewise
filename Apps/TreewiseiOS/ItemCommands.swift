@@ -141,6 +141,14 @@ enum ItemCommands {
                 title: String(localized: "Suggest Names…"), symbol: "text.badge.star",
                 perform: { actions.suggestNames(for: items) })
         ]
+        // A pattern is recognized in at least three files (ADR 0175).
+        if items.count(where: { !$0.isContainer }) >= PatternFit.minimumFits {
+            commands.append(
+                ItemCommand(
+                    title: String(localized: "Suggest Names by Example…"),
+                    symbol: "text.badge.star",
+                    perform: { actions.suggestNames(byExampleOf: items) }))
+        }
         if let item = items.first, items.count == 1, actions.canSuggestName(for: item) {
             commands.append(
                 ItemCommand(
@@ -162,7 +170,7 @@ enum ItemCommands {
             ItemCommand(
                 title: String(localized: "Suggest Names for Whole Folder…"),
                 symbol: "text.badge.star", isEnabled: actions.canSuggestNames,
-                perform: { actions.suggestNames(true) }),
+                perform: { actions.suggestNames(.wholeFolder) }),
         ]
     }
 }

@@ -30,7 +30,7 @@ struct WholeFolderNamesButton: View {
 
     var body: some View {
         Button {
-            actions.suggestNames(true)
+            actions.suggestNames(.wholeFolder)
         } label: {
             Label("Suggest Names for Whole Folder…", systemImage: "text.badge.star")
         }

@@ -207,6 +207,7 @@ final class AddOnBlock: NSStackView {
             let now = model.modules.first { $0.id == id }
             return (now?.candidates ?? [], now?.templateText ?? "")
         }
+        menu.examples = { model.modules.first { $0.id == id }?.exampleCandidates ?? [] }
         menu.use = { [weak self] pattern in
             Task {
                 await model.useSavedPattern(pattern, for: id)

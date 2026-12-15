@@ -44,6 +44,11 @@ struct BrowserActions {
     func suggestNamesForFolder() {
         NameReviewWindow.showWholeFolder(of: browser, undoManager: undoManager)
     }
+    /// Whether the selection can be the examples of the folder's pattern (ADR 0175).
+    var canSuggestNamesByExample: Bool { browser.canSuggestNamesByExample }
+    func suggestNamesByExample() {
+        NameReviewWindow.showByExample(of: browser, undoManager: undoManager)
+    }
     var canExtract: Bool { browser.canExtractSelection }
     var canCompress: Bool { browser.canCompressSelection }
     /// Extracting and compressing the selection (ADR 0074).

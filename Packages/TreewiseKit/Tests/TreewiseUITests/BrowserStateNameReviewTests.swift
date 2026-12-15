@@ -48,6 +48,28 @@ import TreewiseUI
         #expect(review?.folder.id == "documents")
     }
 
+    /// By example of the selection: the whole folder, with the selected files as examples
+    /// (ADR 0175).
+    @Test func reviewsTheWholeFolderByExampleOfTheSelectedFiles() async throws {
+        let browser = await makeBrowser(fileSystem: fileSystem)
+        browser.setSelection(
+            ["doc1", "doc2", "doc3"], in: browser.layout.focusedPane.activeTabID)
+        #expect(browser.canSuggestNamesByExample)
+        let review = await browser.makeExampleNameReview(
+            host: host, store: MemoryFolderSettings())
+        #expect(review?.scope == .wholeFolder)
+        #expect(review?.isByExample == true)
+    }
+
+    /// A pattern is recognized in at least three names.
+    @Test func offersNoExamplesOfFewerThanThreeFiles() async throws {
+        let browser = await makeBrowser(fileSystem: fileSystem)
+        browser.setSelection(["doc1", "doc2"], in: browser.layout.focusedPane.activeTabID)
+        #expect(!browser.canSuggestNamesByExample)
+        #expect(
+            await browser.makeExampleNameReview(host: host, store: MemoryFolderSettings()) == nil)
+    }
+
     @Test func proposesForOneFileBeingRenamed() async throws {
         let browser = await makeBrowser(fileSystem: fileSystem)
         let parent = try await fileSystem.item(at: "documents")

@@ -1505,6 +1505,22 @@
         }
       }
     },
+    "Found in the Selected Files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den ausgewählten Dateien gefunden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gevonden in de geselecteerde bestanden"
+          }
+        }
+      }
+    },
     "Free and open source under the [%@](%@)." : {
       "localizations" : {
         "de" : {
@@ -3694,6 +3710,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop"
+          }
+        }
+      }
+    },
+    "Suggest Names by Example…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namen nach Beispiel vorschlagen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel namen voor naar voorbeeld…"
           }
         }
       }

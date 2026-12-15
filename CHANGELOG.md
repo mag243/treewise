@@ -6,6 +6,9 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
+### Added
+- **Suggest names by example:** select at least three files that already have the names you want and choose Suggest Names ▸ By Example of Selection…. Treewise recognizes the pattern in those files and proposes names for the whole folder with it; the pattern becomes the folder's once you rename with it. On the Mac, the iPad and the iPhone.
+
 ### Changed
 - **A sender is part of a folder's pattern only where nearly all names share it:** the text after the date becomes fixed in the recognized pattern when at least four in five names have it, not a bare majority, so a mixed folder gets `{date:yyyy.MM.dd} {text}` and its files no proposals with another sender's name.
 - **No long pattern of pairs:** in a folder with many kinds of names, File Name Patterns proposed one long pattern with a part for every two names that looked alike. It now proposes such a choice only where its parts hold most of the folder's names and each part at least three names and a tenth of them, and the plain pattern otherwise, as `{date:yyyy.MM.dd} {text}`.

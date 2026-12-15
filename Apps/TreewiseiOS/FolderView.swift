@@ -282,17 +282,20 @@ struct FolderView: View {
         browser.renameSuggests = false
     }
 
-    /// Opens the name overview of the selection, or of the folder's files.
-    private func suggestNames(wholeFolder: Bool) {
+    /// Opens the name overview of the selection, of the folder's files, or of the folder's
+    /// files by example of the selection.
+    private func suggestNames(_ asked: NamesAskedFor) {
         Task {
             // The folder's settings may have changed on another device (ADR 0144).
             await IPadSync.refresh()
             let host = NameServices.moduleHost
             let store = NameServices.folderSettings
-            let made =
-                wholeFolder
-                ? await browser.makeFolderNameReview(host: host, store: store)
-                : await browser.makeNameReview(host: host, store: store)
+            let made: NameReviewModel? =
+                switch asked {
+                case .selection: await browser.makeNameReview(host: host, store: store)
+                case .wholeFolder: await browser.makeFolderNameReview(host: host, store: store)
+                case .byExample: await browser.makeExampleNameReview(host: host, store: store)
+                }
             guard let made else { return }
             review = NameReviewShown(model: made)
             await made.start()

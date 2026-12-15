@@ -16,6 +16,7 @@ extension BrowserWindowController: NSMenuItemValidation, NSToolbarItemValidation
     @objc func openSelectionInOtherWindow(_ sender: Any?) { actions.openSelection(option: true) }
     @objc func suggestNames(_ sender: Any?) { actions.suggestNames() }
     @objc func suggestNamesForFolder(_ sender: Any?) { actions.suggestNamesForFolder() }
+    @objc func suggestNamesByExample(_ sender: Any?) { actions.suggestNamesByExample() }
     @objc func extractAll(_ sender: Any?) { actions.archives.extract() }
     @objc func compressToZip(_ sender: Any?) { actions.archives.compress(to: .zip) }
     @objc func compressTo7z(_ sender: Any?) { actions.archives.compress(to: .sevenZip) }
@@ -109,6 +110,7 @@ extension BrowserWindowController: NSMenuItemValidation, NSToolbarItemValidation
         #selector(openSelectionInOtherWindow(_:)): { $0.hasSelection },
         #selector(suggestNames(_:)): { $0.canSuggestNames },
         #selector(suggestNamesForFolder(_:)): { $0.canSuggestNames },
+        #selector(suggestNamesByExample(_:)): { $0.canSuggestNamesByExample },
         #selector(extractAll(_:)): { $0.canExtract },
         #selector(compressToZip(_:)): { $0.canCompress },
         #selector(compressTo7z(_:)): { $0.canCompress },

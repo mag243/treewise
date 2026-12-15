@@ -3,7 +3,8 @@ import TreewiseCore
 import TreewiseUI
 
 /// An add-on's Choose a Saved Pattern menu in the name overview, as the Mac's (ADR 0068):
-/// the patterns found in this folder and those saved, the one in force ticked; then Save
+/// the patterns found in the files selected as examples (ADR 0175) and in this folder, and
+/// those saved, the one in force ticked; then Save
 /// Pattern…, or, once a saved pattern picked here was changed, Update “name” and Save as New
 /// Pattern…; then Edit Saved Patterns….
 struct NameReviewPatternMenu: View {
@@ -16,17 +17,8 @@ struct NameReviewPatternMenu: View {
 
     var body: some View {
         Menu("Choose a Saved Pattern") {
-            if !module.candidates.isEmpty {
-                Section("Found in This Folder") {
-                    ForEach(module.candidates, id: \.text) { candidate in
-                        Button {
-                            Task { await model.useFoundPattern(candidate.text, for: module.id) }
-                        } label: {
-                            current(candidate.text, module.templateText == candidate.text)
-                        }
-                    }
-                }
-            }
+            found("Found in the Selected Files", module.exampleCandidates)
+            found("Found in This Folder", module.candidates)
             let saved = model.savedPatternChoices(for: module.id)
             if !saved.isEmpty {
                 Section("Saved") {
@@ -51,6 +43,22 @@ struct NameReviewPatternMenu: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("The pattern is kept under this name, to pick in other folders.")
+        }
+    }
+
+    /// The patterns found in the examples or in the folder, the one in force ticked.
+    @ViewBuilder
+    private func found(_ title: LocalizedStringKey, _ candidates: [PatternCandidate]) -> some View {
+        if !candidates.isEmpty {
+            Section(title) {
+                ForEach(candidates, id: \.text) { candidate in
+                    Button {
+                        Task { await model.useFoundPattern(candidate.text, for: module.id) }
+                    } label: {
+                        current(candidate.text, module.templateText == candidate.text)
+                    }
+                }
+            }
         }
     }
 

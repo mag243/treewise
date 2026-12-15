@@ -5,6 +5,16 @@ import TreewiseUI
 /// What the folder view's menus and toolbar do with items: the shared
 /// operations of `BrowserState` (ADR 0047), with the scene's undo and the
 /// conflict question.
+/// What the name overview is opened for.
+enum NamesAskedFor {
+    /// The selection, or the folder's files when nothing is selected.
+    case selection
+    /// The folder's files, whatever is selected.
+    case wholeFolder
+    /// The folder's files, with the pattern recognized in the selected files (ADR 0175).
+    case byExample
+}
+
 @MainActor
 struct ItemActions {
     let browser: BrowserState
@@ -12,8 +22,9 @@ struct ItemActions {
     let undoManager: UndoManager
     /// Opens a folder, or shows a file in Quick Look.
     let open: (FileItem) -> Void
-    /// Opens the name overview of the selection, or of the folder's files (ADR 0129).
-    let suggestNames: (_ wholeFolder: Bool) -> Void
+    /// Opens the name overview of the selection, of the folder's files (ADR 0129), or of
+    /// the folder's files by example of the selection (ADR 0175).
+    let suggestNames: (NamesAskedFor) -> Void
     /// Asks for a name in the folder view's sheet (ADR 0130).
     let askName: (NameSheetRequest) -> Void
     /// Asks for the folder to move or copy items to, where the width is compact and no
@@ -94,7 +105,14 @@ struct ItemActions {
     /// Opens the name overview of `items`, which become the selection.
     func suggestNames(for items: [FileItem]) {
         select(items)
-        suggestNames(false)
+        suggestNames(.selection)
+    }
+
+    /// Opens the name overview of the folder's files with the pattern of `items`, which
+    /// become the selection (ADR 0175).
+    func suggestNames(byExampleOf items: [FileItem]) {
+        select(items)
+        suggestNames(.byExample)
     }
 
     /// Asks for a new name; with `suggests`, with the add-ons' proposals asked at once.
