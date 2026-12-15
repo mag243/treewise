@@ -13,7 +13,7 @@ extension NameReviewModel {
 
     /// Where the pattern may still be replaced by a better recognized one: not the user's
     /// own, a saved one or the user's default for selected files.
-    private static let replaceableOrigins: Set<NameReviewModule.Origin> = [
+    static let replaceableOrigins: Set<NameReviewModule.Origin> = [
         .derived, .moduleDefault, .notRecognized,
     ]
 
@@ -84,6 +84,7 @@ extension NameReviewModel {
         if recognizing, replaceable == true, await recognizeAgain(id) {
             applyIfStillRecognized(id)
         }
+        if recognizing { await recognizeInExamplesAgain(id) }
         replan()
     }
 
@@ -211,5 +212,20 @@ extension NameReviewModel {
     static func spread<Item>(_ items: [Item], atMost limit: Int) -> [Item] {
         guard items.count > limit, limit > 0 else { return items }
         return (0..<limit).map { items[$0 * items.count / limit] }
+    }
+
+    /// The templates a module recognized, with how many of the folder's names each fits,
+    /// as Treewise's own matcher counts them, not the module.
+    func candidates(
+        _ templates: [String], for description: AddOnDescription, names: [String],
+        fixed: [String: String]? = nil
+    ) -> [PatternCandidate] {
+        let stems = names.map(ProposedName.stem(of:))
+        let fixed = fixed ?? folderValues
+        return templates.compactMap { text in
+            guard let template = Self.parse(text, for: description) else { return nil }
+            let fits = stems.count(where: template.matcher(fixed: fixed))
+            return PatternCandidate(text: text, fits: fits, of: stems.count)
+        }
     }
 }

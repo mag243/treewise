@@ -111,15 +111,18 @@ public final class NameReviewModel {
 
     @ObservationIgnored let dependencies: NameReviewDependencies
     @ObservationIgnored private let selection: [FileItem]
+    /// The files whose names are the examples of the pattern wanted (ADR 0175).
+    @ObservationIgnored let examples: [FileItem]
 
     /// Creates a review. Call `start()` to fill it.
     public init(
         folder: FileItem, scope: NameReviewRules.Scope, selection: [FileItem],
-        dependencies: NameReviewDependencies
+        examples: [FileItem] = [], dependencies: NameReviewDependencies
     ) {
         self.folder = folder
         self.scope = scope
         self.selection = selection
+        self.examples = examples.filter { !$0.isContainer }
         self.dependencies = dependencies
     }
 
@@ -305,22 +308,8 @@ public final class NameReviewModel {
             module.template = Self.parse(own, for: description)
         }
         if module.template == nil { applyRecognized(to: &module) }
+        await recognizeInExamples(&module)
         return module
-    }
-
-    /// The templates a module recognized, with how many of the folder's names each fits,
-    /// as Treewise's own matcher counts them, not the module.
-    func candidates(
-        _ templates: [String], for description: AddOnDescription, names: [String],
-        fixed: [String: String]? = nil
-    ) -> [PatternCandidate] {
-        let stems = names.map(ProposedName.stem(of:))
-        let fixed = fixed ?? folderValues
-        return templates.compactMap { text in
-            guard let template = Self.parse(text, for: description) else { return nil }
-            let fits = stems.count(where: template.matcher(fixed: fixed))
-            return PatternCandidate(text: text, fits: fits, of: stems.count)
-        }
     }
 
     /// Gives a module what it recognized, its default, or for selected files in a folder

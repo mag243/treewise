@@ -24,6 +24,7 @@ public final class ScriptedModuleHost: AddOnHosting {
     >(
         [])
     private let templatesWithContents = Mutex<[String: [String]]>([:])
+    private let templatesByNames = Mutex<[String: [Set<String>: [String]]]>([:])
     private let contentCandidates = Mutex<[String: [String: [ScoredValue]]]>([:])
     private let askedCandidates = Mutex<
         [(moduleID: String, candidates: [String: [String: [ScoredValue]]])]
@@ -85,6 +86,14 @@ public final class ScriptedModuleHost: AddOnHosting {
         templatesWithContents.withLock { $0[moduleID] = list }
     }
 
+    /// Scripts the templates a module derives when asked about exactly `names`, the best
+    /// first, whatever else is scripted for it.
+    public func setDerivedTemplates(
+        _ list: [String], for moduleID: String, askedAbout names: [String]
+    ) {
+        templatesByNames.withLock { $0[moduleID, default: [:]][Set(names)] = list }
+    }
+
     /// The scripted templates, if any.
     public func derivedTemplates(
         moduleID: String, in folder: NamesInFolder, licence: LicenceContext
@@ -94,6 +103,7 @@ public final class ScriptedModuleHost: AddOnHosting {
         askedYears.withLock { $0.append((moduleID, years)) }
         askedFound.withLock { $0.append((moduleID, found)) }
         askedCandidates.withLock { $0.append((moduleID, folder.candidates)) }
+        if let list = templatesByNames.withLock({ $0[moduleID]?[Set(names)] }) { return list }
         if !found.isEmpty, let list = templatesWithContents.withLock({ $0[moduleID] }) {
             return list
         }

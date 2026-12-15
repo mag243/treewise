@@ -18,6 +18,8 @@ public struct NameReviewModule: Identifiable, Hashable, Sendable {
         case notRecognized
         /// None recognized, and the user's own default is used because files were selected.
         case usersDefault
+        /// Recognized in the files the user selected as examples (ADR 0175).
+        case examples
     }
 
     /// What the module is.
@@ -39,6 +41,13 @@ public struct NameReviewModule: Identifiable, Hashable, Sendable {
     public internal(set) var licence: ModuleLicenceState?
     /// The templates it recognized in the folder, the best first, to pick from (ADR 0067).
     public internal(set) var candidates: [PatternCandidate] = []
+    /// The templates it recognized in the files selected as examples, the best first, each
+    /// with how many of those files fit it (ADR 0175).
+    public internal(set) var exampleCandidates: [PatternCandidate] = []
+    /// How many files were selected as examples, or nil in a review without them.
+    public internal(set) var examplesGiven: Int?
+    /// Whether the files selected as examples gave it no pattern.
+    public var examplesGaveNoPattern: Bool { examplesGiven != nil && exampleCandidates.isEmpty }
     /// How many names of the folder it was given to recognize a pattern in, those of the
     /// same folder a year before included.
     var namesGiven = 0

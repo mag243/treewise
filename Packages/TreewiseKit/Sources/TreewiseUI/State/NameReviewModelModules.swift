@@ -48,7 +48,7 @@ extension NameReviewModel {
             modules[index].templateProblem = nil
             modules[index].template = template
             modules[index].origin =
-                text == modules[index].recognized ? modules[index].origin : .user
+                text == modules[index].recognized ? originOfRecognized(modules[index]) : .user
             settings.changeTemplate(text, for: id, savedText: linkedSavedPattern(of: id)?.text)
             replan()
             await saveSettings()

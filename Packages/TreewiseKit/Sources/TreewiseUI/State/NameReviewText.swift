@@ -33,6 +33,15 @@ public enum NameReviewText {
 
     /// Where a module's pattern comes from.
     public static func origin(of module: NameReviewModule) -> String {
+        guard module.examplesGaveNoPattern, let given = module.examplesGiven else {
+            return originInFolder(of: module)
+        }
+        let none = String(
+            localized: "no pattern in the \(given) selected files", bundle: .module)
+        return none + "; " + originInFolder(of: module)
+    }
+
+    private static func originInFolder(of module: NameReviewModule) -> String {
         switch module.origin {
         case .derived:
             if module.recognizedInYearBefore {
@@ -54,6 +63,10 @@ public enum NameReviewText {
             }
         case .usersDefault:
             String(localized: "your default, as files were selected", bundle: .module)
+        case .examples:
+            String(
+                localized: "recognized in the \(module.examplesGiven ?? 0) selected files",
+                bundle: .module)
         }
     }
 
