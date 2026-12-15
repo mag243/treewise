@@ -250,6 +250,27 @@ import TreewiseModuleInterface
         #expect(recognized?.contains("Kenmerk") == false)
     }
 
+    /// Twenty dated names, all but `odd` of them from one sender.
+    private static func mostlyFromOneSender(odd: Int) -> [String] {
+        let subjects = ["Invoice for the roof", "Quote", "Reminder", "Letter about the hedge"]
+        let others = ["Bakery", "Town Hall", "Waterworks", "Print Shop"]
+        return (0..<20).map { index in
+            let date = "2025.\(String(format: "%02d", index % 12 + 1)).1\(index % 10)"
+            let subject = subjects[index % subjects.count]
+            return index < odd
+                ? "\(date) \(others[index % others.count]) \(subject).pdf"
+                : "\(date) Acme - \(subject).pdf"
+        }
+    }
+
+    /// One odd name among twenty does not make the folder's pattern the plainer one that
+    /// fits it too: what most names share stays fixed text (ADR 0067).
+    @Test func keepsTheSharedSenderWhereOneNameIsOdd() {
+        let templates = FileNamePatternsModule().derivedTemplates(
+            fromNames: Self.mostlyFromOneSender(odd: 1), folderName: "Bills", licence: .none)
+        #expect(templates == ["{date:yyyy.MM.dd} Acme - {text}"])
+    }
+
     @Test func offersTheTaxFoldersPatternsTheBestFirst() {
         let templates = FileNamePatternsModule().derivedTemplates(
             fromNames: Self.taxLetters, folderName: "Belastingen", licence: .none)
