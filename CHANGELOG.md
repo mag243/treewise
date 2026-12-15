@@ -12,7 +12,7 @@ the smallest, is in the commits.
 - **A pattern with sender and number where some documents were misread:** Advanced File Name Patterns no longer counts a document it read wrongly against the pattern, so a folder of invoices named `date sender - number - subject` gets `{date:yyyy.MM.dd} {sender} - {number} - {text}`.
 
 ### Fixed
-- **No choice that says nothing:** a folder with most names from one sender could get a pattern as `{date:yyyy.MM.dd} <{text}|Acme - {text}>`, which also kept Advanced File Name Patterns from finding the sender. It now gets the plain pattern, and `{sender}` where the documents give it.
+- **No choice that says nothing:** a folder with most names from one sender could get a pattern as `{date:yyyy.MM.dd} <{text}|Acme - {text}>`, which also kept Advanced File Name Patterns from finding the sender. It now gets the plain pattern, and `{sender}` where the documents give it. A sender most names share is `{sender}` too where the folder has other senders' names.
 - **A name stays on one line:** a name pasted from a document that ran over two lines no longer puts a line break in the file's name; the line break becomes a space.
 - **No sender and number twice in a proposed name:** with a pattern as `{date:yyyy.MM.dd} {sender} - {kind:Invoice} - {text}`, a file whose name already started with the sender got it twice, as `Acme - Invoice - Acme - 90091 - Change of meter`. `{text}` now leaves out at its start what a keyword before it already says.
 - **The sender of a scanned PDF:** Advanced File Name Patterns found nothing in a PDF without text of its own, as a scan. It now reads the sender from the logo there too.
