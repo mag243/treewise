@@ -193,4 +193,26 @@ import TreewiseTestSupport
         #expect(model.modules.first?.templateText == Self.withSender)
         #expect(model.offersKeepingPattern)
     }
+
+    /// The examples' documents are read before the other files', so the pattern they give
+    /// does not wait for a large folder (ADR 0175).
+    @Test func readsTheExamplesDocumentsFirst() async throws {
+        let volume = try await fileSystem.item(at: "documents").volume
+        for number in 1...40 {
+            let name = "A scan \(number).pdf"
+            fileSystem.add(
+                FileItem(
+                    id: FileItem.ID("Docs/\(name)"), name: name, kind: .file, parentID: "Docs",
+                    volume: volume))
+        }
+        let host = hostThatReadsContents()
+        _ = try await review(host)
+        var read: [String] = []
+        for id in host.contentRequests.map(\.request.id) where !read.contains(id) {
+            read.append(id)
+        }
+        let last = Self.examples.compactMap { read.firstIndex(of: "Docs/\($0)") }.max()
+        // The rows being read at that moment may go before them, and no more.
+        #expect(try #require(last) < Self.examples.count + NameReviewModel.contentReadersAtOnce)
+    }
 }

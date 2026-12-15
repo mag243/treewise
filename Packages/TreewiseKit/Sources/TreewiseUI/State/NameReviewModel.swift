@@ -31,6 +31,9 @@ public final class NameReviewModel {
     public var selectedID: FileItem.ID?
     /// How many files are still being read.
     public internal(set) var readingCount = 0
+    /// Whether the documents of the files selected as examples are still to be read, which
+    /// may add to their pattern (ADR 0175).
+    var examplesAreUnread = false
     /// Whether this folder is reviewed for the first time.
     public internal(set) var isFirstReview = false
     /// The names of the same folder a year before, read for the add-ons that ask (ADR 0090).

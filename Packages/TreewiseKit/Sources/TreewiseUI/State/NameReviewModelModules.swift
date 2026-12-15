@@ -201,9 +201,9 @@ extension NameReviewModel {
     /// add-on's pattern differs from the folder's own or comes from the examples (ADR 0176).
     public var offersKeepingPattern: Bool {
         guard outcome == nil, session?.approvedRenames.isEmpty != false else { return false }
-        // The documents being read may still add to the examples' pattern (ADR 0168).
+        // The examples' documents being read may still add to their pattern (ADR 0168).
         return !settings.hasPattern(of: keptPattern)
-            || (readingCount == 0 && modules.contains { $0.isOn && $0.origin == .examples })
+            || (!examplesAreUnread && modules.contains { $0.isOn && $0.origin == .examples })
     }
 
     /// Makes each add-on's pattern as the review shows it the folder's own, with the saved

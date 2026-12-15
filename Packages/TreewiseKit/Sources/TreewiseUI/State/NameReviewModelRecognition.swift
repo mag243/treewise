@@ -32,17 +32,36 @@ extension NameReviewModel {
         guard !readers.isEmpty, !files.isEmpty, dependencies.readsContents() else { return }
         recognizedWithContents.formUnion(readers.map(\.id))
         startReading()
+        examplesAreUnread = isByExample
         let (rows, before) = (reading, recognizing)
         recognizing = Task {
+            await before?.value
+            // The examples before the rows, which in a large folder take long.
+            let goesOn = await readExamples(with: readers)
+            examplesAreUnread = false
             // The rows' texts first, so a file a row reads is not read twice; not their
             // logos yet, which may take many seconds (ADR 0163).
             await rows?.value
-            await before?.value
-            for module in readers {
+            for module in readers where goesOn {
                 guard await readEveryDocument(files, with: module) else { break }
             }
             finishReading()
         }
+    }
+
+    /// Reads the documents of the files selected as examples, and their logos, with each of
+    /// `readers`, and recognizes in the examples again with them, so their pattern does not
+    /// wait for the folder's other documents (ADR 0175); false when it was cancelled.
+    private func readExamples(with readers: [NameReviewModule]) async -> Bool {
+        guard isByExample else { return true }
+        for module in readers {
+            let logos = await readForRecognizing(examples, with: module)
+            guard !Task.isCancelled else { return false }
+            await readLogosForRecognizing(logos)
+            guard !Task.isCancelled else { return false }
+            await recognizeInExamplesAgain(module.id)
+        }
+        return true
     }
 
     /// Reads `files` with `module`, the first part and then the rest part by part, then

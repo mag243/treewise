@@ -20,7 +20,8 @@ extension NameReviewModel {
     }
 
     /// Asks each module about its files, the modules at the same time and each within its
-    /// limit, the selected file first (ADR 0073). A round starts when the one before it is
+    /// limit, the selected file first (ADR 0073) and then the files selected as examples
+    /// (ADR 0175). A round starts when the one before it is
     /// done, so an older answer never replaces a newer one; one that fails leaves the rest.
     /// Cancelling a round cancels the rounds it waits for too, and every request a
     /// cancelled round does not send leaves `readingCount`.
@@ -29,7 +30,11 @@ extension NameReviewModel {
         let previous = reading
         readingCount += pending.count
         let selected = pending.filter { $0.item.id == selectedID }
-        let ordered = selected + pending.filter { $0.item.id != selectedID }
+        let exampleIDs = Set(examples.map(\.id))
+        let others = pending.filter { $0.item.id != selectedID }
+        let ordered =
+            selected + others.filter { exampleIDs.contains($0.item.id) }
+            + others.filter { !exampleIDs.contains($0.item.id) }
         var queues: [[(item: FileItem, module: NameReviewModule)]] = []
         for request in ordered {
             if let index = queues.firstIndex(where: { $0.first?.module.id == request.module.id }) {
