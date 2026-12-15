@@ -14,6 +14,13 @@ import TreewiseTestSupport
         id: "names", contentTypes: ["public.item"], neededContent: [],
         fields: [.init(name: "text", kind: .text)], defaultTemplate: "{text}", isFree: true,
         name: "Names")
+    /// An add-on that reads each document's sender.
+    private static let contents = AddOnDescription(
+        id: "names", contentTypes: ["public.item"], neededContent: [.text],
+        fields: [.init(name: "sender", kind: .text), .init(name: "text", kind: .text)],
+        defaultTemplate: "{text}", isFree: false, name: "Contents",
+        contentReadTypes: ["com.adobe.pdf"])
+    private static let withSender = "{sender} - {text}"
     private static let examples = ["Doc - Roof.pdf", "Doc - Hedge.pdf", "Doc - Meter.pdf"]
     private static let others = ["scan 1.pdf", "scan 2.pdf", "letter.pdf", "IMG_4411.pdf"]
     private static let fromExamples = "Doc - {text}"
@@ -43,6 +50,18 @@ import TreewiseTestSupport
         return host
     }
 
+    /// A host whose add-on reads `Doc` as each document's sender, and with it finds
+    /// `withSender` in the examples' names.
+    private func hostThatReadsContents() -> ScriptedModuleHost {
+        let host = ScriptedModuleHost(
+            modules: [Self.contents], answers: ["names": .success([["text": .text("Letter")]])])
+        host.setContentValues(["sender": .text("Doc")], for: "names")
+        host.setDerivedTemplates(
+            [Self.fromExamples], for: "names", askedAbout: Self.examples,
+            withContents: [Self.withSender, Self.fromExamples])
+        return host
+    }
+
     private func review(_ host: ScriptedModuleHost, own: String? = nil) async throws
         -> NameReviewModel
     {
@@ -63,7 +82,13 @@ import TreewiseTestSupport
                     NameRequest(
                         id: item.id.rawValue, name: item.name, contentType: "com.adobe.pdf",
                         byteCount: nil, created: nil, modified: nil, siblingNames: [])
-                }))
+                },
+                makeContentRequest: { item, _, _ in
+                    ContentRequest(
+                        id: item.id.rawValue, contentType: "com.adobe.pdf", byteCount: nil,
+                        created: nil, modified: nil, content: ModuleContent(text: "Invoice"))
+                },
+                readsContents: { true }))
         await model.start()
         await model.waitUntilRead()
         return model
@@ -124,5 +149,28 @@ import TreewiseTestSupport
         let module = try #require(model.modules.first)
         #expect(module.origin != .examples)
         #expect(module.examplesGaveNoPattern)
+    }
+
+    /// The documents of the examples say more than their names (ADR 0168): the add-on is
+    /// asked again with what they gave, for the examples alone.
+    @Test func recognizesAgainWithWhatTheExamplesDocumentsSay() async throws {
+        let host = hostThatReadsContents()
+        let model = try await review(host)
+        let module = try #require(model.modules.first)
+        #expect(module.templateText == Self.withSender)
+        #expect(module.origin == .examples)
+        let asked = zip(host.namesAskedAbout, host.foundAskedAbout)
+            .filter { Set($0.0) == Set(Self.examples) }.map(\.1.found)
+        #expect(asked.last?.isEmpty == false)
+        #expect(asked.allSatisfy { Set($0.keys).isSubset(of: Self.examples) })
+    }
+
+    /// Recognize Again returns to the examples' pattern, and leaves the folder's own.
+    @Test func recognizingAgainKeepsTheFoldersOwnPattern() async throws {
+        let model = try await review(host(), own: "Scan {text}")
+        await model.resetTemplate("names")
+        #expect(model.modules.first?.templateText == Self.fromExamples)
+        #expect(model.modules.first?.origin == .examples)
+        #expect(await store.settings(forFolderAt: "Docs")?.templates["names"] == "Scan {text}")
     }
 }

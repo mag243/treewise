@@ -37,6 +37,21 @@ extension NameReviewModel {
         replan()
     }
 
+    /// Takes what `id` recognizes in the examples now as its pattern, whatever it has; false
+    /// in a review without examples or when they give no pattern.
+    func returnToExamplesPattern(_ id: String) async -> Bool {
+        guard isByExample, let description = modules.first(where: { $0.id == id })?.description
+        else { return false }
+        let templates = await templatesInExamples(for: description)
+        guard let index = modules.firstIndex(where: { $0.id == id }), !templates.isEmpty
+        else { return false }
+        modules[index].exampleCandidates = candidates(
+            templates, for: description, names: examples.map(\.name))
+        take(examplesPattern: templates.first, for: &modules[index])
+        replan()
+        return modules[index].origin == .examples
+    }
+
     /// Makes the examples' pattern the folder's own for each add-on that still has it, once
     /// names were renamed with it, as a typed one is.
     func keepExamplesPatterns() async {
