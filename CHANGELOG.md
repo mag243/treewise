@@ -7,6 +7,7 @@ the smallest, is in the commits.
 ## [Unreleased]
 
 ### Changed
+- **A sender is part of a folder's pattern only where nearly all names share it:** the text after the date becomes fixed in the recognized pattern when at least four in five names have it, not a bare majority, so a mixed folder gets `{date:yyyy.MM.dd} {text}` and its files no proposals with another sender's name.
 - **No long pattern of pairs:** in a folder with many kinds of names, File Name Patterns proposed one long pattern with a part for every two names that looked alike. It now proposes such a choice only where its parts hold most of the folder's names and each part at least three names and a tenth of them, and the plain pattern otherwise, as `{date:yyyy.MM.dd} {text}`.
 - **A pattern with sender and number where some documents were misread:** Advanced File Name Patterns no longer counts a document it read wrongly against the pattern, so a folder of invoices named `date sender - number - subject` gets `{date:yyyy.MM.dd} {sender} - {number} - {text}`.
 

@@ -22,6 +22,13 @@ public enum PatternFit {
         fits >= minimumFits && fits * 2 >= files
     }
 
+    /// Whether text is fixed in a folder's pattern: at least 3 names share it, and at least
+    /// four fifths. Fixed text says that every name is to hold it, which takes more than
+    /// the majority a pattern is recognized by.
+    public static func isFixedText(fits: Int, of files: Int) -> Bool {
+        fits >= minimumFits && isClear(fits: fits, of: files)
+    }
+
     /// Whether a recognized pattern is clear: at least four fifths of the files fit it.
     public static func isClear(fits: Int, of files: Int) -> Bool {
         files > 0 && fits * clearShare.denominator >= files * clearShare.numerator

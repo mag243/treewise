@@ -41,23 +41,23 @@ public enum TemplateDeriver {
         } ?? "\(field) {text}"
     }
 
-    /// The whole text after the date, shared by enough of all the names that it is
-    /// recognized as fixed text (ADR 0067), in names that have no more parts after it.
+    /// The whole text after the date, shared by enough of all the names that it is fixed
+    /// text (ADR 0067), in names that have no more parts after it.
     private static func sharedWhole(_ rests: [String], of names: Int) -> String? {
         let wholes = rests.filter { !$0.isEmpty && !$0.contains(separator) }
         let counts = Dictionary(wholes.map { ($0, 1) }, uniquingKeysWith: +)
-        return counts.first { PatternFit.isRecognized(fits: $0.value, of: names) }?.key
+        return counts.first { PatternFit.isFixedText(fits: $0.value, of: names) }?.key
     }
 
     /// The first part that the pattern can name, shared by enough of all the names that it
-    /// is recognized with it, in names with more parts after it.
+    /// is fixed text (ADR 0067), in names with more parts after it.
     private static func shared(_ rests: [String], of names: Int) -> String? {
         let firsts = rests.compactMap { rest -> String? in
             guard let range = rest.range(of: separator) else { return nil }
             return String(rest[..<range.lowerBound])
         }
         let counts = Dictionary(firsts.map { ($0, 1) }, uniquingKeysWith: +)
-        return counts.first { PatternFit.isRecognized(fits: $0.value, of: names) }?.key
+        return counts.first { PatternFit.isFixedText(fits: $0.value, of: names) }?.key
     }
 
     /// The folder's name as `{folder}`, also after a dash that follows the date.

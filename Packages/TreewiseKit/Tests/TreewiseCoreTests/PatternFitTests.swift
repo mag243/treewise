@@ -23,4 +23,9 @@ import TreewiseCore
     func aPatternIsClearWhenFourFifthsFitIt(fits: Int, of files: Int, clear: Bool) {
         #expect(PatternFit.isClear(fits: fits, of: files) == clear)
     }
+
+    @Test(arguments: [(16, 20, true), (3, 3, true), (4, 5, true), (15, 20, false), (2, 2, false)])
+    func textIsFixedWhenFourFifthsAndThreeNamesShareIt(fits: Int, of names: Int, fixed: Bool) {
+        #expect(PatternFit.isFixedText(fits: fits, of: names) == fixed)
+    }
 }

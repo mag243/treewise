@@ -112,12 +112,21 @@ import TreewiseFileNamePatternsModule
         #expect(derive(names) == "{date:yyyy.MM.dd} {text}")
     }
 
-    @Test func aSharedWordOfAMajorityIsKept() {
+    @Test func aSharedWordOfFourInFiveNamesIsKept() {
+        let names = [
+            "2026.01.01 Taxes - a.pdf", "2026.01.02 Taxes - b.pdf", "2026.01.03 Taxes - c.pdf",
+            "2026.01.05 Taxes - e.pdf", "2026.01.04 Bank - d.pdf",
+        ]
+        #expect(derive(names) == "{date:yyyy.MM.dd} Taxes - {text}")
+    }
+
+    /// A majority alone does not fix a word: the other names would be proposed with it.
+    @Test func aSharedWordOfFewerThanFourInFiveNamesIsNotKept() {
         let names = [
             "2026.01.01 Taxes - a.pdf", "2026.01.02 Taxes - b.pdf", "2026.01.03 Taxes - c.pdf",
             "2026.01.04 Bank - d.pdf",
         ]
-        #expect(derive(names) == "{date:yyyy.MM.dd} Taxes - {text}")
+        #expect(derive(names) == "{date:yyyy.MM.dd} {text}")
     }
 
     @Test func keepsTheTextAfterTheDateThatEveryNameShares() {
@@ -125,10 +134,10 @@ import TreewiseFileNamePatternsModule
         #expect(derive(names, folder: "Summer 2026") == "{date:yyyy-MM-dd} Texel")
     }
 
-    @Test func keepsTheTextAfterTheDateThatAMajorityShares() {
+    @Test func keepsTheTextAfterTheDateThatFourInFiveNamesShare() {
         let names = [
-            "2026-07-12 Texel.jpg", "2026-07-13 Texel.jpg", "2026-07-14 Texel.jpg",
-            "2026-07-15 Vlieland.jpg",
+            "2026-07-11 Texel.jpg", "2026-07-12 Texel.jpg", "2026-07-13 Texel.jpg",
+            "2026-07-14 Texel.jpg", "2026-07-15 Vlieland.jpg",
         ]
         #expect(derive(names, folder: "Summer 2026") == "{date:yyyy-MM-dd} Texel")
     }

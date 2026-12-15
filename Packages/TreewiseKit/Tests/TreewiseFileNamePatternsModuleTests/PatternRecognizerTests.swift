@@ -271,6 +271,22 @@ import TreewiseModuleInterface
         #expect(templates == ["{date:yyyy.MM.dd} Acme - {text}"])
     }
 
+    /// The largest sender of a mixed folder is no part of its pattern: the names of the
+    /// others would be proposed with it (ADR 0067).
+    @Test func leavesOutASenderFewerThanFourInFiveNamesShare() {
+        let others = [
+            "2025.01.10 Bakery - Cake.pdf", "2025.02.11 Town Hall 4471 notice.pdf",
+            "2025.03.12 Waterworks, new meter (2).pdf", "2025.06.15 Dentist.pdf",
+            "2025.04.13 Print Shop - 40 posters - paid.pdf", "2025.05.14 Bank statement 3.pdf",
+            "2025.07.16 School - Trip to the zoo.pdf", "2025.08.17 Garage MOT 2025.pdf",
+            "2025.09.18 Garden centre & co.pdf",
+        ]
+        let fromOne = Self.mostlyFromOneSender(odd: 0).prefix(11)
+        let templates = FileNamePatternsModule().derivedTemplates(
+            fromNames: others + fromOne, folderName: "Bills", licence: .none)
+        #expect(templates.first == "{date:yyyy.MM.dd} {text}")
+    }
+
     @Test func offersTheTaxFoldersPatternsTheBestFirst() {
         let templates = FileNamePatternsModule().derivedTemplates(
             fromNames: Self.taxLetters, folderName: "Belastingen", licence: .none)
