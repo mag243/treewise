@@ -148,7 +148,7 @@ final class NameReviewController: NSViewController {
         // With nothing approved the button keeps a changed pattern instead (ADR 0176).
         let keepsPattern = model.offersKeepingPattern
         if keepsPattern {
-            rename.title = String(localized: "Save Pattern")
+            rename.title = String(localized: "Save for This Folder")
         } else {
             rename.title =
                 approved == 0

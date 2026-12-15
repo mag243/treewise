@@ -3410,6 +3410,22 @@
         }
       }
     },
+    "Save for This Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diesen Ordner sichern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar voor deze map"
+          }
+        }
+      }
+    },
     "Saved" : {
       "localizations" : {
         "de" : {

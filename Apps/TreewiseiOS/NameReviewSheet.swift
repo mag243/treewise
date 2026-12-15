@@ -137,7 +137,7 @@ struct NameReviewSheet: View {
 
     /// With nothing approved the button keeps a changed pattern instead (ADR 0176).
     private var renameTitle: String {
-        if model.offersKeepingPattern { return String(localized: "Save Pattern") }
+        if model.offersKeepingPattern { return String(localized: "Save for This Folder") }
         return approved <= 1
             ? String(localized: "Rename") : String(localized: "Rename \(approved) Items")
     }

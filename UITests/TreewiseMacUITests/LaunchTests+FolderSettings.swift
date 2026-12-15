@@ -15,7 +15,7 @@ extension LaunchTests {
             proposal(beginningWith: "Trip ", in: review).appeared(
                 timeout: Self.launchTimeout), "the typed pattern proposes the name")
         // Cancel would keep nothing of the pattern typed (ADR 0176).
-        review.buttons["Save Pattern"].firstMatch.click()
+        review.buttons["Save for This Folder"].firstMatch.click()
 
         clearFolderSettings(in: app)
 

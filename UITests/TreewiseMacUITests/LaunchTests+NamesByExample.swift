@@ -42,7 +42,7 @@ extension LaunchTests {
         XCTAssertTrue(
             origin.appeared(timeout: Self.launchTimeout), "the pattern comes from the examples")
         XCTAssertTrue(
-            review.buttons["Save Pattern"].appeared(timeout: Self.launchTimeout),
+            review.buttons["Save for This Folder"].appeared(timeout: Self.launchTimeout),
             "which can be kept without renaming")
         review.buttons["Cancel"].firstMatch.click()
     }
