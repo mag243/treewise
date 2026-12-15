@@ -179,6 +179,8 @@ extension NameReviewModelTests {
         await model.useDefaultPattern(Self.free)
         await model.waitUntilRead()
         #expect(model.session?.entry(item.id)?.currentName == "Std New.txt")
+        #expect(await store.settings(forFolderAt: "review")?.templates[Self.free] == nil)
+        await model.keepPattern()
         #expect(await store.settings(forFolderAt: "review")?.templates[Self.free] == "Std {text}")
     }
 

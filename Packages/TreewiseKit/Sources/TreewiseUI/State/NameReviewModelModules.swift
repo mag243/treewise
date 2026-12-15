@@ -181,12 +181,41 @@ extension NameReviewModel {
     }
 
     /// Saves what the review chose, keeping what the folder's settings say of templates as
-    /// they are now, since those change outside the review (ADR 0097, ADR 0102).
-    func saveSettings() async {
+    /// they are now, since those change outside the review (ADR 0097, ADR 0102). The
+    /// patterns stay as stored unless `keepingPattern` (ADR 0176); `answer` then still
+    /// changes what is stored of them, for a choice that is no pattern being tried.
+    func saveSettings(
+        keepingPattern: Bool = false, answer: ((inout FolderSettings) -> Void)? = nil
+    ) async {
         var toSave = settings
-        if let stored = await dependencies.store.settings(forFolderAt: folder.id.rawValue) {
-            toSave.keepTemplates(of: stored)
+        let stored = await dependencies.store.settings(forFolderAt: folder.id.rawValue)
+        if let stored { toSave.keepTemplates(of: stored) }
+        if !keepingPattern {
+            toSave.keepPattern(of: stored)
+            answer?(&toSave)
+            answer?(&keptPattern)
         }
         await dependencies.store.save(toSave, forFolderAt: folder.id.rawValue)
+    }
+
+    /// Whether the Rename button keeps the pattern instead: nothing is approved, and an
+    /// add-on's pattern differs from the folder's own or comes from the examples (ADR 0176).
+    public var offersKeepingPattern: Bool {
+        guard outcome == nil, session?.approvedRenames.isEmpty != false else { return false }
+        return !settings.hasPattern(of: keptPattern)
+            || modules.contains { $0.isOn && $0.origin == .examples }
+    }
+
+    /// Makes each add-on's pattern as the review shows it the folder's own, with the saved
+    /// pattern it follows; one recognized in the examples is kept as a typed one (ADR 0175).
+    public func keepPattern() async {
+        for index in modules.indices where modules[index].isOn && modules[index].origin == .examples
+        {
+            settings.templates[modules[index].id] = modules[index].templateText
+            settings.unlinkSavedPattern(for: modules[index].id)
+            modules[index].origin = .user
+        }
+        await saveSettings(keepingPattern: true)
+        keptPattern = settings
     }
 }

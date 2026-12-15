@@ -252,6 +252,8 @@ import TreewiseUI
         #expect(model.session?.entry(item.id)?.currentName == "File New.txt")
         #expect(host.requests.count == asked)
         #expect(model.modules.first?.origin == .user)
+        #expect(await store.settings(forFolderAt: "review")?.templates[Self.free] == nil)
+        await model.keepPattern()
         #expect(await store.settings(forFolderAt: "review")?.templates[Self.free] == "File {text}")
     }
 

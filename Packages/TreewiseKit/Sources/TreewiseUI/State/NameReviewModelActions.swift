@@ -152,7 +152,8 @@ extension NameReviewModel {
             conflicts = Dictionary(found.map { ($0.item, $0.kind) }) { first, _ in first }
         case .ready(let steps):
             outcome = await dependencies.operations.applyBatch(steps)
-            await keepExamplesPatterns()
+            // Renaming with a pattern keeps it (ADR 0176).
+            if outcome?.renamed.isEmpty == false { await keepPattern() }
         }
     }
 

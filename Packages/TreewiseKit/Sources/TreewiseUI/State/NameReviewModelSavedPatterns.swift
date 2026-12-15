@@ -79,8 +79,10 @@ extension NameReviewModel {
     /// Keeps the add-on's pattern here and does not offer this newer version again.
     public func keepPatternInsteadOfNewer(for moduleID: String) async {
         guard let pattern = newerSavedPattern(for: moduleID) else { return }
-        settings.skip(version: pattern.version, for: moduleID)
-        await saveSettings()
+        let version = pattern.version
+        settings.skip(version: version, for: moduleID)
+        // An answer, not a pattern being tried, so it is stored at once (ADR 0176).
+        await saveSettings { $0.skip(version: version, for: moduleID) }
     }
 
     /// The saved pattern a module's pattern here was picked from, if it still exists.
@@ -99,7 +101,8 @@ extension NameReviewModel {
             descriptions.first { $0.id == moduleID }.map { Self.parse(text, for: $0) != nil }
                 ?? false
         }
-        if settings != before { await saveSettings() }
+        // Nothing is being tried yet as the review opens.
+        if settings != before { await saveSettings(keepingPattern: true) }
     }
 
     /// Saves an add-on's pattern in this folder under a name; returns why not, or nil.

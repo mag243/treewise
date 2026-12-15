@@ -91,6 +91,8 @@ extension NameReviewModelTests {
         let model = await model(host())
         await model.setTemplate(Self.free, to: " Doc {text} ")
         #expect(model.modules.first?.templateText == "Doc {text}")
+        #expect(await store.settings(forFolderAt: "review")?.templates[Self.free] == nil)
+        await model.keepPattern()
         #expect(await store.settings(forFolderAt: "review")?.templates[Self.free] == "Doc {text}")
     }
 }

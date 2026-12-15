@@ -173,4 +173,13 @@ import TreewiseTestSupport
         #expect(model.modules.first?.origin == .examples)
         #expect(await store.settings(forFolderAt: "Docs")?.templates["names"] == "Scan {text}")
     }
+
+    /// The examples' pattern can be kept for a later time, without renaming (ADR 0176).
+    @Test func keepsTheExamplesPatternWhenAsked() async throws {
+        let model = try await review(host())
+        #expect(model.offersKeepingPattern)
+        await model.keepPattern()
+        #expect(await store.settings(forFolderAt: "Docs")?.templates["names"] == Self.fromExamples)
+        #expect(!model.offersKeepingPattern)
+    }
 }

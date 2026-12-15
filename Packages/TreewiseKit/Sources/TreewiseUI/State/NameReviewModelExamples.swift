@@ -52,19 +52,6 @@ extension NameReviewModel {
         return modules[index].origin == .examples
     }
 
-    /// Makes the examples' pattern the folder's own for each add-on that still has it, once
-    /// names were renamed with it, as a typed one is.
-    func keepExamplesPatterns() async {
-        guard outcome?.renamed.isEmpty == false else { return }
-        let kept = modules.filter { $0.isOn && $0.origin == .examples }
-        guard !kept.isEmpty else { return }
-        for module in kept {
-            settings.templates[module.id] = module.templateText
-            settings.unlinkSavedPattern(for: module.id)
-        }
-        await saveSettings()
-    }
-
     /// Where the pattern a module recognized comes from, for a pattern typed back to it.
     func originOfRecognized(_ module: NameReviewModule) -> NameReviewModule.Origin {
         module.origin == .examples ? .derived : module.origin
