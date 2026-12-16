@@ -36,10 +36,13 @@ extension BrowserState {
             content.folder = folderItem
             content.items = items
             content.selection = content.selection.intersection(present)
+            let awaited = takeAwaitedSelection(of: tab, in: folder, among: items)
+            if !awaited.isEmpty { content.selection = Set(awaited) }
             content.failure = nil
             content.ancestry = ancestry
             content.availableCapacity = capacity
             contents[tab] = content
+            if let first = awaited.first { revealRequest = first }
         } catch {
             guard latestLoads[tab] == number, layout.tab(tab)?.folder == folder else { return }
             await recover(tab, folder: folder, from: error)

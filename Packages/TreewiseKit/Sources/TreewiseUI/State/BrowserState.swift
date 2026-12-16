@@ -88,6 +88,8 @@ public final class BrowserState {
     @ObservationIgnored var watches: [TabModel.ID: Watch] = [:]
     /// The number of each tab's latest reading; only that reading may show.
     @ObservationIgnored var latestLoads: [TabModel.ID: Int] = [:]
+    /// The items to select in a tab once the folder it opened is read (ADR 0177).
+    @ObservationIgnored var awaitedSelections: [TabModel.ID: AwaitedSelection] = [:]
     /// How long a tab reads a folder it opened before it says it is reading, so a folder
     /// read quickly does not flash the notice (ADR 0121).
     @ObservationIgnored public var readingNoticeDelay = Duration.milliseconds(500)
