@@ -6,7 +6,7 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
-## [1.5.0] - 2026-12-16 (Mac only)
+## [1.5.0] - 2026-12-17 (Mac only)
 
 Treewise can take Finder's place for Show in Finder, and suggests names by example of the files you select.
 
