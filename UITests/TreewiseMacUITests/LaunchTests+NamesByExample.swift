@@ -34,10 +34,9 @@ extension LaunchTests {
         XCTAssertTrue(
             review.outlines.staticTexts[Self.others[2]].appeared(timeout: Self.launchTimeout),
             "it lists the folder's other files")
-        let origin = review.descendants(matching: .any).matching(
-            NSPredicate(
-                format: "label CONTAINS %@ OR value CONTAINS %@",
-                "recognized in the 3 selected files", "recognized in the 3 selected files")
+        // Among the texts only: a checkbox's value is a number, which cannot contain text.
+        let origin = review.staticTexts.matching(
+            NSPredicate(format: "value CONTAINS %@", "recognized in the 3 selected files")
         ).firstMatch
         XCTAssertTrue(
             origin.appeared(timeout: Self.launchTimeout), "the pattern comes from the examples")
