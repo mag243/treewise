@@ -6,25 +6,25 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
-### Added
-- **Show in Finder can open Treewise:** turn on Show files in Treewise instead of Finder in Settings ▸ Other Apps, and Show in Finder in other apps opens Treewise with the file selected. A folder dropped on Treewise's Dock icon opens too, in a new tab or a new window as you choose.
-- **Suggest names by example:** select at least three files that already have the names you want and choose Suggest Names ▸ By Example of Selection…. Treewise recognizes the pattern in those files and proposes names for the whole folder with it; the pattern becomes the folder's when you rename with it or choose Save Folder Settings. On the Mac, the iPad and the iPhone.
+## [1.5.0] - 2026-12-16 (Mac only)
 
-### Changed
-- **No two commands with the same name:** a new command gets a free name, as New Command 2, and Settings ▸ Commands says when a name is another command's.
-- **Settings has an Other Apps tab,** with the terminal to open and git status, and each tab is as high as what it holds.
-- **Cancel leaves the folder as it was:** what you change in the name overview for the folder, such as its pattern, which add-ons are on and files always skipped, is kept when you rename. With nothing approved, the Rename button reads Save Folder Settings and keeps it without renaming. Before, every such change was saved at once, also when you closed the overview with Cancel.
-- **A sender is part of a folder's pattern only where nearly all names share it:** the text after the date becomes fixed in the recognized pattern when at least four in five names have it, not a bare majority, so a mixed folder gets `{date:yyyy.MM.dd} {text}` and its files no proposals with another sender's name.
-- **No long pattern of pairs:** in a folder with many kinds of names, File Name Patterns proposed one long pattern with a part for every two names that looked alike. It now proposes such a choice only where its parts hold most of the folder's names and each part at least three names and a tenth of them, and the plain pattern otherwise, as `{date:yyyy.MM.dd} {text}`.
-- **A pattern with sender and number where some documents were misread:** Advanced File Name Patterns no longer counts a document it read wrongly against the pattern, so a folder of invoices named `date sender - number - subject` gets `{date:yyyy.MM.dd} {sender} - {number} - {text}`.
+Treewise can take Finder's place for Show in Finder, and suggests names by example of the files you select.
+
+### New
+- **Show in Finder can open Treewise:** turn on Show files in Treewise instead of Finder in Settings ▸ Other Apps. Show in Finder in other apps then opens Treewise with the file selected; the menu item keeps its name.
+- **Open folders from other apps:** drop a folder on Treewise's Dock icon and it opens in a new tab or a new window, as you choose.
+- **Suggest names by example:** select at least three files with the names you want and choose Suggest Names ▸ By Example of Selection…. Treewise proposes names for the whole folder with their pattern.
+
+### Improved
+- **Cancel leaves the folder as it was:** changes to a folder's pattern and add-ons in Suggest Names are kept when you rename, or with Save Folder Settings.
+- **Better pattern recognition:** simpler patterns in folders with mixed names, and a sender only where nearly all names share it.
+- **Advanced File Name Patterns reads more documents:** the sender of a scanned PDF, the sender and number of an invoice, and forms in two columns.
+- **Settings has an Other Apps tab,** with the terminal and git status, and each tab is as high as what it holds.
+- **No two commands with the same name:** a new command gets a free name, and Settings says when a name is taken.
 
 ### Fixed
-- **No choice that says nothing:** a folder with most names from one sender could get a pattern as `{date:yyyy.MM.dd} <{text}|Acme - {text}>`, which also kept Advanced File Name Patterns from finding the sender. It now gets the plain pattern, and `{sender}` where the documents give it. A sender most names share is `{sender}` too where the folder has other senders' names.
-- **A name stays on one line:** a name pasted from a document that ran over two lines no longer puts a line break in the file's name; the line break becomes a space.
-- **No sender and number twice in a proposed name:** with a pattern as `{date:yyyy.MM.dd} {sender} - {kind:Invoice} - {text}`, a file whose name already started with the sender got it twice, as `Acme - Invoice - Acme - 90091 - Change of meter`. `{text}` now leaves out at its start what a keyword before it already says.
-- **The sender of a scanned PDF:** Advanced File Name Patterns found nothing in a PDF without text of its own, as a scan. It now reads the sender from the logo there too.
-- **Sender and number of an invoice:** Advanced File Name Patterns reads the sender from the line that says who to pay, as `t.n.v. Acme B.V.`, also where that name runs over the end of a line, and no longer takes a bank's line for the sender. It takes an invoice's own number before a project number, and no number joined to your customer number.
-- **Number and date of a form in two columns:** where a PDF lists its labels under each other and their values after them, as a municipality's notice does, Advanced File Name Patterns reads each value by its place, takes no due date for the document's date, and reads an assessment number made of digits.
+- **No sender or number twice in a proposed name.**
+- **A name pasted from two lines stays on one line.**
 
 ## [1.4.1] - 2026-12-06
 
