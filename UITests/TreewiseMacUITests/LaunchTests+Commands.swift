@@ -38,6 +38,34 @@ extension LaunchTests {
         return app
     }
 
+    /// No two commands have the same name, as a menu could not tell them apart.
+    @MainActor
+    func testACommandCannotTakeAnotherCommandsName() throws {
+        let app = try launchWithCommand("Checksums", "shasum {selection}")
+        let settings = app.windows[Self.settingsWindow]
+        let nameField = settings.textFields["Name"]
+        let taken = settings.staticTexts["Another command has this name."]
+
+        settings.buttons["Add Command"].click()
+        XCTAssertTrue(
+            app.eventually { nameField.value as? String == "New Command" },
+            "the second command is chosen")
+        settings.buttons["Add Command"].click()
+        XCTAssertTrue(
+            app.eventually { nameField.value as? String == "New Command 2" },
+            "a new command gets a name no other has")
+
+        nameField.doubleClick()
+        nameField.typeKey("a", modifierFlags: .command)
+        nameField.typeText("checksums")
+        XCTAssertTrue(taken.appeared(timeout: Self.launchTimeout), "the name is another's")
+        settings.textFields["Command"].click()
+
+        XCTAssertTrue(
+            app.eventually { nameField.value as? String != "checksums" && !taken.exists },
+            "the field goes back to a name the command has")
+    }
+
     @MainActor
     func testACommandRunsFromTheContextMenuWithTheSelection() throws {
         let app = try launchWithCommand("Checksums", "shasum {selection}")

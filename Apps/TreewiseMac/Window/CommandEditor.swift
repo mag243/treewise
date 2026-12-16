@@ -21,6 +21,8 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
     private let name = NSTextField(string: "")
     private let command = PatternFieldDriver(text: "", marks: CommandEditor.marks(in:))
     private let insertKeyword = NSPopUpButton(frame: .zero, pullsDown: true)
+    private let nameProblem = NSTextField(
+        labelWithString: String(localized: "Another command has this name."))
     private let problem = NSTextField(labelWithString: "")
     private let missing = NSTextField(labelWithString: "")
     private let outside = NSTextField(labelWithString: "")
@@ -65,7 +67,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         }
         folderNames.setAccessibilityLabel(String(localized: "Folder names"))
         fileNames.setAccessibilityLabel(String(localized: "File names"))
-        for label in [problem, scopeProblem] {
+        for label in [nameProblem, problem, scopeProblem] {
             label.font = .preferredFont(forTextStyle: .caption1)
             label.textColor = Tint.problem
         }
@@ -82,6 +84,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
     func makeView() -> NSView {
         let form = SettingsForm(labelWidth: nil)
         form.row("Name:", name)
+        form.row(nil, nameProblem)
         form.row("Command:", Self.line([command.field, insertKeyword]))
         form.row(nil, problem)
         form.row(nil, missing)
@@ -129,6 +132,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         commit()
         editing = shown?.id
         name.stringValue = shown?.name ?? ""
+        show(nameProblem, false)
         text = shown?.command ?? ""
         kept = text
         command.replace(with: text)
@@ -232,15 +236,26 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         show(missing, !programs.isEmpty)
     }
 
-    /// A name left empty is not taken: the last one given stays. The patterns are kept as
-    /// they are typed, the shell not being asked about them.
+    /// A name left empty, or one another command has, is not taken: the last one given
+    /// stays, and a taken name says so while it stands in the field. The patterns are kept
+    /// as they are typed, the shell not being asked about them.
     func controlTextDidChange(_ notification: Notification) {
         guard let editing else { return }
         if notification.object as? NSTextField === name {
-            settings.customCommands.rename(editing, to: name.stringValue)
+            let refused = settings.customCommands.rename(editing, to: name.stringValue)
+            show(nameProblem, refused == .nameTaken)
         } else {
             commitScope()
         }
+    }
+
+    /// A name that was not taken makes way for the command's own when the field is left.
+    func controlTextDidEndEditing(_ notification: Notification) {
+        guard notification.object as? NSTextField === name, let editing,
+            let kept = settings.customCommands.commands.first(where: { $0.id == editing })
+        else { return }
+        name.stringValue = kept.name
+        show(nameProblem, false)
     }
 
     /// Shows or hides `view` with its row of the form.

@@ -4,12 +4,14 @@ import Foundation
 /// (ADR 0155). The list may be empty; then there is no default.
 ///
 /// Invariant: the default is one of the commands, and there is one whenever the list is
-/// not empty.
+/// not empty; no two commands have the same name, whatever their capitals.
 public struct CustomCommands: Codable, Hashable, Sendable {
     /// Why a change to the list is not made.
     public enum Problem: Error, Hashable, Sendable {
         /// A command needs a name to show under.
         case emptyName
+        /// Another command has the name, so a menu could not tell the two apart.
+        case nameTaken
     }
 
     /// The commands, in the user's order.
@@ -22,10 +24,17 @@ public struct CustomCommands: Codable, Hashable, Sendable {
         defaultID = nil
     }
 
+    /// A list of `commands`; one whose name an earlier one has, as two devices can each
+    /// give, gets the next free number after it.
     init(commands: [CustomCommand], defaultID: CustomCommand.ID?) {
-        self.commands = commands
-        let named = defaultID.flatMap { id in commands.contains { $0.id == id } ? id : nil }
-        self.defaultID = named ?? commands.first?.id
+        var unique: [CustomCommand] = []
+        for var command in commands {
+            command.name = Self.free(command.name, among: unique.map(\.name))
+            unique.append(command)
+        }
+        self.commands = unique
+        let named = defaultID.flatMap { id in unique.contains { $0.id == id } ? id : nil }
+        self.defaultID = named ?? unique.first?.id
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -46,12 +55,13 @@ public struct CustomCommands: Codable, Hashable, Sendable {
     }
 
     /// Adds a command at the end for anything, and returns its id; the first becomes the
-    /// default.
+    /// default. A name another command has gets the next free number after it.
     public mutating func add(name: String, command: String) -> Result<CustomCommand.ID, Problem> {
         let name = Self.trimmed(name)
         guard !name.isEmpty else { return .failure(.emptyName) }
         let added = CustomCommand(
-            id: UUID().uuidString, name: name, command: Self.trimmed(command), scope: .anything)
+            id: UUID().uuidString, name: Self.free(name, among: commands.map(\.name)),
+            command: Self.trimmed(command), scope: .anything)
         commands.append(added)
         if defaultID == nil { defaultID = added.id }
         return .success(added.id)
@@ -62,6 +72,8 @@ public struct CustomCommands: Codable, Hashable, Sendable {
     public mutating func rename(_ id: CustomCommand.ID, to name: String) -> Problem? {
         let name = Self.trimmed(name)
         guard !name.isEmpty else { return .emptyName }
+        let others = commands.filter { $0.id != id }.map(\.name)
+        guard !others.contains(where: { Self.isSame($0, name) }) else { return .nameTaken }
         update(id) { $0.name = name }
         return nil
     }
@@ -97,6 +109,22 @@ public struct CustomCommands: Codable, Hashable, Sendable {
 
     private mutating func update(_ id: CustomCommand.ID, _ change: (inout CustomCommand) -> Void) {
         if let index = commands.firstIndex(where: { $0.id == id }) { change(&commands[index]) }
+    }
+
+    /// Whether two names are the same to a reader of a menu: capitals aside.
+    private static func isSame(_ one: String, _ other: String) -> Bool {
+        one.compare(other, options: .caseInsensitive) == .orderedSame
+    }
+
+    /// `name`, or `name 2`, `name 3`, … the first that none of `taken` is.
+    private static func free(_ name: String, among taken: [String]) -> String {
+        var candidate = name
+        var number = 1
+        while taken.contains(where: { isSame($0, candidate) }) {
+            number += 1
+            candidate = "\(name) \(number)"
+        }
+        return candidate
     }
 
     private static func trimmed(_ text: String) -> String {

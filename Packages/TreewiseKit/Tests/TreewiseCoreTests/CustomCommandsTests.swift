@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import TreewiseCore
 
@@ -28,6 +29,43 @@ import TreewiseCore
         var commands = CustomCommands()
         #expect(commands.add(name: " ", command: "claude") == .failure(.emptyName))
         #expect(commands.commands.isEmpty)
+    }
+
+    @Test func aCommandAddedUnderATakenNameGetsANumber() {
+        let commands = list("New Command", "New Command", "new command")
+        #expect(commands.commands.map(\.name) == ["New Command", "New Command 2", "new command 3"])
+    }
+
+    @Test func theNumberSkipsNamesThatAreTaken() {
+        let commands = list("Zip", "Zip 2", "Zip")
+        #expect(commands.commands.map(\.name) == ["Zip", "Zip 2", "Zip 3"])
+    }
+
+    @Test func refusesToRenameToAnotherCommandsName() {
+        var commands = list("Claude", "Lazygit")
+        let second = commands.commands[1].id
+        #expect(commands.rename(second, to: " claude ") == .nameTaken)
+        #expect(commands.commands.map(\.name) == ["Claude", "Lazygit"])
+    }
+
+    @Test func aCommandKeepsItsOwnNameInOtherLetters() {
+        var commands = list("Claude", "Lazygit")
+        let first = commands.commands[0].id
+        #expect(commands.rename(first, to: "CLAUDE") == nil)
+        #expect(commands.commands.map(\.name) == ["CLAUDE", "Lazygit"])
+    }
+
+    @Test func aStoredListWithANameTwiceGivesTheLaterOneANumber() throws {
+        // As a list another device wrote, where the same name was given there too.
+        var written = list("Zip", "Placeholder")
+        written.makeDefault(written.commands[1].id)
+        let text = try #require(String(data: JSONEncoder().encode(written), encoding: .utf8))
+        let stored = text.replacingOccurrences(of: "Placeholder", with: "zip")
+
+        let commands = try JSONDecoder().decode(CustomCommands.self, from: Data(stored.utf8))
+
+        #expect(commands.commands.map(\.name) == ["Zip", "zip 2"])
+        #expect(commands.defaultCommand?.id == written.commands[1].id)
     }
 
     @Test func theFirstCommandBecomesTheDefault() {
