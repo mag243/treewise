@@ -148,6 +148,22 @@
         }
       }
     },
+    "%@ is now set to show files instead of Finder." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist jetzt dafür eingestellt, Dateien anstelle des Finders zu zeigen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is nu ingesteld om bestanden te tonen in plaats van Finder."
+          }
+        }
+      }
+    },
     "%@ isn't a keyword. Choose one from Insert Keyword." : {
       "localizations" : {
         "de" : {
@@ -816,6 +832,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een naampatroon is leeg. Gebruik * voor elke naam."
+          }
+        }
+      }
+    },
+    "A new tab" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einem neuen Tab"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een nieuw tabblad"
+          }
+        }
+      }
+    },
+    "A new window" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einem neuen Fenster"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een nieuw venster"
           }
         }
       }
@@ -3513,6 +3561,38 @@
         }
       }
     },
+    "Folders from other apps open in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner aus anderen Apps öffnen in"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mappen uit andere apps openen in"
+          }
+        }
+      }
+    },
+    "Folders from other apps open in:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner aus anderen Apps öffnen in:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mappen uit andere apps openen in:"
+          }
+        }
+      }
+    },
     "Folders in %@" : {
       "localizations" : {
         "de" : {
@@ -4513,6 +4593,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laatste wijzigingen"
+          }
+        }
+      }
+    },
+    "Leave Off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus lassen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat uit"
           }
         }
       }
@@ -7608,6 +7704,22 @@
         }
       }
     },
+    "Show files in Treewise instead of Finder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien in Treewise statt im Finder zeigen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon bestanden in Treewise in plaats van in Finder"
+          }
+        }
+      }
+    },
     "Show hidden files" : {
       "localizations" : {
         "de" : {
@@ -7652,6 +7764,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toon in Finder"
+          }
+        }
+      }
+    },
+    "Show in Finder in other apps then opens Treewise. It works in most apps, and not for the desktop." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Im Finder zeigen“ in anderen Apps öffnet dann Treewise. Das funktioniert in den meisten Apps, aber nicht für den Schreibtisch."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘Toon in Finder’ in andere apps opent dan Treewise. Het werkt in de meeste apps, en niet voor het bureaublad."
           }
         }
       }
@@ -8437,6 +8565,22 @@
         }
       }
     },
+    "The setting was turned off outside Treewise, for example by a macOS update." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellung wurde außerhalb von Treewise ausgeschaltet, zum Beispiel durch ein macOS-Update."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De instelling is buiten Treewise om uitgezet, bijvoorbeeld door een macOS-update."
+          }
+        }
+      }
+    },
     "The template could not be exported" : {
       "localizations" : {
         "de" : {
@@ -8809,6 +8953,38 @@
         }
       }
     },
+    "Treewise couldn't be set to show files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise konnte nicht zum Zeigen von Dateien eingestellt werden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise kon niet worden ingesteld om bestanden te tonen"
+          }
+        }
+      }
+    },
+    "Treewise no longer shows files instead of Finder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise zeigt Dateien nicht mehr anstelle des Finders"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise toont bestanden niet meer in plaats van Finder"
+          }
+        }
+      }
+    },
     "Treewise quotes %@ itself. Take away the quotes around it." : {
       "localizations" : {
         "de" : {
@@ -8966,6 +9142,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zet aan"
+          }
+        }
+      }
+    },
+    "Turn On Again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wieder einschalten"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet weer aan"
+          }
+        }
+      }
+    },
+    "Turn on again automatically from now on" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Künftig automatisch wieder einschalten"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet voortaan vanzelf weer aan"
+          }
+        }
+      }
+    },
+    "Turn on again when macOS turns it off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatisch wieder einschalten, wenn macOS es ausschaltet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet vanzelf weer aan als macOS het uitzet"
           }
         }
       }
@@ -9588,6 +9812,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "als lijst"
+          }
+        }
+      }
+    },
+    "macOS didn't keep the setting, so Finder goes on showing files." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hat die Einstellung nicht übernommen, daher zeigt weiterhin der Finder die Dateien."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS heeft de instelling niet bewaard, dus Finder blijft bestanden tonen."
           }
         }
       }

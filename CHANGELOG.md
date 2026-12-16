@@ -7,6 +7,7 @@ the smallest, is in the commits.
 ## [Unreleased]
 
 ### Added
+- **Show in Finder can open Treewise:** turn on Show files in Treewise instead of Finder in Settings ▸ General, and Show in Finder in other apps opens Treewise with the file selected. A folder dropped on Treewise's Dock icon opens too, in a new tab or a new window as you choose.
 - **Suggest names by example:** select at least three files that already have the names you want and choose Suggest Names ▸ By Example of Selection…. Treewise recognizes the pattern in those files and proposes names for the whole folder with it; the pattern becomes the folder's when you rename with it or choose Save Folder Settings. On the Mac, the iPad and the iPhone.
 
 ### Changed
