@@ -124,7 +124,7 @@ extension LaunchTests {
     }
 
     @MainActor
-    func testSettingsKeepsItsSizeFromTabToTab() throws {
+    func testSettingsKeepsItsWidthFromTabToTabAndItsHeightPerTab() throws {
         let app = try launchApp()
         XCTAssertTrue(
             app.tables.staticTexts["Notes.md"].appeared(timeout: Self.launchTimeout))
@@ -135,10 +135,15 @@ extension LaunchTests {
             "Settings opens at General")
         let size = settings.frame.size
         XCTAssertGreaterThanOrEqual(size.width, 600, "room for long names")
-        for tab in ["Names", "Templates", "Commands", "Add-ons", "General"] {
+        // Each tab is as high as what it holds (ADR 0023), so only the width is the same in all.
+        for tab in ["Other Apps", "Names", "Templates", "Commands", "Add-ons"] {
             settings.toolbars.buttons[tab].click()
-            XCTAssertEqual(settings.frame.size, size, "\(tab) keeps the window's size")
+            XCTAssertTrue(app.eventually { settings.title == tab }, "the window shows \(tab)")
+            XCTAssertEqual(settings.frame.width, size.width, "\(tab) keeps the window's width")
         }
+        settings.toolbars.buttons["General"].click()
+        XCTAssertTrue(
+            app.eventually { settings.frame.size == size }, "General is as high as it was at first")
     }
 
     @MainActor
