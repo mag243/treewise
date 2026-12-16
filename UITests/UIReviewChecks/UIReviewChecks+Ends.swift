@@ -19,6 +19,22 @@ extension UIReviewChecks {
             + sidebarShort(lists, window: window)
     }
 
+    /// The most a Settings window is high: a pane of 640 points under the title and the
+    /// row of tabs, which the smallest screen Treewise runs on shows whole, a GitHub
+    /// runner's of 768 points among them (ADR 0023).
+    static let settingsWindowMost: CGFloat = 728
+
+    /// A Mac's Settings window higher than the smallest screen shows, as a tab that grew
+    /// with too many rows: its last rows would be off the screen, where nothing scrolls to
+    /// them.
+    static func tallWindow(_ window: any XCUIElementSnapshot) -> [UIReviewFinding] {
+        let height = window.frame.height
+        guard window.elementType == .window, height > settingsWindowMost else { return [] }
+        return [
+            finding("tallWindow", window, "\(height) high, more than \(settingsWindowMost)")
+        ]
+    }
+
     /// The least room under a button of a window's bottom row.
     static let bottomRowFoot: CGFloat = 8
 

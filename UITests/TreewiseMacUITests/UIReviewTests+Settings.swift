@@ -2,7 +2,9 @@ import XCTest
 
 /// The UI review's walk through Settings (ADR 0103): `tools/build.sh uireview settings`.
 extension UIReviewTests {
-    private static let tabs = ["General", "Names", "Templates", "Commands", "Add-ons"]
+    private static let tabs = [
+        "General", "Names", "Templates", "Commands", "Add-ons", "Other Apps",
+    ]
 
     /// Starts each paid add-on's trial from its card in Settings, as the user does, and
     /// closes Settings again: the walks that show what an add-on adds need it working. The
@@ -72,6 +74,7 @@ extension UIReviewTests {
             review(
                 window, as: "settings-\(slug(tab))", appearance: appearance, isSettingsPane: true)
         }
+        reviewFileViewer(in: window, appearance: appearance)
         reviewCommands(in: window, appearance: appearance)
         try reviewCards(in: window, appearance: appearance, startingTrials: false)
         hoverFirstCard(in: window, appearance: appearance)
@@ -92,6 +95,19 @@ extension UIReviewTests {
         settleScreen()
         review(
             window, as: "settings-templates-trial", appearance: appearance, isSettingsPane: true)
+    }
+
+    /// Settings › Other Apps with Treewise as the file viewer, so its option can be chosen
+    /// (ADR 0177), and off again; the run's stand-in takes it, not the Mac's own setting.
+    @MainActor
+    private func reviewFileViewer(in window: XCUIElement, appearance: String?) {
+        let replaces = window.checkBoxes["Show files in Treewise instead of Finder"]
+        XCTAssertTrue(replaces.waitForExistence(timeout: Self.timeout), "the switch is there")
+        press(replaces)
+        settleScreen()
+        review(
+            window, as: "settings-other-apps-on", appearance: appearance, isSettingsPane: true)
+        press(replaces)
     }
 
     /// Settings › Commands (ADR 0155): first with the command that came through sync, its

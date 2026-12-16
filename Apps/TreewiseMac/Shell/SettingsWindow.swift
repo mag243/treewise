@@ -2,7 +2,7 @@ import AppKit
 
 /// The Settings window (⌘,), as Mac apps have it (ADR 0081): a tab view in the
 /// window's toolbar with General, Names (ADR 0057), Templates (ADR 0091, ADR 0099),
-/// Commands (ADR 0155) and Add-ons (ADR 0070),
+/// Commands (ADR 0155), Add-ons (ADR 0070) and Other Apps (ADR 0177),
 /// laid out as Mac apps lay out settings. It opens on General each time, and
 /// changes apply at once.
 @MainActor
@@ -42,8 +42,7 @@ enum SettingsWindow {
         tabs.addTabViewItem(
             pane(
                 SettingsGeneralPane(
-                    settings: settings, updater: AppServices.updater, sync: AppServices.sync,
-                    git: AppServices.gitStatus),
+                    settings: settings, updater: AppServices.updater, sync: AppServices.sync),
                 "General", "gearshape"))
         let names = SettingsNamesPane(settings: settings)
         // Made now, so it reads which add-ons are on and knows its height before it shows.
@@ -60,6 +59,12 @@ enum SettingsWindow {
                 AddOnsSettingsTab(
                     settings: settings, licences: LaunchOptions.licenceKeeper(for: settings)),
                 "Add-ons", "puzzlepiece.extension"))
+        tabs.addTabViewItem(
+            pane(
+                SettingsOtherAppsPane(
+                    settings: settings, fileViewer: AppServices.fileViewer,
+                    git: AppServices.gitStatus),
+                "Other Apps", "arrow.up.forward.app"))
         let window = NSWindow(contentViewController: tabs)
         window.identifier = identifier
         window.styleMask = [.titled, .closable]

@@ -58,15 +58,21 @@ final class SettingsForm {
         startsGroup = grid.numberOfRows > 0
     }
 
-    /// The grid in a view of `size`, at the top, from the pane's margin.
+    /// The grid in a view of `size`'s width, at the top, from the pane's margin: as high as
+    /// the grid and its margins, and never lower than `size` (ADR 0023).
     func pane(size: CGSize) -> NSView {
         grid.column(at: 0).xPlacement = .trailing
         grid.column(at: 1).xPlacement = .leading
         let view = NSView(frame: NSRect(origin: .zero, size: size))
         view.addSubview(grid)
+        let least = view.heightAnchor.constraint(equalToConstant: size.height)
+        least.priority = .defaultLow
         NSLayoutConstraint.activate([
             view.widthAnchor.constraint(equalToConstant: size.width),
-            view.heightAnchor.constraint(equalToConstant: size.height),
+            least,
+            view.heightAnchor.constraint(greaterThanOrEqualToConstant: size.height),
+            grid.bottomAnchor.constraint(
+                lessThanOrEqualTo: view.bottomAnchor, constant: -Self.margin),
             grid.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.margin),
             grid.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: Self.margin),
         ])

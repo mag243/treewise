@@ -24,6 +24,17 @@ extension LaunchTests {
         wait(for: [asked], timeout: Self.launchTimeout)
     }
 
+    /// Opens Settings at Other Apps, where what comes from other apps is set.
+    @MainActor
+    private func openOtherApps(in app: XCUIApplication) -> XCUIElement {
+        app.typeKey(",", modifierFlags: .command)
+        let settings = app.windows[Self.settingsWindow]
+        let tab = settings.toolbars.buttons["Other Apps"]
+        XCTAssertTrue(tab.appeared(timeout: Self.launchTimeout), "Settings has an Other Apps tab")
+        tab.click()
+        return settings
+    }
+
     @MainActor
     private func selectedRows(in app: XCUIApplication) -> XCUIElementQuery {
         app.windows.firstMatch.tables.firstMatch.tableRows.matching(
@@ -83,8 +94,7 @@ extension LaunchTests {
     func testAFolderFromOutsideOpensInANewWindowWhenSettingsSaySo() throws {
         let app = try launchApp()
         XCTAssertTrue(app.tables.staticTexts["Notes.md"].appeared(timeout: Self.launchTimeout))
-        app.typeKey(",", modifierFlags: .command)
-        let settings = app.windows[Self.settingsWindow]
+        let settings = openOtherApps(in: app)
         let placement = settings.popUpButtons["Folders from other apps open in"]
         XCTAssertTrue(placement.appeared(timeout: Self.launchTimeout))
         XCTAssertEqual(placement.value as? String, "A new tab", "a new tab unless chosen")
@@ -122,8 +132,7 @@ extension LaunchTests {
     func testTheSwitchForShowingFilesInsteadOfFinderTurnsOnItsOption() throws {
         let app = try launchApp()
         XCTAssertTrue(app.tables.staticTexts["Notes.md"].appeared(timeout: Self.launchTimeout))
-        app.typeKey(",", modifierFlags: .command)
-        let settings = app.windows[Self.settingsWindow]
+        let settings = openOtherApps(in: app)
         let replaces = settings.checkBoxes["Show files in Treewise instead of Finder"]
         let again = settings.checkBoxes["Turn on again when macOS turns it off"]
         XCTAssertTrue(replaces.appeared(timeout: Self.launchTimeout))
@@ -150,8 +159,7 @@ extension LaunchTests {
         question.buttons["Leave Off"].click()
 
         XCTAssertTrue(app.tables.staticTexts["Notes.md"].appeared(timeout: Self.launchTimeout))
-        app.typeKey(",", modifierFlags: .command)
-        let replaces = app.windows[Self.settingsWindow]
+        let replaces = openOtherApps(in: app)
             .checkBoxes["Show files in Treewise instead of Finder"]
         XCTAssertTrue(replaces.appeared(timeout: Self.launchTimeout))
         XCTAssertEqual(replaces.value as? Int, 0, "Leave Off turns the switch off")
@@ -167,8 +175,7 @@ extension LaunchTests {
         question.buttons["Turn On Again"].click()
 
         XCTAssertTrue(app.tables.staticTexts["Notes.md"].appeared(timeout: Self.launchTimeout))
-        app.typeKey(",", modifierFlags: .command)
-        let settings = app.windows[Self.settingsWindow]
+        let settings = openOtherApps(in: app)
         let replaces = settings.checkBoxes["Show files in Treewise instead of Finder"]
         XCTAssertTrue(replaces.appeared(timeout: Self.launchTimeout))
         XCTAssertEqual(replaces.value as? Int, 1, "the switch stays on")
