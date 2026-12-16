@@ -8,7 +8,9 @@ extension UIReviewChecks {
     static let settingsGap: CGFloat = 30
 
     /// An empty band across a Settings pane, taller than `settingsGap`, with something above
-    /// and below it. Lists count as one element, as what they hold scrolls.
+    /// and below it, or under the pane's last line down to the window's bottom, as a pane
+    /// higher than what it holds leaves. Lists count as one element, as what they hold
+    /// scrolls.
     static func emptyBands(_ placed: [Placed], window: CGRect) -> [UIReviewFinding] {
         // The toolbar of tabs above the pane keeps its own room to the pane.
         let toolbar = placed.first { $0.snapshot.elementType == .toolbar }?.snapshot.frame
@@ -33,6 +35,16 @@ extension UIReviewChecks {
                         "\(frame.minY - lowest) of empty room above it, more than \(settingsGap)"))
             }
             lowest = max(lowest ?? frame.maxY, frame.maxY)
+        }
+        // A pane higher than what it holds: the room under its last line is a margin's.
+        if let lowest,
+            let last = shown.max(by: { $0.snapshot.frame.maxY < $1.snapshot.frame.maxY }),
+            window.maxY - lowest > settingsGap
+        {
+            found.append(
+                finding(
+                    "emptyFoot", last.snapshot,
+                    "\(window.maxY - lowest) of empty room under it, more than \(settingsGap)"))
         }
         return found
     }

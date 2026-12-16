@@ -105,7 +105,7 @@ final class SettingsGeneralPane: NSViewController {
         form.note(
             "In Keyboard Shortcuts, choose App Shortcuts, add Treewise and type the name of a menu item as the menu shows it.",
             width: SettingsForm.noteWidth)
-        view = form.pane(size: SettingsWindow.paneSize)
+        view = form.pane(width: SettingsWindow.paneSize.width)
         Observing.follow(self) { $0.update() }
     }
 
@@ -137,6 +137,8 @@ final class SettingsGeneralPane: NSViewController {
         showUnreadable()
         replacedCount.stringValue = String(
             localized: "Replaced by another device: \(replaced)")
+        // Rows that show only at times change what the pane holds.
+        SettingsList.fit(self)
     }
 
     /// Says which devices' sync files cannot be read, a device never read as "another

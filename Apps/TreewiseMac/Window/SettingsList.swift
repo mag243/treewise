@@ -52,9 +52,9 @@ enum SettingsList {
     }
 
     /// A pane of the Settings window's width with `stack` in the middle, a margin from its
-    /// top (ADR 0023). With `fillsHeight` it is the least height and the stack reaches down
-    /// to a margin from its bottom, as a list there takes what is left; else it is as high
-    /// as the stack and its margins, and never lower than the least height.
+    /// top and its bottom, so the pane is as high as what it holds (ADR 0023). With
+    /// `fillsHeight` it has the window's own height instead, as a list there takes what
+    /// is left.
     static func pane(_ stack: NSStackView, fillsHeight: Bool = false) -> NSView {
         stack.translatesAutoresizingMaskIntoConstraints = false
         let size = SettingsWindow.paneSize
@@ -64,22 +64,11 @@ enum SettingsList {
             pane.widthAnchor.constraint(equalToConstant: size.width),
             stack.topAnchor.constraint(equalTo: pane.topAnchor, constant: SettingsForm.margin),
             stack.centerXAnchor.constraint(equalTo: pane.centerXAnchor),
+            stack.bottomAnchor.constraint(
+                equalTo: pane.bottomAnchor, constant: -SettingsForm.margin),
         ])
         if fillsHeight {
-            NSLayoutConstraint.activate([
-                pane.heightAnchor.constraint(equalToConstant: size.height),
-                stack.bottomAnchor.constraint(
-                    equalTo: pane.bottomAnchor, constant: -SettingsForm.margin),
-            ])
-        } else {
-            let least = pane.heightAnchor.constraint(equalToConstant: size.height)
-            least.priority = .defaultLow
-            NSLayoutConstraint.activate([
-                least,
-                pane.heightAnchor.constraint(greaterThanOrEqualToConstant: size.height),
-                stack.bottomAnchor.constraint(
-                    lessThanOrEqualTo: pane.bottomAnchor, constant: -SettingsForm.margin),
-            ])
+            pane.heightAnchor.constraint(equalToConstant: size.height).isActive = true
         }
         return pane
     }

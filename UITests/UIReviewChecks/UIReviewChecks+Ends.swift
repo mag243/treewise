@@ -93,17 +93,18 @@ extension UIReviewChecks {
         }
     }
 
-    /// A window's bottom row of buttons whose last button stops short of the window's end,
-    /// as buttons bunched in the middle: a Mac window keeps its last button, as Done, at
-    /// the end of the row.
+    /// A window's bottom row of buttons whose last one stops short of the window's end, as
+    /// buttons bunched in the middle: a Mac window keeps its last button, as Done, at the
+    /// end of the row. A pop-up or menu button ends a row as a button does.
     static func bottomRowShort(_ leaves: [Placed], window: CGRect) -> [UIReviewFinding] {
-        let bottom = leaves.filter { item in
+        let ends: Set<XCUIElement.ElementType> = [.button, .popUpButton, .menuButton]
+        let row = leaves.filter { item in
             let frame = item.snapshot.frame
-            return item.snapshot.elementType == .button && item.list == nil && !frame.isEmpty
+            return ends.contains(item.snapshot.elementType) && item.list == nil && !frame.isEmpty
                 && frame.maxY > window.maxY - bottomBand && frame.minY > window.midY
         }
-        guard bottom.count > 1,
-            let last = bottom.max(by: { $0.snapshot.frame.maxX < $1.snapshot.frame.maxX })
+        guard row.filter({ $0.snapshot.elementType == .button }).count > 1,
+            let last = row.max(by: { $0.snapshot.frame.maxX < $1.snapshot.frame.maxX })
         else { return [] }
         let room = window.maxX - last.snapshot.frame.maxX
         guard room > bottomRowEnd else { return [] }

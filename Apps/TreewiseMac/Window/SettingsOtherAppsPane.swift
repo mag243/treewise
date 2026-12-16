@@ -40,7 +40,7 @@ final class SettingsOtherAppsPane: NSViewController {
         form.row("Terminal app:", terminal)
         form.group()
         addGitRows(to: form)
-        view = form.pane(size: SettingsWindow.paneSize)
+        view = form.pane(width: SettingsWindow.paneSize.width)
         Observing.follow(self) { $0.update() }
     }
 
@@ -49,6 +49,8 @@ final class SettingsOtherAppsPane: NSViewController {
         let chosen = TerminalOpener.chosenApp(in: settings)
         terminal.selectItem(at: TerminalOpener.installedApps.firstIndex { $0.id == chosen } ?? 0)
         showGit()
+        // Rows that show only at times change what the pane holds.
+        SettingsList.fit(self)
     }
 
     private func addGitRows(to form: SettingsForm) {
