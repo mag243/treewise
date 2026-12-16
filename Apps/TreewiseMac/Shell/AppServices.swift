@@ -15,6 +15,8 @@ enum AppServices {
         LaunchOptions.takeOverSyncedCommand(in: settings)
         return settings
     }()
+    /// Treewise as the Mac's file viewer, and where folders from outside open (ADR 0177).
+    static let fileViewer = LaunchOptions.fileViewer
     static let clipboard = SharedClipboard()
     static let folderChanges = FolderChanges()
     /// The git state of the folders every window shows (ADR 0149).

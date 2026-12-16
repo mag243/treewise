@@ -104,6 +104,42 @@ final class WindowTabs {
         return controller.window ?? NSWindow()
     }
 
+    /// Shows a folder asked for from outside Treewise, with its items selected (ADR 0177):
+    /// the window that shows the folder already comes to the front; otherwise the folder
+    /// opens as a tab of the browser window in front or as a window, by `placement`.
+    func show(_ showing: OutsideRequest.Showing, in placement: OutsidePlacement) {
+        let side = { (pane: PaneModel) in pane.activeTab.folder == showing.folder }
+        let controller =
+            controllers.first { $0.browser.layout.panes.contains(where: side) }
+            ?? opened(at: showing.folder, in: placement)
+        controller.window?.makeKeyAndOrderFront(nil)
+        let browser = controller.browser
+        if let pane = browser.layout.panes.firstIndex(where: side) { browser.focusPane(pane) }
+        let tab = browser.layout.focusedPane.activeTabID
+        Task { await browser.selectOnceShown(showing.selection, in: tab) }
+    }
+
+    /// A window opened on `folder`: a tab of the browser window in front for `.newTab`, and
+    /// a window of its own when there is none or it shows a sheet, as a window with a sheet
+    /// waits until it is answered.
+    private func opened(
+        at folder: FileItem.ID, in placement: OutsidePlacement
+    ) -> BrowserWindowController {
+        let front = NSApp.orderedWindows.first { $0.isVisible && browser(of: $0) != nil }
+        let controller = make(TabRequest(folder: folder))
+        guard placement == .newTab, let front, front.attachedSheet == nil,
+            let window = controller.window
+        else {
+            place(controller.window)
+            controller.open()
+            return controller
+        }
+        controller.open()
+        front.addTabbedWindow(window, ordered: .above)
+        Self.logger.info("Window \(window.windowNumber) joined \(front.windowNumber)")
+        return controller
+    }
+
     private func make(_ request: TabRequest?) -> BrowserWindowController {
         let controller = BrowserWindowController(request: request)
         controllers.append(controller)

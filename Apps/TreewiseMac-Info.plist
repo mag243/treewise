@@ -3,7 +3,8 @@
 <!-- Keys Xcode's generated Info.plist has no build setting for, merged into
      it: Sparkle's feed, its public key and daily checks (ADR 0032), and
      AutoFill of one-time codes only in a field asking for one, which Treewise
-     has none of (ADR 0085). -->
+     has none of (ADR 0085), and folders as what Treewise can open, as an
+     alternate so Finder stays their default app (ADR 0177). -->
 <plist version="1.0">
 <dict>
 	<key>NSHumanReadableCopyright</key>
@@ -16,5 +17,20 @@
 	<true/>
 	<key>NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac</key>
 	<true/>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Folder</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.folder</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

@@ -18,7 +18,8 @@ import TreewiseUI
 /// `-TreewiseCommandLog <file>`, so a user's command is noted there with its folder instead
 /// of run in a terminal, and offered while confined (ADR 0155), and
 /// `-TreewiseSyncedCommand "<name>: <command>"`, a command taken over as if through sync, so
-/// it asks before it runs.
+/// it asks before it runs, and `-TreewiseFileViewerNames <bundle identifier>|none`, the app
+/// that shows files after Treewise was chosen for it, so Treewise asks at launch (ADR 0177).
 enum LaunchOptions {
     private static let rootArgument = "TreewiseRoot"
     private static let sandboxArgument = "TreewiseSandbox"
@@ -29,6 +30,7 @@ enum LaunchOptions {
     private static let openedLogArgument = "TreewiseOpenedLog"
     private static let commandLogArgument = "TreewiseCommandLog"
     private static let syncedCommandArgument = "TreewiseSyncedCommand"
+    private static let fileViewerNamesArgument = "TreewiseFileViewerNames"
     /// The keychain service of the sandbox's licence dates, apart from the real ones.
     private static let sandboxKeychainService = KeychainStore.appService + ".sandbox"
     /// Where the demo tree has its home folder on the first sandbox volume.
@@ -142,6 +144,37 @@ enum LaunchOptions {
         }
         return UserDefaults.standard
     }()
+
+    /// Treewise as the Mac's file viewer (ADR 0177). Only a run that keeps the user's own
+    /// settings reads and writes the Mac's setting; UI tests, screenshots and the sandbox
+    /// use a stand-in kept with their settings, so none of them changes which app shows
+    /// files on the Mac it runs on.
+    @MainActor static let fileViewer: FileViewerModel = {
+        let own = Bundle.main.bundleIdentifier ?? ""
+        // The Mac's own setting only beside the user's own settings.
+        if settingsStore === UserDefaults.standard {
+            return FileViewerModel(
+                store: settingsStore, setting: SystemFileViewerSetting(), own: own)
+        }
+        let standIn = StandInFileViewerSetting(store: settingsStore)
+        let model = FileViewerModel(store: settingsStore, setting: standIn, own: own)
+        turnFileViewerOffOutside(model, standIn)
+        return model
+    }()
+
+    /// Turns the file viewer on and then names the app given with
+    /// `-TreewiseFileViewerNames <bundle identifier>`, or none for `none`, in the stand-in:
+    /// a setting turned off outside Treewise, for the UI tests, in a Debug build only.
+    @MainActor private static func turnFileViewerOffOutside(
+        _ model: FileViewerModel, _ standIn: StandInFileViewerSetting
+    ) {
+        #if DEBUG
+            guard let named = UserDefaults.standard.string(forKey: fileViewerNamesArgument)
+            else { return }
+            model.turnOn()
+            _ = standIn.name(named == "none" ? nil : named)
+        #endif
+    }
 
     /// Where the licence dates are kept beside the settings (ADR 0071): as the settings
     /// are, in memory for UI tests and screenshots, apart for the sandbox, else in the

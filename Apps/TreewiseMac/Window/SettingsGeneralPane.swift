@@ -34,6 +34,7 @@ final class SettingsGeneralPane: NSViewController {
         [String(localized: "This side"), String(localized: "The other side")],
         accessibilityLabel: "Double-click opens folders in"
     ) { [settings] in settings.doubleClickOpensIn = Self.placements[$0] }
+    private let fileViewerRows = FileViewerSettingsRows(model: AppServices.fileViewer)
     private let startFolder = NSTextField(labelWithString: "")
     private lazy var homeButton = SettingsForm.button("Home") { [settings] in
         settings.startFolder = nil
@@ -101,6 +102,7 @@ final class SettingsGeneralPane: NSViewController {
         startFolder.textColor = .secondaryLabelColor
         let choose = SettingsForm.button("Choose…") { [weak self] in self?.chooseStartFolder() }
         form.row("New windows open at:", Self.line([startFolder, choose, homeButton]))
+        fileViewerRows.add(to: form)
         form.group()
         form.row(nil, hiddenFiles)
         form.row(nil, extensions)
@@ -130,6 +132,7 @@ final class SettingsGeneralPane: NSViewController {
     private func update() {
         placement.selectItem(at: Self.placements.firstIndex(of: settings.doubleClickOpensIn) ?? 0)
         startFolder.stringValue = startFolderName
+        fileViewerRows.update()
         homeButton.isEnabled = settings.startFolder != nil
         hiddenFiles.state = settings.showsHiddenFiles ? .on : .off
         extensions.state = settings.showsExtensions ? .on : .off
