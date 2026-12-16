@@ -1,4 +1,5 @@
 import AppKit
+import Observation
 import TreewiseCore
 import TreewiseUI
 
@@ -7,9 +8,11 @@ import TreewiseUI
 /// from… for a year's own folder, and Save Folder Structure as Template… and Copy Folder
 /// Structure for a single folder selected.
 ///
-/// Invariant: the items stay in the menu for the app's life, in the same places. As the menu
-/// is read they change in place and hide where they do not apply, so an item below them
-/// never moves under a reader that reads the menu in parts, as VoiceOver or a UI test.
+/// Invariant: the items stay in the menu for the app's life, in the same places, changed in
+/// place and hidden where they do not apply. They follow the window in front as it changes,
+/// not as the menu is read: a reader counts no hidden item, so one that showed itself during
+/// a read would move every item below it under a reader that reads the menu in parts, as
+/// VoiceOver or a UI test.
 @MainActor
 final class FileMenuTemplates: NSObject, NSMenuDelegate, NSMenuItemValidation {
     /// The File menu's delegate, kept for the app's life.
@@ -35,6 +38,9 @@ final class FileMenuTemplates: NSObject, NSMenuDelegate, NSMenuItemValidation {
         title: String(localized: "Paste Folder Structure…"), action: #selector(run(_:)),
         keyEquivalent: "")
     private var listed: Listed?
+    /// Counts the times the items began to follow a window; a change heard for an earlier
+    /// count is of a window that is in front no more.
+    private var following = 0
 
     /// The template items, in the menu's order.
     var items: [NSMenuItem] { [newFolders, missing, save, copy, paste] }
@@ -47,9 +53,37 @@ final class FileMenuTemplates: NSObject, NSMenuDelegate, NSMenuItemValidation {
         newFolders.isEnabled = false
         for item in [missing, save, copy, paste] { item.target = self }
         for item in [missing, save, copy] { item.isHidden = true }
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(windowCameToFront(_:)),
+            name: NSWindow.didBecomeKeyNotification, object: nil)
     }
 
+    /// Covers what the items follow without hearing of it, as the pasteboard.
     func menuNeedsUpdate(_ menu: NSMenu) {
+        update()
+    }
+
+    @objc private func windowCameToFront(_ notification: Notification) {
+        follow()
+    }
+
+    /// Brings the items up to date and again after the next change in what they show: the
+    /// selection, the folder, the saved templates.
+    private func follow() {
+        following += 1
+        let count = following
+        withObservationTracking {
+            update()
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self, count == self.following else { return }
+                self.follow()
+            }
+        }
+    }
+
+    /// Makes the items those of the window in front as it is now.
+    private func update() {
         showTemplates()
         for item in [missing, save, copy, paste] {
             let made = made(for: item)
