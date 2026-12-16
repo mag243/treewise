@@ -54,6 +54,13 @@ extension XCUIElement {
         polled(timeout: timeout, interval: Self.lookInterval) { exists }
     }
 
+    /// Whether the pointer can reach the element within `timeout`, looking at once and then
+    /// often: while a window still grows or a list still moves, it cannot.
+    @MainActor
+    func becameHittable(timeout: TimeInterval) -> Bool {
+        polled(timeout: timeout, interval: Self.lookInterval) { isHittable }
+    }
+
     /// Whether the element is gone within `timeout`, looking at once and then often.
     @MainActor
     func disappeared(timeout: TimeInterval) -> Bool {

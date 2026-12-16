@@ -136,13 +136,18 @@ final class UIReviewTests: XCTestCase {
     private static let scrollStep: CGFloat = 40
     static let mostScrollSteps = 30
 
+    /// How long a press waits for its element to come to rest where the pointer can reach
+    /// it, as after a press before it that makes the window grow.
+    private static let reachTimeout: TimeInterval = 2
+
     /// Presses `element` as a person would: in `list`, scrolled into view first, and only
-    /// when the pointer can reach it where it shows. One out of view, or under an edge or
-    /// another window, fails the walk rather than be pressed elsewhere.
+    /// when the pointer can reach it where it shows, once what moves has come to rest. One
+    /// out of view, or under an edge or another window, fails the walk rather than be
+    /// pressed elsewhere.
     @MainActor
     func press(_ element: XCUIElement, in list: XCUIElement? = nil, _ how: Press = .click) {
         if let list { scroll(element, intoViewOf: list) }
-        guard element.isHittable else {
+        guard element.becameHittable(timeout: Self.reachTimeout) else {
             XCTFail("\(element) cannot be reached where it shows, so it is not pressed")
             return
         }
