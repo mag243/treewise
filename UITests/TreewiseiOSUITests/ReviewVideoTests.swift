@@ -19,10 +19,10 @@ final class ReviewVideoTests: XCTestCase {
     /// letters, and at least a moment.
     static let readingPerLetter: TimeInterval = 0.04
     static let leastReading: TimeInterval = 1.4
-    /// The pause between the screen turning light and a caption's step.
-    static let settle: TimeInterval = 0.4
     /// How long a caption or a title takes to come and to go.
     static let fade: TimeInterval = 0.3
+    /// How long the screen takes to turn dim, and to turn light again.
+    static let dimming: TimeInterval = 0.6
     /// How long the video rests on a step's result.
     static let resultTime: TimeInterval = 1.8
     /// How long a chapter's title shows.
@@ -101,46 +101,66 @@ final class ReviewVideoTests: XCTestCase {
         return Walk(app: app, start: now(), frame: window.frame)
     }
 
-    /// Shows a chapter's title in the middle of the dimmed screen for a moment, which the
-    /// cut keeps whole.
+    /// Shows a chapter's title in the middle of the screen for a moment, once the screen
+    /// is dim. The cut keeps the moment whole.
     @MainActor
     func chapter(_ text: String, in walk: Walk) {
-        endCaption(in: walk)
+        let start = dim(in: walk)
         let picture = ReviewVideoPictures.title(text)
-        let start = now()
+        let shown = now()
         walk.overlays.append(
             Overlay(
-                picture: picture.png, start: start, end: start + Self.titleTime,
+                picture: picture.png, start: shown, end: shown + Self.titleTime,
                 rect: CGRect(
                     x: walk.frame.midX - picture.size.width / 2,
                     y: walk.frame.midY - picture.size.height / 2,
                     width: picture.size.width, height: picture.size.height),
                 fade: Self.fade))
         rest(Self.titleTime)
-        walk.holds.append([start, now()])
-        walk.dims.append([start, now()])
+        light(from: start, in: walk)
     }
 
-    /// Shows `text` at the foot of the screen until the next caption. While it is read
-    /// the screen is dim and nothing happens, for as long as its length takes; then the
-    /// screen turns light and its step plays: read first, then watched, in one place. The
-    /// cut keeps the reading whole.
+    /// Shows `text` at the foot of the screen until the next caption. The screen turns dim
+    /// first; then the caption comes and is read while nothing happens, for as long as its
+    /// length takes; then the screen turns light and its step plays: read first, then
+    /// watched, in one place.
     @MainActor
     func caption(_ text: String, in walk: Walk) {
-        endCaption(in: walk)
+        let start = dim(in: walk)
         let picture = ReviewVideoPictures.caption(text)
-        let start = now()
         walk.caption = Overlay(
-            picture: picture.png, start: start,
+            picture: picture.png, start: now(),
             rect: CGRect(
                 x: walk.frame.midX - picture.size.width / 2,
                 y: walk.frame.maxY - picture.size.height - ReviewVideoPictures.captionMargin,
                 width: picture.size.width, height: picture.size.height),
             fade: Self.fade)
         rest(max(Self.leastReading, Double(text.count) * Self.readingPerLetter))
-        walk.holds.append([start, now()])
-        walk.dims.append([start, now()])
-        rest(Self.settle)
+        light(from: start, in: walk)
+        rest(Self.dimming)
+    }
+
+    /// Starts a dim moment: the caption that shows goes while the screen turns dim, which
+    /// this waits for unless the moment before left the screen dim. Returns its start.
+    @MainActor
+    private func dim(in walk: Walk) -> TimeInterval {
+        let start = now()
+        if var caption = walk.caption {
+            caption.end = start + Self.fade
+            walk.overlays.append(caption)
+            walk.caption = nil
+        }
+        if let last = walk.dims.last, start - last[1] < Self.fade { return start }
+        rest(Self.dimming)
+        return start
+    }
+
+    /// Ends the dim moment that started at `start`: the screen turns light from now, which
+    /// the cut keeps whole too.
+    private func light(from start: TimeInterval, in walk: Walk) {
+        let end = now() + Self.dimming
+        walk.holds.append([start, end])
+        walk.dims.append([start, end])
     }
 
     /// Shows a ring around the middle of `element` from now, while a finger that touches
@@ -247,6 +267,7 @@ final class ReviewVideoTests: XCTestCase {
             "scene": "tour", "testStart": testStart, "start": walk.start, "end": end,
             "frame": Self.numbers(walk.frame), "overlays": overlays,
             "screenWidth": walk.frame.width, "holds": walk.holds, "dims": walk.dims,
+            "dimFade": Self.dimming,
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: mark) else {
             XCTFail("the walk's mark")

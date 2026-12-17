@@ -38,10 +38,9 @@ LOOP_REST = 1.5
 # The tour's longest still moment outside the holds its mark names: what is read or
 # looked at is a hold and stays whole, a wait for the app does not.
 TOUR_STILL_LIMIT = 0.5
-# How dark the screen turns while a caption is read, from 0 to 1, and how long it takes
-# to turn dark and light again, slowly at both ends of the change.
+# How dark the screen turns while a caption is read, from 0 to 1. The mark says how long
+# it takes to turn dark and light again, which goes slowly at both ends of the change.
 DIM = 0.75
-DIM_FADE = 0.6
 # The site's video: the recording's own pixels, twice the window's points, so text stays
 # sharp on a Retina display; x264's constant rate factor, where higher is smaller, and
 # its tuning for flat, drawn pictures.
@@ -132,27 +131,29 @@ def overlay_chain(mark: dict, scale: float, pictures: dict, last: str) -> tuple:
     return inputs, chain, last
 
 
-def eased(start: float, end: float) -> str:
+def eased(start: float, end: float, fade: float) -> str:
     """How dim the screen is at T, from 0 to 1, for a dim from `start` to `end`: up and
-    down in DIM_FADE, or in half the dim when it is shorter, slow at both ends."""
-    fade = min(DIM_FADE, (end - start) / 2)
+    down in `fade`, or in half the dim when it is shorter, slow at both ends."""
+    fade = min(fade, (end - start) / 2)
     part = f"clip(min(T-{start:.3f},{end:.3f}-T)/{fade:.3f},0,1)"
     return f"pow({part},2)*(3-2*{part})"
 
 
 def dim_chain(mark: dict, size: tuple, length: float) -> list:
     """The filters that turn [base] dark while the mark's dims last, as [dimmed]: black
-    laid over it, as see-through as the moment asks, coming and going in DIM_FADE. Dims
+    laid over it, as see-through as the moment asks, coming and going in the mark's dimFade. Dims
     that follow each other at once are one, so the screen does not flash between them."""
-    dims = []
+    dims, fade = [], mark.get("dimFade", 0)
     for start, end in sorted(mark.get("dims", [])):
-        if dims and start - dims[-1][1] < DIM_FADE:
+        if dims and start - dims[-1][1] < fade:
             dims[-1][1] = end
         else:
             dims.append([start, end])
     if not dims:
         return ["[base]null[dimmed]"]
-    ramps = "+".join(eased(start - mark["start"], end - mark["start"]) for start, end in dims)
+    ramps = "+".join(
+        eased(start - mark["start"], end - mark["start"], fade) for start, end in dims
+    )
     return [
         f"color=black:s=2x2:r={VIDEO_FPS}:d={length + 1:.3f},format=rgba,"
         f"geq=r=0:g=0:b=0:a='255*{DIM}*min(1,{ramps})',"
