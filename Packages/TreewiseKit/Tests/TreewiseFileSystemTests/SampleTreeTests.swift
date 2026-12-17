@@ -14,6 +14,13 @@ import TreewiseTestSupport
 @Suite struct SampleTreeTests {
     /// The most the whole tree takes on disk.
     private static let mostBytes = 5_000_000
+    /// The fewest words a PDF holds beside its title and the line that it is a sample, the
+    /// most words that line has, and the fewest lines of a text file.
+    private static let fewestWords = 12
+    private static let noteWords = 16
+    private static let fewestLines = 6
+    /// How far from the paper's edge every letter of a PDF stays, in points.
+    private static let edge: CGFloat = 24
 
     private let folder: TempDirectory
     private var samples: URL { folder.url(SampleTree.folderName) }
@@ -85,6 +92,74 @@ import TreewiseTestSupport
                 #expect(String(bytes: data, encoding: .utf8)?.isEmpty == false, "\(path)")
             }
         }
+    }
+
+    /// The text of the PDF at `url`.
+    private func text(ofPDF url: URL) -> String {
+        PDFDocument(url: url)?.string ?? ""
+    }
+
+    /// A page that holds its title alone looks like a dialog when opened: every document
+    /// holds what its name says, well beyond its title and the line that it is a sample.
+    @Test(arguments: ["en", "nl", "de"])
+    func everyDocumentHoldsMoreThanItsTitle(language: String) throws {
+        try SampleTree(language: language).make(at: samples)
+        for (path, url) in try files() {
+            let title = url.deletingPathExtension().lastPathComponent
+            switch url.pathExtension {
+            case "pdf":
+                let words = text(ofPDF: url).replacingOccurrences(of: title, with: "")
+                    .split(whereSeparator: \.isWhitespace)
+                #expect(words.count >= Self.fewestWords + Self.noteWords, "\(path) is bare")
+            case "rtf", "md", "txt":
+                let lines = (String(bytes: try Data(contentsOf: url), encoding: .utf8) ?? "")
+                    .split(separator: "\n")
+                #expect(lines.count >= Self.fewestLines, "\(path) is bare")
+            default:
+                break
+            }
+        }
+    }
+
+    @Test(arguments: ["en", "nl", "de"])
+    func everyPDFKeepsItsTextOnThePage(language: String) throws {
+        try SampleTree(language: language).make(at: samples)
+        for (path, url) in try files() where url.pathExtension == "pdf" {
+            let page = try #require(PDFDocument(url: url)?.page(at: 0))
+            let paper = page.bounds(for: .mediaBox).insetBy(dx: Self.edge, dy: Self.edge)
+            for index in 0..<page.numberOfCharacters {
+                let letter = page.characterBounds(at: index)
+                #expect(
+                    letter.isEmpty || paper.contains(letter),
+                    "\(path): a letter at \(Int(letter.minX)), \(Int(letter.minY)) leaves the page")
+            }
+        }
+    }
+
+    @Test(arguments: [
+        ("en", "Documents/Garden plan.pdf", ["Lawn", "Terrace", "Pond", "lavender"]),
+        ("nl", "Documenten/Tuinplan.pdf", ["Gazon", "Terras", "Vijver", "lavendel"]),
+        ("de", "Dokumente/Gartenplan.pdf", ["Rasen", "Terrasse", "Teich", "Lavendel"]),
+    ])
+    func theGardenPlanNamesWhatItDraws(language: String, path: String, labels: [String]) throws {
+        try SampleTree(language: language).make(at: samples)
+        let plan = text(ofPDF: samples.appendingPathComponent(path))
+        for label in labels {
+            #expect(plan.contains(label), "\(label) is not on the plan")
+        }
+    }
+
+    @Test(arguments: [
+        ("en", "Documents/Invoices/Harbour Garage.pdf", "Total", "2026-06-02"),
+        ("nl", "Documenten/Facturen/Garage De Haven.pdf", "Totaal", "2026-06-02"),
+        ("de", "Dokumente/Rechnungen/Werkstatt am Hafen.pdf", "Summe", "2026-06-02"),
+    ])
+    func anInvoiceHoldsItsDateAndWhatItComesTo(
+        language: String, path: String, total: String, date: String
+    ) throws {
+        try SampleTree(language: language).make(at: samples)
+        let invoice = text(ofPDF: samples.appendingPathComponent(path))
+        #expect(invoice.contains(total) && invoice.contains(date))
     }
 
     @Test func staysSmall() throws {

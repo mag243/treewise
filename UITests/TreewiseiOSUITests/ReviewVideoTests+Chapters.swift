@@ -45,7 +45,7 @@ extension ReviewVideoTests {
         XCTAssertTrue(
             app.otherElements["QLPreviewControllerView"].waitForExistence(timeout: Self.timeout),
             "Quick Look shows the file")
-        rest(Self.reading)
+        show(in: walk)
         tap(app.buttons["QLOverlayDoneButtonAccessibilityIdentifier"].firstMatch, in: walk)
 
         caption("Touch and hold a folder to add it to Favorites.", in: walk)
