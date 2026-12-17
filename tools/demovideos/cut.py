@@ -2,7 +2,7 @@
 
 Each scene's test attaches a mark named like demovideo-explorer-light: when the test
 and the scene started and ended, its window's frame, and the pictures to lay over it,
-captions and a terminal, each with when it shows and where. Its recording is the test's
+captions and a terminal, each with when it shows and where, and whether it fades. Its recording is the test's
 screen recording. The scene becomes explorer-light.mp4, explorer-light-animated.webp,
 an animated WebP for the README, and explorer-light.png, its first frame, for a poster.
 
@@ -12,8 +12,8 @@ still moment to at most STILL_LIMIT, which keeps the video brisk while each step
 shows, and rests at the end before the loop starts again.
 
 The tour video for App Review (ADR 0179) is cut the same way from the iPad simulator's
-recording, with --tour: an MP4 alone, whose still moments last long enough to read a
-caption, in the recording's own tones, and without a rest for a loop.
+recording, with --tour: an MP4 alone, whose marked rests stay whole, whose screen turns
+dark while a caption is read, in the recording's own tones, and without a rest for a loop.
 
 Usage: python3 -I cut.py [--tour] <attachments> <output folder>
 The attachments folder holds a folder of each scene's exported attachments, each with
@@ -38,6 +38,10 @@ LOOP_REST = 1.5
 # The tour's longest still moment outside the holds its mark names: what is read or
 # looked at is a hold and stays whole, a wait for the app does not.
 TOUR_STILL_LIMIT = 0.5
+# How dark the screen turns while a caption is read, from 0 to 1, and how long it takes
+# to turn dark and light again.
+DIM = 0.5
+DIM_FADE = 0.3
 # The site's video: the recording's own pixels, twice the window's points, so text stays
 # sharp on a Retina display; x264's constant rate factor, where higher is smaller, and
 # its tuning for flat, drawn pictures.
@@ -95,25 +99,61 @@ TRUE_TONES = (
 )
 
 
-def overlay_chain(mark: dict, scale: float, pictures: dict) -> tuple:
+def overlay_chain(mark: dict, scale: float, pictures: dict, last: str) -> tuple:
     """The pictures to lay over the scene as ffmpeg inputs, and the filter that lays each
-    over the cropped recording while it shows, in the recording's pixels."""
-    inputs, chain, last = [], [], "[base]"
+    over `last` while it shows, in the recording's pixels.
+
+    A picture with a fade comes and goes softly: it is an input that lasts as long as it
+    shows, moved to its start, and not a single frame switched on and off.
+    """
+    inputs, chain = [], []
     left, top = mark["frame"][0], mark["frame"][1]
     for index, overlay in enumerate(mark.get("overlays", [])):
-        inputs += ["-i", str(pictures[overlay["name"]])]
         x, y, width, height = overlay["rect"]
         start, end = overlay["start"] - mark["start"], overlay["end"] - mark["start"]
+        fade = min(overlay.get("fade", 0), (end - start) / 2)
         picture, laid = f"[p{index}]", f"[o{index}]"
-        chain.append(
-            f"[{index + 1}:v]scale={round(width * scale)}:{round(height * scale)}{picture}"
-        )
-        chain.append(
-            f"{last}{picture}overlay=x={round((x - left) * scale)}:y={round((y - top) * scale)}"
-            f":enable='between(t,{start:.3f},{end:.3f})'{laid}"
-        )
+        size = f"scale={round(width * scale)}:{round(height * scale)}"
+        place = f"overlay=x={round((x - left) * scale)}:y={round((y - top) * scale)}"
+        if fade > 0:
+            inputs += ["-loop", "1", "-framerate", str(VIDEO_FPS), "-t", f"{end - start:.3f}"]
+            size += (
+                f",format=rgba,fade=t=in:st=0:d={fade:.3f}:alpha=1"
+                f",fade=t=out:st={end - start - fade:.3f}:d={fade:.3f}:alpha=1"
+                f",setpts=PTS+{start:.3f}/TB"
+            )
+            place += ":eof_action=pass"
+        else:
+            place += f":enable='between(t,{start:.3f},{end:.3f})'"
+        inputs += ["-i", str(pictures[overlay["name"]])]
+        chain.append(f"[{index + 1}:v]{size}{picture}")
+        chain.append(f"{last}{picture}{place}{laid}")
         last = laid
     return inputs, chain, last
+
+
+def dim_chain(mark: dict, size: tuple, length: float) -> list:
+    """The filters that turn [base] dark while the mark's dims last, as [dimmed]: black
+    laid over it, as see-through as the moment asks, coming and going in DIM_FADE. Dims
+    that follow each other at once are one, so the screen does not flash between them."""
+    dims = []
+    for start, end in sorted(mark.get("dims", [])):
+        if dims and start - dims[-1][1] < DIM_FADE:
+            dims[-1][1] = end
+        else:
+            dims.append([start, end])
+    if not dims:
+        return ["[base]null[dimmed]"]
+    ramps = "+".join(
+        f"clip(min(T-{start - mark['start']:.3f},{end - mark['start']:.3f}-T)/{DIM_FADE},0,1)"
+        for start, end in dims
+    )
+    return [
+        f"color=black:s=2x2:r={VIDEO_FPS}:d={length + 1:.3f},format=rgba,"
+        f"geq=r=0:g=0:b=0:a='255*{DIM}*min(1,{ramps})',"
+        f"scale={size[0]}:{size[1]}:flags=neighbor[dim]",
+        "[base][dim]overlay=eof_action=pass[dimmed]",
+    ]
 
 
 def held(mark: dict) -> str:
@@ -139,7 +179,10 @@ def cut(mark: dict, recording: Path, pictures: dict, output: Path, tour: bool) -
     turned = tour and height > width and mark["frame"][2] > mark["frame"][3]
     turn = "transpose=2," if turned else ""
     scale = (height if turned else width) / mark["screenWidth"]
-    inputs, chain, last = overlay_chain(mark, scale, pictures)
+    crop = crop_filter(mark, scale)
+    size = tuple(int(side) for side in crop.removeprefix("crop=").split(":")[:2])
+    dim = dim_chain(mark, size, end - start)
+    inputs, chain, last = overlay_chain(mark, scale, pictures, "[dimmed]")
     # Each frame that changes follows the one before after its own wait, but at most
     # STILL_LIMIT and what the wait shares with the mark's holds.
     shorten = (
@@ -160,7 +203,7 @@ def cut(mark: dict, recording: Path, pictures: dict, output: Path, tour: bool) -
             f"fps={VIDEO_FPS},trim=start={start:.3f}:end={end:.3f},setpts=PTS-STARTPTS,"
         )
     graph = ";".join(
-        [f"[0:v]{filled}{turn}{crop_filter(mark, scale)},{tones}[base]", *chain,
+        [f"[0:v]{filled}{turn}{crop},{tones}[base]", *dim, *chain,
          f"{last}{shorten},fps={VIDEO_FPS},{rest}{SRGB_MARKS}[out]"]
     )
     name = output / mark["scene"]

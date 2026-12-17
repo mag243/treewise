@@ -61,8 +61,8 @@ extension ReviewVideoTests {
         tap(row("Documents", in: app), in: walk)
     }
 
-    /// Sorting by a heading, a column hidden, and file extensions hidden: the walk goes on
-    /// without the column Kind and without extensions.
+    /// Sorting by a heading, a column hidden and shown again, and file extensions hidden:
+    /// the walk goes on without extensions.
     @MainActor
     func viewing(_ walk: Walk) {
         let app = walk.app
@@ -76,6 +76,11 @@ extension ReviewVideoTests {
         tap(app.buttons["columns"].firstMatch, in: walk)
         tap(app.buttons["Kind"].firstMatch, in: walk)
         XCTAssertTrue(app.eventually { !app.buttons["Kind"].firstMatch.exists }, "hidden")
+        show(in: walk)
+        caption("And bring a column back.", in: walk)
+        tap(app.buttons["columns"].firstMatch, in: walk)
+        tap(app.buttons["Kind"].firstMatch, in: walk)
+        XCTAssertTrue(app.buttons["Kind"].firstMatch.waitForExistence(timeout: Self.timeout))
 
         caption("The View menu shows or hides file extensions and hidden files.", in: walk)
         tap(app.buttons["viewMenu"].firstMatch, in: walk)

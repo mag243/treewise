@@ -2,9 +2,9 @@ import XCTest
 
 /// The tour video for App Review (ADR 0179): a walk over the sample files in chapters, played
 /// under a scheme that keeps XCTest's screen recording. The test attaches when it and the
-/// walk started and ended, the screen's frame, the rests to keep whole, and the captions,
-/// titles and rings to lay over the recording, so `tools/build.sh reviewvideo` can cut the walk out. `iosuitest`
-/// skips this class.
+/// walk started and ended, the screen's frame, the rests to keep whole, the moments to dim,
+/// and the captions, titles and rings to lay over the recording, so
+/// `tools/build.sh reviewvideo` can cut the walk out. `iosuitest` skips this class.
 final class ReviewVideoTests: XCTestCase {
     static let timeout: TimeInterval = 10
     /// Making the sample files draws their photos, which takes longer than a tap's answer.
@@ -15,12 +15,14 @@ final class ReviewVideoTests: XCTestCase {
     static let beat: TimeInterval = 0.7
     /// How long the walk points at something, or rests on a screen it only shows.
     static let reading: TimeInterval = 1.2
-    /// How long a caption is read in the middle of the screen before its step starts: by
-    /// its letters, and at least a moment.
+    /// How long a caption is read on the dimmed screen before its step starts: by its
+    /// letters, and at least a moment.
     static let readingPerLetter: TimeInterval = 0.04
     static let leastReading: TimeInterval = 1.4
-    /// The pause between a caption's move to the foot and its step.
+    /// The pause between the screen turning light and a caption's step.
     static let settle: TimeInterval = 0.4
+    /// How long a caption or a title takes to come and to go.
+    static let fade: TimeInterval = 0.3
     /// How long the video rests on a step's result.
     static let resultTime: TimeInterval = 1.8
     /// How long a chapter's title shows.
@@ -65,6 +67,8 @@ final class ReviewVideoTests: XCTestCase {
         var caption: Overlay?
         /// The rests the cut keeps whole, each from its start to its end.
         var holds: [[TimeInterval]] = []
+        /// The moments the cut turns the screen dim, each from its start to its end.
+        var dims: [[TimeInterval]] = []
 
         init(app: XCUIApplication, start: TimeInterval, frame: CGRect) {
             self.app = app
@@ -74,12 +78,13 @@ final class ReviewVideoTests: XCTestCase {
     }
 
     /// A picture laid over the video from `start` to `end`, at `rect` on the screen, in
-    /// points from its top left.
+    /// points from its top left. It comes and goes in `fade` seconds.
     struct Overlay {
         let picture: Data
         let start: TimeInterval
         var end: TimeInterval?
         let rect: CGRect
+        var fade: TimeInterval = 0
     }
 
     /// Starts Treewise without locations, as on a device without files, and notes the
@@ -96,8 +101,8 @@ final class ReviewVideoTests: XCTestCase {
         return Walk(app: app, start: now(), frame: window.frame)
     }
 
-    /// Shows a chapter's title in the middle of the screen for a moment, which the cut
-    /// keeps whole.
+    /// Shows a chapter's title in the middle of the dimmed screen for a moment, which the
+    /// cut keeps whole.
     @MainActor
     func chapter(_ text: String, in walk: Walk) {
         endCaption(in: walk)
@@ -109,35 +114,32 @@ final class ReviewVideoTests: XCTestCase {
                 rect: CGRect(
                     x: walk.frame.midX - picture.size.width / 2,
                     y: walk.frame.midY - picture.size.height / 2,
-                    width: picture.size.width, height: picture.size.height)))
+                    width: picture.size.width, height: picture.size.height),
+                fade: Self.fade))
         rest(Self.titleTime)
         walk.holds.append([start, now()])
+        walk.dims.append([start, now()])
     }
 
-    /// Shows `text` in the middle of the screen for as long as it takes to read, while
-    /// nothing happens, and then at the foot of the screen until the next caption: read
-    /// first, then watched. The cut keeps the reading whole.
+    /// Shows `text` at the foot of the screen until the next caption. While it is read
+    /// the screen is dim and nothing happens, for as long as its length takes; then the
+    /// screen turns light and its step plays: read first, then watched, in one place. The
+    /// cut keeps the reading whole.
     @MainActor
     func caption(_ text: String, in walk: Walk) {
         endCaption(in: walk)
-        let lead = ReviewVideoPictures.lead(text)
-        let start = now()
-        let time = max(Self.leastReading, Double(text.count) * Self.readingPerLetter)
-        walk.overlays.append(
-            Overlay(
-                picture: lead.png, start: start, end: start + time,
-                rect: CGRect(
-                    x: walk.frame.midX - lead.size.width / 2,
-                    y: walk.frame.midY - lead.size.height / 2,
-                    width: lead.size.width, height: lead.size.height)))
-        rest(time)
-        walk.holds.append([start, now()])
         let picture = ReviewVideoPictures.caption(text)
-        let rect = CGRect(
-            x: walk.frame.midX - picture.size.width / 2,
-            y: walk.frame.maxY - picture.size.height - ReviewVideoPictures.captionMargin,
-            width: picture.size.width, height: picture.size.height)
-        walk.caption = Overlay(picture: picture.png, start: now(), rect: rect)
+        let start = now()
+        walk.caption = Overlay(
+            picture: picture.png, start: start,
+            rect: CGRect(
+                x: walk.frame.midX - picture.size.width / 2,
+                y: walk.frame.maxY - picture.size.height - ReviewVideoPictures.captionMargin,
+                width: picture.size.width, height: picture.size.height),
+            fade: Self.fade)
+        rest(max(Self.leastReading, Double(text.count) * Self.readingPerLetter))
+        walk.holds.append([start, now()])
+        walk.dims.append([start, now()])
         rest(Self.settle)
     }
 
@@ -238,13 +240,13 @@ final class ReviewVideoTests: XCTestCase {
             keep(overlay.picture, type: "public.png", as: name)
             overlays.append([
                 "name": name, "start": overlay.start, "end": overlay.end ?? end,
-                "rect": Self.numbers(overlay.rect),
+                "rect": Self.numbers(overlay.rect), "fade": overlay.fade,
             ])
         }
         let mark: [String: Any] = [
             "scene": "tour", "testStart": testStart, "start": walk.start, "end": end,
             "frame": Self.numbers(walk.frame), "overlays": overlays,
-            "screenWidth": walk.frame.width, "holds": walk.holds,
+            "screenWidth": walk.frame.width, "holds": walk.holds, "dims": walk.dims,
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: mark) else {
             XCTFail("the walk's mark")
