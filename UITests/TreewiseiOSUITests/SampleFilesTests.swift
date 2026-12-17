@@ -129,7 +129,7 @@ final class SampleFilesTests: XCTestCase {
 
         XCTAssertTrue(again.eventually { !birthdays.exists }, "moved to the Trash")
         XCTAssertFalse(again.alerts.firstMatch.exists, "without a question")
-        XCTAssertTrue(row("Reading list.md", in: again).exists, "the rest stays")
+        XCTAssertTrue(row("Budget 2026.csv", in: again).exists, "the rest stays")
     }
 
     @MainActor
