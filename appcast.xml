@@ -3,6 +3,32 @@
     <channel>
         <title>Treewise</title>
         <item>
+            <title>1.5.0</title>
+            <pubDate>Thu, 17 Dec 2026 08:20:13 +0100</pubDate>
+            <sparkle:version>2026.1217.081702</sparkle:version>
+            <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[Treewise can take Finder's place for Show in Finder, and suggests names by example of the files you select.
+
+### New
+- **Show in Finder can open Treewise:** turn on Show files in Treewise instead of Finder in Settings ▸ Other Apps. Show in Finder in other apps then opens Treewise with the file selected; the menu item keeps its name.
+- **Open folders from other apps:** drop a folder on Treewise's Dock icon and it opens in a new tab or a new window, as you choose.
+- **Suggest names by example:** select at least three files with the names you want and choose Suggest Names ▸ By Example of Selection…. Treewise proposes names for the whole folder with their pattern.
+
+### Improved
+- **Cancel leaves the folder as it was:** changes to a folder's pattern and add-ons in Suggest Names are kept when you rename, or with Save Folder Settings.
+- **Better pattern recognition:** simpler patterns in folders with mixed names, and a sender only where nearly all names share it.
+- **Advanced File Name Patterns reads more documents:** the sender of a scanned PDF, the sender and number of an invoice, and forms in two columns.
+- **Settings has an Other Apps tab,** with the terminal and git status, and each tab is as high as what it holds.
+- **No two commands with the same name:** a new command gets a free name, and Settings says when a name is taken.
+
+### Fixed
+- **No sender or number twice in a proposed name.**
+- **A name pasted from two lines stays on one line.**
+]]></description>
+            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.5.0/Treewise-1.5.0-2026.1217.081702.zip" length="8971508" type="application/octet-stream" sparkle:edSignature="+fcX7SCGqo0Xy3YnDT4gxaO5o4SRtAoru7O6IScdotFTY4zvfgM65URtCVZ+my5ofs0zASXbWM4YAw7HCODwDw=="/>
+        </item>
+        <item>
             <title>1.4.1</title>
             <pubDate>Sun, 06 Dec 2026 22:53:44 +0100</pubDate>
             <sparkle:version>2026.1206.225102</sparkle:version>
@@ -168,28 +194,6 @@
 - **Another name for a file that already fits** starts from the name it has, as renaming in Finder does: press Return in Suggest Names and change what you need.
 ]]></description>
             <enclosure url="https://github.com/mag243/treewise/releases/download/v0.9.2/Treewise-0.9.2-2026.1119.212502.zip" length="6105982" type="application/octet-stream" sparkle:edSignature="Ld/DcX6YztjMpOWdyDvAxF1irISRB+nCevhyTCRBMzuqvTfzn/7RkAj0rCEZVSy63pJY0VHOnPnaVpX/Ee5mCA=="/>
-        </item>
-        <item>
-            <title>0.9.1</title>
-            <pubDate>Thu, 19 Nov 2026 18:18:42 +0100</pubDate>
-            <sparkle:version>2026.1119.181602</sparkle:version>
-            <sparkle:shortVersionString>0.9.1</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Suggest Names leaves names that already fit alone, and the name add-ons get names that say what they do.
-
-### New
-- **Date Created and Date Added columns.** Right-click the list's column headers to show them, and sort by either.
-
-### Improved
-- **Suggest Names on selected files** keeps a name that already fits the pattern; what the add-ons propose for it is still there with the arrows.
-- **Suggest Names on a folder** proposes names for the files in it, not a new name for the folder.
-- **The name add-ons are called File Name Patterns** and Advanced File Name Patterns, as they name files. Your patterns, settings and licence carry over.
-- **Stop ends a copy that waits for a file kept only online** to download, leaving nothing behind.
-
-### Fixed
-- **⌘-click selects several items** in the list view again; it kept only the item clicked last.
-]]></description>
-            <enclosure url="https://github.com/mag243/treewise/releases/download/v0.9.1/Treewise-0.9.1-2026.1119.181602.zip" length="6104902" type="application/octet-stream" sparkle:edSignature="2WvErF96qCYgyU9rXTrERLVenzpRJ8NtY/WARLQIliaMBPdI2fu8QerzML6kOY/ElgQOcAepFeRP0nmJdB3YAw=="/>
         </item>
     </channel>
 </rss>
