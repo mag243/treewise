@@ -96,7 +96,8 @@ final class ReviewVideoTests: XCTestCase {
         return Walk(app: app, start: now(), frame: window.frame)
     }
 
-    /// Shows a chapter's title in the middle of the screen for a moment.
+    /// Shows a chapter's title in the middle of the screen for a moment, which the cut
+    /// keeps whole.
     @MainActor
     func chapter(_ text: String, in walk: Walk) {
         endCaption(in: walk)
@@ -110,6 +111,7 @@ final class ReviewVideoTests: XCTestCase {
                     y: walk.frame.midY - picture.size.height / 2,
                     width: picture.size.width, height: picture.size.height)))
         rest(Self.titleTime)
+        walk.holds.append([start, now()])
     }
 
     /// Shows `text` in the middle of the screen for as long as it takes to read, while
@@ -178,8 +180,10 @@ final class ReviewVideoTests: XCTestCase {
     @MainActor
     func point(at element: XCUIElement, _ what: String = "", in walk: Walk) {
         XCTAssertTrue(element.waitForExistence(timeout: Self.timeout), what)
+        let start = now()
         ring(on: element, for: Self.reading, in: walk)
         rest(Self.reading)
+        walk.holds.append([start, now()])
     }
 
     /// Rests on a step's result, with a ring on `element` when that is what appeared. The

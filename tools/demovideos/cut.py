@@ -35,9 +35,9 @@ STILL_LIMIT = 0.6
 # for a moving pointer, so a drag stays smooth.
 CHANGE = "hi=768:lo=320:frac=0.1"
 LOOP_REST = 1.5
-# The tour's longest still moment: a caption's reading time stays, a wait for the app
-# does not.
-TOUR_STILL_LIMIT = 1.2
+# The tour's longest still moment outside the holds its mark names: what is read or
+# looked at is a hold and stays whole, a wait for the app does not.
+TOUR_STILL_LIMIT = 0.5
 # The site's video: the recording's own pixels, twice the window's points, so text stays
 # sharp on a Retina display; x264's constant rate factor, where higher is smaller, and
 # its tuning for flat, drawn pictures.
@@ -149,13 +149,23 @@ def cut(mark: dict, recording: Path, pictures: dict, output: Path, tour: bool) -
     )
     tones = "null" if tour else TRUE_TONES
     rest = "" if tour else f"tpad=stop_mode=clone:stop_duration={LOOP_REST},"
+    # The simulator's recording holds a frame only when the screen changes. A picture laid
+    # over a still screen needs frames to show in, so the tour's recording is filled to
+    # an even rate from its start, and the walk is cut out of that.
+    window = ["-ss", f"{start:.3f}", "-to", f"{end:.3f}"]
+    filled = ""
+    if tour:
+        window = []
+        filled = (
+            f"fps={VIDEO_FPS},trim=start={start:.3f}:end={end:.3f},setpts=PTS-STARTPTS,"
+        )
     graph = ";".join(
-        [f"[0:v]{turn}{crop_filter(mark, scale)},{tones}[base]", *chain,
+        [f"[0:v]{filled}{turn}{crop_filter(mark, scale)},{tones}[base]", *chain,
          f"{last}{shorten},fps={VIDEO_FPS},{rest}{SRGB_MARKS}[out]"]
     )
     name = output / mark["scene"]
     ffmpeg(
-        "-ss", f"{start:.3f}", "-to", f"{end:.3f}", "-i", str(recording), *inputs,
+        *window, "-i", str(recording), *inputs,
         "-filter_complex", graph, "-map", "[out]", "-an",
         "-c:v", "libx264", "-preset", "slow", "-tune", VIDEO_TUNE, "-crf", VIDEO_QUALITY,
         "-pix_fmt", "yuv420p", "-movflags", "+faststart", f"{name}.mp4",

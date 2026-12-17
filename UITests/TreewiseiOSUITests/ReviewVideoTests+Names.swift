@@ -77,14 +77,14 @@ extension ReviewVideoTests {
         XCTAssertTrue(
             row("Invoices", in: app).waitForExistence(timeout: Self.timeout)
                 || row("Documents", in: app).exists, "the template's folders are made")
-        rest(Self.reading)
+        show(in: walk)
 
         caption("Settings holds the templates and the name patterns.", in: walk)
         tap(app.buttons["settings"].firstMatch, in: walk)
         tap(app.buttons["Templates"].firstMatch, in: walk)
-        rest(Self.reading)
+        show(in: walk)
         caption("Under General, Add Sample Files adds the samples again once removed.", in: walk)
-        rest(Self.reading)
+        show(in: walk)
         tap(app.buttons["Done"].firstMatch, in: walk)
     }
 }
