@@ -2,8 +2,8 @@ import XCTest
 
 /// The tour video for App Review (ADR 0179): a walk over the sample files in chapters, played
 /// under a scheme that keeps XCTest's screen recording. The test attaches when it and the
-/// walk started and ended, the screen's frame, and the captions, titles and rings to lay
-/// over the recording, so `tools/build.sh reviewvideo` can cut the walk out. `iosuitest`
+/// walk started and ended, the screen's frame, the rests to keep whole, and the captions,
+/// titles and rings to lay over the recording, so `tools/build.sh reviewvideo` can cut the walk out. `iosuitest`
 /// skips this class.
 final class ReviewVideoTests: XCTestCase {
     static let timeout: TimeInterval = 10
@@ -15,6 +15,8 @@ final class ReviewVideoTests: XCTestCase {
     static let beat: TimeInterval = 0.7
     /// How long a caption is read before its step starts.
     static let reading: TimeInterval = 1.2
+    /// How long the video rests on a step's result.
+    static let resultTime: TimeInterval = 1.8
     /// How long a chapter's title shows.
     static let titleTime: TimeInterval = 1.6
     /// How long a ring shows before the finger touches, the pause XCUITest's event starts
@@ -33,7 +35,15 @@ final class ReviewVideoTests: XCTestCase {
     override func setUp() async throws {
         continueAfterFailure = false
         testStart = Date().timeIntervalSince1970
-        await MainActor.run { XCUIDevice.shared.orientation = .landscapeLeft }
+        await MainActor.run {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            XCUIDevice.shared.appearance = .dark
+        }
+    }
+
+    /// The simulator is light again for the tests after this one, when the walk fails too.
+    override func tearDown() async throws {
+        await MainActor.run { XCUIDevice.shared.appearance = .light }
     }
 
     // MARK: - The walk
@@ -47,6 +57,8 @@ final class ReviewVideoTests: XCTestCase {
         var overlays: [Overlay] = []
         /// The caption shown now, until the next one or the walk's end.
         var caption: Overlay?
+        /// The rests the cut keeps whole, each from its start to its end.
+        var holds: [[TimeInterval]] = []
 
         init(app: XCUIApplication, start: TimeInterval, frame: CGRect) {
             self.app = app
@@ -69,7 +81,9 @@ final class ReviewVideoTests: XCTestCase {
     @MainActor
     func begin() -> Walk {
         QuiescenceShortcut.installIfNeeded()
-        let app = launch(state: UUID().uuidString, fixture: false, samplesInDocuments: true)
+        let app = launch(
+            state: UUID().uuidString, fixture: false, samplesInDocuments: true,
+            dark: true)
         let window = app.windows.firstMatch
         XCTAssertTrue(window.waitForExistence(timeout: Self.timeout))
         rest(Self.still)
@@ -149,6 +163,18 @@ final class ReviewVideoTests: XCTestCase {
         rest(Self.reading)
     }
 
+    /// Rests on a step's result, with a ring on `element` when that is what appeared. The
+    /// cut keeps this rest whole.
+    @MainActor
+    func show(_ element: XCUIElement? = nil, in walk: Walk) {
+        let start = now()
+        if let element {
+            ring(on: element, for: Self.resultTime - Self.ringLead - Self.ringTrail, in: walk)
+        }
+        rest(Self.resultTime)
+        walk.holds.append([start, now()])
+    }
+
     /// Drags `item` onto `target` as a person does, with a ring where the finger picks it
     /// up.
     @MainActor
@@ -195,7 +221,7 @@ final class ReviewVideoTests: XCTestCase {
         let mark: [String: Any] = [
             "scene": "tour", "testStart": testStart, "start": walk.start, "end": end,
             "frame": Self.numbers(walk.frame), "overlays": overlays,
-            "screenWidth": walk.frame.width,
+            "screenWidth": walk.frame.width, "holds": walk.holds,
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: mark) else {
             XCTFail("the walk's mark")

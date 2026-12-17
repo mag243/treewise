@@ -116,6 +116,19 @@ def overlay_chain(mark: dict, scale: float, pictures: dict) -> tuple:
     return inputs, chain, last
 
 
+def held(mark: dict) -> str:
+    """The seconds a wait shares with the mark's holds, as terms of setpts' expression.
+
+    A hold is a rest the walk asks to keep whole, such as on a step's result; its times
+    count from the walk's start, as the cut's own.
+    """
+    terms = ""
+    for start, end in mark.get("holds", []):
+        first, last = start - mark["start"], end - mark["start"]
+        terms += f"+max(0,min(T,{last:.3f})-max(PREV_INPTS*TB,{first:.3f}))"
+    return terms
+
+
 def cut(mark: dict, recording: Path, pictures: dict, output: Path, tour: bool) -> None:
     """Writes the scene's MP4, animated WebP and poster; of a tour, the MP4 alone."""
     start = mark["start"] - mark["testStart"]
@@ -128,11 +141,11 @@ def cut(mark: dict, recording: Path, pictures: dict, output: Path, tour: bool) -
     scale = (height if turned else width) / mark["screenWidth"]
     inputs, chain, last = overlay_chain(mark, scale, pictures)
     # Each frame that changes follows the one before after its own wait, but at most
-    # STILL_LIMIT.
+    # STILL_LIMIT and what the wait shares with the mark's holds.
     shorten = (
         f"mpdecimate={CHANGE},"
         "setpts='if(eq(N,0),0,PREV_OUTPTS+min(PTS-PREV_INPTS,"
-        f"{TOUR_STILL_LIMIT if tour else STILL_LIMIT}/TB))'"
+        f"({TOUR_STILL_LIMIT if tour else STILL_LIMIT}{held(mark)})/TB))'"
     )
     tones = "null" if tour else TRUE_TONES
     rest = "" if tour else f"tpad=stop_mode=clone:stop_duration={LOOP_REST},"

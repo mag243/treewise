@@ -87,7 +87,7 @@ extension ReviewVideoTests {
         XCTAssertTrue(row("Garden plan.pdf", in: app).waitForExistence(timeout: Self.timeout))
     }
 
-    /// Copy and paste, Undo, a new folder and a rename; then `moving`.
+    /// Copy and paste, Undo, a new folder and a rename; then `moving` and `trashing`.
     @MainActor
     func files(_ walk: Walk) {
         let app = walk.app
@@ -101,16 +101,19 @@ extension ReviewVideoTests {
         caption("Paste it in another folder.", in: walk)
         tap(app.buttons["Paste"].firstMatch, in: walk)
         XCTAssertTrue(row("Budget 2026.csv", in: app).waitForExistence(timeout: Self.timeout))
+        show(row("Budget 2026.csv", in: app), in: walk)
 
         caption("Undo takes every change back.", in: walk)
         tap(undo, in: walk)
         XCTAssertTrue(app.eventually { !self.row("Budget 2026.csv", in: app).exists }, "undone")
+        show(in: walk)
 
         caption("New Folder makes a folder here.", in: walk)
         tap(app.buttons["New Folder"].firstMatch, in: walk)
         type("Reports", into: app.textFields["name"])
         tap(app.navigationBars["New Folder"].buttons["Create"], in: walk)
         XCTAssertTrue(row("Reports", in: app).waitForExistence(timeout: Self.timeout))
+        show(row("Reports", in: app), in: walk)
 
         caption("Rename a file from its menu.", in: walk)
         touchAndHold(row("Roadmap.csv", in: app), in: walk)
@@ -118,18 +121,24 @@ extension ReviewVideoTests {
         type("Roadmap 2027", into: app.textFields["name"])
         tap(app.navigationBars["Rename"].buttons["Rename"], in: walk)
         XCTAssertTrue(row("Roadmap 2027.csv", in: app).waitForExistence(timeout: Self.timeout))
+        show(row("Roadmap 2027.csv", in: app), in: walk)
         moving(walk)
+        trashing(walk)
     }
 
-    /// A drag onto a folder, Move to, and the Trash with Undo.
+    /// A drag onto a folder and Move to, each followed into the folder the file went to.
     @MainActor
     private func moving(_ walk: Walk) {
         let app = walk.app
-        let undo = app.buttons["undo"].firstMatch
         caption("Drag a file onto a folder to move it there.", in: walk)
         let report = row("Quarterly report.pdf", in: app)
         drag(report, onto: row("Reports", in: app), in: walk)
-        XCTAssertTrue(app.eventually { !report.exists }, "moved into Reports")
+        XCTAssertTrue(app.eventually { !report.exists }, "moved out of Work")
+        show(in: walk)
+        tap(row("Reports", in: app), in: walk)
+        XCTAssertTrue(report.waitForExistence(timeout: Self.timeout), "it is in Reports")
+        show(report, in: walk)
+        tap(last(app.buttons.matching(identifier: "Work")), "the path's Work", in: walk)
 
         caption("Move to… lists favorites, recent folders and locations.", in: walk)
         touchAndHold(row("Roadmap 2027.csv", in: app), in: walk)
@@ -138,12 +147,28 @@ extension ReviewVideoTests {
         tap(last(app.buttons.matching(identifier: "Travel")), "the favorite in the sheet", in: walk)
         tap(app.buttons["moveToConfirm"].firstMatch, in: walk)
         XCTAssertTrue(app.eventually { !self.row("Roadmap 2027.csv", in: app).exists }, "moved")
+        show(in: walk)
 
+        caption("The favorite in the sidebar opens Travel, where the file is now.", in: walk)
+        tap(sidebar(of: app).staticTexts["Travel"], in: walk)
+        let roadmap = row("Roadmap 2027.csv", in: app)
+        XCTAssertTrue(roadmap.waitForExistence(timeout: Self.timeout), "it is in Travel")
+        show(roadmap, in: walk)
+    }
+
+    /// The Trash, and Undo that brings a folder back.
+    @MainActor
+    private func trashing(_ walk: Walk) {
+        let app = walk.app
+        openSamples(walk)
+        tap(row("Work", in: app), in: walk)
         caption("Move to Trash, and Undo brings it back.", in: walk)
         touchAndHold(row("Reports", in: app), in: walk)
         tap(app.buttons["Move to Trash"].firstMatch, in: walk)
         XCTAssertTrue(app.eventually { !self.row("Reports", in: app).exists }, "in the Trash")
-        tap(undo, in: walk)
+        show(in: walk)
+        tap(app.buttons["undo"].firstMatch, in: walk)
         XCTAssertTrue(row("Reports", in: app).waitForExistence(timeout: Self.timeout), "back")
+        show(row("Reports", in: app), in: walk)
     }
 }

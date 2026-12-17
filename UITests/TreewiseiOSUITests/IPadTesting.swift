@@ -6,11 +6,12 @@ extension XCTestCase {
     /// Starts Treewise in the state `name`, with the fixture's folders unless `fixture` is
     /// false, after removing the fixture folder `removing`, and with `recentTarget`, a path in
     /// the fixture, among Move to's recent targets (ADR 0147); with `samplesInDocuments`, the
-    /// sample files are made where a user's are, in the app's Documents folder (ADR 0178).
+    /// sample files are made where a user's are, in the app's Documents folder (ADR 0178);
+    /// with `dark`, or in the UI review's dark variant, the app shows in dark mode.
     @MainActor
     func launch(
         state name: String, fixture: Bool = true, removing: String? = nil,
-        recentTarget: String? = nil, samplesInDocuments: Bool = false
+        recentTarget: String? = nil, samplesInDocuments: Bool = false, dark: Bool = false
     ) -> XCUIApplication {
         QuiescenceShortcut.installIfAsked()
         let app = XCUIApplication()
@@ -25,7 +26,7 @@ extension XCTestCase {
         if let recentTarget {
             app.launchArguments += ["-TreewiseTestRecentTarget", recentTarget]
         }
-        if UIReviewWalk.appearance == "dark" {
+        if dark || UIReviewWalk.appearance == "dark" {
             app.launchArguments += ["-TreewiseTestAppearance", "dark"]
         }
         app.launch()
