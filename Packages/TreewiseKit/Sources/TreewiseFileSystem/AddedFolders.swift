@@ -136,6 +136,22 @@ public actor AddedFolders {
         }
     }
 
+    /// Adds a folder that may have been made anew at the place of one that went, as the
+    /// sample files' (ADR 0178): in the place of the bookmark `id` when that is out of
+    /// reach, so the location stays one, and else as `add(_:)`.
+    ///
+    /// - Returns: the identity of the folder's bookmark, to give the next time.
+    /// - Throws: when the system cannot make a bookmark for the folder.
+    @discardableResult
+    public func add(_ url: URL, inPlaceOf id: UUID?) async throws -> UUID? {
+        if let old = missing.first(where: { $0.id == id }) {
+            try await reconnect(old, to: url)
+        } else {
+            try await add(url)
+        }
+        return bookmark(of: url)?.id
+    }
+
     /// Forgets a folder and stops its scope.
     public func remove(_ url: URL) async {
         guard let index = index(of: url) else { return }

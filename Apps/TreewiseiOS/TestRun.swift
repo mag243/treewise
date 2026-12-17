@@ -16,9 +16,10 @@ import UniformTypeIdentifiers
 /// - `-TreewiseTestDemo YES`: instead, the App Store screenshots' folders, template and
 ///   favorites (`DemoTree`).
 /// - `-TreewiseTestRemove <folder>`: removes a fixture folder before the locations are read.
-///
-/// The sample files (ADR 0178) are made in the run's folder too, as `Samples`, not in the
-/// app's Documents folder, which the simulator keeps from one run to the next.
+/// - `-TreewiseTestSamplesInDocuments YES`: the sample files (ADR 0178) are made where a
+///   user's are, in the app's Documents folder, which has a Trash, in a folder of the run's
+///   own; those of earlier runs are removed. Without it they are made in the run's folder,
+///   as `Samples`.
 /// - `-TreewiseTestAppearance dark`: the app in dark mode, for the UI review's dark screens,
 ///   as the simulator does not pass a change of the device's appearance on to the app.
 struct TestRun {
@@ -28,6 +29,9 @@ struct TestRun {
     private static let demoArgument = "TreewiseTestDemo"
     private static let appearanceArgument = "TreewiseTestAppearance"
     private static let recentTargetArgument = "TreewiseTestRecentTarget"
+    private static let samplesInDocumentsArgument = "TreewiseTestSamplesInDocuments"
+    /// The folder in the app's Documents folder that holds the runs' sample files.
+    private static let samplesInDocuments = "UITests"
 
     /// Whether the run asks for dark mode; always false in a Release build.
     static var isDark: Bool {
@@ -94,6 +98,29 @@ struct TestRun {
         guard let path = UserDefaults.standard.string(forKey: Self.recentTargetArgument)
         else { return [] }
         return [folder.appendingPathComponent(path)]
+    }
+
+    /// The folder the run's sample files are made in.
+    var samplesParent: URL {
+        guard UserDefaults.standard.bool(forKey: Self.samplesInDocumentsArgument),
+            let documents = FileManager.default.urls(
+                for: .documentDirectory, in: .userDomainMask
+            ).first
+        else { return folder }
+        return documents.appendingPathComponent(Self.samplesInDocuments)
+            .appendingPathComponent(folder.lastPathComponent)
+    }
+
+    /// Removes the sample files earlier runs made in the app's Documents folder, which the
+    /// simulator keeps from one run to the next.
+    func removeEarlierSamples() {
+        let parent = samplesParent.deletingLastPathComponent()
+        guard parent.lastPathComponent == Self.samplesInDocuments else { return }
+        let manager = FileManager.default
+        for name in (try? manager.contentsOfDirectory(atPath: parent.path)) ?? []
+        where name != samplesParent.lastPathComponent {
+            try? manager.removeItem(at: parent.appendingPathComponent(name))
+        }
     }
 
     /// Where the run keeps its bookmarks.

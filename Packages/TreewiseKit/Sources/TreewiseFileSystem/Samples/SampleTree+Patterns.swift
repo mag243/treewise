@@ -5,6 +5,7 @@ import Foundation
 extension SampleTree {
     private static let day: TimeInterval = 24 * 3600
 
+    /// The photos' folder of one summer, whose names follow a pattern.
     public static let summer = Name(en: "Summer 2026", nl: "Zomer 2026", de: "Sommer 2026")
     /// The photo named by the camera, which Rename with Suggestions names after the others.
     public static let cameraPhoto = Name(

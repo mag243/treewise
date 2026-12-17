@@ -69,7 +69,8 @@ import TreewiseTestSupport
             case "pdf":
                 let document = PDFDocument(data: data)
                 #expect((document?.pageCount ?? 0) > 0, "\(path) has no page")
-                #expect(document?.string?.isEmpty == false, "\(path) has no text")
+                let title = url.deletingPathExtension().lastPathComponent
+                #expect(document?.string?.contains(title) == true, "\(path) lacks its title")
             case "rtf":
                 let text = String(bytes: data, encoding: .ascii) ?? ""
                 #expect(text.hasPrefix(#"{\rtf1"#) && text.hasSuffix("}\n"), "\(path) is no RTF")

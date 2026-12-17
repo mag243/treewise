@@ -16,8 +16,10 @@ final class SampleFilesTests: XCTestCase {
     /// Starts without locations in the state `state` and adds the sample files from the
     /// start screen.
     @MainActor
-    private func launchWithSamples(state: String = UUID().uuidString) -> XCUIApplication {
-        let app = launch(state: state, fixture: false)
+    private func launchWithSamples(
+        state: String = UUID().uuidString, inDocuments: Bool = false
+    ) -> XCUIApplication {
+        let app = launch(state: state, fixture: false, samplesInDocuments: inDocuments)
         let offer = app.buttons["trySampleFiles"].firstMatch
         XCTAssertTrue(offer.waitForExistence(timeout: Self.timeout), "the start offers them")
         offer.tap()
@@ -95,12 +97,39 @@ final class SampleFilesTests: XCTestCase {
 
         XCTAssertTrue(
             row("Photos", in: again).waitForExistence(timeout: Self.makingTimeout), "made anew")
-        let named = sidebar(of: again).descendants(matching: .any).matching(
-            NSPredicate(
-                format: "label == 'Samples' AND elementType == %d",
-                XCUIElement.ElementType.button.rawValue))
-        XCTAssertEqual(named.count, 0, "no location out of reach beside it")
+        // A location out of reach is a button to connect it again; one in reach is not.
+        XCTAssertFalse(
+            sidebar(of: again).buttons["Samples"].exists, "no location out of reach beside it")
         XCTAssertTrue(sidebar(of: again).staticTexts["Samples"].exists)
+    }
+
+    /// The sample files where a user's are, in the app's own Documents folder: added as a
+    /// location, there again after a relaunch, and with a Trash, so Move to Trash asks
+    /// nothing.
+    @MainActor
+    func testTheSampleFilesInTheAppsDocumentsStayAndHaveATrash() {
+        let state = UUID().uuidString
+        let app = launchWithSamples(state: state, inDocuments: true)
+        XCUIDevice.shared.press(.home)
+        app.terminate()
+
+        let again = launch(state: state, fixture: false, samplesInDocuments: true)
+        XCTAssertTrue(
+            sidebar(of: again).staticTexts["Samples"].waitForExistence(timeout: Self.timeout),
+            "the location is kept")
+        sidebar(of: again).staticTexts["Samples"].tap()
+        let documents = row("Documents", in: again)
+        XCTAssertTrue(documents.waitForExistence(timeout: Self.timeout))
+        documents.tap()
+        let birthdays = row("Birthdays.txt", in: again)
+        XCTAssertTrue(birthdays.waitForExistence(timeout: Self.timeout))
+
+        birthdays.press(forDuration: 1)
+        again.buttons["Move to Trash"].firstMatch.tap()
+
+        XCTAssertTrue(again.eventually { !birthdays.exists }, "moved to the Trash")
+        XCTAssertFalse(again.alerts.firstMatch.exists, "without a question")
+        XCTAssertTrue(row("Reading list.md", in: again).exists, "the rest stays")
     }
 
     @MainActor

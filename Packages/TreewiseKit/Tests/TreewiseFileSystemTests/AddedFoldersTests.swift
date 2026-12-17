@@ -155,23 +155,66 @@ import TreewiseTestSupport
         #expect(FileBookmarkStorage(file: directory.url("missing.json")).load().isEmpty)
     }
 
-    /// A folder deleted and made anew at its place, as the sample files' (ADR 0178), is the
-    /// same location again after its bookmarks are read: never a second one beside it.
-    @Test func aFolderMadeAnewAtItsPlaceIsTheSameLocationAgain() async throws {
+    /// Resolves a bookmark only to the very folder it was made for: one made anew at the
+    /// same place is another, the hardest the system may be on a folder that was deleted.
+    private struct SameFolderResolver: BookmarkResolving {
+        struct Gone: Error {}
+
+        private static func number(of path: String) -> String? {
+            let attributes = try? FileManager.default.attributesOfItem(atPath: path)
+            return (attributes?[.systemFileNumber] as? NSNumber)?.stringValue
+        }
+
+        func bookmarkData(for url: URL) throws -> Data {
+            guard let number = Self.number(of: url.path) else { throw Gone() }
+            return Data("\(number)\n\(url.path)".utf8)
+        }
+
+        func resolve(_ data: Data) throws -> (url: URL, isStale: Bool) {
+            let parts = (String(bytes: data, encoding: .utf8) ?? "").split(
+                separator: "\n", maxSplits: 1)
+            guard parts.count == 2, Self.number(of: String(parts[1])) == String(parts[0]) else {
+                throw Gone()
+            }
+            return (URL(fileURLWithPath: String(parts[1])), false)
+        }
+    }
+
+    /// A folder deleted and made anew at its place, as the sample files' (ADR 0178), takes
+    /// the place of the bookmark that cannot find it: never a second location beside it.
+    @Test func aFolderMadeAnewTakesThePlaceOfItsBookmarkOutOfReach() async throws {
         let directory = try TempDirectory()
+        let storage = InMemoryBookmarkStorage()
         let samples = try directory.makeFolder("Samples")
-        try await folders(in: directory).add(samples)
+        let first = AddedFolders(
+            store: BookmarkStore(storage: storage, resolver: SameFolderResolver()))
+        let id = try await first.add(samples, inPlaceOf: nil)
         try FileManager.default.removeItem(at: samples)
-        let relaunched = folders(in: directory)
+        try directory.makeFolder("Samples")
+
+        let store = BookmarkStore(storage: storage, resolver: SameFolderResolver())
+        let relaunched = AddedFolders(store: store)
         await relaunched.load()
         #expect(await relaunched.folders().isEmpty)
-        #expect(await relaunched.unavailable().count == 1)
+        #expect(await relaunched.unavailable().map(\.id) == [id])
 
-        try directory.makeFolder("Samples")
-        await relaunched.load()
-        try await relaunched.add(samples)
+        let again = try await relaunched.add(samples, inPlaceOf: id)
 
         #expect(paths(await relaunched.folders()) == paths([samples]))
         #expect(await relaunched.unavailable().isEmpty)
+        #expect(await store.bookmarks().map(\.id) == [again])
+    }
+
+    /// Without a bookmark out of reach to take the place of, the folder is added as any.
+    @Test func aFolderInPlaceOfABookmarkThatIsNotOutOfReachIsAdded() async throws {
+        let directory = try TempDirectory()
+        let photos = try directory.makeFolder("Photos")
+        let added = folders(in: directory)
+
+        let id = try await added.add(photos, inPlaceOf: UUID())
+        let same = try await added.add(photos, inPlaceOf: id)
+
+        #expect(paths(await added.folders()) == paths([photos]))
+        #expect(id == same)
     }
 }

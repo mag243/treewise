@@ -5,11 +5,12 @@ import XCTest
 extension XCTestCase {
     /// Starts Treewise in the state `name`, with the fixture's folders unless `fixture` is
     /// false, after removing the fixture folder `removing`, and with `recentTarget`, a path in
-    /// the fixture, among Move to's recent targets (ADR 0147).
+    /// the fixture, among Move to's recent targets (ADR 0147); with `samplesInDocuments`, the
+    /// sample files are made where a user's are, in the app's Documents folder (ADR 0178).
     @MainActor
     func launch(
         state name: String, fixture: Bool = true, removing: String? = nil,
-        recentTarget: String? = nil
+        recentTarget: String? = nil, samplesInDocuments: Bool = false
     ) -> XCUIApplication {
         QuiescenceShortcut.installIfAsked()
         let app = XCUIApplication()
@@ -17,6 +18,9 @@ extension XCTestCase {
             "-TreewiseTestState", name, "-TreewiseTestFixture", fixture ? "YES" : "NO",
             "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
         ]
+        if samplesInDocuments {
+            app.launchArguments += ["-TreewiseTestSamplesInDocuments", "YES"]
+        }
         if let removing { app.launchArguments += ["-TreewiseTestRemove", removing] }
         if let recentTarget {
             app.launchArguments += ["-TreewiseTestRecentTarget", recentTarget]

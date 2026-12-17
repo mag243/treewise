@@ -13,6 +13,8 @@ import os
 @Observable
 final class Locations {
     private static let logger = Logger(subsystem: LogSubsystem.name, category: "locations")
+    /// The setting that keeps which bookmark is the sample files' (ADR 0178).
+    private static let samplesKey = "sampleFilesLocation"
     /// The file in Application Support that keeps the bookmarks.
     private static let bookmarksFile = "Treewise/Locations.json"
 
@@ -37,6 +39,8 @@ final class Locations {
     @ObservationIgnored private let added: AddedFolders
     /// A UI test's run, whose bookmarks and settings are its own (ADR 0114).
     @ObservationIgnored private let testRun: TestRun?
+    /// Where the app keeps what it knows of itself; a UI test's run has its own.
+    @ObservationIgnored private let defaults: UserDefaults
     /// Reads the added folders, to find the items a drag carries.
     @ObservationIgnored private var reader: LocalFileSystem?
     @ObservationIgnored private let clipboard = SharedClipboard()
@@ -55,6 +59,7 @@ final class Locations {
             ?? URL.temporaryDirectory
         let file = testRun?.bookmarksFile ?? support.appendingPathComponent(Self.bookmarksFile)
         self.testRun = testRun
+        defaults = testRun?.defaults ?? UserDefaults.standard
         settings = BrowserSettings(store: testRun?.defaults ?? UserDefaults.standard)
         added = AddedFolders(store: BookmarkStore(storage: FileBookmarkStorage(file: file)))
     }
@@ -103,6 +108,7 @@ final class Locations {
 
     private func load() async {
         try? testRun?.removeAskedFolder()
+        testRun?.removeEarlierSamples()
         await added.load()
         await addFixtureIfEmpty()
         unavailable = await added.unavailable()
@@ -165,7 +171,7 @@ final class Locations {
     /// Files app shows as Treewise; in a UI test's run, in the run's own folder.
     private var samplesFolder: URL {
         let documents =
-            testRun?.folder
+            testRun?.samplesParent
             ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
             ?? URL.temporaryDirectory
         return documents.appendingPathComponent(SampleTree.folderName, isDirectory: true)
@@ -184,10 +190,11 @@ final class Locations {
             _ = try await Task.detached {
                 try SampleTree(language: language).make(at: folder)
             }.value
-            // A folder made anew is found again by the bookmark of the one that went, so it
-            // stays one location.
-            await added.load()
-            try await added.add(folder)
+            // A folder made anew takes the place of the bookmark of the one that went, so
+            // it stays one location.
+            let id = try await added.add(
+                folder, inPlaceOf: defaults.string(forKey: Self.samplesKey).flatMap(UUID.init))
+            defaults.set(id?.uuidString, forKey: Self.samplesKey)
         } catch {
             Self.logger.error("Sample files not added: \(error.localizedDescription)")
             window.addFailure = error.localizedDescription

@@ -8,12 +8,19 @@ extension SampleTree {
     private static let kilobyte = 1000
     private static let megabyte = 1000 * kilobyte
 
+    /// The top folder of the household's documents.
     public static let documents = Name(en: "Documents", nl: "Documenten", de: "Dokumente")
+    /// The top folder of the photos.
     public static let photos = Name(en: "Photos", nl: "Foto’s", de: "Fotos")
+    /// The top folder of the work files.
     public static let work = Name(en: "Work", nl: "Werk", de: "Arbeit")
+    /// The documents' folder of earlier years.
     public static let archive = Name(en: "Archive", nl: "Archief", de: "Archiv")
+    /// The documents' folder of invoices, which the samples fill.
     public static let invoices = Name(en: "Invoices", nl: "Facturen", de: "Rechnungen")
+    /// The documents' folder of recipes, empty.
     public static let recipes = Name(en: "Recipes", nl: "Recepten", de: "Rezepte")
+    /// The documents' folder of travel papers, empty.
     public static let travel = Name(en: "Travel", nl: "Reizen", de: "Reisen")
     static let budget = Name(
         en: "Budget 2026.xlsx", nl: "Begroting 2026.xlsx", de: "Budget 2026.xlsx")
