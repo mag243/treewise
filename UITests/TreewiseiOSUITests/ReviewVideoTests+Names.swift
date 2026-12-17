@@ -19,7 +19,7 @@ extension ReviewVideoTests {
         tap(row("Photos", in: app), in: walk)
         tap(row("Summer 2026", in: app), in: walk)
         caption("The camera named one photo; the others have a date and a place.", in: walk)
-        touchAndHold(row("IMG_4127.jpg", in: app), in: walk)
+        touchAndHold(row("IMG_4127", in: app), in: walk)
         tap(app.buttons["Rename with Suggestions…"].firstMatch, in: walk)
         caption("Treewise proposes the others' pattern, with the day it was taken.", in: walk)
         tap(app.buttons["suggestion-0"], "a proposal", in: walk)
@@ -34,7 +34,9 @@ extension ReviewVideoTests {
         caption("Two invoices have no date in their name.", in: walk)
         tap(app.buttons["viewMenu"].firstMatch, in: walk)
         tap(app.buttons["Suggest Names for Whole Folder…"].firstMatch, in: walk)
-        let proposal = app.textFields["proposal-Harbour Garage.pdf"].firstMatch
+        let proposal = app.textFields.matching(
+            NSPredicate(format: "identifier BEGINSWITH 'proposal-Harbour Garage'")
+        ).firstMatch
         XCTAssertTrue(proposal.waitForExistence(timeout: Self.timeout), "the overview opens")
         XCTAssertTrue(
             app.eventually {

@@ -61,7 +61,8 @@ extension ReviewVideoTests {
         tap(row("Documents", in: app), in: walk)
     }
 
-    /// Sorting by a heading, choosing columns, and file extensions.
+    /// Sorting by a heading, a column hidden, and file extensions hidden: the walk goes on
+    /// without the column Kind and without extensions.
     @MainActor
     func viewing(_ walk: Walk) {
         let app = walk.app
@@ -75,16 +76,11 @@ extension ReviewVideoTests {
         tap(app.buttons["columns"].firstMatch, in: walk)
         tap(app.buttons["Kind"].firstMatch, in: walk)
         XCTAssertTrue(app.eventually { !app.buttons["Kind"].firstMatch.exists }, "hidden")
-        tap(app.buttons["columns"].firstMatch, in: walk)
-        tap(app.buttons["Kind"].firstMatch, in: walk)
 
         caption("The View menu shows or hides file extensions and hidden files.", in: walk)
         tap(app.buttons["viewMenu"].firstMatch, in: walk)
         tap(app.buttons["Show File Extensions"].firstMatch, in: walk)
         XCTAssertTrue(row("Garden plan", in: app).waitForExistence(timeout: Self.timeout))
-        tap(app.buttons["viewMenu"].firstMatch, in: walk)
-        tap(app.buttons["Show File Extensions"].firstMatch, in: walk)
-        XCTAssertTrue(row("Garden plan.pdf", in: app).waitForExistence(timeout: Self.timeout))
     }
 
     /// Copy and paste, Undo, a new folder and a rename; then `moving` and `trashing`.
@@ -94,18 +90,18 @@ extension ReviewVideoTests {
         let undo = app.buttons["undo"].firstMatch
         chapter("4 · Files", in: walk)
         caption("Touch and hold a file for Cut, Copy, Rename and more.", in: walk)
-        touchAndHold(row("Budget 2026.csv", in: app), in: walk)
+        touchAndHold(row("Budget 2026", in: app), in: walk)
         tap(app.buttons["Copy"].firstMatch, in: walk)
         openSamples(walk)
         tap(row("Work", in: app), in: walk)
         caption("Paste it in another folder.", in: walk)
         tap(app.buttons["Paste"].firstMatch, in: walk)
-        XCTAssertTrue(row("Budget 2026.csv", in: app).waitForExistence(timeout: Self.timeout))
-        show(row("Budget 2026.csv", in: app), in: walk)
+        XCTAssertTrue(row("Budget 2026", in: app).waitForExistence(timeout: Self.timeout))
+        show(row("Budget 2026", in: app), in: walk)
 
         caption("Undo takes every change back.", in: walk)
         tap(undo, in: walk)
-        XCTAssertTrue(app.eventually { !self.row("Budget 2026.csv", in: app).exists }, "undone")
+        XCTAssertTrue(app.eventually { !self.row("Budget 2026", in: app).exists }, "undone")
         show(in: walk)
 
         caption("New Folder makes a folder here.", in: walk)
@@ -116,42 +112,38 @@ extension ReviewVideoTests {
         show(row("Reports", in: app), in: walk)
 
         caption("Rename a file from its menu.", in: walk)
-        touchAndHold(row("Roadmap.csv", in: app), in: walk)
+        touchAndHold(row("Roadmap", in: app), in: walk)
         tap(app.buttons["Rename"].firstMatch, in: walk)
         type("Roadmap 2027", into: app.textFields["name"])
         tap(app.navigationBars["Rename"].buttons["Rename"], in: walk)
-        XCTAssertTrue(row("Roadmap 2027.csv", in: app).waitForExistence(timeout: Self.timeout))
-        show(row("Roadmap 2027.csv", in: app), in: walk)
+        XCTAssertTrue(row("Roadmap 2027", in: app).waitForExistence(timeout: Self.timeout))
+        show(row("Roadmap 2027", in: app), in: walk)
         moving(walk)
         trashing(walk)
     }
 
-    /// A drag onto a folder and Move to, each followed into the folder the file went to.
+    /// A drag onto a folder, and Move to, followed into the folder the file went to.
     @MainActor
     private func moving(_ walk: Walk) {
         let app = walk.app
         caption("Drag a file onto a folder to move it there.", in: walk)
-        let report = row("Quarterly report.pdf", in: app)
+        let report = row("Quarterly report", in: app)
         drag(report, onto: row("Reports", in: app), in: walk)
         XCTAssertTrue(app.eventually { !report.exists }, "moved out of Work")
         show(in: walk)
-        tap(row("Reports", in: app), in: walk)
-        XCTAssertTrue(report.waitForExistence(timeout: Self.timeout), "it is in Reports")
-        show(report, in: walk)
-        tap(last(app.buttons.matching(identifier: "Work")), "the path's Work", in: walk)
 
         caption("Move to… lists favorites, recent folders and locations.", in: walk)
-        touchAndHold(row("Roadmap 2027.csv", in: app), in: walk)
+        touchAndHold(row("Roadmap 2027", in: app), in: walk)
         tap(app.buttons["Move to…"].firstMatch, in: walk)
         XCTAssertTrue(app.navigationBars["Move to Folder"].waitForExistence(timeout: Self.timeout))
         tap(last(app.buttons.matching(identifier: "Travel")), "the favorite in the sheet", in: walk)
         tap(app.buttons["moveToConfirm"].firstMatch, in: walk)
-        XCTAssertTrue(app.eventually { !self.row("Roadmap 2027.csv", in: app).exists }, "moved")
+        XCTAssertTrue(app.eventually { !self.row("Roadmap 2027", in: app).exists }, "moved")
         show(in: walk)
 
         caption("The favorite in the sidebar opens Travel, where the file is now.", in: walk)
         tap(sidebar(of: app).staticTexts["Travel"], in: walk)
-        let roadmap = row("Roadmap 2027.csv", in: app)
+        let roadmap = row("Roadmap 2027", in: app)
         XCTAssertTrue(roadmap.waitForExistence(timeout: Self.timeout), "it is in Travel")
         show(roadmap, in: walk)
     }

@@ -17,6 +17,7 @@ enum ReviewVideoPictures {
     /// The space between a caption and the foot of the screen.
     static let captionMargin: CGFloat = 36
     private static let captionFont = UIFont.systemFont(ofSize: 22, weight: .semibold)
+    private static let leadFont = UIFont.systemFont(ofSize: 28, weight: .semibold)
     private static let titleFont = UIFont.systemFont(ofSize: 34, weight: .bold)
     private static let padding = CGSize(width: 22, height: 12)
     private static let band = UIColor(white: 0.2, alpha: 0.92)
@@ -31,6 +32,9 @@ enum ReviewVideoPictures {
 
     /// White text on a dark, rounded band with a light edge, as a video's subtitle.
     static func caption(_ text: String) -> Picture { label(text, font: captionFont) }
+
+    /// A caption as it is first read, in the middle of the screen: larger than at the foot.
+    static func lead(_ text: String) -> Picture { label(text, font: leadFont) }
 
     /// A chapter's title, larger than a caption.
     static func title(_ text: String) -> Picture { label(text, font: titleFont) }

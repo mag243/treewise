@@ -13,8 +13,14 @@ final class ReviewVideoTests: XCTestCase {
     private static let still: TimeInterval = 1.5
     /// The pause after each step, long enough to see what it did.
     static let beat: TimeInterval = 0.7
-    /// How long a caption is read before its step starts.
+    /// How long the walk points at something, or rests on a screen it only shows.
     static let reading: TimeInterval = 1.2
+    /// How long a caption is read in the middle of the screen before its step starts: by
+    /// its letters, and at least a moment.
+    static let readingPerLetter: TimeInterval = 0.04
+    static let leastReading: TimeInterval = 1.4
+    /// The pause between a caption's move to the foot and its step.
+    static let settle: TimeInterval = 0.4
     /// How long the video rests on a step's result.
     static let resultTime: TimeInterval = 1.8
     /// How long a chapter's title shows.
@@ -106,18 +112,31 @@ final class ReviewVideoTests: XCTestCase {
         rest(Self.titleTime)
     }
 
-    /// Shows `text` at the foot of the screen until the next caption, and leaves time to
-    /// read it.
+    /// Shows `text` in the middle of the screen for as long as it takes to read, while
+    /// nothing happens, and then at the foot of the screen until the next caption: read
+    /// first, then watched. The cut keeps the reading whole.
     @MainActor
     func caption(_ text: String, in walk: Walk) {
         endCaption(in: walk)
+        let lead = ReviewVideoPictures.lead(text)
+        let start = now()
+        let time = max(Self.leastReading, Double(text.count) * Self.readingPerLetter)
+        walk.overlays.append(
+            Overlay(
+                picture: lead.png, start: start, end: start + time,
+                rect: CGRect(
+                    x: walk.frame.midX - lead.size.width / 2,
+                    y: walk.frame.midY - lead.size.height / 2,
+                    width: lead.size.width, height: lead.size.height)))
+        rest(time)
+        walk.holds.append([start, now()])
         let picture = ReviewVideoPictures.caption(text)
         let rect = CGRect(
             x: walk.frame.midX - picture.size.width / 2,
             y: walk.frame.maxY - picture.size.height - ReviewVideoPictures.captionMargin,
             width: picture.size.width, height: picture.size.height)
         walk.caption = Overlay(picture: picture.png, start: now(), rect: rect)
-        rest(Self.reading)
+        rest(Self.settle)
     }
 
     /// Shows a ring around the middle of `element` from now, while a finger that touches
