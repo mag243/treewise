@@ -40,7 +40,7 @@ LOOP_REST = 1.5
 TOUR_STILL_LIMIT = 0.5
 # How dark the screen turns while a caption is read, from 0 to 1, and how long it takes
 # to turn dark and light again.
-DIM = 0.5
+DIM = 0.75
 DIM_FADE = 0.3
 # The site's video: the recording's own pixels, twice the window's points, so text stays
 # sharp on a Retina display; x264's constant rate factor, where higher is smaller, and
