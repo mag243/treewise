@@ -4,9 +4,12 @@ import TreewiseFileSystem
 import TreewiseUI
 
 /// Settings' General tab (ADR 0143, ADR 0144): syncing settings through the cloud drives,
-/// the drives taking part, and the changes another device replaced.
+/// the drives taking part, and the changes another device replaced; at its end the sample
+/// files, while they are offered (ADR 0178).
 struct GeneralSettings: View {
     let settings: BrowserSettings
+    /// Adds the sample files; `nil` while they are not offered.
+    let addSamples: (() -> Void)?
     @State private var isReviewing = false
     /// The drive the user asked to start syncing in from here, while it asks to go on.
     @State private var starting: IPadSync.Drive?
@@ -36,6 +39,17 @@ struct GeneralSettings: View {
                     Button("Replaced by another device: \(controller.replaced.count)") {
                         isReviewing = true
                     }
+                }
+            }
+            if let addSamples {
+                Section {
+                    Button("Add Sample Files", action: addSamples)
+                        // The UI tests find it by it.
+                        .accessibilityIdentifier("addSampleFiles")
+                } footer: {
+                    Text(
+                        "Adds a location with made-up documents and photos to try Treewise with. They are kept in the folder Treewise in the Files app."
+                    )
                 }
             }
         }

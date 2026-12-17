@@ -16,6 +16,9 @@ import UniformTypeIdentifiers
 /// - `-TreewiseTestDemo YES`: instead, the App Store screenshots' folders, template and
 ///   favorites (`DemoTree`).
 /// - `-TreewiseTestRemove <folder>`: removes a fixture folder before the locations are read.
+///
+/// The sample files (ADR 0178) are made in the run's folder too, as `Samples`, not in the
+/// app's Documents folder, which the simulator keeps from one run to the next.
 /// - `-TreewiseTestAppearance dark`: the app in dark mode, for the UI review's dark screens,
 ///   as the simulator does not pass a change of the device's appearance on to the app.
 struct TestRun {

@@ -8,12 +8,16 @@ import TreewiseUI
 struct SettingsSheet: View {
     let settings: BrowserSettings
     let undoManager: UndoManager
+    /// Adds the sample files (ADR 0178); `nil` while they are not offered.
+    let addSamples: (() -> Void)?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         TabView {
             Tab(String(localized: "General"), systemImage: "gearshape") {
-                NavigationStack { GeneralSettings(settings: settings).toolbar { done } }
+                NavigationStack {
+                    GeneralSettings(settings: settings, addSamples: addSamples).toolbar { done }
+                }
             }
             Tab(String(localized: "Names"), systemImage: "textformat") {
                 NavigationStack { NamesSettings(settings: settings).toolbar { done } }

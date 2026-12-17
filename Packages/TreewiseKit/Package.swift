@@ -62,7 +62,10 @@ let package = Package(
         ),
         .testTarget(
             name: "TreewiseFileSystemTests",
-            dependencies: ["TreewiseFileSystem", "TreewiseTestSupport"]
+            dependencies: [
+                "TreewiseFileSystem", "TreewiseTestSupport", "TreewiseFileNamePatternsModule",
+                "TreewiseModuleInterface",
+            ]
         ),
         .testTarget(
             name: "TreewiseUITests",

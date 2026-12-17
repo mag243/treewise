@@ -28,7 +28,19 @@ final class IPhoneTests: XCTestCase {
         XCTAssertTrue(hint.waitForExistence(timeout: Self.timeout), "not On My iPad")
     }
 
-    /// A Pro Max's landscape width is regular, but its height is compact.
+    /// The sample files added from the start show their folders (ADR 0178).
+    @MainActor
+    func testTheStartsSampleFilesShowTheirFolders() {
+        let app = launch(state: UUID().uuidString, fixture: false)
+        let offer = app.buttons["trySampleFiles"].firstMatch
+        XCTAssertTrue(offer.waitForExistence(timeout: Self.timeout), "the start offers them")
+
+        offer.tap()
+
+        XCTAssertTrue(row("Photos", in: app).waitForExistence(timeout: 3 * Self.timeout))
+        XCTAssertTrue(row("Documents", in: app).exists)
+    }
+
     @MainActor
     func testLandscapeKeepsTheIPhonesLayout() {
         let app = openDocuments()

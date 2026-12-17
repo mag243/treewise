@@ -25,6 +25,11 @@ final class Locations {
     /// The added folders that could not be reached at launch, such as one on a drive
     /// that is not attached, to connect again (ADR 0111).
     private(set) var unavailable: [Bookmark] = []
+    /// Whether the sample files are offered (ADR 0178): while their location is not in the
+    /// list, or their folder is gone, as after it is deleted in the Files app.
+    private(set) var offersSamples = false
+    /// Whether the sample files are being made, so a second tap makes no second tree.
+    @ObservationIgnored private var isAddingSamples = false
     /// The app's one undo history (ADR 0047).
     let undo = SharedUndo()
 
@@ -93,6 +98,7 @@ final class Locations {
     /// Reads every window's folders again and watches them again (ADR 0120).
     func resumeWatching() async {
         for window in windows.values { await window.browser?.resumeWatching() }
+        await refreshSamplesOffer()
     }
 
     private func load() async {
@@ -155,6 +161,53 @@ final class Locations {
         await rebuildAll()
     }
 
+    /// Where the sample files are (ADR 0178): in the app's Documents folder, which the
+    /// Files app shows as Treewise; in a UI test's run, in the run's own folder.
+    private var samplesFolder: URL {
+        let documents =
+            testRun?.folder
+            ?? FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+            ?? URL.temporaryDirectory
+        return documents.appendingPathComponent(SampleTree.folderName, isDirectory: true)
+    }
+
+    /// Makes the sample files where their folder is missing or empty, adds the folder as a
+    /// location unless it is one, and shows it (ADR 0178).
+    func addSamples(in window: BrowserWindow) async {
+        guard !isAddingSamples else { return }
+        isAddingSamples = true
+        defer { isAddingSamples = false }
+        let folder = samplesFolder
+        let language = Bundle.main.preferredLocalizations.first ?? "en"
+        do {
+            // Drawing the photos takes a moment, so it is kept off the main actor.
+            _ = try await Task.detached {
+                try SampleTree(language: language).make(at: folder)
+            }.value
+            // A folder made anew is found again by the bookmark of the one that went, so it
+            // stays one location.
+            await added.load()
+            try await added.add(folder)
+        } catch {
+            Self.logger.error("Sample files not added: \(error.localizedDescription)")
+            window.addFailure = error.localizedDescription
+            return
+        }
+        unavailable = await added.unavailable()
+        await rebuildAll()
+        await window.browser?.navigate(pane: 0, to: FileItem.ID(folder.standardizedFileURL.path))
+    }
+
+    /// Looks whether the sample files are to be offered: their folder may have gone or come
+    /// while the app was not in front.
+    func refreshSamplesOffer() async {
+        let folder = samplesFolder
+        let path = folder.resolvingSymlinksInPath().path
+        let isAdded = await added.folders().contains { $0.resolvingSymlinksInPath().path == path }
+        let offers = !isAdded || !FileManager.default.fileExists(atPath: folder.path)
+        if offers != offersSamples { offersSamples = offers }
+    }
+
     /// Forgets an added folder; every window showing it moves away from it.
     func remove(_ location: FileItem) async {
         await added.remove(URL(fileURLWithPath: location.id.rawValue))
@@ -197,7 +250,7 @@ final class Locations {
         var labels: [URL: String] = [:]
         for folder in folders {
             labels[folder] =
-                await added.bookmark(of: folder)?.label ?? Self.defaultLabel(of: folder)
+                await added.bookmark(of: folder)?.label ?? defaultLabel(of: folder)
         }
         let locations = LocalFileSystem.Locations.added(
             folders, home: URL.homeDirectory, labels: labels)
@@ -205,6 +258,7 @@ final class Locations {
         firstFolder = folders.first
         reader = LocalFileSystem(locations: locations)
         await IPadSync.start(settings: settings, folders: folders, names: labels)
+        await refreshSamplesOffer()
     }
 
     /// Reads the added folders again and makes every window a new browser.
@@ -244,8 +298,12 @@ final class Locations {
 
     /// The name of a location the user did not name, where its folder's own name says
     /// nothing (ADR 0119): On My iPad or On My iPhone, and Cloud for a folder named by a
-    /// UUID.
-    private static func defaultLabel(of folder: URL) -> String? {
+    /// UUID; and the sample files' in the app's language (ADR 0178), as their folder has
+    /// one name on disk.
+    private func defaultLabel(of folder: URL) -> String? {
+        if folder.resolvingSymlinksInPath().path == samplesFolder.resolvingSymlinksInPath().path {
+            return String(localized: "Samples", comment: "The location of the sample files")
+        }
         if LocalFileSystem.Locations.isOnMyDeviceFolder(folder) {
             return DeviceKind.isPhone
                 ? String(

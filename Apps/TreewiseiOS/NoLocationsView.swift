@@ -4,13 +4,16 @@ import TreewiseUI
 import UniformTypeIdentifiers
 
 /// What the app shows before a folder is added: that Treewise shows the folders it is
-/// given, and that one top folder is enough (ADR 0111).
+/// given, and that one top folder is enough (ADR 0111); and the sample files to try it
+/// with, for a device without files (ADR 0178).
 struct NoLocationsView: View {
     /// The widest the explanation is set, so it wraps into lines that read well on a wide
     /// screen (ADR 0115).
     private static let readableWidth: CGFloat = 480
 
     let addLocation: () -> Void
+    /// Adds the sample files; `nil` while they are not offered.
+    let addSamples: (() -> Void)?
 
     var body: some View {
         ContentUnavailableView {
@@ -31,6 +34,12 @@ struct NoLocationsView: View {
         } actions: {
             Button("Add Location", action: addLocation)
                 .buttonStyle(.borderedProminent)
+            if let addSamples {
+                Button("Try with Sample Files", action: addSamples)
+                    .buttonStyle(.bordered)
+                    // The UI tests find it by it.
+                    .accessibilityIdentifier("trySampleFiles")
+            }
         }
     }
 }

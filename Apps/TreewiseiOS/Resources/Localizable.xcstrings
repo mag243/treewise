@@ -349,6 +349,22 @@
         }
       }
     },
+    "Add Sample Files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispieldateien hinzufügen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg voorbeeldbestanden toe"
+          }
+        }
+      }
+    },
     "Add a Location" : {
       "localizations" : {
         "de" : {
@@ -442,6 +458,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg toe aan Favorieten"
+          }
+        }
+      }
+    },
+    "Adds a location with made-up documents and photos to try Treewise with. They are kept in the folder Treewise in the Files app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fügt einen Ort mit erfundenen Dokumenten und Fotos hinzu, um Treewise auszuprobieren. Sie liegen im Ordner Treewise in der App „Dateien“."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voegt een locatie toe met verzonnen documenten en foto’s om Treewise mee te proberen. Ze staan in de map Treewise in de app Bestanden."
           }
         }
       }
@@ -3298,6 +3330,23 @@
         }
       }
     },
+    "Samples" : {
+      "comment" : "The location of the sample files",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beispiele"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voorbeelden"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "de" : {
@@ -4111,6 +4160,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Probeer opnieuw"
+          }
+        }
+      }
+    },
+    "Try with Sample Files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Beispieldateien ausprobieren"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeer met voorbeeldbestanden"
           }
         }
       }

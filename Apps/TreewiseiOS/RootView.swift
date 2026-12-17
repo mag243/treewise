@@ -62,7 +62,9 @@ struct RootView: View {
                     browser: browser, settings: locations.settings, locations: locations,
                     window: window)
             } else if locations.isLoaded {
-                NoLocationsView(addLocation: { pick(for: nil) })
+                NoLocationsView(
+                    addLocation: { pick(for: nil) },
+                    addSamples: locations.offersSamples ? { addSamples() } : nil)
             }
         }
         .fileImporter(isPresented: $isPickingFolder, allowedContentTypes: [.folder]) { result in
@@ -78,7 +80,9 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $isShowingSettings) {
-            SettingsSheet(settings: locations.settings, undoManager: locations.undo.manager)
+            SettingsSheet(
+                settings: locations.settings, undoManager: locations.undo.manager,
+                addSamples: locations.offersSamples ? { addSamples() } : nil)
         }
         .modifier(LocationNameAlert(locations: locations, window: window))
         .alert(
@@ -108,6 +112,10 @@ struct RootView: View {
             return
         }
         request = WindowRequest(id: request.id, showing: snapshot)
+    }
+
+    private func addSamples() {
+        Task { await locations.addSamples(in: window) }
     }
 
     private func pick(for bookmark: Bookmark?) {

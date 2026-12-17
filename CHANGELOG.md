@@ -6,6 +6,9 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
+### New
+- **Sample files on the iPad and the iPhone:** with no location added yet, tap Try with Sample Files, or later Add Sample Files in Settings ▸ General. Treewise adds a location Samples with made-up documents and photos, among them photos and invoices to try Suggest Names on. They are yours to rename, move and delete, and are kept in the folder Treewise in the Files app.
+
 ## [1.5.0] - 2026-12-17 (Mac only)
 
 Treewise can take Finder's place for Show in Finder, and suggests names by example of the files you select.

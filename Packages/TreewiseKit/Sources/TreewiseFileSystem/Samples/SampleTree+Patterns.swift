@@ -1,0 +1,79 @@
+import Foundation
+
+/// The files to try the names on (ADR 0145, ADR 0178): photos and invoices whose names
+/// follow a pattern, with a few that do not, so a proposal is found at once.
+extension SampleTree {
+    private static let day: TimeInterval = 24 * 3600
+
+    public static let summer = Name(en: "Summer 2026", nl: "Zomer 2026", de: "Sommer 2026")
+    /// The photo named by the camera, which Rename with Suggestions names after the others.
+    public static let cameraPhoto = Name(
+        en: "IMG_4127.jpg", nl: "IMG_4127.jpg", de: "IMG_4127.jpg")
+
+    /// Three photos named by the day they were taken and the place, the least a pattern is
+    /// recognized from, and the camera's, in the summer's folder: the place is the same in
+    /// each, so the suggestion is a whole name.
+    static let summerPhotos: [Entry] = [
+        .photo(
+            photos, summer,
+            Name(
+                en: "2026-07-12 Cornwall.jpg", nl: "2026-07-12 Texel.jpg",
+                de: "2026-07-12 Sylt.jpg"),
+            age: 131 * day, captured: "2026:07:12 10:42:00"),
+        .photo(
+            photos, summer,
+            Name(
+                en: "2026-07-13 Cornwall.jpg", nl: "2026-07-13 Texel.jpg",
+                de: "2026-07-13 Sylt.jpg"),
+            age: 130 * day, captured: "2026:07:13 17:05:00"),
+        .photo(
+            photos, summer,
+            Name(
+                en: "2026-07-14 Cornwall.jpg", nl: "2026-07-14 Texel.jpg",
+                de: "2026-07-14 Sylt.jpg"),
+            age: 129 * day, captured: "2026:07:14 09:18:00"),
+        .photo(photos, summer, cameraPhoto, age: 128 * day, captured: "2026:07:15 19:36:00"),
+    ]
+
+    /// Invoices named by the day they were written and their sender, and two named by the
+    /// sender alone, which Suggest Names gives the date written in them. The samples alone
+    /// hold them; the senders are invented.
+    static let bills: [Entry] = [
+        .invoice(
+            documents, invoices,
+            Name(
+                en: "2026-01-08 Greenfield Energy.pdf", nl: "2026-01-08 Groenveld Energie.pdf",
+                de: "2026-01-08 Grünfeld Energie.pdf"),
+            age: 340 * day, written: "2026:01:08 09:00:00"),
+        .invoice(
+            documents, invoices,
+            Name(
+                en: "2026-02-03 Harbour Garage.pdf", nl: "2026-02-03 Garage De Haven.pdf",
+                de: "2026-02-03 Werkstatt am Hafen.pdf"),
+            age: 314 * day, written: "2026:02:03 09:00:00"),
+        .invoice(
+            documents, invoices,
+            Name(
+                en: "2026-03-12 Northbrook Water.pdf",
+                nl: "2026-03-12 Waterbedrijf Noorderbeek.pdf",
+                de: "2026-03-12 Wasserwerk Nordbach.pdf"),
+            age: 277 * day, written: "2026:03:12 09:00:00"),
+        .invoice(
+            documents, invoices,
+            Name(
+                en: "2026-04-21 Sunrise Bakery.pdf", nl: "2026-04-21 Bakkerij Zonsopgang.pdf",
+                de: "2026-04-21 Bäckerei Sonnenaufgang.pdf"),
+            age: 237 * day, written: "2026:04:21 09:00:00"),
+        .invoice(
+            documents, invoices,
+            Name(
+                en: "Greenfield Energy.pdf", nl: "Groenveld Energie.pdf",
+                de: "Grünfeld Energie.pdf"),
+            age: 221 * day, written: "2026:05:07 09:00:00"),
+        .invoice(
+            documents, invoices,
+            Name(
+                en: "Harbour Garage.pdf", nl: "Garage De Haven.pdf", de: "Werkstatt am Hafen.pdf"),
+            age: 195 * day, written: "2026:06:02 09:00:00"),
+    ]
+}

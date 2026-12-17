@@ -154,4 +154,24 @@ import TreewiseTestSupport
         let directory = try TempDirectory()
         #expect(FileBookmarkStorage(file: directory.url("missing.json")).load().isEmpty)
     }
+
+    /// A folder deleted and made anew at its place, as the sample files' (ADR 0178), is the
+    /// same location again after its bookmarks are read: never a second one beside it.
+    @Test func aFolderMadeAnewAtItsPlaceIsTheSameLocationAgain() async throws {
+        let directory = try TempDirectory()
+        let samples = try directory.makeFolder("Samples")
+        try await folders(in: directory).add(samples)
+        try FileManager.default.removeItem(at: samples)
+        let relaunched = folders(in: directory)
+        await relaunched.load()
+        #expect(await relaunched.folders().isEmpty)
+        #expect(await relaunched.unavailable().count == 1)
+
+        try directory.makeFolder("Samples")
+        await relaunched.load()
+        try await relaunched.add(samples)
+
+        #expect(paths(await relaunched.folders()) == paths([samples]))
+        #expect(await relaunched.unavailable().isEmpty)
+    }
 }
