@@ -11,7 +11,11 @@ frames that hardly differ from the one before (ffmpeg's mpdecimate) and shortens
 still moment to at most STILL_LIMIT, which keeps the video brisk while each step still
 shows, and rests at the end before the loop starts again.
 
-Usage: python3 -I cut.py <attachments> <output folder>
+The tour video for App Review (ADR 0179) is cut the same way from the iPad simulator's
+recording, with --tour: an MP4 alone, whose still moments last long enough to read a
+caption, in the recording's own tones, and without a rest for a loop.
+
+Usage: python3 -I cut.py [--tour] <attachments> <output folder>
 The attachments folder holds a folder of each scene's exported attachments, each with
 its manifest.json.
 """
@@ -31,6 +35,9 @@ STILL_LIMIT = 0.6
 # for a moving pointer, so a drag stays smooth.
 CHANGE = "hi=768:lo=320:frac=0.1"
 LOOP_REST = 1.5
+# The tour's longest still moment: a caption's reading time stays, a wait for the app
+# does not.
+TOUR_STILL_LIMIT = 1.2
 # The site's video: the recording's own pixels, twice the window's points, so text stays
 # sharp on a Retina display; x264's constant rate factor, where higher is smaller, and
 # its tuning for flat, drawn pictures.
@@ -54,14 +61,21 @@ def ffmpeg(*arguments: str) -> None:
     subprocess.run(["ffmpeg", "-v", "error", "-y", *arguments], check=True)
 
 
-def video_width(recording: Path) -> int:
-    """The recording's width in pixels."""
+def video_size(recording: Path) -> tuple:
+    """The recording's width and height in pixels, as ffmpeg's filters get its frames:
+    turned as the recording's own rotation says."""
     output = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-         "stream=width", "-of", "csv=p=0", str(recording)],
+         "stream=width,height:stream_side_data=rotation", "-of", "json", str(recording)],
         check=True, capture_output=True, text=True,
     ).stdout
-    return int(output.strip())
+    stream = json.loads(output)["streams"][0]
+    width, height = stream["width"], stream["height"]
+    rotation = next(
+        (data["rotation"] for data in stream.get("side_data_list", []) if "rotation" in data),
+        0,
+    )
+    return (height, width) if abs(rotation) % 180 == 90 else (width, height)
 
 
 def crop_filter(mark: dict, scale: float) -> str:
@@ -102,23 +116,29 @@ def overlay_chain(mark: dict, scale: float, pictures: dict) -> tuple:
     return inputs, chain, last
 
 
-def cut(mark: dict, recording: Path, pictures: dict, output: Path) -> None:
-    """Writes the scene's MP4, animated WebP and poster."""
+def cut(mark: dict, recording: Path, pictures: dict, output: Path, tour: bool) -> None:
+    """Writes the scene's MP4, animated WebP and poster; of a tour, the MP4 alone."""
     start = mark["start"] - mark["testStart"]
     end = mark["end"] - mark["testStart"]
-    scale = video_width(recording) / mark["screenWidth"]
+    width, height = video_size(recording)
+    # The simulator's recording is of the iPad as it was held when the recording started:
+    # a walk in landscape recorded upright is turned back, a quarter against the clock.
+    turned = tour and height > width and mark["frame"][2] > mark["frame"][3]
+    turn = "transpose=2," if turned else ""
+    scale = (height if turned else width) / mark["screenWidth"]
     inputs, chain, last = overlay_chain(mark, scale, pictures)
     # Each frame that changes follows the one before after its own wait, but at most
     # STILL_LIMIT.
     shorten = (
         f"mpdecimate={CHANGE},"
         "setpts='if(eq(N,0),0,PREV_OUTPTS+min(PTS-PREV_INPTS,"
-        f"{STILL_LIMIT}/TB))'"
+        f"{TOUR_STILL_LIMIT if tour else STILL_LIMIT}/TB))'"
     )
+    tones = "null" if tour else TRUE_TONES
+    rest = "" if tour else f"tpad=stop_mode=clone:stop_duration={LOOP_REST},"
     graph = ";".join(
-        [f"[0:v]{crop_filter(mark, scale)},{TRUE_TONES}[base]", *chain,
-         f"{last}{shorten},fps={VIDEO_FPS},"
-         f"tpad=stop_mode=clone:stop_duration={LOOP_REST},{SRGB_MARKS}[out]"]
+        [f"[0:v]{turn}{crop_filter(mark, scale)},{tones}[base]", *chain,
+         f"{last}{shorten},fps={VIDEO_FPS},{rest}{SRGB_MARKS}[out]"]
     )
     name = output / mark["scene"]
     ffmpeg(
@@ -127,6 +147,10 @@ def cut(mark: dict, recording: Path, pictures: dict, output: Path) -> None:
         "-c:v", "libx264", "-preset", "slow", "-tune", VIDEO_TUNE, "-crf", VIDEO_QUALITY,
         "-pix_fmt", "yuv420p", "-movflags", "+faststart", f"{name}.mp4",
     )
+    if tour:
+        size = Path(f"{name}.mp4").stat().st_size // 1024
+        print(f"    {mark['scene']}: {duration(Path(f'{name}.mp4')):.1f} s, mp4 {size} KB")
+        return
     animate(Path(f"{name}.mp4"), Path(f"{name}-animated.webp"))
     ffmpeg("-i", f"{name}.mp4", "-frames:v", "1", f"{name}.png")
     sizes = ", ".join(
@@ -186,11 +210,13 @@ def scenes(manifest: Path) -> list:
 
 
 def main() -> None:
-    exported, output = Path(sys.argv[1]), Path(sys.argv[2])
+    arguments = [argument for argument in sys.argv[1:] if argument != "--tour"]
+    tour = "--tour" in sys.argv[1:]
+    exported, output = Path(arguments[0]), Path(arguments[1])
     count = 0
     for manifest in sorted(exported.glob("*/manifest.json")):
         for mark, recording, pictures in scenes(manifest):
-            cut(mark, recording, pictures, output)
+            cut(mark, recording, pictures, output, tour)
             count += 1
     if count == 0:
         sys.exit("No scenes in the result bundles.")

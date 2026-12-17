@@ -1,0 +1,240 @@
+import XCTest
+
+/// The tour video for App Review (ADR 0179): a walk over the sample files in chapters, played
+/// under a scheme that keeps XCTest's screen recording. The test attaches when it and the
+/// walk started and ended, the screen's frame, and the captions, titles and rings to lay
+/// over the recording, so `tools/build.sh reviewvideo` can cut the walk out. `iosuitest`
+/// skips this class.
+final class ReviewVideoTests: XCTestCase {
+    static let timeout: TimeInterval = 10
+    /// Making the sample files draws their photos, which takes longer than a tap's answer.
+    static let makingTimeout: TimeInterval = 30
+    /// The stillness at the walk's start and end.
+    private static let still: TimeInterval = 1.5
+    /// The pause after each step, long enough to see what it did.
+    static let beat: TimeInterval = 0.7
+    /// How long a caption is read before its step starts.
+    static let reading: TimeInterval = 1.2
+    /// How long a chapter's title shows.
+    static let titleTime: TimeInterval = 1.6
+    /// How long a ring shows before the finger touches, the pause XCUITest's event starts
+    /// with (ADR 0115), and after it.
+    static let ringLead: TimeInterval = QuiescenceShortcut.pause
+    static let ringTrail: TimeInterval = 0.3
+    /// How long a finger rests on an item before it drags it, and on the target before it
+    /// lifts, so iPadOS starts a drag and not a menu.
+    static let dragRest: TimeInterval = 1
+    /// How long a finger rests on an item for its menu.
+    static let hold: TimeInterval = 1
+
+    /// When the test, and with it XCTest's screen recording, started.
+    private var testStart: TimeInterval = 0
+
+    override func setUp() async throws {
+        continueAfterFailure = false
+        testStart = Date().timeIntervalSince1970
+        await MainActor.run { XCUIDevice.shared.orientation = .landscapeLeft }
+    }
+
+    // MARK: - The walk
+
+    /// The walk being recorded: when it started, the screen's frame, and what is laid over
+    /// it.
+    final class Walk {
+        let app: XCUIApplication
+        let start: TimeInterval
+        let frame: CGRect
+        var overlays: [Overlay] = []
+        /// The caption shown now, until the next one or the walk's end.
+        var caption: Overlay?
+
+        init(app: XCUIApplication, start: TimeInterval, frame: CGRect) {
+            self.app = app
+            self.start = start
+            self.frame = frame
+        }
+    }
+
+    /// A picture laid over the video from `start` to `end`, at `rect` on the screen, in
+    /// points from its top left.
+    struct Overlay {
+        let picture: Data
+        let start: TimeInterval
+        var end: TimeInterval?
+        let rect: CGRect
+    }
+
+    /// Starts Treewise without locations, as on a device without files, and notes the
+    /// walk's start and the screen's frame.
+    @MainActor
+    func begin() -> Walk {
+        QuiescenceShortcut.installIfNeeded()
+        let app = launch(state: UUID().uuidString, fixture: false, samplesInDocuments: true)
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: Self.timeout))
+        rest(Self.still)
+        return Walk(app: app, start: now(), frame: window.frame)
+    }
+
+    /// Shows a chapter's title in the middle of the screen for a moment.
+    @MainActor
+    func chapter(_ text: String, in walk: Walk) {
+        endCaption(in: walk)
+        let picture = ReviewVideoPictures.title(text)
+        let start = now()
+        walk.overlays.append(
+            Overlay(
+                picture: picture.png, start: start, end: start + Self.titleTime,
+                rect: CGRect(
+                    x: walk.frame.midX - picture.size.width / 2,
+                    y: walk.frame.midY - picture.size.height / 2,
+                    width: picture.size.width, height: picture.size.height)))
+        rest(Self.titleTime)
+    }
+
+    /// Shows `text` at the foot of the screen until the next caption, and leaves time to
+    /// read it.
+    @MainActor
+    func caption(_ text: String, in walk: Walk) {
+        endCaption(in: walk)
+        let picture = ReviewVideoPictures.caption(text)
+        let rect = CGRect(
+            x: walk.frame.midX - picture.size.width / 2,
+            y: walk.frame.maxY - picture.size.height - ReviewVideoPictures.captionMargin,
+            width: picture.size.width, height: picture.size.height)
+        walk.caption = Overlay(picture: picture.png, start: now(), rect: rect)
+        rest(Self.reading)
+    }
+
+    /// Shows a ring around the middle of `element` from now, while a finger that touches
+    /// it after the event's own pause stays for `duration`.
+    @MainActor
+    func ring(on element: XCUIElement, for duration: TimeInterval = 0, in walk: Walk) {
+        let picture = ReviewVideoPictures.ring()
+        let frame = element.frame
+        let start = now()
+        walk.overlays.append(
+            Overlay(
+                picture: picture.png, start: start,
+                end: start + Self.ringLead + duration + Self.ringTrail,
+                rect: CGRect(
+                    x: frame.midX - picture.size.width / 2,
+                    y: frame.midY - picture.size.height / 2,
+                    width: picture.size.width, height: picture.size.height)))
+    }
+
+    /// Taps `element` with a ring where the finger touches.
+    @MainActor
+    func tap(_ element: XCUIElement, _ what: String = "", in walk: Walk) {
+        XCTAssertTrue(element.waitForExistence(timeout: Self.timeout), what)
+        ring(on: element, in: walk)
+        element.tap()
+        pause()
+    }
+
+    /// Rests a finger on `element` until its menu shows, with a ring.
+    @MainActor
+    func touchAndHold(_ element: XCUIElement, _ what: String = "", in walk: Walk) {
+        XCTAssertTrue(element.waitForExistence(timeout: Self.timeout), what)
+        ring(on: element, for: Self.hold, in: walk)
+        element.press(forDuration: Self.hold)
+        pause()
+    }
+
+    /// Points at `element` with a ring, without touching it.
+    @MainActor
+    func point(at element: XCUIElement, _ what: String = "", in walk: Walk) {
+        XCTAssertTrue(element.waitForExistence(timeout: Self.timeout), what)
+        ring(on: element, for: Self.reading, in: walk)
+        rest(Self.reading)
+    }
+
+    /// Drags `item` onto `target` as a person does, with a ring where the finger picks it
+    /// up.
+    @MainActor
+    func drag(_ item: XCUIElement, onto target: XCUIElement, in walk: Walk) {
+        XCTAssertTrue(item.waitForExistence(timeout: Self.timeout))
+        XCTAssertTrue(target.waitForExistence(timeout: Self.timeout))
+        ring(on: item, for: Self.dragRest, in: walk)
+        item.press(
+            forDuration: Self.dragRest, thenDragTo: target, withVelocity: .slow,
+            thenHoldForDuration: Self.dragRest)
+        pause()
+    }
+
+    /// Types `text` into the field that has the keyboard.
+    @MainActor
+    func type(_ text: String, into field: XCUIElement) {
+        XCTAssertTrue(field.waitForExistence(timeout: Self.timeout))
+        field.typeText(text)
+        pause()
+    }
+
+    private func endCaption(in walk: Walk) {
+        guard var caption = walk.caption else { return }
+        caption.end = now()
+        walk.overlays.append(caption)
+        walk.caption = nil
+    }
+
+    /// Ends the walk with a still moment and attaches its times, frame and overlays.
+    @MainActor
+    func end(_ walk: Walk) {
+        rest(Self.still)
+        endCaption(in: walk)
+        let end = now()
+        var overlays: [[String: Any]] = []
+        for (index, overlay) in walk.overlays.enumerated() {
+            let name = "demooverlay-tour-\(index)"
+            keep(overlay.picture, type: "public.png", as: name)
+            overlays.append([
+                "name": name, "start": overlay.start, "end": overlay.end ?? end,
+                "rect": Self.numbers(overlay.rect),
+            ])
+        }
+        let mark: [String: Any] = [
+            "scene": "tour", "testStart": testStart, "start": walk.start, "end": end,
+            "frame": Self.numbers(walk.frame), "overlays": overlays,
+            "screenWidth": walk.frame.width,
+        ]
+        guard let data = try? JSONSerialization.data(withJSONObject: mark) else {
+            XCTFail("the walk's mark")
+            return
+        }
+        keep(data, type: "public.json", as: "demovideo-tour")
+    }
+
+    private func keep(_ data: Data, type: String, as name: String) {
+        let attachment = XCTAttachment(data: data, uniformTypeIdentifier: type)
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
+    private static func numbers(_ rect: CGRect) -> [CGFloat] {
+        [rect.minX, rect.minY, rect.width, rect.height]
+    }
+
+    private func now() -> TimeInterval { Date().timeIntervalSince1970 }
+
+    func pause() { rest(Self.beat) }
+
+    /// Waits a fixed time: a video's rhythm, not a condition to wait for.
+    func rest(_ duration: TimeInterval) {
+        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "rest")], timeout: duration)
+    }
+
+    // MARK: - The tour
+
+    @MainActor
+    func testTour() {
+        let walk = begin()
+        starting(walk)
+        browsing(walk)
+        viewing(walk)
+        files(walk)
+        names(walk)
+        templatesAndSettings(walk)
+        end(walk)
+    }
+}

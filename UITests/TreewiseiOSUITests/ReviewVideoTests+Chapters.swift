@@ -1,0 +1,149 @@
+import XCTest
+
+/// The first chapters of the tour video (ADR 0179), in the order of the review notes:
+/// starting, browsing, the view and files.
+extension ReviewVideoTests {
+    /// The last element of `query`: of two with one name, the one in the sheet or the bar
+    /// above the folder, as the sidebar comes first.
+    @MainActor
+    func last(_ query: XCUIElementQuery) -> XCUIElement {
+        let count = query.count
+        return query.element(boundBy: max(count - 1, 0))
+    }
+
+    /// Shows the sample files' top folders, from wherever the walk is.
+    @MainActor
+    func openSamples(_ walk: Walk) {
+        tap(sidebar(of: walk.app).staticTexts["Samples"], in: walk)
+        XCTAssertTrue(row("Work", in: walk.app).waitForExistence(timeout: Self.timeout))
+    }
+
+    /// The empty start screen, and the sample files added from it.
+    @MainActor
+    func starting(_ walk: Walk) {
+        let app = walk.app
+        chapter("1 · Starting", in: walk)
+        caption("No files on this device? Tap Try with Sample Files.", in: walk)
+        tap(app.buttons["trySampleFiles"].firstMatch, "the start offers them", in: walk)
+        XCTAssertTrue(
+            row("Photos", in: app).waitForExistence(timeout: Self.makingTimeout),
+            "the samples' folders show")
+        caption("Treewise adds made-up documents and photos as the location Samples.", in: walk)
+        pause()
+        caption("Add Location adds your own folders, such as On My iPad or iCloud Drive.", in: walk)
+        point(at: app.buttons["Add Location"].firstMatch, in: walk)
+    }
+
+    /// Folders, a file in Quick Look, a favorite in the sidebar and the way back.
+    @MainActor
+    func browsing(_ walk: Walk) {
+        let app = walk.app
+        chapter("2 · Browsing", in: walk)
+        caption("Tap a folder to open it, and a file to look at it.", in: walk)
+        tap(row("Documents", in: app), in: walk)
+        tap(row("Garden plan.pdf", in: app), in: walk)
+        XCTAssertTrue(
+            app.otherElements["QLPreviewControllerView"].waitForExistence(timeout: Self.timeout),
+            "Quick Look shows the file")
+        rest(Self.reading)
+        tap(app.buttons["QLOverlayDoneButtonAccessibilityIdentifier"].firstMatch, in: walk)
+
+        caption("Touch and hold a folder to add it to Favorites.", in: walk)
+        touchAndHold(row("Travel", in: app), in: walk)
+        tap(app.buttons["Add to Favorites"].firstMatch, in: walk)
+        XCTAssertTrue(
+            sidebar(of: app).staticTexts["Travel"].waitForExistence(timeout: Self.timeout),
+            "the favorite shows in the sidebar")
+
+        caption("The path above the list leads back up.", in: walk)
+        tap(last(app.buttons.matching(identifier: "Samples")), "the path's Samples", in: walk)
+        XCTAssertTrue(row("Work", in: app).waitForExistence(timeout: Self.timeout))
+        tap(row("Documents", in: app), in: walk)
+    }
+
+    /// Sorting by a heading, choosing columns, and file extensions.
+    @MainActor
+    func viewing(_ walk: Walk) {
+        let app = walk.app
+        chapter("3 · The view", in: walk)
+        caption("Tap a heading to sort by it.", in: walk)
+        for heading in ["Size", "Date Modified", "Name"] {
+            tap(app.buttons[heading].firstMatch, in: walk)
+        }
+
+        caption("Choose which columns show.", in: walk)
+        tap(app.buttons["columns"].firstMatch, in: walk)
+        tap(app.buttons["Kind"].firstMatch, in: walk)
+        XCTAssertTrue(app.eventually { !app.buttons["Kind"].firstMatch.exists }, "hidden")
+        tap(app.buttons["columns"].firstMatch, in: walk)
+        tap(app.buttons["Kind"].firstMatch, in: walk)
+
+        caption("The View menu shows or hides file extensions and hidden files.", in: walk)
+        tap(app.buttons["viewMenu"].firstMatch, in: walk)
+        tap(app.buttons["Show File Extensions"].firstMatch, in: walk)
+        XCTAssertTrue(row("Garden plan", in: app).waitForExistence(timeout: Self.timeout))
+        tap(app.buttons["viewMenu"].firstMatch, in: walk)
+        tap(app.buttons["Show File Extensions"].firstMatch, in: walk)
+        XCTAssertTrue(row("Garden plan.pdf", in: app).waitForExistence(timeout: Self.timeout))
+    }
+
+    /// Copy and paste, Undo, a new folder and a rename; then `moving`.
+    @MainActor
+    func files(_ walk: Walk) {
+        let app = walk.app
+        let undo = app.buttons["undo"].firstMatch
+        chapter("4 · Files", in: walk)
+        caption("Touch and hold a file for Cut, Copy, Rename and more.", in: walk)
+        touchAndHold(row("Budget 2026.csv", in: app), in: walk)
+        tap(app.buttons["Copy"].firstMatch, in: walk)
+        openSamples(walk)
+        tap(row("Work", in: app), in: walk)
+        caption("Paste it in another folder.", in: walk)
+        tap(app.buttons["Paste"].firstMatch, in: walk)
+        XCTAssertTrue(row("Budget 2026.csv", in: app).waitForExistence(timeout: Self.timeout))
+
+        caption("Undo takes every change back.", in: walk)
+        tap(undo, in: walk)
+        XCTAssertTrue(app.eventually { !self.row("Budget 2026.csv", in: app).exists }, "undone")
+
+        caption("New Folder makes a folder here.", in: walk)
+        tap(app.buttons["New Folder"].firstMatch, in: walk)
+        type("Reports", into: app.textFields["name"])
+        tap(app.navigationBars["New Folder"].buttons["Create"], in: walk)
+        XCTAssertTrue(row("Reports", in: app).waitForExistence(timeout: Self.timeout))
+
+        caption("Rename a file from its menu.", in: walk)
+        touchAndHold(row("Roadmap.csv", in: app), in: walk)
+        tap(app.buttons["Rename"].firstMatch, in: walk)
+        type("Roadmap 2027", into: app.textFields["name"])
+        tap(app.navigationBars["Rename"].buttons["Rename"], in: walk)
+        XCTAssertTrue(row("Roadmap 2027.csv", in: app).waitForExistence(timeout: Self.timeout))
+        moving(walk)
+    }
+
+    /// A drag onto a folder, Move to, and the Trash with Undo.
+    @MainActor
+    private func moving(_ walk: Walk) {
+        let app = walk.app
+        let undo = app.buttons["undo"].firstMatch
+        caption("Drag a file onto a folder to move it there.", in: walk)
+        let report = row("Quarterly report.pdf", in: app)
+        drag(report, onto: row("Reports", in: app), in: walk)
+        XCTAssertTrue(app.eventually { !report.exists }, "moved into Reports")
+
+        caption("Move to… lists favorites, recent folders and locations.", in: walk)
+        touchAndHold(row("Roadmap 2027.csv", in: app), in: walk)
+        tap(app.buttons["Move to…"].firstMatch, in: walk)
+        XCTAssertTrue(app.navigationBars["Move to Folder"].waitForExistence(timeout: Self.timeout))
+        tap(last(app.buttons.matching(identifier: "Travel")), "the favorite in the sheet", in: walk)
+        tap(app.buttons["moveToConfirm"].firstMatch, in: walk)
+        XCTAssertTrue(app.eventually { !self.row("Roadmap 2027.csv", in: app).exists }, "moved")
+
+        caption("Move to Trash, and Undo brings it back.", in: walk)
+        touchAndHold(row("Reports", in: app), in: walk)
+        tap(app.buttons["Move to Trash"].firstMatch, in: walk)
+        XCTAssertTrue(app.eventually { !self.row("Reports", in: app).exists }, "in the Trash")
+        tap(undo, in: walk)
+        XCTAssertTrue(row("Reports", in: app).waitForExistence(timeout: Self.timeout), "back")
+    }
+}

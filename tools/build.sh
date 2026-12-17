@@ -83,6 +83,12 @@
 #               recording as build/demovideos/<scene>.mp4, <scene>-animated.webp and
 #               <scene>.png. Followed by a scene, explorer, git, commands or names, only
 #               that one. Needs ffmpeg and img2webp. Takes the screen.
+#   reviewvideo The tour video for App Review (ADR 0179): ReviewVideoTests walks over the
+#               sample files on the review's 11-inch iPad simulator, and the walk is cut
+#               out of XCTest's screen recording as build/reviewvideo/tour.mp4, with its
+#               captions and a ring at each tap; --keep leaves the recording and what is
+#               laid over it in build/reviewvideo/attachments. Needs ffmpeg. Ask first,
+#               as iosuitest.
 #   uireview    The UI review (ADR 0103): the official build's screens in the system's
 #               appearance, checked for quirks such as cut-off or overlapping controls,
 #               with a screenshot of each in build/ui-review/index.html. Ends red on a
@@ -152,7 +158,7 @@ LOG_DIR="$BUILD_DIR/logs"
 REPORT_DIR="$BUILD_DIR/reports"
 EXPORT_OPTIONS="$TOOLS_DIR/ExportOptions-mac.plist"
 MAC_DESTINATION="platform=macOS,arch=$(uname -m)"
-COMMANDS=" check format test crossvolume benchmark probe coverage build apptest iostest iosuitest iosreview run package export appstorescreenshots appstoreartwork duo fixture sandbox icon publish screenshots demovideos sandboxtest uireview official run-official downloads quick verify ci all clean help "
+COMMANDS=" check format test crossvolume benchmark probe coverage build apptest iostest iosuitest iosreview run package export appstorescreenshots appstoreartwork duo fixture sandbox icon publish screenshots demovideos reviewvideo sandboxtest uireview official run-official downloads quick verify ci all clean help "
 # The UI tests that make the download page's screenshots, not run by apptest (ADR 0041).
 SCREENSHOT_TESTS="TreewiseMacUITests/ScreenshotTests"
 BENCHMARK_TESTS="TreewiseMacUITests/BenchmarkTests"
@@ -161,6 +167,10 @@ DEMOVIDEO_TESTS="TreewiseMacUITests/DemoVideoTests"
 DEMOVIDEO_DIR="$BUILD_DIR/demovideos"
 # The scheme of the demo videos, which keeps the screen recording of a test that passes.
 DEMOVIDEO_SCHEME="TreewiseMacDemoVideos"
+# The tour video for App Review (ADR 0179), under a scheme that keeps the recording.
+REVIEWVIDEO_TESTS="TreewiseiOSUITests/ReviewVideoTests"
+REVIEWVIDEO_DIR="$BUILD_DIR/reviewvideo"
+REVIEWVIDEO_SCHEME="TreewiseiOSDemoVideos"
 SANDBOX_TESTS="TreewiseMacUITests/SandboxVolumeTests"
 # The UI review's walk, on the official build only, not run by apptest (ADR 0103).
 UIREVIEW_TESTS="TreewiseMacUITests/UIReviewTests"
@@ -603,6 +613,34 @@ cmd_demovideos() {
   ok "Demo videos in ${DEMOVIDEO_DIR#"$ROOT_DIR"/}"
 }
 
+# Makes the tour video for App Review (ADR 0179): ReviewVideoTests walks over the sample
+# files on the review's 11-inch iPad under a scheme that keeps XCTest's screen recording,
+# and tools/demovideos/cut.py cuts the walk out of it with its captions and rings.
+cmd_reviewvideo() {
+  has ffmpeg || fail "ffmpeg not found: brew install ffmpeg (ADR 0179)."
+  require_project
+  step "Tour video for App Review on $IOS_REVIEW_SIMULATOR_NAME"
+  local udid; udid="$(ipad_simulator "" "$IOS_REVIEW_SIMULATOR_NAME")"
+  local bundle; bundle="$(result_bundle "ReviewVideo")"
+  local exported="$REVIEWVIDEO_DIR/attachments"
+  rm -rf "$REVIEWVIDEO_DIR"
+  mkdir -p "$REVIEWVIDEO_DIR"
+  xcrun simctl boot "$udid" 2>/dev/null || true
+  xcrun simctl status_bar "$udid" override --time 9:41 --batteryState charged \
+    --batteryLevel 100 --wifiBars 3 --cellularMode notSupported
+  # In a subshell, so the status bar is the simulator's own again when the walk fails too.
+  local failed=0
+  (xcode reviewvideo -scheme "$REVIEWVIDEO_SCHEME" -destination "id=$udid" \
+    -resultBundlePath "$bundle" -only-testing:"$REVIEWVIDEO_TESTS" test) || failed=1
+  xcrun simctl status_bar "$udid" clear
+  ((failed == 0)) || fail "The walk failed; log: build/logs/reviewvideo.log"
+  xcrun xcresulttool export attachments --path "$bundle" \
+    --output-path "$exported/tour" >/dev/null
+  python3 -I "$TOOLS_DIR/demovideos/cut.py" --tour "$exported" "$REVIEWVIDEO_DIR"
+  [[ "${1:-}" == --keep ]] || rm -rf "$exported"
+  ok "Tour video: ${REVIEWVIDEO_DIR#"$ROOT_DIR"/}/tour.mp4"
+}
+
 # The UI review (ADR 0103): runs UIReviewTests on the official build, then makes the report
 # from what they attached; red when a finding is not in tools/uireview/allowed.txt.
 # What AppKit said of the app's layout during the review: constraints that cannot all hold
@@ -763,7 +801,8 @@ cmd_iosuitest() {
   for test in "${tests[@]}"; do only+=(-only-testing:"TreewiseiOSUITests/$test"); done
   xcode iosuitest -scheme "$IOS_SCHEME" -destination "id=$udid" -resultBundlePath "$bundle" \
     -skip-testing:"$IPAD_REVIEW_TESTS" -skip-testing:"$IPHONE_REVIEW_TESTS" \
-    -skip-testing:"$APPSTORE_SCREENSHOT_TESTS" "${skip[@]}" \
+    -skip-testing:"$APPSTORE_SCREENSHOT_TESTS" -skip-testing:"$REVIEWVIDEO_TESTS" \
+    "${skip[@]}" \
     "${only[@]}" test
   ok "iPad app UI tests passed on iOS $os. Results: ${bundle#"$ROOT_DIR"/}"
 }
@@ -1478,6 +1517,7 @@ run_command() {
     publish) timed publish cmd_publish ;;
     screenshots) timed screenshots cmd_screenshots ;;
     demovideos) timed demovideos cmd_demovideos "${@:2}" ;;
+    reviewvideo) timed reviewvideo cmd_reviewvideo "${@:2}" ;;
     uireview) timed uireview cmd_uireview "${@:2}" ;;
     sandboxtest) timed sandboxtest cmd_sandboxtest ;;
     fixture) timed fixture cmd_fixture ;;
@@ -1546,6 +1586,8 @@ while (($#)); do
     done
     run_command "$c" "${words[@]}"
   elif [[ "$c" == demovideos && " explorer git commands names " == *" ${1:-} "* && -n "${1:-}" ]]; then
+    run_command "$c" "$1"; shift
+  elif [[ "$c" == reviewvideo && "${1:-}" == --keep ]]; then
     run_command "$c" "$1"; shift
   elif [[ "$c" == benchmark && "${1:-}" == package ]]; then
     run_command "$c" "$1"; shift
