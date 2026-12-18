@@ -3,6 +3,25 @@
     <channel>
         <title>Treewise</title>
         <item>
+            <title>1.5.1</title>
+            <pubDate>Fri, 18 Dec 2026 17:11:29 +0100</pubDate>
+            <sparkle:version>2026.1218.170801</sparkle:version>
+            <sparkle:shortVersionString>1.5.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[This version is mostly for the iPad and the iPhone. On the Mac it fixes one thing.
+
+### Fixed
+- **A folder with a folder for each year can be saved as a template:** the years become one `{year}` folder with the folders of them all.
+
+### On the iPad and the iPhone
+- **Sample files** to try Treewise with, from the start screen or Settings ▸ General.
+- **Move to… and Copy to… show the folders as a tree,** and say which folder the file is in already.
+- **Sheets on the iPad are as high as what they hold.**
+- **Settings ▸ General lists your cloud drives** beneath the sync switch.
+]]></description>
+            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.5.1/Treewise-1.5.1-2026.1218.170801.zip" length="9134630" type="application/octet-stream" sparkle:edSignature="hnEKuZNtzTXrnl74KUwBF26Mo825KkpTP4hpEwirYG7I1Mw91uD87GgUN/JHAHFjZvznsij9ybNtOt6YWRPODA=="/>
+        </item>
+        <item>
             <title>1.5.0</title>
             <pubDate>Thu, 17 Dec 2026 08:20:13 +0100</pubDate>
             <sparkle:version>2026.1217.081702</sparkle:version>
@@ -181,19 +200,6 @@
 - On a disk that cannot keep Treewise's mark on a folder, such as some USB sticks, a folder's settings in Suggest Names and templates now stay with it when Treewise renames or moves it.
 ]]></description>
             <enclosure url="https://github.com/mag243/treewise/releases/download/v0.9.3/Treewise-0.9.3-2026.1120.195801.zip" length="6334093" type="application/octet-stream" sparkle:edSignature="VgzRz7b3eu38rb/W/PenPbNpkH8RvkhwB36TGNt/B+HYf+h0iWK6N02XrVFG34KL+kI4F2/wb5dNi+nw+kwhBg=="/>
-        </item>
-        <item>
-            <title>0.9.2</title>
-            <pubDate>Thu, 19 Nov 2026 21:28:07 +0100</pubDate>
-            <sparkle:version>2026.1119.212502</sparkle:version>
-            <sparkle:shortVersionString>0.9.2</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Change a name that already fits from where it is.
-
-### Improved
-- **Another name for a file that already fits** starts from the name it has, as renaming in Finder does: press Return in Suggest Names and change what you need.
-]]></description>
-            <enclosure url="https://github.com/mag243/treewise/releases/download/v0.9.2/Treewise-0.9.2-2026.1119.212502.zip" length="6105982" type="application/octet-stream" sparkle:edSignature="Ld/DcX6YztjMpOWdyDvAxF1irISRB+nCevhyTCRBMzuqvTfzn/7RkAj0rCEZVSy63pJY0VHOnPnaVpX/Ee5mCA=="/>
         </item>
     </channel>
 </rss>
