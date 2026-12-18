@@ -4,7 +4,7 @@ What is new in each version of Treewise, as you notice it when you use the app.
 Versions follow [Semantic Versioning](https://semver.org/); every change, down to
 the smallest, is in the commits.
 
-## [Unreleased]
+## [1.5.1] - 2026-12-18
 
 ### New
 - **Sample files on the iPad and the iPhone:** with no location added yet, tap Try with Sample Files, or later Add Sample Files in Settings ▸ General. Treewise adds a location Samples with made-up documents and photos, among them photos and invoices to try Suggest Names on. They are yours to rename, move and delete, and are kept in the folder Treewise in the Files app.
