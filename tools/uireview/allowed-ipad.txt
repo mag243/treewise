@@ -122,6 +122,7 @@ new-folders-landscape-iphone | overlap | text "Year"  # a row's label, reported 
 new-folders-portrait-iphone | overlap | text "Year"  # a row's label, reported twice
 # ContentUnavailableView reports its symbol's frame over its title; they show apart.
 start-landscape-iphone | overlap | image "folder.badge.plus"  # the view's own frames
+start-portrait-iphone | overlap | image "folder.badge.plus"  # the view's own frames
 # Settings scrolls in the iPhone's landscape: its last footer starts at the screen's edge.
 settings-landscape-iphone | outsideWindow | text "For each folder you suggest names in, Treewise keeps which a"  # scrolls
 # About scrolls there too: its links pass under the tab bar and start below the edge.
