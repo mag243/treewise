@@ -43,4 +43,40 @@ extension PatternRecognizer {
         }
         return (parts, shared)
     }
+
+    /// The pieces with stretches of `{text}` that only spaces separate as one: a number
+    /// that is no series is read with the words beside it (ADR 0067).
+    static func withTextJoined(_ pieces: [Piece]) -> [Piece] {
+        let text = Piece.field("{text}")
+        var joined: [Piece] = []
+        for piece in pieces {
+            let count = joined.count
+            if piece == text, count >= 2, joined[count - 2] == text,
+                case .literal(let between) = joined[count - 1],
+                between.allSatisfy({ $0 == " " })
+            {
+                joined.removeLast()
+            } else {
+                joined.append(piece)
+            }
+        }
+        return joined
+    }
+
+    /// The pattern of a series with its optional ending, and how many names it holds, or
+    /// nil when its names give none.
+    static func pattern(
+        of serie: (names: [Named], ending: String?), thisYear: Int?, ownDecides: Bool,
+        numbersApart: Bool
+    ) -> (pieces: [Piece], count: Int)? {
+        let pieces = generalize(
+            serie.names, thisYear: thisYear, ownDecides: ownDecides, numbersApart: numbersApart)
+        guard let pieces else { return nil }
+        // A number at the end read as text holds an ending already.
+        var endsInNumber = false
+        if case .number = serie.names[0].tokens.last { endsInNumber = true }
+        let asText = endsInNumber && pieces.last == .field("{text}")
+        let ending = asText ? nil : serie.ending
+        return (pieces + (ending.map { [.literal("[" + $0 + "]")] } ?? []), serie.names.count)
+    }
 }

@@ -1,0 +1,23 @@
+/// Whether numbers are a series: the next numbers at a fixed distance, and not numbers of
+/// another kind, as those of invoices (ADR 0067).
+enum RunningNumbers {
+    /// The share of the numbers from the lowest to the highest, by their step, that are
+    /// there at the least: with fewer, the numbers do not count on.
+    static let minimumShare = (numerator: 1, denominator: 2)
+    /// The fewest numbers that show a step other than one.
+    private static let fewestForAStep = 3
+
+    /// Whether `numbers` count on by one fixed step: every distance between two numbers in
+    /// a row is that step or a multiple of it, where numbers in between are gone, and at
+    /// least `minimumShare` of them are there. Two numbers do only when they follow each other.
+    static func countOn(_ numbers: [Int]) -> Bool {
+        let sorted = Set(numbers).sorted()
+        let distances = zip(sorted, sorted.dropFirst()).map { $1 - $0 }
+        guard let step = distances.min(), let lowest = sorted.first, let highest = sorted.last
+        else { return false }
+        guard sorted.count >= fewestForAStep else { return step == 1 }
+        guard distances.allSatisfy({ $0 % step == 0 }) else { return false }
+        let places = (highest - lowest) / step + 1
+        return sorted.count * minimumShare.denominator >= places * minimumShare.numerator
+    }
+}

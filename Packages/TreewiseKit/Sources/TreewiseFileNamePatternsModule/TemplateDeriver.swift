@@ -72,16 +72,19 @@ public enum TemplateDeriver {
         _ stems: [String], folderName: String
     ) -> String? {
         let expression = wordAndNumber
-        let words = stems.compactMap { stem -> String? in
+        let found = stems.compactMap { stem -> (word: String, number: Int)? in
             let whole = NSRange(stem.startIndex..., in: stem)
             guard let match = expression.firstMatch(in: stem, range: whole),
-                let word = Range(match.range(at: 1), in: stem)
+                let word = Range(match.range(at: 1), in: stem),
+                let digits = Range(match.range(at: 2), in: stem), let number = Int(stem[digits])
             else { return nil }
-            return String(stem[word])
+            return (String(stem[word]), number)
         }
-        let counts = Dictionary(words.map { ($0, 1) }, uniquingKeysWith: +)
-        return counts.first { PatternFit.isRecognized(fits: $0.value, of: stems.count) }.map {
-            "\(withFolder($0.key, folderName)) {seq}"
-        }
+        let counts = Dictionary(found.map { ($0.word, 1) }, uniquingKeysWith: +)
+        let word = counts.first { PatternFit.isRecognized(fits: $0.value, of: stems.count) }?.key
+        // Numbers that do not count on are no series (ADR 0067).
+        guard let word, RunningNumbers.countOn(found.filter { $0.word == word }.map(\.number))
+        else { return nil }
+        return "\(withFolder(word, folderName)) {seq}"
     }
 }

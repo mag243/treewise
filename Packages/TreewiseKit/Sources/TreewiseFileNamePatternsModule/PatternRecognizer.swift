@@ -80,9 +80,10 @@ enum PatternRecognizer {
     /// the one that fits most first, with how many names fit it. `also` are other readings,
     /// as a date at the start, ranked with the found ones, after them among equals. With
     /// `textStarts`, a choice keeps the parts that start with `{text}` (`parts(of:textStarts:)`).
+    /// With `numbersApart`, a number that varies is `{seq}` also where the numbers do not count on.
     static func templates(
         fromNames names: [String], folderName: String, years: FolderYears? = nil,
-        also: [String] = [], textStarts: Bool = false
+        also: [String] = [], textStarts: Bool = false, numbersApart: Bool = false
     ) -> [(text: String, fits: Int)] {
         let named = self.named(names, folderName: folderName, years: years)
         guard named.count >= PatternFit.minimumFits else { return [] }
@@ -98,13 +99,9 @@ enum PatternRecognizer {
         let series = withEndings(groups.filter { $0.count >= minimumGroup }, among: groups)
         // The names a pattern is counted against decide what is fixed text.
         let ownDecides = names.count >= PatternFit.minimumFits
-        let patterns = series.compactMap { serie in
-            generalize(serie.names, thisYear: years?.year, ownDecides: ownDecides).map { pieces in
-                (
-                    pieces: pieces + (serie.ending.map { [.literal("[" + $0 + "]")] } ?? []),
-                    count: serie.names.count
-                )
-            }
+        let patterns = series.compactMap {
+            pattern(
+                of: $0, thisYear: years?.year, ownDecides: ownDecides, numbersApart: numbersApart)
         }
         // Only a series with a pattern of its own and enough names, whose part does not
         // start with `{text}`, is a part of a choice and holds its names.
@@ -253,15 +250,15 @@ enum PatternRecognizer {
 
     /// The pieces of names of one shape: what is the same everywhere, or nearly
     /// (`fixedText`), is fixed text, what varies a field. Nil when two stretches of text vary, which one `{text}` cannot fill,
-    /// or when nothing but `{text}` is left.
-    private static func generalize(_ names: [Named], thisYear: Int?, ownDecides: Bool)
-        -> [Piece]?
-    {
+    /// when nothing but `{text}` is left, or when that text is only a number beside fixed words.
+    static func generalize(
+        _ names: [Named], thisYear: Int?, ownDecides: Bool, numbersApart: Bool
+    ) -> [Piece]? {
         let own = names.filter(\.isOwn)
         let deciding = ownDecides && !own.isEmpty ? own : names
         let first = names[0].tokens
         var pieces: [Piece] = []
-        var texts = 0
+        var wordsVary = false
         for (index, token) in first.enumerated() {
             let values = names.map { $0.tokens[index].text }
             switch token {
@@ -273,20 +270,28 @@ enum PatternRecognizer {
                 if let text = fixedText(of: deciding.map { $0.tokens[index].text }) {
                     pieces.append(.literal(text))
                 } else {
-                    texts += 1
+                    wordsVary = true
                     pieces.append(.field("{text}"))
                 }
             case .number:
-                pieces.append(number(at: index, in: names, values: values, thisYear: thisYear))
+                pieces.append(
+                    number(
+                        at: index, in: names, values: values, thisYear: thisYear,
+                        apart: numbersApart))
             }
         }
-        // A pattern of only {text} says nothing about the names.
-        let saysSomething = pieces.contains {
-            switch $0 {
-            case .field(let field): field != "{text}"
-            case .literal(let text): text.contains { $0.isLetter || $0.isNumber }
-            }
+        pieces = withTextJoined(pieces)
+        let texts = pieces.count { $0 == .field("{text}") }
+        let hasAField = pieces.contains {
+            if case .field(let field) = $0 { field != "{text}" } else { false }
         }
+        let hasWords = pieces.contains {
+            guard case .literal(let text) = $0 else { return false }
+            return text.contains { $0.isLetter || $0.isNumber }
+        }
+        // A pattern of only {text} says nothing about the names, and neither does a word
+        // with numbers that are no series as its text (ADR 0067).
+        let saysSomething = hasAField || (hasWords && (wordsVary || texts == 0))
         return texts > 1 || !saysSomething ? nil : pieces
     }
 

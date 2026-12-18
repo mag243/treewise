@@ -11,6 +11,7 @@ the smallest, is in the commits.
 - **A file whose name says something is offered that first** in a folder with several kinds of names, and the next period of a series after it; a scan without a name still gets the next period first.
 - **The next period counts a misspelled name too:** after `Tax Ofice - Payroll 2025.10` comes `2025.11`.
 - **Suggest Names no longer offers every file a name in a series from many senders,** as `Contract - Invoice 43` beside invoices that each start with their own sender.
+- **Numbers that do not count on are no longer read as a series:** names that end in an invoice number, as `Acme Invoice 1234` and `Bolt Invoice 1301`, got a pattern that offered a new file "the next number". Such a number now stays part of the name.
 
 ## [1.5.1] - 2026-12-18
 

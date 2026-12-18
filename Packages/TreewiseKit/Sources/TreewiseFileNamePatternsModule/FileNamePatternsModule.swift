@@ -89,14 +89,18 @@ public struct FileNamePatternsModule: NameModule {
     /// part starts with `{text}`, as `{text} - Invoice {seq}`, which is no part from the
     /// names alone (ADR 0064): for a reader that can tell what that text is, as a module
     /// that reads the sender from the documents.
+    /// With `numbersApart`, a number that differs between the names is `{seq}` also where
+    /// the numbers do not count on, which from the names alone is part of `{text}`
+    /// (ADR 0067): for a reader that can tell it is each document's own number.
     public func derivedTemplates(
         fromNames names: [String], folderName: String, years: FolderYears?,
-        partsStartingWithText: Bool
+        partsStartingWithText: Bool, numbersApart: Bool = false
     ) -> [String] {
         let simple = TemplateDeriver.template(fromNames: names, folderName: folderName)
         var templates = PatternRecognizer.templates(
             fromNames: names, folderName: folderName, years: years,
-            also: simple.map { [$0] } ?? [], textStarts: partsStartingWithText
+            also: simple.map { [$0] } ?? [], textStarts: partsStartingWithText,
+            numbersApart: numbersApart
         ).map(\.text)
         if let simple, !templates.contains(simple) {
             templates.append(simple)

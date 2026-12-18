@@ -12,7 +12,8 @@ import TreewiseModuleInterface
     struct Row: Sendable, CustomTestStringConvertible {
         let what: String
         let names: [String]
-        let pattern: String
+        /// The first pattern, or nil when the names give none.
+        let pattern: String?
         /// Whether recognizing does not give this row its pattern yet.
         var isOpen = false
 
@@ -88,11 +89,29 @@ import TreewiseModuleInterface
         Row(
             what: "9 the document's number at the end",
             names: (0..<12).map {
-                "\(date($0)) \(senders[$0 % senders.count]) Invoice \(1234 + $0 * 37).pdf"
+                "\(date($0)) \(senders[$0 % senders.count]) Invoice \(documentNumber($0)).pdf"
             },
-            // The numbers are read as a series, though they do not count on.
-            pattern: "{date:yyyy.MM.dd} {text}", isOpen: true),
+            pattern: "{date:yyyy.MM.dd} {text}"),
+        Row(
+            what: "10 a series with names gone",
+            names: [1, 2, 4, 7, 8, 11].map { "Photo \($0).jpg" },
+            pattern: "Photo {seq}"),
+        Row(
+            what: "11 a series by a fixed step",
+            names: [10, 20, 30, 40].map { "\(date($0)) Report \($0).pdf" },
+            pattern: "{date:yyyy.MM.dd} Report {seq}"),
+        Row(
+            what: "12 a word with numbers that do not count on",
+            names: (0..<6).map { "IMG \(documentNumber($0)).jpg" },
+            pattern: nil),
     ]
+
+    /// Numbers as documents carry them: rising, at no fixed distance.
+    private static func documentNumber(_ index: Int) -> Int {
+        let step = 37
+        let unevenness = 11
+        return 1234 + index * step + (index * index) % unevenness
+    }
 
     @Test(arguments: rows) func givesTheFolderItsPattern(_ row: Row) {
         let templates = FileNamePatternsModule().derivedTemplates(
