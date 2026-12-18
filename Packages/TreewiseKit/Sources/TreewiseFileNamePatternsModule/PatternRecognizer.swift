@@ -105,12 +105,10 @@ enum PatternRecognizer {
                 )
             }
         }
-        // Only a series with a pattern of its own and enough names is a part of a choice
-        // and holds its names.
+        // Only a series with a pattern of its own and enough names, whose part does not
+        // start with `{text}`, is a part of a choice and holds its names.
         let large = patterns.filter { isPart($0.count, of: named.count) }
-        let shared = sharedStart(of: large.map(\.pieces))
-        // A series alike in nothing past what all share is `{text}`, as the names in none.
-        let parts = large.filter { !isTextAlone($0.pieces.dropFirst(shared)) }
+        let parts = parts(of: large)
         let general = parts.map(\.pieces)
         let held = parts.map(\.count).reduce(0, +)
         let leftovers = named.count - held
@@ -224,18 +222,13 @@ enum PatternRecognizer {
     }
 
     /// How many pieces all `groups` share at their start.
-    private static func sharedStart(of groups: [[Piece]]) -> Int {
+    static func sharedStart(of groups: [[Piece]]) -> Int {
         guard let first = groups.first else { return 0 }
         var shared = 0
         while groups.allSatisfy({ $0.count > shared && $0[shared] == first[shared] }) {
             shared += 1
         }
         return shared
-    }
-
-    /// Whether `pieces` are `{text}` and nothing else.
-    private static func isTextAlone(_ pieces: ArraySlice<Piece>) -> Bool {
-        pieces.map(\.text).joined() == "{text}"
     }
 
     /// The groups as a choice of parts after what they share at the start, with `{text}`
@@ -257,8 +250,8 @@ enum PatternRecognizer {
         return prefix + "<" + choices.joined(separator: "|") + ">"
     }
 
-    /// The pieces of names of one shape: what is the same everywhere is fixed text, what
-    /// varies a field. Nil when two stretches of text vary, which one `{text}` cannot fill,
+    /// The pieces of names of one shape: what is the same everywhere, or nearly
+    /// (`fixedText`), is fixed text, what varies a field. Nil when two stretches of text vary, which one `{text}` cannot fill,
     /// or when nothing but `{text}` is left.
     private static func generalize(_ names: [Named], thisYear: Int?, ownDecides: Bool)
         -> [Piece]?
@@ -276,8 +269,7 @@ enum PatternRecognizer {
             case .date(let format, _):
                 pieces.append(.field("{date:\(monthNameFormat(format, texts: values))}"))
             case .text:
-                let written = Set(deciding.map { $0.tokens[index].text })
-                if written.count == 1, let text = written.first {
+                if let text = fixedText(of: deciding.map { $0.tokens[index].text }) {
                     pieces.append(.literal(text))
                 } else {
                     texts += 1

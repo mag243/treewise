@@ -4,6 +4,12 @@ What is new in each version of Treewise, as you notice it when you use the app.
 Versions follow [Semantic Versioning](https://semver.org/); every change, down to
 the smallest, is in the commits.
 
+## [Unreleased]
+
+### Fixed
+- **A misspelled name no longer changes the pattern Suggest Names finds:** one name that writes `Tax Ofice` among the others made the sender a free text, and every other file was offered a name in that series. The sender stays fixed, and the misspelled name is offered written right.
+- **Suggest Names no longer offers every file a name in a series from many senders,** as `Contract - Invoice 43` beside invoices that each start with their own sender.
+
 ## [1.5.1] - 2026-12-18
 
 This version is mostly for the iPad and the iPhone. On the Mac it fixes one thing.
