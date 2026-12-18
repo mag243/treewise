@@ -193,7 +193,8 @@ def wait_for_attachment(client: asc.Client, attachment_id: str, name: str) -> No
 
 def upload_review_video(client: asc.Client, detail_id: str, video: Path) -> None:
     """Attaches the tour video in place of the attachments that are there; left as it is
-    where the same file is attached already."""
+    where the same file is attached already. The others are removed once App Store Connect
+    has taken the video, so a video it refuses leaves App Review what it had."""
     if not video.is_file():
         print(f"  video: none at {video}, left as it is")
         return
@@ -206,21 +207,20 @@ def upload_review_video(client: asc.Client, detail_id: str, video: Path) -> None
         print(f"  video: {video.name} unchanged")
         return
     print(f"  video: {video.name}, {len(data)} bytes, in place of {len(attached)} attached")
-    for old in attached:
-        client.write("DELETE", f"/v1/appStoreReviewAttachments/{old['id']}")
     reserved = client.write("POST", "/v1/appStoreReviewAttachments", resource(
         "appStoreReviewAttachments", "", {"fileName": video.name, "fileSize": len(data)},
         appStoreReviewDetail=("appStoreReviewDetails", detail_id),
     ))
-    if client.dry_run:
-        return
-    attachment_id = reserved["data"]["id"]
-    for operation in reserved["data"]["attributes"].get("uploadOperations", []):
-        client.put_file_part(operation, data)
-    client.write("PATCH", f"/v1/appStoreReviewAttachments/{attachment_id}", resource(
-        "appStoreReviewAttachments", attachment_id, {"uploaded": True, "sourceFileChecksum": checksum}
-    ))
-    wait_for_attachment(client, attachment_id, video.name)
+    if not client.dry_run:
+        attachment_id = reserved["data"]["id"]
+        for operation in reserved["data"]["attributes"].get("uploadOperations", []):
+            client.put_file_part(operation, data)
+        client.write("PATCH", f"/v1/appStoreReviewAttachments/{attachment_id}", resource(
+            "appStoreReviewAttachments", attachment_id, {"uploaded": True, "sourceFileChecksum": checksum}
+        ))
+        wait_for_attachment(client, attachment_id, video.name)
+    for old in attached:
+        client.write("DELETE", f"/v1/appStoreReviewAttachments/{old['id']}")
 
 
 def upload_review(records: Listing, notes: str, video: Path) -> None:
