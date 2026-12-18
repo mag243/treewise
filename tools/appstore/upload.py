@@ -2,11 +2,12 @@
 """Uploads the iOS app's listing to App Store Connect (ADR 0118, 0145): listing.md's text
 and the iPad's and the iPhone's screenshots, to the version being prepared; the iPhone
 Duo's are uploaded by hand, as the API has no display type for them. Also the artwork of
-the product page's header and of the search result (ADR 0174). Owner only: it needs the API key in
+the product page's header and of the search result (ADR 0174), and for App Review the
+notes of listing.md with the tour video as their attachment (ADR 0179). Owner only: it needs the API key in
 ~/.config/treewise, and writes to the App Store listing.
 
     python3 tools/appstore/upload.py metadata --dry-run      # what would change, sending nothing
-    python3 tools/appstore/upload.py metadata
+    python3 tools/appstore/upload.py metadata                # with App Review's notes and video
     python3 tools/appstore/upload.py screenshots [--locale nl-NL] [--device iphone]
     python3 tools/appstore/upload.py artwork [--locale nl-NL]
     python3 tools/appstore/upload.py all
@@ -32,6 +33,7 @@ PROJECT = ROOT / "Treewise.xcodeproj" / "project.pbxproj"
 BUNDLE_ID = "me.m-domain.treewise"
 SCREENSHOTS = ROOT / "build" / "appstore" / "screenshots"
 ARTWORK = ROOT / "build" / "appstore" / "artwork"
+REVIEW_VIDEO = ROOT / "build" / "reviewvideo" / "tour.mp4"
 
 
 @dataclass(frozen=True)
@@ -62,7 +64,6 @@ MAX_SCREENSHOTS = 10
 EDITABLE = "PREPARE_FOR_SUBMISSION,DEVELOPER_REJECTED,REJECTED,METADATA_REJECTED,INVALID_BINARY"
 PROCESSING_WAIT = 180
 PROCESSING_POLL = 3
-
 
 
 @dataclass(frozen=True)
@@ -165,6 +166,83 @@ class Listing:
 def changes(record: dict, wanted: dict[str, str], fields: tuple[str, ...]) -> dict[str, str]:
     current = record.get("attributes", {})
     return {field: wanted[field] for field in fields if field in wanted and (current.get(field) or "") != wanted[field]}
+
+
+def review_detail(records: Listing) -> dict | None:
+    """The version's record for App Review, none where it has not been made yet."""
+    version = records.client.get(
+        f"/v1/appStoreVersions/{records.version['id']}", {"include": "appStoreReviewDetail"}
+    )
+    details = [each for each in version.get("included", []) if each["type"] == "appStoreReviewDetails"]
+    return details[0] if details else None
+
+
+def wait_for_attachment(client: asc.Client, attachment_id: str, name: str) -> None:
+    deadline = time.time() + PROCESSING_WAIT
+    while time.time() < deadline:
+        attributes = client.get(f"/v1/appStoreReviewAttachments/{attachment_id}")["data"]["attributes"]
+        state = (attributes.get("assetDeliveryState") or {}).get("state")
+        if state == "COMPLETE":
+            print(f"    ✓ {name}")
+            return
+        if state == "FAILED":
+            sys.exit(f"App Store Connect could not process {name}: {attributes['assetDeliveryState'].get('errors')}")
+        time.sleep(PROCESSING_POLL)
+    sys.exit(f"{name} was not processed within {PROCESSING_WAIT} seconds.")
+
+
+def upload_review_video(client: asc.Client, detail_id: str, video: Path) -> None:
+    """Attaches the tour video in place of the attachments that are there; left as it is
+    where the same file is attached already."""
+    if not video.is_file():
+        print(f"  video: none at {video}, left as it is")
+        return
+    data = video.read_bytes()
+    checksum = hashlib.md5(data).hexdigest()
+    # A record made in a dry run has no id yet, nor attachments.
+    new = detail_id.startswith("<")
+    attached = [] if new else client.get(f"/v1/appStoreReviewDetails/{detail_id}/appStoreReviewAttachments")["data"]
+    if [each["attributes"].get("sourceFileChecksum") for each in attached] == [checksum]:
+        print(f"  video: {video.name} unchanged")
+        return
+    print(f"  video: {video.name}, {len(data)} bytes, in place of {len(attached)} attached")
+    for old in attached:
+        client.write("DELETE", f"/v1/appStoreReviewAttachments/{old['id']}")
+    reserved = client.write("POST", "/v1/appStoreReviewAttachments", resource(
+        "appStoreReviewAttachments", "", {"fileName": video.name, "fileSize": len(data)},
+        appStoreReviewDetail=("appStoreReviewDetails", detail_id),
+    ))
+    if client.dry_run:
+        return
+    attachment_id = reserved["data"]["id"]
+    for operation in reserved["data"]["attributes"].get("uploadOperations", []):
+        client.put_file_part(operation, data)
+    client.write("PATCH", f"/v1/appStoreReviewAttachments/{attachment_id}", resource(
+        "appStoreReviewAttachments", attachment_id, {"uploaded": True, "sourceFileChecksum": checksum}
+    ))
+    wait_for_attachment(client, attachment_id, video.name)
+
+
+def upload_review(records: Listing, notes: str, video: Path) -> None:
+    """Writes the notes for App Review and attaches the tour video (ADR 0179). The contact
+    and the rest of the record stay as App Store Connect has them."""
+    print("\n# App Review")
+    client, detail = records.client, review_detail(records)
+    if detail is None:
+        print("  notes: new")
+        made = client.write("POST", "/v1/appStoreReviewDetails", resource(
+            "appStoreReviewDetails", "", {"notes": notes}, appStoreVersion=("appStoreVersions", records.version["id"])
+        ))
+        detail_id = made.get("data", {}).get("id", "<new review detail>")
+    else:
+        detail_id = detail["id"]
+        changed = (detail["attributes"].get("notes") or "") != notes
+        print(f"  notes: {'changed' if changed else 'unchanged'}")
+        if changed:
+            client.write("PATCH", f"/v1/appStoreReviewDetails/{detail_id}", resource(
+                "appStoreReviewDetails", detail_id, {"notes": notes}
+            ))
+    upload_review_video(client, detail_id, video)
 
 
 def upload_metadata(records: Listing, values: dict[str, dict[str, str]], version: str) -> None:
@@ -443,6 +521,7 @@ def main() -> int:
         "--screenshots", type=Path, default=SCREENSHOTS, help="a folder per device, then per locale, of PNGs"
     )
     parser.add_argument("--artwork", type=Path, default=ARTWORK, help="a folder per locale with the artwork's PNGs")
+    parser.add_argument("--video", type=Path, default=REVIEW_VIDEO, help="the tour video to attach for App Review")
     arguments = parser.parse_args()
 
     values = listing.read()
@@ -459,6 +538,7 @@ def main() -> int:
     print(f"Treewise {version} → App Store Connect version {shown.get('versionString')} ({state}){dry_run}")
     if arguments.what in ("metadata", "all"):
         upload_metadata(records, values, version)
+        upload_review(records, values["reviewNotes"][listing.LOCALES[0]], arguments.video)
     locales = [arguments.locale] if arguments.locale else list(listing.LOCALES)
     if arguments.what in ("artwork", "all"):
         upload_artwork(records, locales, arguments.artwork)

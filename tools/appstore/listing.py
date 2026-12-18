@@ -37,6 +37,8 @@ FIELDS = {
     "marketingUrl": Field("Marketing URL", None, False),
     "privacyPolicyUrl": Field("Privacy policy URL", None, False),
     "copyright": Field("Copyright", None, False),
+    # For App Review alone, in English: what to try and how, beside the tour video (ADR 0179).
+    "reviewNotes": Field("Review notes", 4000, False),
 }
 # What's new is refused on an app's first version, so it may be left out.
 OPTIONAL = {"whatsNew"}

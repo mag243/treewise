@@ -220,3 +220,38 @@ https://treewise.m-domain.me/privacy.html
 ```
 2026 Maarten Ghijsen
 ```
+
+## Review notes
+
+What App Review reads, not the App Store: the steps of the tour video (`tools/build.sh
+reviewvideo`), which the uploader attaches, with the names the sample files have in English.
+
+### all
+
+```
+1. DEMO FILES AND SCREEN RECORDING
+Version 1.5.1 includes demo files. Launch Treewise and tap "Try with Sample Files" on the start screen: Treewise makes a folder of made-up documents and photos and adds it as the location "Samples". (If a location was added before: gear > General > "Add Sample Files".) "Start here.pdf" in Samples lists what to try and where.
+The attached recording (5:30, iPad Pro 11-inch simulator, iPadOS 27) starts on the empty start screen, adds the sample files and shows every step of section 3 in the same order, with a caption for each step. The app works the same way on the iPhone, with a list instead of the table. Treewise has no account, no login, no user-generated content shared with others, and no paid content or features, so there is one kind of user.
+
+2. PURPOSE AND AUDIENCE
+Treewise is a file manager for the iPad and the iPhone that works like a file manager on a desktop computer: files in a table with sortable columns, drag to move or copy, cut, copy and paste, and undo. It is for people who are used to Windows Explorer and want to handle their files in that way, on the device, in iCloud Drive, in Dropbox or on a USB drive; and for people who want to keep their files organised: Treewise proposes file names in the pattern of a folder's other files, and makes a folder structure again from a template. The same app exists for the Mac; it is free and open source (MPL-2.0): https://github.com/mag243/treewise
+
+3. HOW TO USE IT
+After "Try with Sample Files":
+- Browse: open Documents; tap "Garden plan.pdf" to see it in Quick Look. Long-press a folder > Add to Favorites. The path above the list leads back up.
+- The view: tap the headings Size, Date Modified and Name to sort (iPad); the "..." at the end of the headings chooses the columns; the View menu shows or hides file extensions.
+- Files: long-press a file for Cut, Copy, Rename, "Move to..." (a tree of the location's folders) and Move to Trash. Paste and New Folder are in the toolbar. "Select" chooses several files for one action. Drag a file onto a folder to move it. Undo in the toolbar takes each change back.
+- Names: in Photos > Summer 2026, long-press "IMG_4127.jpg" > "Rename with Suggestions...": Treewise proposes the name the other photos have, with the day the photo was taken. In Documents > Invoices > Greenfield Energy, choose "Suggest Names for Whole Folder..." from the View menu: the two scans get the name the other invoices have, with the date written in them. Tap Approve All, then Rename.
+- Folder templates: long-press Documents > Folder Structure > "Save as Template...", then long-press Photos > Folder Structure > "New Folders from Template". Photos now holds a Documents with the same folders.
+- Rename in All Years: in Finances > 2025, long-press Tax > "Rename in All Years..." and give it a new name; Tax in 2024 gets it too.
+To use your own files instead: tap "Add Location" and choose a folder, for example On My iPad or iCloud Drive. The sample files are kept in the folder Treewise in the Files app and are removed with the app.
+
+4. EXTERNAL SERVICES
+None. Treewise has no server and makes no network requests of its own: no analytics, no advertising, no authentication service, no payment processor, no AI service. It works only on its own sample files and on the folders the user picks through the system's document picker; folders in iCloud Drive or Dropbox are reached through the Files app's providers. Its settings can be kept in a folder on the user's own cloud drive so their other devices have them; this goes only through that cloud drive and can be turned off in Settings.
+
+5. REGIONS
+The app works the same in all regions. It is in English, Dutch and German.
+
+6. REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+Not applicable. The app does not operate in a regulated industry and contains no third-party protected material.
+```
