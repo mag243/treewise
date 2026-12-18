@@ -34,8 +34,13 @@ enum IPadSync {
 
     /// Starts syncing through `folders`' drive roots with `settings`, or changes the drives.
     static func start(settings: BrowserSettings, folders: [URL], names: [URL: String]) async {
-        cloudLocations = folders.filter(LocalFileSystem.Locations.systemIsInCloud).map {
-            Drive(folder: $0, name: names[$0] ?? $0.lastPathComponent, isRoot: isDriveRoot($0))
+        cloudLocations = folders.filter {
+            TestRun.hasCloudDrives || LocalFileSystem.Locations.systemIsInCloud($0)
+        }.map {
+            Drive(
+                folder: $0,
+                name: LocalFileSystem.Locations.shownName(ofAdded: $0, label: names[$0]),
+                isRoot: isDriveRoot($0))
         }
         startedHere.set(settings.syncStartedHere)
         let controller = controller ?? make(settings: settings)
@@ -124,6 +129,7 @@ enum IPadSync {
     /// Whether `folder` is a cloud drive's root: the document picker gave exactly it, so
     /// the folder above cannot be listed.
     private static func isDriveRoot(_ folder: URL) -> Bool {
+        if TestRun.hasCloudDrives { return true }
         let parent = folder.deletingLastPathComponent()
         return (try? FileManager.default.contentsOfDirectory(atPath: parent.path)) == nil
     }

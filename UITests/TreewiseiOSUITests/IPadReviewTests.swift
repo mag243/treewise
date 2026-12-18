@@ -103,12 +103,12 @@ final class IPadReviewTests: XCTestCase {
         }
     }
 
-    /// Settings with its file icons, saved patterns and About, and the sidebar with a favorite
-    /// (ADR 0130, 0131, 0151).
+    /// Settings with its cloud drives, file icons, saved patterns and About, and the sidebar
+    /// with a favorite (ADR 0130, 0131, 0144, 0151).
     @MainActor
     func testSettings() throws {
         try eachReviewVariant { variant in
-            let app = launch(state: UUID().uuidString, fixture: true)
+            let app = launch(state: UUID().uuidString, fixture: true, cloudDrives: true)
             let projects = app.staticTexts["Projects"].firstMatch
             XCTAssertTrue(projects.waitForExistence(timeout: Self.timeout))
             perform("Add to Favorites", on: "Projects", in: app)
@@ -118,6 +118,13 @@ final class IPadReviewTests: XCTestCase {
             openSettings(in: app)
             let syncs = app.switches["syncsSettings"].firstMatch
             XCTAssertTrue(syncs.waitForExistence(timeout: Self.timeout))
+            // One drive starts syncing from here, so the list shows a drive that takes
+            // part beside one that waits for a Mac.
+            app.buttons["Start Syncing from This iPad"].firstMatch.tap()
+            app.buttons["Make Folder"].firstMatch.tap()
+            XCTAssertTrue(
+                app.switches["Documents"].firstMatch.waitForExistence(timeout: Self.timeout),
+                "the drive takes part")
             review(app, as: "general", variant: variant)
             app.buttons["fileIconLook"].firstMatch.tap()
             let looks = app.navigationBars["File Icons"]

@@ -101,7 +101,7 @@ final class IPhoneTests: XCTestCase {
     }
 
     @MainActor
-    func testMoveToMovesTheSelectionIntoTheFolderBrowsedTo() {
+    func testMoveToMovesTheSelectionIntoTheFolderChosen() {
         let app = openDocuments()
         app.buttons["moreMenu"].firstMatch.tap()
         app.buttons["Select"].firstMatch.tap()
@@ -113,7 +113,8 @@ final class IPhoneTests: XCTestCase {
         XCTAssertFalse(app.buttons["moveToConfirm"].firstMatch.isEnabled, "no folder yet")
 
         app.buttons["Work"].firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Work"].waitForExistence(timeout: Self.timeout))
+        XCTAssertTrue(
+            app.eventually { app.buttons["moveToConfirm"].firstMatch.isEnabled }, "Work is chosen")
         app.buttons["moveToConfirm"].firstMatch.tap()
 
         let notes = row("Notes.md", in: app)
@@ -151,7 +152,8 @@ final class IPhoneTests: XCTestCase {
         selectAndPerform("Actions", on: "Budget.txt", in: app)
         app.buttons["Copy to…"].firstMatch.tap()
         app.buttons["Work"].firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Work"].waitForExistence(timeout: Self.timeout))
+        XCTAssertTrue(
+            app.eventually { app.buttons["moveToConfirm"].firstMatch.isEnabled }, "Work is chosen")
         app.buttons["moveToConfirm"].firstMatch.tap()
         app.buttons["Done"].firstMatch.tap()
 
@@ -160,7 +162,8 @@ final class IPhoneTests: XCTestCase {
         let recent = app.buttons["recent-Work"].firstMatch
         XCTAssertTrue(recent.waitForExistence(timeout: Self.timeout), "Work among Recent")
         recent.tap()
-        XCTAssertTrue(app.navigationBars["Work"].waitForExistence(timeout: Self.timeout))
+        XCTAssertTrue(
+            app.eventually { app.buttons["moveToConfirm"].firstMatch.isEnabled }, "Work is chosen")
         app.buttons["moveToConfirm"].firstMatch.tap()
 
         let notes = row("Notes.md", in: app)

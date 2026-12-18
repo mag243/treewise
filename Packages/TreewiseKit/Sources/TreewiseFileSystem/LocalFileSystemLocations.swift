@@ -97,6 +97,15 @@ extension LocalFileSystem {
             return locations
         }
 
+        /// The name an added folder goes by wherever it is listed (ADR 0119): `label`, the
+        /// user's name for it, else the name the Files app shows, as iCloud Drive for its
+        /// folder in the container, else the folder's own name.
+        public static func shownName(ofAdded folder: URL, label: String?) -> String {
+            if let label { return label }
+            let shown = try? folder.resourceValues(forKeys: [.localizedNameKey]).localizedName
+            return shown ?? folder.lastPathComponent
+        }
+
         /// What iOS reports: a folder of iCloud Drive or of a File Provider app such as
         /// Dropbox is a ubiquitous item (ADR 0119).
         public static func systemIsInCloud(_ url: URL) -> Bool {

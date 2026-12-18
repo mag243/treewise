@@ -20,6 +20,8 @@ import UniformTypeIdentifiers
 ///   user's are, in the app's Documents folder, which has a Trash, in a folder of the run's
 ///   own; those of earlier runs are removed. Without it they are made in the run's folder,
 ///   as `Samples`.
+/// - `-TreewiseTestCloudDrives YES`: the added folders count as the roots of cloud drives,
+///   so Settings' General tab lists them, as the simulator has no cloud drive.
 /// - `-TreewiseTestAppearance dark`: the app in dark mode, for the UI review's dark screens,
 ///   as the simulator does not pass a change of the device's appearance on to the app.
 struct TestRun {
@@ -28,10 +30,21 @@ struct TestRun {
     private static let removeArgument = "TreewiseTestRemove"
     private static let demoArgument = "TreewiseTestDemo"
     private static let appearanceArgument = "TreewiseTestAppearance"
+    private static let cloudDrivesArgument = "TreewiseTestCloudDrives"
     private static let recentTargetArgument = "TreewiseTestRecentTarget"
     private static let samplesInDocumentsArgument = "TreewiseTestSamplesInDocuments"
     /// The folder in the app's Documents folder that holds the runs' sample files.
     private static let samplesInDocuments = "UITests"
+
+    /// Whether the run's added folders count as cloud drives' roots; always false in a
+    /// Release build.
+    static var hasCloudDrives: Bool {
+        #if DEBUG
+            UserDefaults.standard.bool(forKey: cloudDrivesArgument)
+        #else
+            false
+        #endif
+    }
 
     /// Whether the run asks for dark mode; always false in a Release build.
     static var isDark: Bool {

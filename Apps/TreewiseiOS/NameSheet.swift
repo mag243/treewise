@@ -52,6 +52,7 @@ struct NameSheet: View {
                         })
                 }
             }
+            .reportsSheetHeight()
             .navigationTitle(isNewFolder ? Text("New Folder") : Text("Rename"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -64,6 +65,7 @@ struct NameSheet: View {
                 }
             }
         }
+        .sheetFitsContent()
         .onAppear {
             name = request.name
             if request.suggests, let item = suggestible { ask(for: item) }

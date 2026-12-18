@@ -10,6 +10,11 @@ struct GeneralSettings: View {
     let settings: BrowserSettings
     /// Adds the sample files; `nil` while they are not offered.
     let addSamples: (() -> Void)?
+    /// How far a drive stands in from the switch it belongs to, and the space between the
+    /// lines beneath them.
+    private static let driveIndent: CGFloat = 16
+    private static let footSpacing: CGFloat = 6
+
     @State private var isReviewing = false
     /// The drive the user asked to start syncing in from here, while it asks to go on.
     @State private var starting: IPadSync.Drive?
@@ -26,13 +31,20 @@ struct GeneralSettings: View {
                 )
                 // The UI tests find it by it.
                 .accessibilityIdentifier("syncsSettings")
+                if showsDrives {
+                    drives.padding(.leading, Self.driveIndent)
+                }
             } footer: {
-                Text(
-                    "Folder settings, saved patterns and templates are kept in a hidden .treewise.settings folder in iCloud Drive, Dropbox and your other cloud drives, so your Macs and your other devices have them too."
-                )
-            }
-            if settings.syncsSettings, !IPadSync.cloudLocations.isEmpty {
-                drives
+                VStack(alignment: .leading, spacing: Self.footSpacing) {
+                    Text(
+                        "Folder settings, saved patterns and templates are kept in a hidden .treewise.settings folder in iCloud Drive, Dropbox and your other cloud drives, so your Macs and your other devices have them too."
+                    )
+                    if showsDrives {
+                        Text(
+                            "Turn a drive off to keep Treewise's settings out of it on this device. Your files stay as they are."
+                        )
+                    }
+                }
             }
             if let controller = IPadSync.controller, !controller.replaced.isEmpty {
                 Section {
@@ -76,33 +88,35 @@ struct GeneralSettings: View {
         }
     }
 
+    /// Whether the drives show beneath the switch they belong to: while it is on.
+    private var showsDrives: Bool {
+        settings.syncsSettings && !IPadSync.cloudLocations.isEmpty
+    }
+
+    /// The cloud drives, each with whether this device syncs the settings through it.
     private var drives: some View {
-        Section {
-            ForEach(IPadSync.cloudLocations) { drive in
-                if drive.isRoot, let problem = IPadSync.problem(of: drive.folder) {
-                    waiting(drive, problem: problem)
-                } else if drive.isRoot {
-                    Toggle(
-                        drive.name,
-                        isOn: Binding(
-                            get: { !settings.syncLeavesOut.contains(drive.folder.path) },
-                            set: { takesPart in
-                                Task {
-                                    await IPadSync.setTakesPart(
-                                        takesPart, drive.folder, settings: settings)
-                                }
-                            }))
-                } else {
-                    VStack(alignment: .leading) {
-                        Text(verbatim: drive.name)
-                        Text("A folder inside a drive: add the drive itself to sync it.")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
+        ForEach(IPadSync.cloudLocations) { drive in
+            if drive.isRoot, let problem = IPadSync.problem(of: drive.folder) {
+                waiting(drive, problem: problem)
+            } else if drive.isRoot {
+                Toggle(
+                    drive.name,
+                    isOn: Binding(
+                        get: { !settings.syncLeavesOut.contains(drive.folder.path) },
+                        set: { takesPart in
+                            Task {
+                                await IPadSync.setTakesPart(
+                                    takesPart, drive.folder, settings: settings)
+                            }
+                        }))
+            } else {
+                VStack(alignment: .leading) {
+                    Text(verbatim: drive.name)
+                    Text("A folder inside a drive: add the drive itself to sync it.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
             }
-        } header: {
-            Text("Cloud Drives")
         }
     }
 

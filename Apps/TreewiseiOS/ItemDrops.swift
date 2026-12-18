@@ -106,6 +106,12 @@ struct ItemDrops {
         }
     }
 
+    /// Whether `items` may land on `target` with `modifiers`, as `land` checks it.
+    func allows(_ items: [FileItem], on target: FileItem, modifiers: DropModifiers) -> Bool {
+        session(of: items).landingRefusalText(
+            over: target, modifiers: modifiers, locale: .autoupdatingCurrent) == nil
+    }
+
     private func session(of items: [FileItem]) -> DragSession {
         DragSession(items: items, ancestry: { LocalFileSystem.ancestry($0) })
     }

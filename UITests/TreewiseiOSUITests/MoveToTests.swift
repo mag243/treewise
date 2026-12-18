@@ -1,7 +1,8 @@
 import XCTest
 
 /// Move to… and Copy to… on the iPad's wide table, from a row's context menu, with the
-/// folders items were last moved or copied into at the top (ADR 0147).
+/// folders items were last moved or copied into at the top (ADR 0147) and a tap that
+/// chooses the folder (ADR 0180).
 final class MoveToTests: XCTestCase {
     private static let timeout: TimeInterval = 10
 
@@ -21,7 +22,8 @@ final class MoveToTests: XCTestCase {
         let sheet = app.navigationBars["Copy to Folder"]
         XCTAssertTrue(sheet.waitForExistence(timeout: Self.timeout), "the sheet opens")
         app.buttons["Work"].firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Work"].waitForExistence(timeout: Self.timeout))
+        XCTAssertTrue(
+            app.eventually { app.buttons["moveToConfirm"].firstMatch.isEnabled }, "Work is chosen")
         app.buttons["moveToConfirm"].firstMatch.tap()
 
         row("Notes.md", in: app).press(forDuration: 1)
@@ -29,7 +31,8 @@ final class MoveToTests: XCTestCase {
         let recent = app.buttons["recent-Work"].firstMatch
         XCTAssertTrue(recent.waitForExistence(timeout: Self.timeout), "Work among Recent")
         recent.tap()
-        XCTAssertTrue(app.navigationBars["Work"].waitForExistence(timeout: Self.timeout))
+        XCTAssertTrue(
+            app.eventually { app.buttons["moveToConfirm"].firstMatch.isEnabled }, "Work is chosen")
         app.buttons["moveToConfirm"].firstMatch.tap()
 
         let notes = row("Notes.md", in: app)

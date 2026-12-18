@@ -783,6 +783,22 @@
         }
       }
     },
+    "Close %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ schließen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klap %@ in"
+          }
+        }
+      }
+    },
     "Cloud" : {
       "comment" : "A cloud location the user did not name",
       "localizations" : {
@@ -801,6 +817,7 @@
       }
     },
     "Cloud Drives" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -844,6 +861,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kopieer"
+          }
+        }
+      }
+    },
+    "Copy %lld items to “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Objekte nach „%2$@“ kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Copy %1$lld items to “%2$@”"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieer %1$lld onderdelen naar ‘%2$@’"
           }
         }
       }
@@ -892,6 +931,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kopieer naar…"
+          }
+        }
+      }
+    },
+    "Copy “%@” to “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ nach „%2$@“ kopieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Copy “%1$@” to “%2$@”"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopieer ‘%1$@’ naar ‘%2$@’"
           }
         }
       }
@@ -2003,6 +2064,28 @@
         }
       }
     },
+    "Move %lld items to “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Objekte nach „%2$@“ bewegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Move %1$lld items to “%2$@”"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats %1$lld onderdelen naar ‘%2$@’"
+          }
+        }
+      }
+    },
     "Move Into" : {
       "localizations" : {
         "de" : {
@@ -2079,6 +2162,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verplaats naar…"
+          }
+        }
+      }
+    },
+    "Move “%@” to “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ nach „%2$@“ bewegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Move “%1$@” to “%2$@”"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats ‘%1$@’ naar ‘%2$@’"
           }
         }
       }
@@ -2628,6 +2733,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Open"
+          }
+        }
+      }
+    },
+    "Open %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ öffnen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klap %@ uit"
           }
         }
       }
@@ -3908,6 +4029,22 @@
         }
       }
     },
+    "Tap a folder to choose it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf einen Ordner, um ihn zu wählen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op een map om die te kiezen."
+          }
+        }
+      }
+    },
     "Tap a folder to rename it. Its menu makes a folder inside, moves or deletes it." : {
       "localizations" : {
         "de" : {
@@ -4176,6 +4313,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Probeer met voorbeeldbestanden"
+          }
+        }
+      }
+    },
+    "Turn a drive off to keep Treewise's settings out of it on this device. Your files stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte ein Laufwerk aus, damit dieses Gerät die Einstellungen von Treewise dort nicht ablegt. Deine Dateien bleiben, wie sie sind."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet een drive uit om de instellingen van Treewise er op dit apparaat buiten te houden. Je bestanden blijven zoals ze zijn."
           }
         }
       }
