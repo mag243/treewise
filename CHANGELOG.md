@@ -9,15 +9,13 @@ the smallest, is in the commits.
 This version is mostly for the iPad and the iPhone. On the Mac it fixes one thing.
 
 ### Fixed
-- **A folder with a folder for each year can be saved as a template:** the years become one `{year}` folder with the folders of them all. On the Mac, the iPad and the iPhone.
+- **A folder with a folder for each year can be saved as a template:** the years become one `{year}` folder with the folders of them all.
 
-### New on the iPad and the iPhone
-- **Sample files:** with no location added yet, tap Try with Sample Files, or later Add Sample Files in Settings ▸ General. Treewise adds a location Samples with made-up documents and photos, among them photos and invoices to try Suggest Names on. They are yours to rename, move and delete, and are kept in the folder Treewise in the Files app.
-
-### Improved on the iPad and the iPhone
-- **Move to… and Copy to… show the folders as a tree:** tap a folder to choose it and an arrow to open it in place; the sheet says what Move will do, and which folder the file is in already.
-- **Sheets on the iPad are as high as what they hold,** as Rename and New Folder were.
-- **Settings ▸ General lists your cloud drives beneath the sync switch,** by the names the Files app shows, and says what turning one off does.
+### On the iPad and the iPhone
+- **Sample files** to try Treewise with, from the start screen or Settings ▸ General.
+- **Move to… and Copy to… show the folders as a tree,** and say which folder the file is in already.
+- **Sheets on the iPad are as high as what they hold.**
+- **Settings ▸ General lists your cloud drives** beneath the sync switch.
 
 ## [1.5.0] - 2026-12-17 (Mac only)
 
