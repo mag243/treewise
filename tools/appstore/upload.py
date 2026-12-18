@@ -419,12 +419,18 @@ def place_screenshots(
             f"/v1/appStoreVersionLocalizations/{localization}/placements",
             {"filter[placementType]": SCREENSHOT_PLACEMENT},
         )["data"]
+        # Every image is in the library before a placement goes, so a refused image leaves
+        # the language's screenshots as they were.
+        images = [
+            upload_library_image(
+                client, library, shot, f"{locale}-{shot.parent.parent.name}-{shot.name}", SCREENSHOT_CATEGORY
+            )
+            for shot in shots[locale]
+        ]
         for old in there:
             if old["attributes"].get("placementGroup") == group:
                 client.write("DELETE", f"/v1/appAssetLibraryPlacements/{old['id']}")
-        for shot in shots[locale]:
-            name = f"{locale}-{shot.parent.parent.name}-{shot.name}"
-            image_id = upload_library_image(client, library, shot, name, SCREENSHOT_CATEGORY)
+        for image_id in images:
             client.write("POST", "/v1/appAssetLibraryPlacements", resource(
                 "appAssetLibraryPlacements", "", {"placementType": SCREENSHOT_PLACEMENT, "placementGroup": group},
                 image=("appAssetLibraryImages", image_id or "<new image>"),
