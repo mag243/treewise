@@ -156,21 +156,33 @@ struct SamplePage {
 
     /// The page as a PDF file, with `written` as the date it was made.
     func pdf(written: Date) -> Data {
+        Self.pdf(of: [self], written: written)
+    }
+
+    /// `pages` as one PDF file, with `written` as the date it was made.
+    static func pdf(of pages: [SamplePage], written: Date) -> Data {
         let date = Self.date(written)
         let font = "<< /Type /Font /Subtype /Type1 /Encoding /WinAnsiEncoding /BaseFont"
-        let page =
-            "<< /Type /Page /Parent 2 0 R "
-            + "/MediaBox [0 0 \(Int(size.width)) \(Int(size.height))] "
-            + "/Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>"
-        let objects = [
+        // The catalog, the list of pages and the two fonts come first; then each page
+        // with its content.
+        let first = 5
+        let kids = pages.indices.map { "\(first + 2 * $0) 0 R" }.joined(separator: " ")
+        var objects = [
             "<< /Type /Catalog /Pages 2 0 R >>",
-            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-            page,
+            "<< /Type /Pages /Kids [\(kids)] /Count \(pages.count) >>",
             "\(font) /Helvetica >>",
             "\(font) /Helvetica-Bold >>",
-            "<< /Length \(content.utf8.count) >>\nstream\n\(content)endstream",
-            "<< /Producer (Treewise) /CreationDate (\(date)) /ModDate (\(date)) >>",
         ]
+        for (index, page) in pages.enumerated() {
+            objects.append(
+                "<< /Type /Page /Parent 2 0 R "
+                    + "/MediaBox [0 0 \(Int(page.size.width)) \(Int(page.size.height))] "
+                    + "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> "
+                    + "/Contents \(first + 2 * index + 1) 0 R >>")
+            objects.append(
+                "<< /Length \(page.content.utf8.count) >>\nstream\n\(page.content)endstream")
+        }
+        objects.append("<< /Producer (Treewise) /CreationDate (\(date)) /ModDate (\(date)) >>")
         // Every character written is ASCII, so a text's length is its length in the file.
         var file = "%PDF-1.4\n"
         var offsets: [Int] = []

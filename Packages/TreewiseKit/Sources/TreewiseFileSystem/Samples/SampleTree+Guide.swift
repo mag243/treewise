@@ -59,7 +59,7 @@ extension SampleTree {
                 de: "Halte eine Datei oder einen Ordner gedrückt für Kopieren, Bewegen nach…, "
                     + "Umbenennen und mehr, oder ziehe eine Datei auf einen Ordner. "
                     + "Widerrufen nimmt jede Änderung zurück.")),
-        photoStep, folderStep, templateStep,
+        photoStep, folderStep, templateStep, yearsStep,
         Step(
             heading: Name(
                 en: "Your own files", nl: "Je eigen bestanden", de: "Deine eigenen Dateien"),
@@ -71,8 +71,8 @@ extension SampleTree {
                     + "iCloud Drive of een map op dit apparaat. Verwijder de voorbeelden wanneer je "
                     + "wilt; Instellingen voegt ze opnieuw toe.",
                 de: "Ort hinzufügen in der Seitenleiste fügt deine eigenen Ordner hinzu, wie "
-                    + "iCloud Drive oder einen Ordner auf diesem Gerät. Entferne die Beispiele, wann du "
-                    + "möchtest; die Einstellungen fügen sie wieder hinzu.")),
+                    + "iCloud Drive oder einen Ordner auf diesem Gerät. Entferne die Beispiele jederzeit; "
+                    + "die Einstellungen fügen sie wieder hinzu.")),
     ]
 
     private static let photoStep: Step = {
@@ -123,4 +123,46 @@ extension SampleTree {
             de: "Halte \(documents.de) gedrückt und wähle Ordnerstruktur, dann Als Vorlage "
                 + "sichern …. Neue Ordner aus Vorlage erstellt dieselben Ordner in einem "
                 + "anderen Ordner."))
+
+    private static let yearsStep: Step = {
+        let last = years[years.count - 1]
+        let folder = way(documents, archive, last)
+        return Step(
+            heading: Name(
+                en: "One folder renamed in every year", nl: "Eén map hernoemd in elk jaar",
+                de: "Ein Ordner in jedem Jahr umbenannt"),
+            text: Name(
+                en: "Open \(folder.en), touch and hold \(yearsTax.en) and choose Rename in "
+                    + "All Years…. Treewise renames the folder in every year beside it too.",
+                nl: "Open \(folder.nl), houd \(yearsTax.nl) vast en kies Wijzig naam in alle "
+                    + "jaren…. Treewise wijzigt de naam ook in elk jaar ernaast.",
+                de: "Öffne \(folder.de), halte \(yearsTax.de) gedrückt und wähle In allen "
+                    + "Jahren umbenennen …. Treewise benennt den Ordner auch in jedem Jahr "
+                    + "daneben um."))
+    }()
+
+    /// The heading of the guide's second page.
+    static let guideContents = Name(
+        en: "What is in the samples", nl: "Wat er in de voorbeelden zit",
+        de: "Was die Beispiele enthalten")
+
+    /// How many files a folder holds, as the guide's second page says it.
+    static func count(ofFiles count: Int) -> Name {
+        switch count {
+        case 0: Name(en: "empty", nl: "leeg", de: "leer")
+        case 1: Name(en: "1 file", nl: "1 bestand", de: "1 Datei")
+        default: Name(en: "\(count) files", nl: "\(count) bestanden", de: "\(count) Dateien")
+        }
+    }
+
+    /// Every folder of the samples by its path in `language`, a folder before the folders
+    /// in it and folders side by side by name, each with the number of files right in it.
+    static func folders(in language: String) -> [(path: [String], files: Int)] {
+        let paths = { (entry: Entry) in entry.path.map { $0.text(in: language) } }
+        let folders = tops.map { [$0.text(in: language)] } + entries.filter(\.isFolder).map(paths)
+        let files = entries.filter { !$0.isFolder }.map { Array(paths($0).dropLast()) }
+        return folders.sorted { $0.lexicographicallyPrecedes($1) }.map { folder in
+            (folder, files.count { $0 == folder })
+        }
+    }
 }

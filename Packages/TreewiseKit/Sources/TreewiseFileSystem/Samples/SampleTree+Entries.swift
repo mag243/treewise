@@ -31,7 +31,7 @@ extension SampleTree {
 
     /// The guide beside the top folders, and every folder and file below them.
     public static let entries: [Entry] =
-        [guideEntry] + documentEntries + otherEntries + summerPhotos + bills
+        [guideEntry] + documentEntries + otherEntries + summerPhotos + bills + yearEntries
 
     private static let documentEntries: [Entry] = [
         .folder(documents, archive, age: 9 * day),

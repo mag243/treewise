@@ -76,7 +76,7 @@ extension SampleTree {
     /// folder's own name, and two scans, which Suggest Names gives a whole name from the
     /// date written in them and the folder.
     private static let energyBills: [Entry] =
-        [.sendersFolder(documents, invoices, energy, age: 12 * day)]
+        [.samplesFolder(documents, invoices, energy, age: 12 * day)]
         + [("01:08", 340.0), ("02:09", 308), ("03:09", 280)].map { written, age in
             let date = written.replacingOccurrences(of: ":", with: "-")
             return .invoice(

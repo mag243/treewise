@@ -156,4 +156,44 @@ import TreewiseTestSupport
         // A letter the page's letters do not hold is written as a question mark.
         #expect(!guide.contains("?"))
     }
+
+    /// The archive's two years hold the same folders, so one of them can be renamed in
+    /// both (ADR 0139), and the guide says where.
+    @Test(arguments: [
+        ("en", "Documents/Archive", "Start here.pdf", ["Bank", "Insurance", "Tax"]),
+        ("nl", "Documenten/Archief", "Begin hier.pdf", ["Bank", "Belasting", "Verzekering"]),
+        ("de", "Dokumente/Archiv", "Hier starten.pdf", ["Bank", "Steuer", "Versicherung"]),
+    ])
+    func theArchiveHoldsTwoYearsWithTheSameFolders(
+        language: String, archive: String, guide: String, folders: [String]
+    ) throws {
+        try SampleTree(language: language).make(at: samples)
+        for year in ["2024", "2025"] {
+            let folder = samples.appendingPathComponent(archive).appendingPathComponent(year)
+            let held = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
+            #expect(held == folders, "\(year)")
+        }
+        let text = PDFDocument(url: samples.appendingPathComponent(guide))?.string ?? ""
+        #expect(text.contains("2025"))
+        #expect(folders.contains { text.contains($0) && $0 != "Bank" })
+    }
+
+    /// The guide's second page lists every folder of the samples, by its name in the
+    /// language.
+    @Test(arguments: ["en", "nl", "de"])
+    func theGuidesSecondPageListsEveryFolder(language: String) throws {
+        let tree = SampleTree(language: language)
+        try tree.make(at: samples)
+        let url = samples.appendingPathComponent(SampleTree.guide.text(in: language))
+        let guide = try #require(PDFDocument(url: url))
+        #expect(guide.pageCount == 2)
+        let list = guide.page(at: 1)?.string ?? ""
+        let folders =
+            SampleTree.tops.map { $0.text(in: language) }
+            + SampleTree.entries.filter(\.isFolder).compactMap { $0.path.last?.text(in: language) }
+        for folder in folders {
+            #expect(list.contains(folder), "\(folder)")
+        }
+        #expect(!list.contains("?"))
+    }
 }

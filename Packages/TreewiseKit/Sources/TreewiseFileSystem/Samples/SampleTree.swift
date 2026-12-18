@@ -58,7 +58,7 @@ public struct SampleTree: Sendable {
             Entry(path: path, isFolder: false, age: age, bytes: 0, captured: captured)
         }
 
-        static func sendersFolder(_ path: Name..., age: TimeInterval) -> Entry {
+        static func samplesFolder(_ path: Name..., age: TimeInterval) -> Entry {
             Entry(path: path, isFolder: true, age: age, bytes: 0, isForSamplesOnly: true)
         }
 

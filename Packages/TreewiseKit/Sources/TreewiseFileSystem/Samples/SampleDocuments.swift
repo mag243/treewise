@@ -34,7 +34,8 @@ struct SampleDocuments {
             return SamplePhoto.jpeg(named: url.lastPathComponent, captured: entry.captured)
         case "pdf":
             let written = entry.captured.flatMap(Self.moment) ?? now - entry.age
-            return page(for: entry, key: key, title: title).pdf(written: written)
+            return SamplePage.pdf(
+                of: pages(for: entry, key: key, title: title), written: written)
         case "rtf":
             return Data(richText(title: title, paragraphs: lines, note: note).utf8)
         case "csv":

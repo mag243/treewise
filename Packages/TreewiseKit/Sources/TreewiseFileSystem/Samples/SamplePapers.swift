@@ -17,8 +17,13 @@ extension SampleDocuments {
     /// Where a page's own content starts, below its title.
     static let top = 160.0
     /// The space above a step of the guide, and between its heading and its text.
-    private static let stepGap = 16.0
-    private static let headingGap = 22.0
+    private static let stepGap = 10.0
+    private static let headingGap = 20.0
+    /// The guide's list of folders: how far a level stands in, where the counts stand, and
+    /// the height of a line.
+    private static let depthIndent = 22.0
+    private static let countColumn = 400.0
+    private static let listHeight = 24.0
     private static let footRule = 62.0
     private static let footLine = 46.0
     private static let centsInWhole = 100
@@ -27,6 +32,12 @@ extension SampleDocuments {
     private static let withTax = 121
 
     func words(_ name: SampleTree.Name) -> String { name.text(in: language) }
+
+    /// The pages of `entry`: one, but for the guide, which lists the folders on a second.
+    func pages(for entry: SampleTree.Entry, key: String, title: String) -> [SamplePage] {
+        let first = page(for: entry, key: key, title: title)
+        return entry.path.count == 1 ? [first, contents()] : [first]
+    }
 
     /// The page of `entry`, by what its file is.
     func page(for entry: SampleTree.Entry, key: String, title: String) -> SamplePage {
@@ -119,6 +130,24 @@ extension SampleDocuments {
             line = page.paragraph(
                 words(step.text), x: Self.margin, y: line + Self.headingGap, width: width,
                 size: Self.textSize)
+        }
+        return page
+    }
+
+    /// The guide's second page: every folder of the samples, deeper ones further in, each
+    /// with how many files it holds.
+    private func contents() -> SamplePage {
+        var page = titled(words(SampleTree.guideContents))
+        var line = Self.top
+        for folder in SampleTree.folders(in: language) {
+            let x = Self.margin + Double(folder.path.count - 1) * Self.depthIndent
+            page.text(
+                folder.path[folder.path.count - 1], x: x, y: line, size: Self.textSize,
+                font: folder.path.count == 1 ? .bold : .regular)
+            page.text(
+                words(SampleTree.count(ofFiles: folder.files)), x: Self.countColumn, y: line,
+                size: Self.textSize, color: .grey)
+            line += Self.listHeight
         }
         return page
     }
