@@ -11,6 +11,7 @@ notes of listing.md with the tour video as their attachment (ADR 0179). Owner on
     python3 tools/appstore/upload.py screenshots [--locale nl-NL] [--device iphone]
     python3 tools/appstore/upload.py artwork [--locale nl-NL]
     python3 tools/appstore/upload.py all
+    python3 tools/appstore/upload.py placements [--raw]      # reads only: what the asset library takes
 
 A dry run reads App Store Connect and prints every write it would make. Builds are
 uploaded from Xcode; the version being prepared is the one in "Prepare for Submission".
@@ -18,6 +19,7 @@ uploaded from Xcode; the version being prepared is the one in "Prepare for Submi
 
 import argparse
 import hashlib
+import json
 import re
 import struct
 import sys
@@ -447,6 +449,55 @@ def artwork_groups(client: asc.Client) -> dict[Artwork, list[str]]:
     return groups
 
 
+def fits(spec: dict, size: tuple[int, int]) -> bool:
+    limits = spec.get("dimensions", {})
+    return (
+        limits.get("minWidth", 0) <= size[0] <= limits.get("maxWidth", 0)
+        and limits.get("minHeight", 0) <= size[1] <= limits.get("maxHeight", 0)
+    )
+
+
+def show_placements(client: asc.Client, raw: bool) -> None:
+    """Prints where the asset library places images and which of Treewise's sizes each
+    place takes, from App Store Connect's reference data. It reads only."""
+    fields = "features,placementTypes,imageSpecs,placementProfileGroups"
+    data = client.get("/v1/appAssetLibraryRefData", {"fields[appAssetLibraryRefData]": fields})["data"]
+    reference = (data[0] if isinstance(data, list) else data)["attributes"]
+    if raw:
+        print(json.dumps(reference, indent=2, ensure_ascii=False))
+        return
+    ours = {
+        f"{device} {width} × {height}": (width, height)
+        for device, each in DEVICES.items()
+        for width, height in sorted(each.sizes)
+    }
+    ours.update({artwork.file: artwork.size for artwork in ARTWORKS})
+    platforms = {
+        each.get("placementProfileGroupId"): each.get("platform") for each in reference.get("placementProfileGroups", [])
+    }
+    specs = {each.get("specId"): each for each in reference.get("imageSpecs", [])}
+    for kind in reference.get("placementTypes", []):
+        categories = ", ".join(kind.get("acceptsAssetCategories", []))
+        print(f"\n{kind.get('placementTypeId')} ({categories})")
+        for mapping in kind.get("specMappings", []):
+            group = mapping.get("placementGroupId")
+            print(f"  {group} ({platforms.get(group, 'any platform')})")
+            for spec_id in mapping.get("specs", []):
+                spec = specs.get(spec_id, {})
+                limits = spec.get("dimensions", {})
+                taken = [name for name, size in ours.items() if fits(spec, size)]
+                print(
+                    f"    {spec_id}: {limits.get('minWidth')}–{limits.get('maxWidth')} × "
+                    f"{limits.get('minHeight')}–{limits.get('maxHeight')}"
+                    + (f"  ← {', '.join(taken)}" if taken else "")
+                )
+    print("\n# Where an App Store version takes them")
+    for feature in reference.get("features", []):
+        for policy in feature.get("placementPolicies", []):
+            groups = sorted({group for limit in policy.get("groupLimits", []) for group in limit.get("groupIds", [])})
+            print(f"  {feature.get('featureId')}: {policy.get('placementType')} in {', '.join(groups)}")
+
+
 def upload_library_image(client: asc.Client, library: str, path: Path, name: str) -> str:
     """Adds the image to the app's asset library and waits until it can be placed.
     Returns its id, empty in a dry run."""
@@ -513,7 +564,7 @@ def upload_artwork(records: Listing, locales: list[str], folder: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("metadata", "screenshots", "artwork", "all"))
+    parser.add_argument("what", choices=("metadata", "screenshots", "artwork", "all", "placements"))
     parser.add_argument("--dry-run", action="store_true", help="read App Store Connect and print the writes")
     parser.add_argument("--locale", choices=listing.LOCALES, help="only this locale's screenshots and artwork")
     parser.add_argument("--device", choices=sorted(DEVICES), help="only this device's screenshots")
@@ -521,6 +572,7 @@ def main() -> int:
         "--screenshots", type=Path, default=SCREENSHOTS, help="a folder per device, then per locale, of PNGs"
     )
     parser.add_argument("--artwork", type=Path, default=ARTWORK, help="a folder per locale with the artwork's PNGs")
+    parser.add_argument("--raw", action="store_true", help="placements: App Store Connect's reference data as it is")
     parser.add_argument("--video", type=Path, default=REVIEW_VIDEO, help="the tour video to attach for App Review")
     arguments = parser.parse_args()
 
@@ -531,6 +583,9 @@ def main() -> int:
     version = marketing_version()
     credentials = asc.load_credentials(asc.credentials_folder())
     client = asc.Client(credentials, arguments.dry_run)
+    if arguments.what == "placements":
+        show_placements(client, arguments.raw)
+        return 0
     records = Listing(client)
     shown = records.version["attributes"]
     state = shown.get("appVersionState") or shown.get("appStoreState")
