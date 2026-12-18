@@ -2,23 +2,47 @@ import Foundation
 
 /// Which parts of a choice of parts give a file a name, and in which order (ADR 0064).
 extension NameTemplate {
-    /// The variants in the order their names are offered: the one the current name fits,
-    /// then one without fixed text, as `{text}`, when `values` fill every field of it, so
-    /// the name says something of its own, then the others by how many names in the folder
-    /// fit them, and one without fixed text that leaves a gap last.
+    /// The variants in the order their names are offered: the one the current name fits;
+    /// one with fields from the document's contents whose every field `values` fill, as the document
+    /// knows more than the name a file happens to have; one without fixed text, as
+    /// `{text}`, when `values` fill every field of it, so the name says something of its
+    /// own; the others by how many names in the folder fit them; and one without fixed
+    /// text that leaves a gap last.
     func ordered(
         _ variants: [Variant], values: [String: Value], context: Context, fixed: [String: String]
     ) -> [Variant] {
         guard variants.count > 1 else { return variants }
+        let fromContents = Set(Field.fromContents.map(\.name))
+        let supplied = Set(Field.suppliedByTreewise.map(\.name))
         let keyed = variants.enumerated().map { index, variant in
             let match = Self.matcher(for: variant.parts, fixed: fixed)
             let fitsCurrent = variant.hasFixedText && match(context.currentName) != nil
             let fitting = context.siblingNames.count { match($0) != nil }
-            let says = Self.gapKeys(in: variant.parts, values: values).isEmpty
-            let rank = variant.hasFixedText ? 1 : (says ? 0 : 2)
+            // Treewise fills the period itself, once the part is made.
+            let gaps = Self.gapKeys(in: variant.parts, values: values)
+                .filter { !supplied.contains($0) }
+            let isFilledByTheDocument =
+                gaps.isEmpty
+                && Self.fields(in: variant.parts).contains { fromContents.contains($0.name) }
+            let rank: Int
+            if isFilledByTheDocument {
+                rank = OptionRank.filledByTheDocument
+            } else if variant.hasFixedText {
+                rank = OptionRank.withFixedText
+            } else {
+                rank = gaps.isEmpty ? OptionRank.ownWords : OptionRank.ownWordsWithAGap
+            }
             return (key: (fitsCurrent ? 0 : 1, rank, -fitting, index), variant: variant)
         }
         return keyed.sorted { $0.key < $1.key }.map(\.variant)
+    }
+
+    /// The order of the options of the parts the current name does not fit, the first first.
+    private enum OptionRank {
+        static let filledByTheDocument = 0
+        static let ownWords = 1
+        static let withFixedText = 2
+        static let ownWordsWithAGap = 3
     }
 
     /// Whether a part of a choice is offered with the name it made: not when it leaves a gap

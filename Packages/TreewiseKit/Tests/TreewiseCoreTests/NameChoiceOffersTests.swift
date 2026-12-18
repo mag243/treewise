@@ -73,6 +73,17 @@ import Testing
         #expect(offered.contains("2026.03.20 Bolt - Invoice 45"), "\(offered)")
     }
 
+    /// What the document says of a file goes before the name the file happens to have.
+    @Test func offersAPartTheDocumentFillsBeforeTheNamesOwnText() throws {
+        var values = ["date": Self.date, "text": .text("invoice 2291"), "sender": .text("Bolt")]
+        values["kind"] = .text(DocumentKind.invoice.rawValue)
+        #expect(
+            try names(Self.withInvoices, values, current: "invoice_2291.pdf") == [
+                "2026.03.20 Bolt - Invoice 45", "2026.03.20 invoice 2291",
+                "2026.03.20 Tax Office - VAT 2025.Q4",
+            ])
+    }
+
     /// A part joined by spaces alone is a part for a kind all the same.
     @Test func offersNoPartWithAGapWhateverJoinsItsFields() throws {
         let values = ["date": Self.date, "text": .text("Contract"), "sender": .text("Bolt")]
