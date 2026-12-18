@@ -153,7 +153,7 @@ extension NameReviewModel {
         let proposals = NameProposal.make(
             from: spelled, template: template, moduleID: moduleID, folderName: folder.name,
             foldersAbove: foldersAbove, suggestedDate: facts[item.id]?.suggestedDate,
-            folderNames: folderNames, currentName: item.name)
+            folderNames: seriesNames(for: template), currentName: item.name)
         session?.replaceProposals(proposals, from: moduleID, for: item.id)
     }
 

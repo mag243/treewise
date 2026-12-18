@@ -207,15 +207,23 @@ public struct NameTemplate: Hashable, Sendable {
     }
 
     /// The names these values make, one per part of a choice of parts, with single spaces,
-    /// in this order: the part the current name fits, the parts most names in the folder
-    /// fit, and parts without fixed text last. A required field without a value leaves a
-    /// `gap`, and an optional part without one falls away. A part whose module fields have
-    /// no value at all gives no name. The names have no extension and are not yet checked:
-    /// `ProposedName` does that.
+    /// in the order of `ordered`: the part the current name fits, a part without fixed text
+    /// that the values fill, the parts most names in the folder fit, and a part without
+    /// fixed text that leaves a gap last. A required field without a value leaves a `gap`,
+    /// and an optional part without one falls away. A part whose module fields have no
+    /// value at all gives no name, and neither does a part of a choice that `isOffered`
+    /// leaves out. The names have no extension and are not yet checked: `ProposedName`
+    /// does that.
     public func names(from values: [String: Value], context: Context) -> [MadeName] {
         let fixed = Self.fixedValues(in: values)
-        return ordered(variants, context: context, fixed: fixed).compactMap { variant in
-            make(variant.parts, from: values, context: context, fixed: fixed)
+        let variants = self.variants
+        let isChoice = variants.count > 1
+        let inOrder = ordered(variants, values: values, context: context, fixed: fixed)
+        return inOrder.compactMap { variant in
+            guard let made = make(variant.parts, from: values, context: context, fixed: fixed)
+            else { return nil }
+            guard isChoice else { return made }
+            return isOffered(variant, making: made, context: context, fixed: fixed) ? made : nil
         }
     }
 

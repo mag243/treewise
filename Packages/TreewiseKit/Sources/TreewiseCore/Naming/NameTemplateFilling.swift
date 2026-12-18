@@ -55,21 +55,6 @@ extension NameTemplate {
         }
     }
 
-    /// The variants in the order their names are offered (ADR 0064).
-    func ordered(_ variants: [Variant], context: Context, fixed: [String: String]) -> [Variant] {
-        guard variants.count > 1 else { return variants }
-        let keyed = variants.enumerated().map { index, variant in
-            let match = Self.matcher(for: variant.parts, fixed: fixed)
-            let fitsCurrent = variant.hasFixedText && match(context.currentName) != nil
-            let fitting = context.siblingNames.count { match($0) != nil }
-            return (
-                key: (fitsCurrent ? 0 : 1, variant.hasFixedText ? 0 : 1, -fitting, index),
-                variant: variant
-            )
-        }
-        return keyed.sorted { $0.key < $1.key }.map(\.variant)
-    }
-
     private static func holdsFixedText(_ parts: [Part]) -> Bool {
         parts.contains { part in
             if case .text(let text) = part {

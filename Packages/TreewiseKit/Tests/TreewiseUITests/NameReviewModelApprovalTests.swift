@@ -54,10 +54,10 @@ extension NameReviewModelTests {
         let proposals = model.session?.entry(item.id)?.proposals ?? []
         #expect(
             proposals.map(\.name) == [
-                "Tax - Sales 2025.Q4.txt", "Tax - Payroll 2026.01.txt", "Tax - New.txt",
+                "Tax - New.txt", "Tax - Sales 2025.Q4.txt", "Tax - Payroll 2026.01.txt",
             ])
         // Only the new series took its year from the file's date.
-        #expect(proposals.map(\.dateSource) == [nil, .insideFile, nil])
+        #expect(proposals.map(\.dateSource) == [nil, nil, .insideFile])
     }
 }
 
@@ -136,5 +136,16 @@ extension NameReviewModelTests {
         #expect(model.savePattern(of: Self.free, as: "Mine") == nil)
         #expect(model.savedPatternChoices(for: Self.free).last?.pattern.text == "Mine {text}")
         #expect(model.savePattern(of: Self.free, as: " ") == .emptyName)
+    }
+
+    /// A name that misspells the fixed text of its series has taken its period (ADR 0064).
+    @Test func countsANameThatNearlyFitsInTheSeriesOfTheOverview() async {
+        _ = addFile("Taxes - Sales 2025.Q2.txt")
+        _ = addFile("Taxs - Sales 2025.Q3.txt")
+        let item = addFile("scan.txt")
+        let model = await model(host())
+        await model.setTemplate(Self.free, to: "Taxes - <Sales {year}.Q{seq:4}|{text}>")
+        let names = (model.session?.entry(item.id)?.proposals ?? []).map(\.name)
+        #expect(names.contains("Taxes - Sales 2025.Q4.txt"), "\(names)")
     }
 }

@@ -60,9 +60,17 @@ import TreewiseCore
         #expect(made == ["Tax - Payroll", "Tax - Sales"])
     }
 
-    @Test func putsAPartWithoutFixedTextLast() throws {
-        let made = try names("Tax - <{text}|Sales>", siblings: ["Tax - A", "Tax - B"])
-        #expect(made == ["Tax - Sales", "Tax - Letter"])
+    /// A name that says something of its own is offered that before the other parts.
+    @Test func putsAPartWithoutFixedTextThatTheValuesFillFirst() throws {
+        let made = try names("Tax - <Sales|{text}>", siblings: ["Tax - Sales", "Tax - Sales"])
+        #expect(made == ["Tax - Letter", "Tax - Sales"])
+    }
+
+    @Test func putsAPartWithoutFixedTextThatLeavesAGapLast() throws {
+        let made = try names(
+            "Tax - <{text} {number}|Sales>", values: ["number": .text("12")],
+            siblings: ["Tax - A 1", "Tax - B 2"])
+        #expect(made == ["Tax - Sales", "Tax - \(NameTemplate.gap) 12"])
     }
 
     @Test func aPartWithoutItsModulesValuesGivesNoOption() throws {
@@ -73,29 +81,30 @@ import TreewiseCore
 
     @Test func continuesTheSeriesOfEachPart() throws {
         let made = try names(
-            Self.tax,
+            Self.tax, values: [:],
             siblings: ["Tax - Sales 2025.Q2", "Tax - Sales 2025.Q3", "Tax - Payroll 2025.07"])
         #expect(made.prefix(2) == ["Tax - Sales 2025.Q4", "Tax - Payroll 2025.08"])
     }
 
     @Test func aCycleStartsAgainInTheNextYear() throws {
-        let made = try names(Self.tax, siblings: ["Tax - Sales 2025.Q4"])
+        let made = try names(Self.tax, values: [:], siblings: ["Tax - Sales 2025.Q4"])
         #expect(made.first == "Tax - Sales 2026.Q1")
     }
 
     @Test func takesTheHighestPeriodNotTheLastName() throws {
-        let made = try names(Self.tax, siblings: ["Tax - Sales 2026.Q1", "Tax - Sales 2025.Q4"])
+        let made = try names(
+            Self.tax, values: [:], siblings: ["Tax - Sales 2026.Q1", "Tax - Sales 2025.Q4"])
         #expect(made.first == "Tax - Sales 2026.Q2")
     }
 
     @Test func aNewSeriesStartsAtOneInTheWidthOfItsCycle() throws {
-        let made = try names(Self.tax, year: 2026)
+        let made = try names(Self.tax, values: [:], year: 2026)
         #expect(made.prefix(2) == ["Tax - Sales 2026.Q1", "Tax - Payroll 2026.01"])
     }
 
     @Test func aNewSeriesTakesTheYearOfTheFilesDate() throws {
         let made = try template(Self.tax).names(
-            from: ["text": .text("Letter")],
+            from: [:],
             context: .init(siblingNames: [], currentName: "scan", fileYear: 2024))
         #expect(made.first?.name == "Tax - Sales 2024.Q1")
         #expect(made.first?.usesFileYear == true)

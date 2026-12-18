@@ -8,6 +8,8 @@ the smallest, is in the commits.
 
 ### Fixed
 - **A misspelled name no longer changes the pattern Suggest Names finds:** one name that writes `Tax Ofice` among the others made the sender a free text, and every other file was offered a name in that series. The sender stays fixed, and the misspelled name is offered written right.
+- **A file whose name says something is offered that first** in a folder with several kinds of names, and the next period of a series after it; a scan without a name still gets the next period first.
+- **The next period counts a misspelled name too:** after `Tax Ofice - Payroll 2025.10` comes `2025.11`.
 - **Suggest Names no longer offers every file a name in a series from many senders,** as `Contract - Invoice 43` beside invoices that each start with their own sender.
 
 ## [1.5.1] - 2026-12-18

@@ -86,10 +86,16 @@ public final class NameReviewModel {
     }
     /// The folder's items, for the names around a new name and for conflicts.
     var folderItems: [FileItem] = [] {
-        didSet { folderNames = FolderNames(folderItems.filter { !$0.isHidden }.map(\.name)) }
+        didSet {
+            folderNames = FolderNames(folderItems.filter { !$0.isHidden }.map(\.name))
+            seriesNamesByPattern = [:]
+        }
     }
     /// The names of the folder's visible items, split once for all the proposals there.
     private(set) var folderNames = FolderNames([])
+    /// The folder's names as a pattern's series read them, by the pattern's text
+    /// (`seriesNames(for:)`).
+    @ObservationIgnored var seriesNamesByPattern: [String: FolderNames] = [:]
     /// The items under review.
     var items: [FileItem] = []
     /// Each item's facts, without contents.
