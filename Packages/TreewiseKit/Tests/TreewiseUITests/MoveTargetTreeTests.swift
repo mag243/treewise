@@ -21,16 +21,19 @@ import TreewiseUI
         "cloud": ["cloud/notes"],
     ]
 
-    /// A tree over `below`, in which `slow` folders do not say whether they hold folders
-    /// and `refused` folders may not be a target.
-    private func tree(slow: Set<String> = [], refused: Set<String> = []) -> MoveTargetTree {
+    /// A tree over `below`, in which `slow` folders do not say whether they hold folders,
+    /// `refused` folders may not be a target and `home` folders hold the items already.
+    private func tree(
+        slow: Set<String> = [], refused: Set<String> = [], home: Set<String> = []
+    ) -> MoveTargetTree {
         MoveTargetTree(
             subfolders: { id in (Self.below[id.rawValue] ?? []).map(Self.folder) },
             presence: { id in
                 if slow.contains(id.rawValue) { return .unknown }
                 return Self.below[id.rawValue] == nil ? .absent : .present
             },
-            allows: { !refused.contains($0.id.rawValue) })
+            allows: { !refused.contains($0.id.rawValue) && !home.contains($0.id.rawValue) },
+            holds: { home.contains($0.id.rawValue) })
     }
 
     private func names(_ rows: [MoveTargetTree.Row]) -> [String] {
@@ -114,6 +117,18 @@ import TreewiseUI
         await tree.show(recent: [], favorites: [], locations: [Self.folder("samples")])
         let work = try #require(tree.rows(in: .locations).first { $0.folder.name == "work" })
         #expect(!work.isAllowed)
+        tree.choose(work)
+        #expect(tree.chosen == nil)
+    }
+
+    @Test func saysWhichFolderHoldsTheItemsAlready() async throws {
+        let tree = tree(refused: ["samples/documents"], home: ["samples/work"])
+        await tree.show(recent: [], favorites: [], locations: [Self.folder("samples")])
+        let rows = tree.rows(in: .locations)
+        let work = try #require(rows.first { $0.folder.name == "work" })
+        let documents = try #require(rows.first { $0.folder.name == "documents" })
+        #expect(work.holdsItems && !work.isAllowed)
+        #expect(!documents.holdsItems && !documents.isAllowed)
         tree.choose(work)
         #expect(tree.chosen == nil)
     }

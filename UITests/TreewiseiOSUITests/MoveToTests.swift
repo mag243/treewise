@@ -38,4 +38,21 @@ final class MoveToTests: XCTestCase {
         let notes = row("Notes.md", in: app)
         XCTAssertTrue(app.eventually { !notes.exists }, "moved away")
     }
+
+    /// The folder a file is in already may not be its target, and says why.
+    @MainActor
+    func testMoveToSaysWhichFolderHoldsTheFileAlready() {
+        let app = launch(state: UUID().uuidString)
+        sidebar(of: app).staticTexts["Documents"].tap()
+        XCTAssertTrue(row("Notes.md", in: app).waitForExistence(timeout: Self.timeout))
+
+        row("Notes.md", in: app).press(forDuration: 1)
+        app.buttons["Move to…"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Move to Folder"].waitForExistence(timeout: Self.timeout))
+        let home = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Already here"))
+        XCTAssertTrue(home.firstMatch.waitForExistence(timeout: Self.timeout), "says so")
+        XCTAssertTrue(home.firstMatch.label.contains("Documents"), home.firstMatch.label)
+        XCTAssertFalse(home.firstMatch.isEnabled, "not a target")
+        XCTAssertFalse(app.buttons["moveToConfirm"].firstMatch.isEnabled, "nothing chosen")
+    }
 }

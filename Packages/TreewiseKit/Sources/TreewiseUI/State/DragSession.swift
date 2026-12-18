@@ -49,6 +49,12 @@ public struct DragSession: Sendable {
         TransferPlanner.refusal(target: target).map { FailureMessage.text(for: $0, locale: locale) }
     }
 
+    /// Whether the items may not drop on a target because they are in it already.
+    public func isAlreadyIn(_ target: FileItem, modifiers: DropModifiers) -> Bool {
+        TransferPlanner.refusal(
+            items: items, target: target, modifiers: modifiers, ancestry: ancestry) == .alreadyThere
+    }
+
     /// Why the items may not drop on a target, for a drop checked only as it lands, as in
     /// the iPad's table (ADR 0047, amended 2026-11-16); `nil` when they may.
     public func landingRefusalText(

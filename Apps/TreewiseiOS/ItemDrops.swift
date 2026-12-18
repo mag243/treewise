@@ -112,6 +112,11 @@ struct ItemDrops {
             over: target, modifiers: modifiers, locale: .autoupdatingCurrent) == nil
     }
 
+    /// Whether `items` may not land on `target` because they are in it already.
+    func holds(_ items: [FileItem], in target: FileItem, modifiers: DropModifiers) -> Bool {
+        session(of: items).isAlreadyIn(target, modifiers: modifiers)
+    }
+
     private func session(of items: [FileItem]) -> DragSession {
         DragSession(items: items, ancestry: { LocalFileSystem.ancestry($0) })
     }

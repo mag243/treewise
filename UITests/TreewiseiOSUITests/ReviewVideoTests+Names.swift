@@ -1,7 +1,7 @@
 import XCTest
 
 /// The last chapters of the tour video (ADR 0179): names proposed from a folder's own
-/// pattern, folder templates and Settings.
+/// pattern, folder templates and a folder renamed in every year.
 extension ReviewVideoTests {
     /// A name in the folder that starts with `prefix`.
     @MainActor
@@ -9,8 +9,8 @@ extension ReviewVideoTests {
         app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
 
-    /// The name Suggest Names gives the first scan in one sender's folder: the date written
-    /// in it and the folder's name.
+    /// The name Suggest Names gives the first scan in one sender's folder: the day the
+    /// file was made and the folder's name.
     private static let scansName = "2026-04-08 Greenfield Energy"
 
     /// Rename with Suggestions on the camera's photo, and Suggest Names for Whole Folder on
@@ -47,7 +47,7 @@ extension ReviewVideoTests {
             app.eventually {
                 (proposal.value as? String)?.hasPrefix(Self.scansName) == true
             }, "proposed: \(proposal.value as? String ?? "nothing")")
-        caption("Treewise proposes the date written in each and the folder's name.", in: walk)
+        caption("Treewise proposes the day each scan was made and the folder's name.", in: walk)
         show(in: walk)
         tap(app.buttons["Approve All"].firstMatch, in: walk)
         // The button counts what it renames: Rename 2 Items.
@@ -61,11 +61,12 @@ extension ReviewVideoTests {
         show(in: walk)
     }
 
-    /// A folder's structure saved as a template and made in another folder, and Settings.
+    /// A folder's structure saved as a template and made in another folder, and a folder
+    /// renamed in every year.
     @MainActor
-    func templatesAndSettings(_ walk: Walk) {
+    func templates(_ walk: Walk) {
         let app = walk.app
-        chapter("6 · Folder templates and Settings", in: walk)
+        chapter("6 · Folder templates", in: walk)
         openSamples(walk)
         caption("Save a folder's structure as a template.", in: walk)
         touchAndHold(row("Documents", in: app), in: walk)
@@ -89,14 +90,6 @@ extension ReviewVideoTests {
         show(in: walk)
 
         renamingInAllYears(walk)
-        caption("Settings holds the templates and the name patterns.", in: walk)
-        tap(app.buttons["settings"].firstMatch, in: walk)
-        tap(app.buttons["Templates"].firstMatch, in: walk)
-        show(in: walk)
-        caption("Under General, Add Sample Files adds the samples again once removed.", in: walk)
-        tap(app.buttons["General"].firstMatch, in: walk)
-        show(in: walk)
-        tap(app.buttons["Done"].firstMatch, in: walk)
     }
 
     /// A folder of the last year in Finances renamed in the year before it too (ADR 0139).

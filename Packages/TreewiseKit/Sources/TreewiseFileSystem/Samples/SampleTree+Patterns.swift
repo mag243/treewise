@@ -40,8 +40,8 @@ extension SampleTree {
     public static let energy = Name(
         en: "Greenfield Energy", nl: "Groenveld Energie", de: "Grünfeld Energie")
 
-    /// Invoices named by the day they were written and their sender, and one named by its
-    /// sender alone, which Suggest Names gives the date written in it. The samples alone
+    /// Invoices named by the day they were made and their sender, and one named by its
+    /// sender alone, which Suggest Names gives the day the file was made. The samples alone
     /// hold them; the senders are invented.
     static let bills: [Entry] =
         [
@@ -72,9 +72,9 @@ extension SampleTree {
                 age: 195 * day, written: "2026:06:02 09:00:00"),
         ] + energyBills
 
-    /// One sender's folder: three invoices named by the day they were written and the
+    /// One sender's folder: three invoices named by the day they were made and the
     /// folder's own name, and two scans, which Suggest Names gives a whole name from the
-    /// date written in them and the folder.
+    /// day each file was made and the folder.
     private static let energyBills: [Entry] =
         [.samplesFolder(documents, invoices, energy, age: 12 * day)]
         + [("01:08", 340.0), ("02:09", 308), ("03:09", 280)].map { written, age in

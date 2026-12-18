@@ -39,7 +39,7 @@ import TreewiseTestSupport
     }
 
     /// The invoices are named by date and sender, and one by its sender alone, which gets
-    /// the date written in it.
+    /// the day the file was made.
     @Test(arguments: [
         ("en", "Documents/Invoices"), ("nl", "Documenten/Facturen"), ("de", "Dokumente/Rechnungen"),
     ])
@@ -74,7 +74,7 @@ import TreewiseTestSupport
     }
 
     /// One sender's folder names its invoices by date and the folder's own name, so its two
-    /// scans get a whole name: the date written in them and the folder's.
+    /// scans get a whole name: the day each file was made and the folder's.
     @Test(arguments: [
         ("en", "Documents/Invoices/Greenfield Energy"),
         ("nl", "Documenten/Facturen/Groenveld Energie"),

@@ -29,4 +29,13 @@ import TreewiseUI
     @Test func anAllowedDropHasNoReason() {
         #expect(reason(["doc2"], onto: "projects") == nil)
     }
+
+    @Test func onlyTheFolderAFileIsInHoldsItAlready() {
+        let session = DragSession(
+            items: [fixtureItem("doc2")], ancestry: Fixture.standard.ancestry)
+        #expect(session.isAlreadyIn(fixtureItem("documents"), modifiers: .command))
+        #expect(!session.isAlreadyIn(fixtureItem("projects"), modifiers: .command))
+        #expect(!session.isAlreadyIn(fixtureItem("doc1"), modifiers: .command))
+        #expect(!session.isAlreadyIn(fixtureItem("documents"), modifiers: .option))
+    }
 }

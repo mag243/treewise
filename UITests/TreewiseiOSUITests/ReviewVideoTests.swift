@@ -322,7 +322,7 @@ final class ReviewVideoTests: XCTestCase {
         viewing(walk)
         files(walk)
         names(walk)
-        templatesAndSettings(walk)
+        templates(walk)
         end(walk)
     }
 }

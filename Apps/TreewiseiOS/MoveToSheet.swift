@@ -74,7 +74,8 @@ struct MoveToSheet: View {
         let tree = MoveTargetTree(
             subfolders: { await browser.subfolders(of: $0) },
             presence: { await browser.subfolderPresence(in: $0) },
-            allows: { drops.allows(request.items, on: $0, modifiers: modifiers) })
+            allows: { drops.allows(request.items, on: $0, modifiers: modifiers) },
+            holds: { drops.holds(request.items, in: $0, modifiers: modifiers) })
         await tree.show(
             recent: await browser.recentTargets(), favorites: browser.favorites,
             locations: browser.locations)
@@ -152,6 +153,9 @@ private struct MoveTargetRow: View {
                 HStack(spacing: Self.spacing) {
                     Label(row.folder.name, systemImage: ItemSymbol.name(for: row.folder))
                     Spacer()
+                    if row.holdsItems {
+                        Text("Already here").font(.footnote).foregroundStyle(.secondary)
+                    }
                     if tree.isChosen(row) {
                         Image(systemName: "checkmark").foregroundStyle(.tint).fontWeight(.semibold)
                     }

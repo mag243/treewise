@@ -31,11 +31,14 @@ public final class MoveTargetTree {
         public let hasArrow: Bool
         /// Whether the items may go into it.
         public let isAllowed: Bool
+        /// Whether the items are in it already, which is why they may not go into it.
+        public let holdsItems: Bool
     }
 
     private let subfolders: @MainActor (FileItem.ID) async -> [FileItem]
     private let presence: @MainActor (FileItem.ID) async -> SubfolderPresence
     private let allows: @MainActor (FileItem) -> Bool
+    private let holds: @MainActor (FileItem) -> Bool
 
     private var tops: [Section: [FileItem]] = [:]
     /// The rows whose folders show, by their ids.
@@ -47,15 +50,18 @@ public final class MoveTargetTree {
     private var chosenRow: Row?
 
     /// A tree that reads a folder's folders with `subfolders`, asks whether it holds any
-    /// with `presence`, and asks `allows` whether the items may go into a folder.
+    /// with `presence`, asks `allows` whether the items may go into a folder, and `holds`
+    /// whether they are in it already.
     public init(
         subfolders: @escaping @MainActor (FileItem.ID) async -> [FileItem],
         presence: @escaping @MainActor (FileItem.ID) async -> SubfolderPresence,
-        allows: @escaping @MainActor (FileItem) -> Bool
+        allows: @escaping @MainActor (FileItem) -> Bool,
+        holds: @escaping @MainActor (FileItem) -> Bool
     ) {
         self.subfolders = subfolders
         self.presence = presence
         self.allows = allows
+        self.holds = holds
     }
 
     /// The folder chosen as the target, or nil while none is.
@@ -88,7 +94,8 @@ public final class MoveTargetTree {
         rows.append(
             Row(
                 id: id, folder: folder, depth: depth, isOpen: isOpen,
-                hasArrow: !bare.contains(folder.id), isAllowed: allows(folder)))
+                hasArrow: !bare.contains(folder.id), isAllowed: allows(folder),
+                holdsItems: holds(folder)))
         guard isOpen else { return }
         for child in below[id] ?? [] {
             add(child, id: "\(id)\n\(child.id.rawValue)", depth: depth + 1, to: &rows)

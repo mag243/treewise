@@ -100,14 +100,14 @@ extension SampleTree {
                 de: "Namen für einen ganzen Ordner"),
             text: Name(
                 en: "Open \(folder.en) and choose Suggest Names for Whole Folder… from the "
-                    + "View menu at the top. Treewise names the two scans by the date "
-                    + "written in each and the folder’s name.",
+                    + "View menu at the top. Treewise names the two scans by the day "
+                    + "each was made and the folder’s name.",
                 nl: "Open \(folder.nl) en kies Stel namen voor de hele map voor… in het "
-                    + "menu Weergave bovenaan. Treewise noemt de twee scans naar de datum "
-                    + "die erin staat en de naam van de map.",
+                    + "menu Weergave bovenaan. Treewise noemt de twee scans naar de dag "
+                    + "waarop elk is gemaakt en de naam van de map.",
                 de: "Öffne \(folder.de) und wähle Namen für ganzen Ordner vorschlagen … im "
                     + "Menü Darstellung oben. Treewise benennt die zwei Scans nach dem "
-                    + "Datum, das darin steht, und dem Namen des Ordners."))
+                    + "Tag, an dem jede erstellt wurde, und dem Namen des Ordners."))
     }()
 
     private static let templateStep = Step(

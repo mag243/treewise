@@ -165,7 +165,7 @@ final class SampleFilesTests: XCTestCase {
             suggestion.label.hasPrefix("2026-07-15 Cornwall"), "proposed: \(suggestion.label)")
     }
 
-    /// Suggest Names gives the invoices named by their sender alone the date written in them.
+    /// Suggest Names gives the invoices named by their sender alone the day the file was made.
     @MainActor
     func testSuggestNamesDatesTheInvoicesNamedBySenderAlone() {
         let app = launchWithSamples()

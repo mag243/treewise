@@ -510,6 +510,22 @@
         }
       }
     },
+    "Already here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereits hier"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staat hier al"
+          }
+        }
+      }
+    },
     "Also Correct the Templates" : {
       "localizations" : {
         "de" : {
