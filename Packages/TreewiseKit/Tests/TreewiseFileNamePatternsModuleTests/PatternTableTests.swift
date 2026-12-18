@@ -116,7 +116,19 @@ import TreewiseModuleInterface
         Row(
             what: "11 a series by a fixed step",
             names: [10, 20, 30, 40].map { "\(date($0)) Report \($0).pdf" },
-            pattern: "{date:yyyy.MM.dd} Report {seq}"),
+            pattern: "{date:yyyy.MM.dd} Report {seq:+10}"),
+        Row(
+            what: "11b a series by a fixed step with a name gone, not starting on the step",
+            names: [15, 25, 45, 55].map { "\(date($0)) Report \($0).pdf" },
+            pattern: "{date:yyyy.MM.dd} Report {seq:5+10}"),
+        Row(
+            what: "11c a series by a fixed step with a number off it",
+            names: [10, 20, 30, 40, 50, 60, 70, 80, 90, 1005].map { "Plan \($0).pdf" },
+            pattern: "Plan {seq}"),
+        Row(
+            what: "11d a word and a number by a fixed step",
+            names: [100, 200, 300, 400].map { "Plan \($0).pdf" },
+            pattern: "Plan {seq:+100}"),
         Row(
             what: "12 a word with numbers that do not count on",
             names: (0..<6).map { "IMG \(documentNumber($0)).jpg" },

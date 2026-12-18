@@ -93,6 +93,9 @@ public struct RecognizedField: Equatable, Sendable {
         case .range(let first, nil):
             let shown = (first..<first + openSeriesShown).map(written)
             return shown.joined(separator: ", ") + " …"
+        case .stepped(let first, let step):
+            let shown = (0..<openSeriesShown).map { written(first + $0 * step) }
+            return shown.joined(separator: ", ") + " …"
         }
     }
 }

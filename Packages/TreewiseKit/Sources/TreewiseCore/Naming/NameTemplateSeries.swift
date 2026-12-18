@@ -1,15 +1,17 @@
 import Foundation
 
 extension NameTemplate {
-    /// The numbers a `{seq}` gives (ADR 0064, ADR 0089): a range, with or without an end, or a
-    /// rising list.
+    /// The numbers a `{seq}` gives (ADR 0064, ADR 0089, ADR 0182): a range, with or without
+    /// an end, a rising list, or every number a step apart, without an end.
     ///
     /// Invariant: a range has a first number of 0 or more and, when it ends, a last one above
-    /// it; a list holds two or more numbers of 0 or more, rising.
+    /// it; a list holds two or more numbers of 0 or more, rising; numbers a step apart have a
+    /// first number of 0 or more and a step of 1 or more.
     struct Series: Hashable, Sendable {
         enum Numbers: Hashable, Sendable {
             case range(first: Int, last: Int?)
             case list([Int])
+            case stepped(first: Int, step: Int)
         }
 
         let numbers: Numbers
@@ -20,9 +22,9 @@ extension NameTemplate {
         /// `{seq}` without anything after its colon: 1, 2, 3, … without end.
         static let counting = Series(numbers: .range(first: 1, last: nil), writtenWidth: nil)
 
-        /// The series written after `{seq:`, as `4`, `2-4`, `5-` or `2,4,6,8`, each with
-        /// leading zeros for a width or followed by `:` and one, as `5-:3` or `:3`; nil when
-        /// the text is no series (ADR 0089).
+        /// The series written after `{seq:`, as `4`, `2-4`, `5-`, `2,4,6,8`, `+10` or `5+10`,
+        /// each with leading zeros for a width or followed by `:` and one, as `5-:3` or `:3`;
+        /// nil when the text is no series (ADR 0089, ADR 0182).
         init?(_ text: String) {
             let pieces = text.split(separator: ":", omittingEmptySubsequences: false)
             guard pieces.count <= 2 else { return nil }
@@ -48,12 +50,21 @@ extension NameTemplate {
 
         /// The length of the longest number written with a leading zero, or nil when none is.
         private static func widthOfLeadingZeros(in text: String) -> Int? {
-            let written = text.split(whereSeparator: { $0 == "," || $0 == "-" })
+            let written = text.split(whereSeparator: { $0 == "," || $0 == "-" || $0 == "+" })
             guard written.contains(where: { $0.count > 1 && $0.first == "0" }) else { return nil }
             return written.map(\.count).max()
         }
 
         private static func numbers(_ text: String) -> Numbers? {
+            if text.contains("+") {
+                // The first number is the step itself where none is written before the `+`.
+                let parts = text.split(separator: "+", omittingEmptySubsequences: false)
+                guard parts.count == 2, let step = Self.number(parts[1]), step >= 1 else {
+                    return nil
+                }
+                if parts[0].isEmpty { return .stepped(first: step, step: step) }
+                return Self.number(parts[0]).map { .stepped(first: $0, step: step) }
+            }
             if text.contains(",") {
                 let parts = text.split(separator: ",", omittingEmptySubsequences: false)
                 let list = parts.compactMap { Self.number($0) }
@@ -81,7 +92,7 @@ extension NameTemplate {
         /// The number a series without names starts at.
         var first: Int {
             switch numbers {
-            case .range(let first, _): first
+            case .range(let first, _), .stepped(let first, _): first
             case .list(let list): list[0]
             }
         }
@@ -92,7 +103,7 @@ extension NameTemplate {
             if let writtenWidth { return writtenWidth }
             return switch numbers {
             case .range(_, let last?): String(last).count
-            case .range: 1
+            case .range, .stepped: 1
             case .list(let list): String(list[list.count - 1]).count
             }
         }
@@ -102,11 +113,24 @@ extension NameTemplate {
             switch numbers {
             case .range(_, let last): last.map { number < $0 ? number + 1 : nil } ?? number + 1
             case .list(let list): list.first { $0 > number }
+            case .stepped(_, let step): number + step
             }
         }
 
+        /// Whether the series gives `number`, where its regular expression cannot tell: a
+        /// number a step apart is one of the series only on its step.
+        func gives(_ number: Int) -> Bool {
+            guard case .stepped(let first, let step) = numbers else { return true }
+            return number >= first && (number - first) % step == 0
+        }
+
+        /// Whether `pattern` fits numbers the series does not give, which `gives` tells apart.
+        var fitsMoreThanItGives: Bool {
+            if case .stepped(_, let step) = numbers { step > 1 } else { false }
+        }
+
         /// A regular expression that fits a number of the series, with leading zeros or
-        /// without, and no other number.
+        /// without, and no other number; for numbers a step apart, every number from the first.
         var pattern: String {
             let alternatives: [String]
             switch numbers {
@@ -114,7 +138,7 @@ extension NameTemplate {
                 alternatives = list.map(String.init)
             case .range(let first, let last?):
                 alternatives = NumberRange.patterns(from: first, to: last)
-            case .range(let first, nil):
+            case .range(let first, nil), .stepped(let first, _):
                 let digits = String(first).count
                 let longer = "[1-9][0-9]{\(digits),}"
                 alternatives =

@@ -27,6 +27,9 @@ extension NameTemplate {
         var loose: [String]?
         /// The length each loose group takes, when it is tried with lengths.
         var looseLengths: [Int] = []
+        /// The groups of the series whose expression fits more numbers than they give, by
+        /// which a match is checked (ADR 0182).
+        var checked: [CheckedSeries] = []
 
         /// Notes a plain group for `field`, or for the choice it belongs to.
         mutating func addGroup(for field: String) {
@@ -229,7 +232,7 @@ extension NameTemplate {
                 }
                 .joined(separator: "|") + ")"
         case .counter(let series):
-            return group(seqGroup, series.pattern, field: Field.seq.name, captured: &captured)
+            return pattern(for: series, captured: &captured)
         case .field(let field, let format):
             return pattern(for: field, format: format, fixed: fixed, captured: &captured)
         }
@@ -295,6 +298,25 @@ extension NameTemplate {
         guard captured.everyField else { return body }
         captured.addGroup(for: field)
         return "(" + body + "|" + NSRegularExpression.escapedPattern(for: gap) + ")"
+    }
+
+    /// The group of a series. One whose expression fits more numbers than it gives is
+    /// noted with a group of its own, by which a match is checked.
+    private static func pattern(for series: Series, captured: inout Capture) -> String {
+        let field = Field.seq.name
+        guard series.fitsMoreThanItGives else {
+            return group(seqGroup, series.pattern, field: field, captured: &captured)
+        }
+        if captured.everyField {
+            let body = plain(series.pattern, field: field, captured: &captured)
+            // Each plain group is one field, so this one's number is the count of fields.
+            captured.checked.append(CheckedSeries(series: series, group: .at(captured.keys.count)))
+            return body
+        }
+        let name = checkedGroupPrefix + String(captured.checked.count)
+        captured.checked.append(CheckedSeries(series: series, group: .named(name)))
+        let body = "(?<" + name + ">" + series.pattern + ")"
+        return group(seqGroup, body, field: field, captured: &captured)
     }
 
     private static func group(

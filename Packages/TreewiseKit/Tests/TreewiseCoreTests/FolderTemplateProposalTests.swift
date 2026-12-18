@@ -27,6 +27,13 @@ import Testing
         #expect(number == FolderTemplateValues.Number(value: 143, width: 4))
     }
 
+    @Test func proposesTheStepAboveTheHighestForASeriesWithAStep() {
+        let root = FolderTree(name: "P-{seq:+10} {text}")
+        let number = root.proposedNumber(
+            beside: ["P-110 Bakker", "P-120 Smit", "P-125 Vos"], values: Self.values(year: nil))
+        #expect(number == FolderTemplateValues.Number(value: 130, width: 3))
+    }
+
     @Test func startsTheSeriesWhenNoFolderFits() {
         let root = FolderTree(name: "P-{seq:0001-} {text}")
         let number = root.proposedNumber(beside: ["Archive"], values: Self.values(year: nil))

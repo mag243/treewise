@@ -4,10 +4,10 @@ extension PatternRecognizer {
     /// A number of names of one shape, at `index`: a list learned from complete years that
     /// steps evenly, the quarter after a `Q`, the half after an `H`, the month after a year, a year before another number, when it varies or when
     /// it is the year of its folder, a series learned from complete years, a running number
-    /// when it varies and the numbers count on (`RunningNumbers`), part of the text when
-    /// they do not, else fixed (ADR 0067, ADR 0090). `thisYear` is the year of the folder
+    /// when it varies and the numbers count on, with their step (`RunningNumbers`), part of
+    /// the text when they do not, else fixed (ADR 0067, ADR 0090, ADR 0182). `thisYear` is the year of the folder
     /// when it is one of a year: the latest, even before it holds a name. With `apart`,
-    /// every number that varies is a running number.
+    /// every number that varies is a running number that counts on by one.
     static func number(
         at index: Int, in names: [Named], values: [String], thisYear: Int?, apart: Bool
     ) -> Piece {
@@ -35,7 +35,8 @@ extension PatternRecognizer {
         }
         guard varies else { return .literal(values[0]) }
         if let learned { return .field(learned.field) }
-        return .field(apart || RunningNumbers.countOn(numbers) ? "{seq}" : "{text}")
+        if apart { return .field(RunningNumbers.plain) }
+        return .field(RunningNumbers.field(for: numbers) ?? "{text}")
     }
 
     /// The series that a letter or a year before the number fixes: a quarter after a `Q`,

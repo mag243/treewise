@@ -83,8 +83,9 @@ public enum TemplateDeriver {
         let counts = Dictionary(found.map { ($0.word, 1) }, uniquingKeysWith: +)
         let word = counts.first { PatternFit.isRecognized(fits: $0.value, of: stems.count) }?.key
         // Numbers that do not count on are no series (ADR 0067).
-        guard let word, RunningNumbers.countOn(found.filter { $0.word == word }.map(\.number))
+        guard let word,
+            let series = RunningNumbers.field(for: found.filter { $0.word == word }.map(\.number))
         else { return nil }
-        return "\(withFolder(word, folderName)) {seq}"
+        return "\(withFolder(word, folderName)) \(series)"
     }
 }
