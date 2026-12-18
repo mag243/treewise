@@ -55,4 +55,34 @@ import TreewiseCore
         #expect(folders.name == "2027")
         #expect(folders.folders.map(\.name).contains("Summary 2027"))
     }
+
+    /// Years side by side are one year in the template, with the folders of them all
+    /// (ADR 0181).
+    @Test func writesYearFoldersSideBySideAsOneYearWithTheFoldersOfAll() throws {
+        let archive = FolderTree(
+            name: "Archive",
+            folders: [
+                FolderTree(
+                    name: "2024",
+                    folders: [
+                        FolderTree(name: "Bank"),
+                        FolderTree(name: "Tax", folders: [FolderTree(name: "Return 2024")]),
+                    ]),
+                FolderTree(
+                    name: "2025",
+                    folders: [
+                        FolderTree(name: "Bank"), FolderTree(name: "Insurance"),
+                        FolderTree(
+                            name: "Tax",
+                            folders: [FolderTree(name: "Return 2025"), FolderTree(name: "Letters")]),
+                    ]),
+                FolderTree(name: "Notes"),
+            ])
+        let template = FolderStructureRecognizer.template(of: archive, yearAbove: nil)
+        #expect(template.folders.map(\.name) == ["{year}", "Notes"])
+        let year = try #require(template.folders.first)
+        #expect(year.folders.map(\.name) == ["Bank", "Insurance", "Tax"])
+        #expect(year.folders.last?.folders.map(\.name) == ["Letters", "Return {year}"])
+        #expect(throws: Never.self) { try template.checkTemplate() }
+    }
 }

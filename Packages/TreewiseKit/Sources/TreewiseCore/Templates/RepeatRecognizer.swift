@@ -113,7 +113,7 @@ enum RepeatRecognizer {
     }
 
     /// Folders of the same name taken together, with the folders of each.
-    private static func merged(_ folders: [FolderTree]) -> [FolderTree] {
+    static func merged(_ folders: [FolderTree]) -> [FolderTree] {
         var byName: [String: [FolderTree]] = [:]
         for folder in folders { byName[folder.name, default: []].append(folder) }
         return byName.map { name, same in

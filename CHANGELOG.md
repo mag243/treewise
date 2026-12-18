@@ -9,6 +9,14 @@ the smallest, is in the commits.
 ### New
 - **Sample files on the iPad and the iPhone:** with no location added yet, tap Try with Sample Files, or later Add Sample Files in Settings ▸ General. Treewise adds a location Samples with made-up documents and photos, among them photos and invoices to try Suggest Names on. They are yours to rename, move and delete, and are kept in the folder Treewise in the Files app.
 
+### Improved
+- **Move to… and Copy to… on the iPad and the iPhone show the folders as a tree:** tap a folder to choose it and an arrow to open it in place; the sheet says what Move will do.
+- **Sheets are as high as what they hold,** as Rename and New Folder on the iPad.
+- **Settings ▸ General on the iPad and the iPhone lists your cloud drives beneath the sync switch,** by the names the Files app shows, and says what turning one off does.
+
+### Fixed
+- **A folder with a folder for each year can be saved as a template:** the years become one `{year}` folder with the folders of them all.
+
 ## [1.5.0] - 2026-12-17 (Mac only)
 
 Treewise can take Finder's place for Show in Finder, and suggests names by example of the files you select.
