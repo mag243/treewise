@@ -101,9 +101,13 @@ extension SampleDocuments {
     // MARK: - An invoice
 
     /// An invoice under its sender's name: the day it was written, what was delivered, the
-    /// VAT in it and what it comes to.
+    /// VAT in it and what it comes to. In a sender's own folder the sender is the folder's
+    /// name, as a scan's name says nothing.
     private func invoice(_ entry: SampleTree.Entry, title: String) -> SamplePage {
-        let sender = String(title.drop { $0.isNumber || $0 == "-" || $0 == " " })
+        let folder = entry.path.dropLast().last.map(words) ?? ""
+        let sender =
+            folder == words(SampleTree.invoices)
+            ? String(title.drop { $0.isNumber || $0 == "-" || $0 == " " }) : folder
         let day = (entry.captured ?? "").prefix { $0 != " " }.replacingOccurrences(
             of: ":", with: "-")
         let whole = Self.leastAmount + Self.seed(of: title) % Self.amountSpread

@@ -9,8 +9,12 @@ extension ReviewVideoTests {
         app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", prefix)).firstMatch
     }
 
+    /// The name Suggest Names gives the first scan in one sender's folder: the date written
+    /// in it and the folder's name.
+    private static let scansName = "2026-04-08 Greenfield Energy"
+
     /// Rename with Suggestions on the camera's photo, and Suggest Names for Whole Folder on
-    /// the invoices.
+    /// one sender's invoices, two of them scans.
     @MainActor
     func names(_ walk: Walk) {
         let app = walk.app
@@ -31,18 +35,20 @@ extension ReviewVideoTests {
         openSamples(walk)
         tap(row("Documents", in: app), in: walk)
         tap(row("Invoices", in: app), in: walk)
-        caption("Two invoices have no date in their name.", in: walk)
+        tap(row("Greenfield Energy", in: app), in: walk)
+        caption("This folder's invoices are named by date and the folder; two are scans.", in: walk)
         tap(app.buttons["viewMenu"].firstMatch, in: walk)
         tap(app.buttons["Suggest Names for Whole Folder…"].firstMatch, in: walk)
         let proposal = app.textFields.matching(
-            NSPredicate(format: "identifier BEGINSWITH 'proposal-Harbour Garage'")
+            NSPredicate(format: "identifier BEGINSWITH 'proposal-Scan 0412'")
         ).firstMatch
         XCTAssertTrue(proposal.waitForExistence(timeout: Self.timeout), "the overview opens")
         XCTAssertTrue(
             app.eventually {
-                (proposal.value as? String)?.hasPrefix("2026-06-02 Harbour Garage") == true
+                (proposal.value as? String)?.hasPrefix(Self.scansName) == true
             }, "proposed: \(proposal.value as? String ?? "nothing")")
-        caption("Suggest Names for Whole Folder proposes a name for each, to approve.", in: walk)
+        caption("Treewise proposes the date written in each and the folder's name.", in: walk)
+        show(in: walk)
         tap(app.buttons["Approve All"].firstMatch, in: walk)
         // The button counts what it renames: Rename 2 Items.
         let rename = app.navigationBars.buttons.matching(
@@ -50,8 +56,9 @@ extension ReviewVideoTests {
         ).firstMatch
         tap(rename, "the overview's Rename", in: walk)
         XCTAssertTrue(
-            row(startingWith: "2026-06-02 Harbour Garage", in: app).waitForExistence(
+            row(startingWith: Self.scansName, in: app).waitForExistence(
                 timeout: Self.timeout), "renamed as proposed")
+        show(in: walk)
     }
 
     /// A folder's structure saved as a template and made in another folder, and Settings.
@@ -84,6 +91,7 @@ extension ReviewVideoTests {
         tap(app.buttons["Templates"].firstMatch, in: walk)
         show(in: walk)
         caption("Under General, Add Sample Files adds the samples again once removed.", in: walk)
+        tap(app.buttons["General"].firstMatch, in: walk)
         show(in: walk)
         tap(app.buttons["Done"].firstMatch, in: walk)
     }
