@@ -64,6 +64,9 @@ DEVICES = {
     "duo-outer": Device(None, "IPHONE_DUO_PROFILE", sizes((1398, 2034))),
     "duo-inner": Device(None, "IPHONE_DUO_PROFILE", sizes((2007, 2853))),
 }
+# Of an ISO date and time, the day; and as much of an id as tells two images of a day apart.
+DAY_LENGTH = 10
+ID_START = 8
 SCREENSHOT_PLACEMENT = "APP_SCREENSHOT"
 SCREENSHOT_CATEGORY = "APP_SCREENSHOTS_AND_PREVIEWS"
 # Apple shows at most ten screenshots per slot.
@@ -591,12 +594,30 @@ def show_placements(client: asc.Client, raw: bool) -> None:
             print(f"  {feature.get('featureId')}: {policy.get('placementType')} in {', '.join(groups)}")
 
 
+def free_reference_name(client: asc.Client, library: str, name: str) -> None:
+    """Renames the library's images called `name`, as the library takes a reference name
+    once: each gets the day it was added and the start of its id behind its name."""
+    held = client.get(
+        f"/v1/appAssetLibraries/{library}/images",
+        {"filter[referenceName]": name, "fields[appAssetLibraryImages]": "referenceName,createdDate"},
+    )["data"]
+    for image in held:
+        if image["attributes"].get("referenceName") != name:
+            continue
+        day = (image["attributes"].get("createdDate") or "")[:DAY_LENGTH]
+        earlier = f"{name} ({day}, {image['id'][:ID_START]})"
+        client.write("PATCH", f"/v1/appAssetLibraryImages/{image['id']}", resource(
+            "appAssetLibraryImages", image["id"], {"referenceName": earlier}
+        ))
+
+
 def upload_library_image(
     client: asc.Client, library: str, path: Path, name: str, category: str = ARTWORK_CATEGORY
 ) -> str:
     """Adds the image to the app's asset library, in `category`, and waits until it can be
     placed. Returns its id, empty in a dry run."""
     data = path.read_bytes()
+    free_reference_name(client, library, name)
     attributes = {"fileName": name, "fileSize": len(data), "category": category, "referenceName": name}
     reserved = client.write("POST", "/v1/appAssetLibraryImages", resource(
         "appAssetLibraryImages", "", attributes, assetLibrary=("appAssetLibraries", library)
