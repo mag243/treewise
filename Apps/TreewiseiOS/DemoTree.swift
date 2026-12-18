@@ -27,11 +27,20 @@
             SampleTree.entries.filter { !$0.isForSamplesOnly }
         }
 
+        /// The time the screenshots' status bar shows, which the files' ages count back from.
+        private static let clock = (hour: 9, minute: 41)
+
+        /// Today at the status bar's time, so the list and the status bar agree.
+        private static var moment: Date {
+            Calendar.current.date(
+                bySettingHour: clock.hour, minute: clock.minute, second: 0, of: .now) ?? .now
+        }
+
         /// Makes the tree in `folder` unless it is there, and returns its added folders.
         static func make(in folder: URL) throws -> [URL] {
             let language = language
             let manager = FileManager.default
-            let now = Date.now
+            let now = moment
             let tops = SampleTree.tops.map { folder.appendingPathComponent($0.text(in: language)) }
             if tops.allSatisfy({ manager.fileExists(atPath: $0.path) }) { return tops }
             for top in tops {
