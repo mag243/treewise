@@ -785,6 +785,8 @@ def upload_artwork(records: Listing, locales: list[str], folder: Path) -> None:
 
 
 def main() -> int:
+    # A line at a time, so a run whose output goes to a file shows how far it is.
+    sys.stdout.reconfigure(line_buffering=True)
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("what", choices=("metadata", "screenshots", "artwork", "all", "placements", "prune"))
     parser.add_argument("--dry-run", action="store_true", help="read App Store Connect and print the writes")
