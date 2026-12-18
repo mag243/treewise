@@ -11,7 +11,7 @@ the smallest, is in the commits.
 
 ### Improved
 - **Move to… and Copy to… on the iPad and the iPhone show the folders as a tree:** tap a folder to choose it and an arrow to open it in place; the sheet says what Move will do, and which folder the file is in already.
-- **Sheets are as high as what they hold,** as Rename and New Folder on the iPad.
+- **Sheets on the iPad are as high as what they hold,** as Rename and New Folder were.
 - **Settings ▸ General on the iPad and the iPhone lists your cloud drives beneath the sync switch,** by the names the Files app shows, and says what turning one off does.
 
 ### Fixed
