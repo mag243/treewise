@@ -31,7 +31,7 @@ final class IPadReviewTests: XCTestCase {
     }
 
     /// The sidebar with a folder out of reach, the table, the View menu, a row's context
-    /// menu, the rename alert and Quick Look.
+    /// menu, the rename alert, Quick Look and Move to….
     @MainActor
     func testBrowser() throws {
         try eachReviewVariant { variant in
@@ -72,8 +72,20 @@ final class IPadReviewTests: XCTestCase {
                 menuApp.buttons["Rename"].firstMatch.waitForExistence(timeout: Self.timeout),
                 "the row's menu")
             review(menuApp, as: "context-menu", variant: variant)
+            reviewMoveTo(in: menuApp, variant: variant)
             menuApp.terminate()
         }
+    }
+
+    /// Move to… from the open context menu: the folders as a tree, with the folder the file
+    /// is in greyed and saying so (ADR 0180).
+    @MainActor
+    private func reviewMoveTo(in app: XCUIApplication, variant: String) {
+        app.buttons["Move to…"].firstMatch.tap()
+        XCTAssertTrue(
+            app.staticTexts["Already here"].firstMatch.waitForExistence(timeout: Self.timeout),
+            "the sheet with the file's own folder")
+        review(app, as: "move-to", variant: variant)
     }
 
     /// The name overview with its coloured pattern and proposal, and the rename sheet with

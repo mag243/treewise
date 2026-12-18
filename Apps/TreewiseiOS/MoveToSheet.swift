@@ -153,9 +153,6 @@ private struct MoveTargetRow: View {
                 HStack(spacing: Self.spacing) {
                     Label(row.folder.name, systemImage: ItemSymbol.name(for: row.folder))
                     Spacer()
-                    if row.holdsItems {
-                        Text("Already here").font(.footnote).foregroundStyle(.secondary)
-                    }
                     if tree.isChosen(row) {
                         Image(systemName: "checkmark").foregroundStyle(.tint).fontWeight(.semibold)
                     }
@@ -168,6 +165,10 @@ private struct MoveTargetRow: View {
             .accessibilityAddTraits(tree.isChosen(row) ? .isSelected : [])
             // The UI tests find a recent target by it.
             .accessibilityIdentifier(isRecent ? "recent-\(row.folder.name)" : row.folder.name)
+            // Beside the greyed folder and not in it, so the reason reads at full strength.
+            if row.holdsItems {
+                Text("Already here").font(.footnote).foregroundStyle(.secondary)
+            }
         }
         .padding(.leading, CGFloat(row.depth) * Self.indent)
         .listRowBackground(tree.isChosen(row) ? Color.accentColor.opacity(Self.chosenTint) : nil)

@@ -49,10 +49,13 @@ final class MoveToTests: XCTestCase {
         row("Notes.md", in: app).press(forDuration: 1)
         app.buttons["Move to…"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Move to Folder"].waitForExistence(timeout: Self.timeout))
-        let home = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Already here"))
-        XCTAssertTrue(home.firstMatch.waitForExistence(timeout: Self.timeout), "says so")
-        XCTAssertTrue(home.firstMatch.label.contains("Documents"), home.firstMatch.label)
-        XCTAssertFalse(home.firstMatch.isEnabled, "not a target")
+        let reason = app.staticTexts["Already here"]
+        XCTAssertTrue(reason.waitForExistence(timeout: Self.timeout), "says so")
+        XCTAssertEqual(app.staticTexts.matching(identifier: "Already here").count, 1, "once")
+        let home = app.buttons.matching(identifier: "Documents").allElementsBoundByIndex.first {
+            abs($0.frame.midY - reason.frame.midY) < reason.frame.height
+        }
+        XCTAssertEqual(home?.isEnabled, false, "the folder beside it is not a target")
         XCTAssertFalse(app.buttons["moveToConfirm"].firstMatch.isEnabled, "nothing chosen")
     }
 }

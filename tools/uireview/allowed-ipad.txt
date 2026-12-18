@@ -24,6 +24,7 @@ rename-portrait-11inch | overlap | image ""  # iPadOS's sheet shadow over the ke
 rename-suggestions-landscape-11inch | outsideWindow | image ""  # iPadOS's sheet shadow
 rename-suggestions-landscape-11inch | overlap | image ""  # iPadOS's sheet shadow
 rename-suggestions-portrait-11inch | outsideWindow | image ""  # iPadOS's sheet shadow
+move-to-portrait-11inch | outsideWindow | image ""  # iPadOS's sheet shadow
 rename-suggestions-portrait-11inch | overlap | image ""  # iPadOS's sheet shadow
 settings-landscape-11inch | outsideWindow | image ""  # iPadOS's sheet shadow
 settings-portrait-11inch | outsideWindow | image ""  # iPadOS's sheet shadow
