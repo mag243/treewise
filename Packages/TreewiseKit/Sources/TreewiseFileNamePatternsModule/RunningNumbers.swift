@@ -1,3 +1,5 @@
+import TreewiseCore
+
 /// Whether numbers are a series: the next numbers at a fixed distance, and not numbers of
 /// another kind, as those of invoices (ADR 0067).
 enum RunningNumbers {
@@ -7,15 +9,23 @@ enum RunningNumbers {
     /// The fewest numbers that show a step other than one.
     private static let fewestForAStep = 3
 
-    /// Whether `numbers` count on by one fixed step: every distance between two numbers in
-    /// a row is that step or a multiple of it, where numbers in between are gone, and at
-    /// least `minimumShare` of them are there. Two numbers do only when they follow each other.
+    /// Whether `numbers` count on by one fixed step, the smallest distance between two of
+    /// them. They do when every distance is that step or a multiple of it, where numbers
+    /// in between are gone, and at least `minimumShare` of them are there; and when four
+    /// in five of them, and at least three, follow another at that step, so a number far
+    /// off ends no series (`PatternFit.isFixedText`). Two numbers do only when they follow
+    /// each other.
     static func countOn(_ numbers: [Int]) -> Bool {
         let sorted = Set(numbers).sorted()
         let distances = zip(sorted, sorted.dropFirst()).map { $1 - $0 }
         guard let step = distances.min(), let lowest = sorted.first, let highest = sorted.last
         else { return false }
         guard sorted.count >= fewestForAStep else { return step == 1 }
+        let following = sorted.indices.count { index in
+            (index > 0 && distances[index - 1] == step)
+                || (index < distances.count && distances[index] == step)
+        }
+        if PatternFit.isFixedText(fits: following, of: sorted.count) { return true }
         guard distances.allSatisfy({ $0 % step == 0 }) else { return false }
         let places = (highest - lowest) / step + 1
         return sorted.count * minimumShare.denominator >= places * minimumShare.numerator

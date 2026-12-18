@@ -43,6 +43,11 @@ import TreewiseModuleInterface
         "\(date($0)) \(senders[$0 % senders.count]) - Invoice \($0 + 41).pdf"
     }
 
+    /// Invoices from many senders, each with the number its sender gave it.
+    static let numbered: [String] = (0..<8).map {
+        "\(date($0)) \(senders[$0 % senders.count]) - Invoice \(documentNumber($0)).pdf"
+    }
+
     static let rows: [Row] = [
         Row(
             what: "1 everything from one sender",
@@ -92,6 +97,18 @@ import TreewiseModuleInterface
                 "\(date($0)) \(senders[$0 % senders.count]) Invoice \(documentNumber($0)).pdf"
             },
             pattern: "{date:yyyy.MM.dd} {text}"),
+        Row(
+            what: "6b only invoices, from many senders, each with its own number",
+            names: numbered, pattern: "{date:yyyy.MM.dd} {text}"),
+        Row(
+            what: "7b two series of one sender beside invoices with their own numbers",
+            names: taxes + numbered.prefix(4),
+            pattern: "{date:yyyy.MM.dd} <Tax Office - VAT {year}.Q{seq:4}"
+                + "|Tax Office - Payroll {year}.{seq:12}|{text}>"),
+        Row(
+            what: "10b a series with one number far off",
+            names: (1...9).map { "Photo \($0).jpg" } + ["Photo 100.jpg"],
+            pattern: "Photo {seq}"),
         Row(
             what: "10 a series with names gone",
             names: [1, 2, 4, 7, 8, 11].map { "Photo \($0).jpg" },

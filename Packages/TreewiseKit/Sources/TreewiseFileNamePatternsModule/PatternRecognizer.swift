@@ -249,7 +249,8 @@ enum PatternRecognizer {
     }
 
     /// The pieces of names of one shape: what is the same everywhere, or nearly
-    /// (`fixedText`), is fixed text, what varies a field. Nil when two stretches of text vary, which one `{text}` cannot fill,
+    /// (`fixedText`), is fixed text, what varies a field; a number that is no series is read with the words that
+    /// vary, and what is between them, as one `{text}`. Nil when two stretches of words vary,
     /// when nothing but `{text}` is left, or when that text is only a number beside fixed words.
     static func generalize(
         _ names: [Named], thisYear: Int?, ownDecides: Bool, numbersApart: Bool
@@ -258,7 +259,7 @@ enum PatternRecognizer {
         let deciding = ownDecides && !own.isEmpty ? own : names
         let first = names[0].tokens
         var pieces: [Piece] = []
-        var wordsVary = false
+        var words = 0
         for (index, token) in first.enumerated() {
             let values = names.map { $0.tokens[index].text }
             switch token {
@@ -270,7 +271,7 @@ enum PatternRecognizer {
                 if let text = fixedText(of: deciding.map { $0.tokens[index].text }) {
                     pieces.append(.literal(text))
                 } else {
-                    wordsVary = true
+                    words += 1
                     pieces.append(.field("{text}"))
                 }
             case .number:
@@ -280,8 +281,11 @@ enum PatternRecognizer {
                         apart: numbersApart))
             }
         }
+        // Two stretches of words that vary are more than one `{text}` can fill.
+        guard words <= 1 else { return nil }
         pieces = withTextJoined(pieces)
         let texts = pieces.count { $0 == .field("{text}") }
+        let wordsVary = words > 0
         let hasAField = pieces.contains {
             if case .field(let field) = $0 { field != "{text}" } else { false }
         }
@@ -292,7 +296,7 @@ enum PatternRecognizer {
         // A pattern of only {text} says nothing about the names, and neither does a word
         // with numbers that are no series as its text (ADR 0067).
         let saysSomething = hasAField || (hasWords && (wordsVary || texts == 0))
-        return texts > 1 || !saysSomething ? nil : pieces
+        return saysSomething ? pieces : nil
     }
 
     /// A date format with a month's name made fit for every name of the group: the short

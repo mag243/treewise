@@ -44,23 +44,15 @@ extension PatternRecognizer {
         return (parts, shared)
     }
 
-    /// The pieces with stretches of `{text}` that only spaces separate as one: a number
-    /// that is no series is read with the words beside it (ADR 0067).
+    /// The pieces with all from the first `{text}` to the last as one: a number that is no
+    /// series is part of what the name says, with the words that vary and what is between
+    /// them, as `Bolt - Invoice 1301` (ADR 0067).
     static func withTextJoined(_ pieces: [Piece]) -> [Piece] {
         let text = Piece.field("{text}")
-        var joined: [Piece] = []
-        for piece in pieces {
-            let count = joined.count
-            if piece == text, count >= 2, joined[count - 2] == text,
-                case .literal(let between) = joined[count - 1],
-                between.allSatisfy({ $0 == " " })
-            {
-                joined.removeLast()
-            } else {
-                joined.append(piece)
-            }
-        }
-        return joined
+        guard let first = pieces.firstIndex(of: text), let last = pieces.lastIndex(of: text),
+            first < last
+        else { return pieces }
+        return Array(pieces[..<first]) + [text] + Array(pieces[(last + 1)...])
     }
 
     /// The pattern of a series with its optional ending, and how many names it holds, or

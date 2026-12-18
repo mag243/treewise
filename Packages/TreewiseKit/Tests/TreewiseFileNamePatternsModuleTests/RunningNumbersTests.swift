@@ -1,5 +1,6 @@
 import Testing
 import TreewiseCore
+import TreewiseModuleInterface
 
 @testable import TreewiseFileNamePatternsModule
 
@@ -8,7 +9,8 @@ import TreewiseCore
 @Suite struct RunningNumbersTests {
     @Test(arguments: [
         [1, 2, 3, 4], [41, 42, 43], [412, 413], [1, 2, 4, 7], [10, 20, 30], [10, 20, 40],
-        [3, 1, 2], [5, 5, 6, 7],
+        [3, 1, 2], [5, 5, 6, 7], [1, 2, 3, 4, 5, 6, 7, 8, 9, 100],
+        [101, 102, 103, 9001, 9002, 9003],
     ])
     func countsOnByAFixedStep(_ numbers: [Int]) {
         #expect(RunningNumbers.countOn(numbers))
@@ -16,6 +18,7 @@ import TreewiseCore
 
     @Test(arguments: [
         [1234, 1301, 1377], [4411, 5522], [10, 20], [1, 2, 3, 40], [3, 2025, 4471], [7], [],
+        [1234, 1235, 1301, 1377], [1234, 1301, 1377, 1502, 1533, 1610],
     ])
     func doesNotCountOn(_ numbers: [Int]) {
         #expect(!RunningNumbers.countOn(numbers))
@@ -35,6 +38,16 @@ import TreewiseCore
             "{date:yyyy.MM.dd} {text}", fields: FileNamePatternsModule.fields
         ).get()
         #expect(names.allSatisfy { template.matches(ProposedName.stem(of: $0), fixed: [:]) })
+    }
+
+    /// A new file with such a number in its name is offered it as its text, no next number.
+    @Test func givesANameItsNumberAsText() async throws {
+        let request = NameRequest(
+            id: "1", name: "Bolt Invoice 1700.pdf", contentType: "com.adobe.pdf", byteCount: nil,
+            created: nil, modified: nil, suggestedDate: nil, siblingNames: [],
+            folderName: "Documents")
+        let values = try await FileNamePatternsModule().fieldValues(for: request)
+        #expect(values.first?["text"] == .text("Bolt Invoice 1700"))
     }
 
     /// The reading a module asks for that knows each document's number.
