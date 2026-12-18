@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Uploads the iOS app's listing to App Store Connect (ADR 0118, 0145): listing.md's text
 and the iPad's and the iPhone's screenshots, to the version being prepared; the iPhone
-Duo's are uploaded by hand, as the API has no display type for them. Also the artwork of
+Duo's go through the app's asset library, which alone has a place for them, and so do
+the others with --library. Also the artwork of
 the product page's header and of the search result (ADR 0174), and for App Review the
 notes of listing.md with the tour video as their attachment (ADR 0179). Owner only: it needs the API key in
 ~/.config/treewise, and writes to the App Store listing.
 
     python3 tools/appstore/upload.py metadata --dry-run      # what would change, sending nothing
     python3 tools/appstore/upload.py metadata                # with App Review's notes and video
-    python3 tools/appstore/upload.py screenshots [--locale nl-NL] [--device iphone]
+    python3 tools/appstore/upload.py screenshots [--locale nl-NL] [--device iphone] [--library]
     python3 tools/appstore/upload.py artwork [--locale nl-NL]
     python3 tools/appstore/upload.py all
     python3 tools/appstore/upload.py placements [--raw]      # reads only: what the asset library takes
@@ -40,10 +41,12 @@ REVIEW_VIDEO = ROOT / "build" / "reviewvideo" / "tour.mp4"
 
 @dataclass(frozen=True)
 class Device:
-    """A device's screenshots: their App Store Connect slot, none where they are uploaded
-    by hand, and the sizes Apple takes, in either orientation."""
+    """A device's screenshots: their slot of the screenshot sets, none where there is
+    none, their group in the asset library, and the sizes Apple takes, in either
+    orientation."""
 
     display_type: str | None
+    group: str
     sizes: frozenset
 
 
@@ -54,13 +57,15 @@ def sizes(*pairs: tuple[int, int]) -> frozenset:
 # Each device's screenshots are in their own folder, build/appstore/screenshots/<device>/.
 DEVICES = {
     # The 13-inch iPad.
-    "ipad": Device("APP_IPAD_PRO_3GEN_129", sizes((2064, 2752), (2048, 2732))),
+    "ipad": Device("APP_IPAD_PRO_3GEN_129", "IPAD_13_PROFILE", sizes((2064, 2752), (2048, 2732))),
     # The iPhone with Dynamic Island, medium display: the size Apple requires.
-    "iphone": Device("APP_IPHONE_61", sizes((1206, 2622), (1179, 2556))),
-    # The iPhone Duo's outer and inner displays: by hand, as the API has no type for them.
-    "duo-outer": Device(None, sizes((1398, 2034))),
-    "duo-inner": Device(None, sizes((2007, 2853))),
+    "iphone": Device("APP_IPHONE_61", "IPHONE_DYNAMIC_ISLAND_MEDIUM_PROFILE", sizes((1206, 2622), (1179, 2556))),
+    # The iPhone Duo's outer and inner displays, which share a group: the outer ones first.
+    "duo-outer": Device(None, "IPHONE_DUO_PROFILE", sizes((1398, 2034))),
+    "duo-inner": Device(None, "IPHONE_DUO_PROFILE", sizes((2007, 2853))),
 }
+SCREENSHOT_PLACEMENT = "APP_SCREENSHOT"
+SCREENSHOT_CATEGORY = "APP_SCREENSHOTS_AND_PREVIEWS"
 # Apple shows at most ten screenshots per slot.
 MAX_SCREENSHOTS = 10
 EDITABLE = "PREPARE_FOR_SUBMISSION,DEVELOPER_REJECTED,REJECTED,METADATA_REJECTED,INVALID_BINARY"
@@ -333,16 +338,98 @@ def upload_screenshot(client: asc.Client, set_id: str, shot: Path, locale: str) 
 
 
 def upload_screenshots(
-    credentials: tuple, dry_run: bool, locales: list[str], devices: list[str], folder: Path
+    credentials: tuple, dry_run: bool, locales: list[str], devices: list[str], folder: Path, library: bool
 ) -> None:
+    """Uploads each device's screenshots: to its screenshot set, or through the asset
+    library where it has no set or `library` asks for it."""
     print("\n# Screenshots")
+    placed: dict[str, list[str]] = {}
     for device in devices:
         display_type = DEVICES[device].display_type
-        if display_type is None:
-            print(f"  {device}: upload by hand from {folder / device}")
+        if library or display_type is None:
+            # A group's screenshots are replaced together, so every device of it comes along.
+            group = DEVICES[device].group
+            placed[group] = [each for each in DEVICES if DEVICES[each].group == group]
             continue
         print(f"  {device} ({display_type})")
         upload_device_screenshots(credentials, dry_run, locales, device, folder)
+    for group, together in placed.items():
+        print(f"  {', '.join(together)} ({group}, asset library)")
+        place_screenshots(credentials, dry_run, locales, together, folder)
+
+
+def check_screenshot_group(client: asc.Client, group: str, shots: list[Path]) -> None:
+    """Stops unless App Store Connect's reference data places screenshots of these sizes
+    in `group` on a version."""
+    fields = "features,placementTypes,imageSpecs"
+    data = client.get("/v1/appAssetLibraryRefData", {"fields[appAssetLibraryRefData]": fields})["data"]
+    reference = (data[0] if isinstance(data, list) else data)["attributes"]
+    allowed = {
+        each
+        for feature in reference.get("features", [])
+        if feature.get("featureId") == ARTWORK_FEATURE
+        for policy in feature.get("placementPolicies", [])
+        if policy.get("placementType") == SCREENSHOT_PLACEMENT
+        for limit in policy.get("groupLimits", [])
+        for each in limit.get("groupIds", [])
+    }
+    if group not in allowed:
+        sys.exit(f"App Store Connect places no {SCREENSHOT_PLACEMENT} in {group} on a version.")
+    specs = {each["specId"]: each for each in reference.get("imageSpecs", [])}
+    taken = [
+        specs[spec]
+        for kind in reference.get("placementTypes", [])
+        if kind.get("placementTypeId") == SCREENSHOT_PLACEMENT
+        for mapping in kind.get("specMappings", [])
+        if mapping.get("placementGroupId") == group
+        for spec in mapping.get("specs", [])
+        if spec in specs
+    ]
+    for shot in shots:
+        size, _ = png_size(shot)
+        if not any(fits(spec, size) for spec in taken):
+            sys.exit(f"{shot}: {group} takes no screenshot of {size[0]} × {size[1]}.")
+
+
+def place_screenshots(
+    credentials: tuple, dry_run: bool, locales: list[str], devices: list[str], folder: Path
+) -> None:
+    """Places the screenshots of devices that share a group on the version, through the
+    app's asset library, in place of the ones in that group. An image they replace stays
+    in the library."""
+    group = DEVICES[devices[0]].group
+    shots = {
+        locale: [shot for device in devices for shot in screenshots_of(device, locale, folder)]
+        for locale in locales
+    }
+    if any(len(each) > MAX_SCREENSHOTS for each in shots.values()):
+        sys.exit(f"{group}: more than {MAX_SCREENSHOTS} screenshots in a language.")
+    first = Listing(asc.Client(credentials, dry_run))
+    check_screenshot_group(first.client, group, [shot for each in shots.values() for shot in each])
+    library = first.client.get(f"/v1/apps/{first.app_id}/assetLibrary")["data"]["id"]
+    for locale in sorted(locales, key=lambda locale: locale == first.primary_locale):
+        if not shots[locale]:
+            print(f"  {locale}: no screenshots, left as it is")
+            continue
+        client = asc.Client(credentials, dry_run)
+        localization = Listing(client).version_localizations()[locale]["id"]
+        print(f"  {locale}: {len(shots[locale])} screenshots")
+        # A locale added in a dry run has no record yet, nor placements.
+        there = [] if localization.startswith("<") else client.get(
+            f"/v1/appStoreVersionLocalizations/{localization}/placements",
+            {"filter[placementType]": SCREENSHOT_PLACEMENT},
+        )["data"]
+        for old in there:
+            if old["attributes"].get("placementGroup") == group:
+                client.write("DELETE", f"/v1/appAssetLibraryPlacements/{old['id']}")
+        for shot in shots[locale]:
+            name = f"{locale}-{shot.parent.parent.name}-{shot.name}"
+            image_id = upload_library_image(client, library, shot, name, SCREENSHOT_CATEGORY)
+            client.write("POST", "/v1/appAssetLibraryPlacements", resource(
+                "appAssetLibraryPlacements", "", {"placementType": SCREENSHOT_PLACEMENT, "placementGroup": group},
+                image=("appAssetLibraryImages", image_id or "<new image>"),
+                appStoreVersionLocalization=("appStoreVersionLocalizations", localization),
+            ))
 
 
 def upload_device_screenshots(
@@ -498,11 +585,13 @@ def show_placements(client: asc.Client, raw: bool) -> None:
             print(f"  {feature.get('featureId')}: {policy.get('placementType')} in {', '.join(groups)}")
 
 
-def upload_library_image(client: asc.Client, library: str, path: Path, name: str) -> str:
-    """Adds the image to the app's asset library and waits until it can be placed.
-    Returns its id, empty in a dry run."""
+def upload_library_image(
+    client: asc.Client, library: str, path: Path, name: str, category: str = ARTWORK_CATEGORY
+) -> str:
+    """Adds the image to the app's asset library, in `category`, and waits until it can be
+    placed. Returns its id, empty in a dry run."""
     data = path.read_bytes()
-    attributes = {"fileName": name, "fileSize": len(data), "category": ARTWORK_CATEGORY, "referenceName": name}
+    attributes = {"fileName": name, "fileSize": len(data), "category": category, "referenceName": name}
     reserved = client.write("POST", "/v1/appAssetLibraryImages", resource(
         "appAssetLibraryImages", "", attributes, assetLibrary=("appAssetLibraries", library)
     ))
@@ -572,6 +661,9 @@ def main() -> int:
         "--screenshots", type=Path, default=SCREENSHOTS, help="a folder per device, then per locale, of PNGs"
     )
     parser.add_argument("--artwork", type=Path, default=ARTWORK, help="a folder per locale with the artwork's PNGs")
+    parser.add_argument(
+        "--library", action="store_true", help="screenshots: every device's through the asset library"
+    )
     parser.add_argument("--raw", action="store_true", help="placements: App Store Connect's reference data as it is")
     parser.add_argument("--video", type=Path, default=REVIEW_VIDEO, help="the tour video to attach for App Review")
     arguments = parser.parse_args()
@@ -599,7 +691,9 @@ def main() -> int:
         upload_artwork(records, locales, arguments.artwork)
     if arguments.what in ("screenshots", "all"):
         devices = [arguments.device] if arguments.device else list(DEVICES)
-        upload_screenshots(credentials, arguments.dry_run, locales, devices, arguments.screenshots)
+        upload_screenshots(
+            credentials, arguments.dry_run, locales, devices, arguments.screenshots, arguments.library
+        )
     return 0
 
 
