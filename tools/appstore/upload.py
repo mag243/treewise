@@ -70,6 +70,8 @@ DAY_LENGTH = 10
 ID_START = 8
 # As much of a file's digest as tells two versions of an image apart.
 DIGEST_START = 8
+# App Store Connect's refusal to delete an image that was sent to App Review once.
+SUBMITTED_BEFORE = "STATE_ERROR.ASSET_PREVIOUSLY_SUBMITTED_FOR_REVIEW"
 # As many images as App Store Connect lists at once.
 LIBRARY_PAGE = 200
 SCREENSHOT_PLACEMENT = "APP_SCREENSHOT"
@@ -649,26 +651,44 @@ def free_reference_name(client: asc.Client, library: str, name: str) -> list[str
     return earlier_ids
 
 
+def remove_image(client: asc.Client, image_id: str) -> str:
+    """Takes an image no page places out of the asset library: deletes it, or archives it
+    where App Store Connect keeps it for having been sent to App Review. Returns how it
+    went: "deleted", "archived", or the code of the refusal that leaves it there."""
+    refusal = client.attempt("DELETE", f"/v1/appAssetLibraryImages/{image_id}")
+    if not refusal:
+        return "deleted"
+    if refusal != SUBMITTED_BEFORE:
+        return refusal
+    refusal = client.attempt("PATCH", f"/v1/appAssetLibraryImages/{image_id}", resource(
+        "appAssetLibraryImages", image_id, {"archived": True}
+    ))
+    return refusal or "archived"
+
+
 def remove_unplaced(client: asc.Client, images: list[str]) -> None:
-    """Deletes those of `images` that no page places, so an image the uploader replaced
+    """Removes those of `images` that no page places, so an image the uploader replaced
     does not stay in the asset library. One a page still shows is left."""
     for image_id in images:
         if client.dry_run:
             print(f"    [dry run] DELETE /v1/appAssetLibraryImages/{image_id} once no page places it")
         elif not client.get(f"/v1/appAssetLibraryImages/{image_id}/placements")["data"]:
-            client.write("DELETE", f"/v1/appAssetLibraryImages/{image_id}")
+            outcome = remove_image(client, image_id)
+            if outcome not in ("deleted", "archived"):
+                print(f"    the image it replaced stays in the library: {outcome}")
 
 
 def prune_library(client: asc.Client, app_id: str) -> None:
-    """Deletes every image of the app's asset library that no page places, and names each.
-    An image whose placements App Store Connect does not tell is left."""
+    """Removes every image of the app's asset library that no page places, and names each
+    with how it went. An image whose placements App Store Connect does not tell is left."""
     library = client.get(f"/v1/apps/{app_id}/assetLibrary")["data"]["id"]
     print("\n# Asset library: images no page places")
     page = client.get(f"/v1/appAssetLibraries/{library}/images", {
         "include": "placements", "limit": str(LIBRARY_PAGE), "limit[placements]": "1",
-        "fields[appAssetLibraryImages]": "referenceName,fileName,category,createdDate,placements",
+        "fields[appAssetLibraryImages]": "referenceName,fileName,category,createdDate,state,placements",
     })
-    placed = removed = 0
+    placed = 0
+    outcomes: dict[str, int] = {}
     while page:
         for image in page["data"]:
             placements = image.get("relationships", {}).get("placements", {}).get("data")
@@ -677,12 +697,14 @@ def prune_library(client: asc.Client, app_id: str) -> None:
                 continue
             attributes = image["attributes"]
             name = attributes.get("referenceName") or attributes.get("fileName")
-            print(f"  {name} ({attributes.get('category')}, {(attributes.get('createdDate') or '')[:DAY_LENGTH]})")
-            client.write("DELETE", f"/v1/appAssetLibraryImages/{image['id']}")
-            removed += 1
+            outcome = remove_image(client, image["id"])
+            outcomes[outcome] = outcomes.get(outcome, 0) + 1
+            day = (attributes.get("createdDate") or "")[:DAY_LENGTH]
+            print(f"  {name} ({attributes.get('category')}, {day}, {attributes.get('state')}): {outcome}")
         following = page.get("links", {}).get("next")
         page = client.get(following) if following else None
-    print(f"  {removed} without a place, {placed} left as they are")
+    summary = ", ".join(f"{count} {outcome}" for outcome, count in sorted(outcomes.items())) or "none"
+    print(f"  without a place: {summary}; {placed} placed and left as they are")
 
 
 def upload_library_image(

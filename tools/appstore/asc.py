@@ -23,6 +23,8 @@ API = "https://api.appstoreconnect.apple.com"
 # Apple accepts a token for at most 20 minutes; a fresh one is made well before.
 TOKEN_LIFETIME = 15 * 60
 TOKEN_RENEWAL = 10 * 60
+# The status of a request refused for the state a record is in.
+CONFLICT = 409
 TIMEOUT = 60
 # The size of r and of s in an ES256 signature.
 COORDINATE_SIZE = 32
@@ -128,6 +130,28 @@ class Client:
             print(f"    [dry run] {method} {path} {summary[:160]}")
             return {}
         return self._send(method, path, body)
+
+    def attempt(self, method: str, path: str, body: dict | None = None) -> str:
+        """Writes like `write`, but returns the code of App Store Connect's refusal where it
+        refuses for the state a record is in (409), and nothing where it accepts."""
+        if self.dry_run:
+            self.write(method, path, body)
+            return ""
+        url = API + path
+        data = json.dumps(body).encode() if body is not None else None
+        request = urllib.request.Request(url, data=data, method=method)
+        request.add_header("Authorization", self._authorization())
+        if data is not None:
+            request.add_header("Content-Type", "application/json")
+        try:
+            with urllib.request.urlopen(request, timeout=TIMEOUT):
+                return ""
+        except urllib.error.HTTPError as error:
+            text = error.read().decode(errors="replace")
+            if error.code != CONFLICT:
+                sys.exit(f"{method} {path}: {error.code}\n{text[:2000]}")
+            errors = json.loads(text).get("errors", [])
+            return errors[0].get("code", "") if errors else str(CONFLICT)
 
     def put_file_part(self, operation: dict, data: bytes) -> None:
         """Sends one part of a file to where an upload operation says, outside the API."""
