@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Uploads the iOS app's listing to App Store Connect (ADR 0118, 0145): listing.md's text
-and the iPad's and the iPhone's screenshots, to the version being prepared; the iPhone
-Duo's go through the app's asset library, which alone has a place for them, and so do
-the others with --library. Also the artwork of
-the product page's header and of the search result (ADR 0174), and for App Review the
-notes of listing.md with the tour video as their attachment (ADR 0179). Owner only: it needs the API key in
-~/.config/treewise, and writes to the App Store listing.
+and the screenshots of the iPad, the iPhone and the iPhone Duo, to the version being
+prepared. The screenshots go through the app's asset library; --sets sends the iPad's
+and the iPhone's to the screenshot sets Apple has deprecated instead. Also the artwork
+of the product page's header and of the search result (ADR 0174), and for App Review
+the notes of listing.md with the tour video as their attachment (ADR 0179). Owner only:
+it needs the API key in ~/.config/treewise, and writes to the App Store listing.
 
     python3 tools/appstore/upload.py metadata --dry-run      # what would change, sending nothing
     python3 tools/appstore/upload.py metadata                # with App Review's notes and video
-    python3 tools/appstore/upload.py screenshots [--locale nl-NL] [--device iphone] [--library]
+    python3 tools/appstore/upload.py screenshots [--locale nl-NL] [--device iphone] [--sets]
     python3 tools/appstore/upload.py artwork [--locale nl-NL]
     python3 tools/appstore/upload.py all
     python3 tools/appstore/upload.py placements [--raw]      # reads only: what the asset library takes
@@ -338,15 +338,15 @@ def upload_screenshot(client: asc.Client, set_id: str, shot: Path, locale: str) 
 
 
 def upload_screenshots(
-    credentials: tuple, dry_run: bool, locales: list[str], devices: list[str], folder: Path, library: bool
+    credentials: tuple, dry_run: bool, locales: list[str], devices: list[str], folder: Path, sets: bool
 ) -> None:
     """Uploads each device's screenshots: to its screenshot set, or through the asset
-    library where it has no set or `library` asks for it."""
+    library, or with `sets` to its screenshot set where it has one."""
     print("\n# Screenshots")
     placed: dict[str, list[str]] = {}
     for device in devices:
         display_type = DEVICES[device].display_type
-        if library or display_type is None:
+        if not sets or display_type is None:
             # A group's screenshots are replaced together, so every device of it comes along.
             group = DEVICES[device].group
             placed[group] = [each for each in DEVICES if DEVICES[each].group == group]
@@ -668,7 +668,7 @@ def main() -> int:
     )
     parser.add_argument("--artwork", type=Path, default=ARTWORK, help="a folder per locale with the artwork's PNGs")
     parser.add_argument(
-        "--library", action="store_true", help="screenshots: every device's through the asset library"
+        "--sets", action="store_true", help="screenshots: to the deprecated screenshot sets, where a device has one"
     )
     parser.add_argument("--raw", action="store_true", help="placements: App Store Connect's reference data as it is")
     parser.add_argument("--video", type=Path, default=REVIEW_VIDEO, help="the tour video to attach for App Review")
@@ -698,7 +698,7 @@ def main() -> int:
     if arguments.what in ("screenshots", "all"):
         devices = [arguments.device] if arguments.device else list(DEVICES)
         upload_screenshots(
-            credentials, arguments.dry_run, locales, devices, arguments.screenshots, arguments.library
+            credentials, arguments.dry_run, locales, devices, arguments.screenshots, arguments.sets
         )
     return 0
 
