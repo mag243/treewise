@@ -68,6 +68,8 @@ DEVICES = {
 # Of an ISO date and time, the day; and as much of an id as tells two images of a day apart.
 DAY_LENGTH = 10
 ID_START = 8
+# As much of a file's digest as tells two versions of an image apart.
+DIGEST_START = 8
 # As many images as App Store Connect lists at once.
 LIBRARY_PAGE = 200
 SCREENSHOT_PLACEMENT = "APP_SCREENSHOT"
@@ -425,18 +427,21 @@ def place_screenshots(
             f"/v1/appStoreVersionLocalizations/{localization}/placements",
             {"filter[placementType]": SCREENSHOT_PLACEMENT},
         )["data"]
+        there = [old for old in there if old["attributes"].get("placementGroup") == group]
+        names = {shot: f"{locale}-{shot.parent.parent.name}-{shot.name}" for shot in shots[locale]}
+        kept = {shot: held_unchanged(client, library, shot, names[shot]) for shot in shots[locale]}
+        if all(kept.values()) and len(there) == len(kept):
+            print("    unchanged")
+            continue
         # Every image is in the library before a placement goes, so a refused image leaves
         # the language's screenshots as they were.
         earlier: list[str] = []
         images = [
-            upload_library_image(
-                client, library, shot, f"{locale}-{shot.parent.parent.name}-{shot.name}", SCREENSHOT_CATEGORY, earlier
-            )
+            kept[shot] or upload_library_image(client, library, shot, names[shot], SCREENSHOT_CATEGORY, earlier)
             for shot in shots[locale]
         ]
         for old in there:
-            if old["attributes"].get("placementGroup") == group:
-                client.write("DELETE", f"/v1/appAssetLibraryPlacements/{old['id']}")
+            client.write("DELETE", f"/v1/appAssetLibraryPlacements/{old['id']}")
         for image_id in images:
             client.write("POST", "/v1/appAssetLibraryPlacements", resource(
                 "appAssetLibraryPlacements", "", {"placementType": SCREENSHOT_PLACEMENT, "placementGroup": group},
@@ -599,6 +604,30 @@ def show_placements(client: asc.Client, raw: bool) -> None:
             print(f"  {feature.get('featureId')}: {policy.get('placementType')} in {', '.join(groups)}")
 
 
+def file_name_of(name: str, data: bytes) -> str:
+    """The file name an image goes into the library with: `name` with the start of its
+    bytes' digest before the extension, so the library tells whether it holds these bytes."""
+    stem, dot, extension = name.rpartition(".")
+    return f"{stem}-{hashlib.md5(data).hexdigest()[:DIGEST_START]}{dot}{extension}"
+
+
+def held_unchanged(client: asc.Client, library: str, path: Path, name: str) -> str:
+    """The id of the library's image called `name` when it holds the file's bytes, can be
+    placed and a page places it; empty otherwise."""
+    file_name = file_name_of(name, path.read_bytes())
+    held = client.get(
+        f"/v1/appAssetLibraries/{library}/images",
+        {"filter[referenceName]": name, "fields[appAssetLibraryImages]": "referenceName,fileName,state"},
+    )["data"]
+    for image in held:
+        attributes = image["attributes"]
+        same = attributes.get("referenceName") == name and attributes.get("fileName") == file_name
+        if same and attributes.get("state") in PLACEABLE:
+            if client.get(f"/v1/appAssetLibraryImages/{image['id']}/placements")["data"]:
+                return image["id"]
+    return ""
+
+
 def free_reference_name(client: asc.Client, library: str, name: str) -> list[str]:
     """Renames the library's images called `name`, as the library takes a reference name
     once: each gets the day it was added and the start of its id behind its name. Returns
@@ -664,7 +693,9 @@ def upload_library_image(
     to `earlier`."""
     data = path.read_bytes()
     earlier.extend(free_reference_name(client, library, name))
-    attributes = {"fileName": name, "fileSize": len(data), "category": category, "referenceName": name}
+    attributes = {
+        "fileName": file_name_of(name, data), "fileSize": len(data), "category": category, "referenceName": name
+    }
     reserved = client.write("POST", "/v1/appAssetLibraryImages", resource(
         "appAssetLibraryImages", "", attributes, assetLibrary=("appAssetLibraries", library)
     ))
@@ -708,6 +739,9 @@ def upload_artwork(records: Listing, locales: list[str], folder: Path) -> None:
         new = localization.startswith("<")
         for artwork, path in images[locale].items():
             print(f"  {locale}: {artwork.file} → {artwork.placement} ({', '.join(groups[artwork])})")
+            if held_unchanged(client, library, path, f"{locale}-{artwork.file}"):
+                print("    unchanged")
+                continue
             earlier: list[str] = []
             image_id = upload_library_image(
                 client, library, path, f"{locale}-{artwork.file}", ARTWORK_CATEGORY, earlier
