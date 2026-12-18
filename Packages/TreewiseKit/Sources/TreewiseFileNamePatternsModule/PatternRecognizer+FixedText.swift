@@ -23,20 +23,18 @@ extension PatternRecognizer {
         return most.key
     }
 
-    /// The series of `large` that are parts of a choice: those whose own part, past what
-    /// all parts share at the start, does not start with `{text}`. Such a part would fit
-    /// the start of any name and be offered for every file; alone it is the `{text}` that
-    /// holds the names in no series.
+    /// The series of `large` that are parts of a choice, and how many pieces all of `large`
+    /// share at their start: those whose own part, past what is shared, does not start with
+    /// `{text}`. Such a part would fit the start of any name and be offered for every file;
+    /// alone it is the `{text}` that holds the names in no series.
+    ///
+    /// The names of a series that is no part are held by that `{text}`, so the parts share
+    /// only what those names start with too.
     static func parts(of large: [(pieces: [Piece], count: Int)])
-        -> [(pieces: [Piece], count: Int)]
+        -> (parts: [(pieces: [Piece], count: Int)], shared: Int)
     {
-        var parts = large
-        // Without a series the others can share more, so what was a part may be none.
-        while true {
-            let shared = sharedStart(of: parts.map(\.pieces))
-            let kept = parts.filter { $0.pieces.dropFirst(shared).first != .field("{text}") }
-            if kept.count == parts.count { return parts }
-            parts = kept
-        }
+        let shared = sharedStart(of: large.map(\.pieces))
+        let parts = large.filter { $0.pieces.dropFirst(shared).first != .field("{text}") }
+        return (parts, shared)
     }
 }

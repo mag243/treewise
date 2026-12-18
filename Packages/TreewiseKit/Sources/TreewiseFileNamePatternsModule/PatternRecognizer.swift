@@ -108,13 +108,13 @@ enum PatternRecognizer {
         // Only a series with a pattern of its own and enough names, whose part does not
         // start with `{text}`, is a part of a choice and holds its names.
         let large = patterns.filter { isPart($0.count, of: named.count) }
-        let parts = parts(of: large)
+        let (parts, shared) = parts(of: large)
         let general = parts.map(\.pieces)
         let held = parts.map(\.count).reduce(0, +)
         let leftovers = named.count - held
         var candidates = patterns.map { $0.pieces.map(\.text).joined() }
         if held * choiceShare.denominator >= named.count * choiceShare.numerator,
-            let choice = choice(of: general, withText: leftovers > 0)
+            let choice = choice(of: general, sharing: shared, withText: leftovers > 0)
         {
             candidates.insert(choice, at: 0)
         }
@@ -231,12 +231,12 @@ enum PatternRecognizer {
         return shared
     }
 
-    /// The groups as a choice of parts after what they share at the start, with `{text}`
-    /// as a last part for the names in no group.
-    private static func choice(of groups: [[Piece]], withText: Bool) -> String? {
-        guard groups.count >= 2 else { return nil }
-        let shared = sharedStart(of: groups)
-        guard shared > 0 else { return nil }
+    /// The groups as a choice of parts after the `shared` pieces at their start, with
+    /// `{text}` as a last part for the names in no group.
+    private static func choice(of groups: [[Piece]], sharing shared: Int, withText: Bool)
+        -> String?
+    {
+        guard groups.count >= 2, shared > 0 else { return nil }
         let parts = groups.map { $0.dropFirst(shared).map(\.text).joined() }
         guard parts.allSatisfy({ !$0.isEmpty }) else { return nil }
         let prefix = groups[0].prefix(shared).map(\.text).joined()

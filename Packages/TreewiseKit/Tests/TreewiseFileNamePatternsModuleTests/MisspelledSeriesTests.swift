@@ -84,13 +84,22 @@ import TreewiseModuleInterface
 
     /// A series from many senders would be a part that starts with `{text}`, which fits the
     /// start of every name: it is no part, and its names do not count for the choice.
-    @Test func makesNoPartThatStartsWithText() {
-        let senders = ["Acme", "Bolt", "Cito"]
-        let invoices = (1...3).map { month in
+    /// The names of a series that is no part are held by the `{text}` at the end, so the
+    /// parts share at their start only what those names start with too.
+    @Test func makesNoPartThatStartsWithTextAndHoldsItsNamesAsText() throws {
+        let senders = ["Acme", "Bolt", "Cito", "Delta"]
+        let invoices = (1...4).map { month in
             "2026.0\(month).15 \(senders[month - 1]) - Invoice \(month + 40).pdf"
         }
-        let pattern = recognize(Self.taxes.filter { $0 != Self.misspelled } + invoices)
-        #expect(pattern == Self.taxPattern)
+        let dated = Self.taxes.filter { $0.hasPrefix("202") && !$0.hasPrefix("2026-") }
+        let names = dated.filter { $0 != Self.misspelled } + invoices
+        let pattern = try #require(recognize(names))
+        #expect(
+            pattern
+                == "{date:yyyy.MM.dd} <Tax Office - VAT {year}.Q{seq:4}"
+                + "|Tax Office - Payroll {year}.{seq:12}|{text}>")
+        let template = try NameTemplate.parse(pattern, fields: Self.fields).get()
+        #expect(invoices.allSatisfy { template.matches(ProposedName.stem(of: $0), fixed: [:]) })
     }
 
     /// With the names of such a series left out, the others hold too few for a choice.
