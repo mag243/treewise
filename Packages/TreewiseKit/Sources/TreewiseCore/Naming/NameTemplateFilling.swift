@@ -307,15 +307,19 @@ extension NameTemplate {
         guard series.fitsMoreThanItGives else {
             return group(seqGroup, series.pattern, field: field, captured: &captured)
         }
+        let index = captured.checked.count
+        let marker = checkedMarker(index)
+        let numbers = marker + series.pattern
         if captured.everyField {
-            let body = plain(series.pattern, field: field, captured: &captured)
+            let body = plain(numbers, field: field, captured: &captured)
             // Each plain group is one field, so this one's number is the count of fields.
-            captured.checked.append(CheckedSeries(series: series, group: .at(captured.keys.count)))
+            captured.checked.append(
+                CheckedSeries(series: series, group: .at(captured.keys.count), marker: marker))
             return body
         }
-        let name = checkedGroupPrefix + String(captured.checked.count)
-        captured.checked.append(CheckedSeries(series: series, group: .named(name)))
-        let body = "(?<" + name + ">" + series.pattern + ")"
+        let name = checkedGroupPrefix + String(index)
+        captured.checked.append(CheckedSeries(series: series, group: .named(name), marker: marker))
+        let body = "(?<" + name + ">" + numbers + ")"
         return group(seqGroup, body, field: field, captured: &captured)
     }
 

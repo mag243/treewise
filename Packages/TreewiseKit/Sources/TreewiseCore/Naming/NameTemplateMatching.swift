@@ -12,40 +12,61 @@ extension NameTemplate {
 
         let series: Series
         let group: Group
+        /// A comment in the expression where the series' numbers start, which marks where
+        /// a number is ruled out.
+        let marker: String
 
-        /// Whether the number the match holds for the series is one the series gives; a
-        /// match without a number for it says nothing against it.
-        func holds(for match: NSTextCheckingResult, in name: String) -> Bool {
+        /// The digits the match holds for the series when they are a number the series
+        /// does not give; a match without a number for it holds none.
+        func refused(in match: NSTextCheckingResult, of name: String) -> Substring? {
             let found =
                 switch group {
                 case .named(let name): match.range(withName: name)
                 case .at(let index): match.range(at: index)
                 }
-            guard let range = Range(found, in: name), let number = Int(name[range]) else {
-                return true
-            }
-            return series.gives(number)
+            guard let range = Range(found, in: name), let number = Int(name[range]),
+                !series.gives(number)
+            else { return nil }
+            return name[range]
         }
     }
 
     /// What the names of the groups for such series start with.
     static let checkedGroupPrefix = "step"
 
+    /// The comment that marks where the numbers of the series at `index` start.
+    static func checkedMarker(_ index: Int) -> String { "(?#\(checkedGroupPrefix)\(index))" }
+
     /// The expression a whole name must match, with what a match is checked by.
     private struct Compiled {
+        /// The most readings of one name that are tried.
+        private static let mostReadingsTried = 4
+
+        let source: String
         let expression: NSRegularExpression
         /// With `everyField`, the field of each of its groups.
         let keys: [String]
         let checked: [CheckedSeries]
 
-        /// The match of `name`, or nil when it does not fit or holds a number its series
-        /// does not give.
+        /// The match of `name`, or nil when it does not fit. A reading with a number its
+        /// series does not give is no match; that number is ruled out there and the name
+        /// read again, as it may fit another way, such as without an optional part.
         func firstMatch(in name: String) -> NSTextCheckingResult? {
-            let whole = NSRange(name.startIndex..., in: name)
-            guard let match = expression.firstMatch(in: name, range: whole),
-                checked.allSatisfy({ $0.holds(for: match, in: name) })
-            else { return nil }
-            return match
+            var source = source
+            var expression = expression
+            for _ in 0..<Self.mostReadingsTried {
+                let whole = NSRange(name.startIndex..., in: name)
+                guard let match = expression.firstMatch(in: name, range: whole) else { return nil }
+                let refusals = checked.lazy.compactMap { series in
+                    series.refused(in: match, of: name).map { (series.marker, $0) }
+                }
+                guard let (marker, digits) = refusals.first else { return match }
+                source = source.replacingOccurrences(
+                    of: marker, with: marker + "(?!" + digits + "(?![0-9]))")
+                guard let next = try? NSRegularExpression(pattern: source) else { return nil }
+                expression = next
+            }
+            return nil
         }
     }
 
@@ -83,9 +104,9 @@ extension NameTemplate {
     ) -> Compiled? {
         var captured = Capture(everyField: everyField)
         let body = parts.map { pattern(for: $0, fixed: fixed, captured: &captured) }.joined()
-        guard let expression = try? NSRegularExpression(pattern: "^" + body + "$") else {
-            return nil
-        }
-        return Compiled(expression: expression, keys: captured.keys, checked: captured.checked)
+        let source = "^" + body + "$"
+        guard let expression = try? NSRegularExpression(pattern: source) else { return nil }
+        return Compiled(
+            source: source, expression: expression, keys: captured.keys, checked: captured.checked)
     }
 }

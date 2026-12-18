@@ -94,6 +94,32 @@ import TreewiseCore
         #expect(choice.fieldMarks(in: "Report 35").map(\.key) == ["text"])
     }
 
+    /// A number off the step is no number of the series, so the name is read another way
+    /// where it fits one.
+    @Test(
+        arguments: [
+            ("{text}[ {seq:+10}]", "Plan 20", ["text", "seq"]),
+            ("{text}[ {seq:+10}]", "Plan 21", ["text"]),
+            ("{text}[ {seq:+10}]", "Plan", ["text"]),
+            ("{text}[ {seq:+10}][ {seq:+3}]", "Plan 21", ["text", "seq"]),
+            ("{text}[ {seq:+10}][ {seq:+3}]", "Plan 22", ["text"]),
+        ])
+    func readsANameAnotherWayWhereItsNumberIsOffTheStep(
+        _ text: String, _ name: String, _ keys: [String]
+    ) throws {
+        let optional = try template(text)
+        #expect(optional.matches(name))
+        #expect(optional.fieldMarks(in: name).map(\.key) == keys)
+    }
+
+    @Test func offersTheNextOnTheStepForANameOffIt() throws {
+        let siblings = ["Report 10", "Report 20", "Report 35"]
+        #expect(try !template("Report {seq:+10}").matches("Report 35"))
+        #expect(try next("Report {seq:+10}", after: siblings, current: "Report 35") == "Report 30")
+        #expect(
+            try next("<Report {seq:+10}|{text}>", after: siblings, current: "scan") == "Report 30")
+    }
+
     @Test func marksTheNumberOnTheStepAndNoneOffIt() throws {
         let stepped = try template("{text} {seq:+10}")
         #expect(stepped.fieldMarks(in: "Plan 20").map(\.key) == ["text", "seq"])
