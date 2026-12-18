@@ -13,6 +13,7 @@ it needs the API key in ~/.config/treewise, and writes to the App Store listing.
     python3 tools/appstore/upload.py artwork [--locale nl-NL]
     python3 tools/appstore/upload.py all
     python3 tools/appstore/upload.py placements [--raw]      # reads only: what the asset library takes
+    python3 tools/appstore/upload.py prune --dry-run         # the library's images no page places; without --dry-run it deletes them
 
 A dry run reads App Store Connect and prints every write it would make. Builds are
 uploaded from Xcode; the version being prepared is the one in "Prepare for Submission".
@@ -67,6 +68,8 @@ DEVICES = {
 # Of an ISO date and time, the day; and as much of an id as tells two images of a day apart.
 DAY_LENGTH = 10
 ID_START = 8
+# As many images as App Store Connect lists at once.
+LIBRARY_PAGE = 200
 SCREENSHOT_PLACEMENT = "APP_SCREENSHOT"
 SCREENSHOT_CATEGORY = "APP_SCREENSHOTS_AND_PREVIEWS"
 # Apple shows at most ten screenshots per slot.
@@ -398,8 +401,8 @@ def place_screenshots(
     credentials: tuple, dry_run: bool, locales: list[str], devices: list[str], folder: Path
 ) -> None:
     """Places the screenshots of devices that share a group on the version, through the
-    app's asset library, in place of the ones in that group. An image they replace stays
-    in the library."""
+    app's asset library, in place of the ones in that group. An earlier upload of an
+    image leaves the library once no page places it."""
     group = DEVICES[devices[0]].group
     shots = {
         locale: [shot for device in devices for shot in screenshots_of(device, locale, folder)]
@@ -424,9 +427,10 @@ def place_screenshots(
         )["data"]
         # Every image is in the library before a placement goes, so a refused image leaves
         # the language's screenshots as they were.
+        earlier: list[str] = []
         images = [
             upload_library_image(
-                client, library, shot, f"{locale}-{shot.parent.parent.name}-{shot.name}", SCREENSHOT_CATEGORY
+                client, library, shot, f"{locale}-{shot.parent.parent.name}-{shot.name}", SCREENSHOT_CATEGORY, earlier
             )
             for shot in shots[locale]
         ]
@@ -439,6 +443,7 @@ def place_screenshots(
                 image=("appAssetLibraryImages", image_id or "<new image>"),
                 appStoreVersionLocalization=("appStoreVersionLocalizations", localization),
             ))
+        remove_unplaced(client, earlier)
 
 
 def upload_device_screenshots(
@@ -594,30 +599,71 @@ def show_placements(client: asc.Client, raw: bool) -> None:
             print(f"  {feature.get('featureId')}: {policy.get('placementType')} in {', '.join(groups)}")
 
 
-def free_reference_name(client: asc.Client, library: str, name: str) -> None:
+def free_reference_name(client: asc.Client, library: str, name: str) -> list[str]:
     """Renames the library's images called `name`, as the library takes a reference name
-    once: each gets the day it was added and the start of its id behind its name."""
+    once: each gets the day it was added and the start of its id behind its name. Returns
+    their ids: the earlier uploads of this image."""
     held = client.get(
         f"/v1/appAssetLibraries/{library}/images",
         {"filter[referenceName]": name, "fields[appAssetLibraryImages]": "referenceName,createdDate"},
     )["data"]
+    earlier_ids = []
     for image in held:
         if image["attributes"].get("referenceName") != name:
             continue
+        earlier_ids.append(image["id"])
         day = (image["attributes"].get("createdDate") or "")[:DAY_LENGTH]
         earlier = f"{name} ({day}, {image['id'][:ID_START]})"
         client.write("PATCH", f"/v1/appAssetLibraryImages/{image['id']}", resource(
             "appAssetLibraryImages", image["id"], {"referenceName": earlier}
         ))
+    return earlier_ids
+
+
+def remove_unplaced(client: asc.Client, images: list[str]) -> None:
+    """Deletes those of `images` that no page places, so an image the uploader replaced
+    does not stay in the asset library. One a page still shows is left."""
+    for image_id in images:
+        if client.dry_run:
+            print(f"    [dry run] DELETE /v1/appAssetLibraryImages/{image_id} once no page places it")
+        elif not client.get(f"/v1/appAssetLibraryImages/{image_id}/placements")["data"]:
+            client.write("DELETE", f"/v1/appAssetLibraryImages/{image_id}")
+
+
+def prune_library(client: asc.Client, app_id: str) -> None:
+    """Deletes every image of the app's asset library that no page places, and names each.
+    An image whose placements App Store Connect does not tell is left."""
+    library = client.get(f"/v1/apps/{app_id}/assetLibrary")["data"]["id"]
+    print("\n# Asset library: images no page places")
+    page = client.get(f"/v1/appAssetLibraries/{library}/images", {
+        "include": "placements", "limit": str(LIBRARY_PAGE), "limit[placements]": "1",
+        "fields[appAssetLibraryImages]": "referenceName,fileName,category,createdDate,placements",
+    })
+    placed = removed = 0
+    while page:
+        for image in page["data"]:
+            placements = image.get("relationships", {}).get("placements", {}).get("data")
+            if placements is None or placements:
+                placed += 1
+                continue
+            attributes = image["attributes"]
+            name = attributes.get("referenceName") or attributes.get("fileName")
+            print(f"  {name} ({attributes.get('category')}, {(attributes.get('createdDate') or '')[:DAY_LENGTH]})")
+            client.write("DELETE", f"/v1/appAssetLibraryImages/{image['id']}")
+            removed += 1
+        following = page.get("links", {}).get("next")
+        page = client.get(following) if following else None
+    print(f"  {removed} without a place, {placed} left as they are")
 
 
 def upload_library_image(
-    client: asc.Client, library: str, path: Path, name: str, category: str = ARTWORK_CATEGORY
+    client: asc.Client, library: str, path: Path, name: str, category: str, earlier: list[str]
 ) -> str:
     """Adds the image to the app's asset library, in `category`, and waits until it can be
-    placed. Returns its id, empty in a dry run."""
+    placed. Returns its id, empty in a dry run, and adds the earlier uploads of the image
+    to `earlier`."""
     data = path.read_bytes()
-    free_reference_name(client, library, name)
+    earlier.extend(free_reference_name(client, library, name))
     attributes = {"fileName": name, "fileSize": len(data), "category": category, "referenceName": name}
     reserved = client.write("POST", "/v1/appAssetLibraryImages", resource(
         "appAssetLibraryImages", "", attributes, assetLibrary=("appAssetLibraries", library)
@@ -643,7 +689,7 @@ def upload_library_image(
 
 def upload_artwork(records: Listing, locales: list[str], folder: Path) -> None:
     """Places each locale's header and search result on the version, in place of the ones
-    there. An image it replaces stays in the asset library, as another page may use it."""
+    there. An earlier upload of an image leaves the asset library once no page places it."""
     print("\n# Artwork")
     images = {locale: artwork_of(locale, folder) for locale in locales}
     if not any(images.values()):
@@ -662,7 +708,10 @@ def upload_artwork(records: Listing, locales: list[str], folder: Path) -> None:
         new = localization.startswith("<")
         for artwork, path in images[locale].items():
             print(f"  {locale}: {artwork.file} → {artwork.placement} ({', '.join(groups[artwork])})")
-            image_id = upload_library_image(client, library, path, f"{locale}-{artwork.file}")
+            earlier: list[str] = []
+            image_id = upload_library_image(
+                client, library, path, f"{locale}-{artwork.file}", ARTWORK_CATEGORY, earlier
+            )
             placed = [] if new else client.get(
                 f"/v1/appStoreVersionLocalizations/{localization}/placements",
                 {"filter[placementType]": artwork.placement},
@@ -676,11 +725,12 @@ def upload_artwork(records: Listing, locales: list[str], folder: Path) -> None:
                     appStoreVersionLocalization=("appStoreVersionLocalizations", localization),
                 )
                 client.write("POST", "/v1/appAssetLibraryPlacements", body)
+            remove_unplaced(client, earlier)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("what", choices=("metadata", "screenshots", "artwork", "all", "placements"))
+    parser.add_argument("what", choices=("metadata", "screenshots", "artwork", "all", "placements", "prune"))
     parser.add_argument("--dry-run", action="store_true", help="read App Store Connect and print the writes")
     parser.add_argument("--locale", choices=listing.LOCALES, help="only this locale's screenshots and artwork")
     parser.add_argument("--device", choices=sorted(DEVICES), help="only this device's screenshots")
@@ -710,6 +760,9 @@ def main() -> int:
     state = shown.get("appVersionState") or shown.get("appStoreState")
     dry_run = " — dry run" if arguments.dry_run else ""
     print(f"Treewise {version} → App Store Connect version {shown.get('versionString')} ({state}){dry_run}")
+    if arguments.what == "prune":
+        prune_library(client, records.app_id)
+        return 0
     if arguments.what in ("metadata", "all"):
         upload_metadata(records, values, version)
         upload_review(records, values["reviewNotes"][listing.LOCALES[0]], arguments.video)
