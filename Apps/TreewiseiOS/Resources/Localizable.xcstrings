@@ -924,7 +924,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Ordner kopieren"
+            "value" : "Kopieren nach"
           }
         },
         "nl" : {
@@ -2139,7 +2139,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Ordner bewegen"
+            "value" : "Bewegen nach"
           }
         },
         "nl" : {
