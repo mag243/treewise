@@ -78,10 +78,11 @@ enum PatternRecognizer {
 
     /// The templates the names might follow, each one Treewise offers by its rule (ADR 0067),
     /// the one that fits most first, with how many names fit it. `also` are other readings,
-    /// as a date at the start, ranked with the found ones, after them among equals.
+    /// as a date at the start, ranked with the found ones, after them among equals. With
+    /// `textStarts`, a choice keeps the parts that start with `{text}` (`parts(of:textStarts:)`).
     static func templates(
         fromNames names: [String], folderName: String, years: FolderYears? = nil,
-        also: [String] = []
+        also: [String] = [], textStarts: Bool = false
     ) -> [(text: String, fits: Int)] {
         let named = self.named(names, folderName: folderName, years: years)
         guard named.count >= PatternFit.minimumFits else { return [] }
@@ -108,7 +109,7 @@ enum PatternRecognizer {
         // Only a series with a pattern of its own and enough names, whose part does not
         // start with `{text}`, is a part of a choice and holds its names.
         let large = patterns.filter { isPart($0.count, of: named.count) }
-        let (parts, shared) = parts(of: large)
+        let (parts, shared) = parts(of: large, textStarts: textStarts)
         let general = parts.map(\.pieces)
         let held = parts.map(\.count).reduce(0, +)
         let leftovers = named.count - held

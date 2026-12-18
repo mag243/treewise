@@ -102,6 +102,22 @@ import TreewiseModuleInterface
         #expect(invoices.allSatisfy { template.matches(ProposedName.stem(of: $0), fixed: [:]) })
     }
 
+    /// A reader that knows what the text is can ask for the part.
+    @Test func keepsAPartThatStartsWithTextWhenAskedTo() {
+        let senders = ["Acme", "Bolt", "Cito", "Delta"]
+        let invoices = (1...4).map { month in
+            "2026.0\(month).15 \(senders[month - 1]) - Invoice \(month + 40).pdf"
+        }
+        let dated = Self.taxes.filter { $0.hasPrefix("202") && !$0.hasPrefix("2026-") }
+        let templates = FileNamePatternsModule().derivedTemplates(
+            fromNames: dated.filter { $0 != Self.misspelled } + invoices, folderName: "Taxes",
+            years: nil, partsStartingWithText: true)
+        #expect(
+            templates.first
+                == "{date:yyyy.MM.dd} <Tax Office - VAT {year}.Q{seq:4}"
+                + "|Tax Office - Payroll {year}.{seq:12}|{text} - Invoice {seq}|{text}>")
+    }
+
     /// With the names of such a series left out, the others hold too few for a choice.
     @Test func offersThePlainPatternWhereASeriesFromManySendersIsLarge() {
         let senders = ["Acme", "Bolt", "Cito", "Acme"]

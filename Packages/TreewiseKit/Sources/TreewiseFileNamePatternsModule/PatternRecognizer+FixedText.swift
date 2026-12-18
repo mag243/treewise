@@ -30,11 +30,17 @@ extension PatternRecognizer {
     ///
     /// The names of a series that is no part are held by that `{text}`, so the parts share
     /// only what those names start with too.
-    static func parts(of large: [(pieces: [Piece], count: Int)])
+    ///
+    /// With `textStarts`, a part that starts with `{text}` and says more stays one, for a
+    /// reader that knows what that text is (`FileNamePatternsModule.derivedTemplates`).
+    static func parts(of large: [(pieces: [Piece], count: Int)], textStarts: Bool)
         -> (parts: [(pieces: [Piece], count: Int)], shared: Int)
     {
         let shared = sharedStart(of: large.map(\.pieces))
-        let parts = large.filter { $0.pieces.dropFirst(shared).first != .field("{text}") }
+        let parts = large.filter { serie in
+            let own = serie.pieces.dropFirst(shared)
+            return own.first != .field("{text}") || (textStarts && own.count > 1)
+        }
         return (parts, shared)
     }
 }

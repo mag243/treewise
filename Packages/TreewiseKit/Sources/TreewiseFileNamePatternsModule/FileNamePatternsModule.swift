@@ -80,10 +80,23 @@ public struct FileNamePatternsModule: NameModule {
         fromNames names: [String], folderName: String, years: FolderYears?,
         licence: LicenceContext
     ) -> [String] {
+        derivedTemplates(
+            fromNames: names, folderName: folderName, years: years, partsStartingWithText: false)
+    }
+
+    /// The templates the names might follow, as `derivedTemplates(fromNames:folderName:years:licence:)`
+    /// gives them. With `partsStartingWithText`, a choice of parts keeps a series whose own
+    /// part starts with `{text}`, as `{text} - Invoice {seq}`, which is no part from the
+    /// names alone (ADR 0064): for a reader that can tell what that text is, as a module
+    /// that reads the sender from the documents.
+    public func derivedTemplates(
+        fromNames names: [String], folderName: String, years: FolderYears?,
+        partsStartingWithText: Bool
+    ) -> [String] {
         let simple = TemplateDeriver.template(fromNames: names, folderName: folderName)
         var templates = PatternRecognizer.templates(
             fromNames: names, folderName: folderName, years: years,
-            also: simple.map { [$0] } ?? []
+            also: simple.map { [$0] } ?? [], textStarts: partsStartingWithText
         ).map(\.text)
         if let simple, !templates.contains(simple) {
             templates.append(simple)
