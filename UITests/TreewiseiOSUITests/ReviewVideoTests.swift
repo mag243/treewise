@@ -9,7 +9,7 @@ final class ReviewVideoTests: XCTestCase {
     static let timeout: TimeInterval = 10
     /// Making the sample files draws their photos, which takes longer than a tap's answer.
     static let makingTimeout: TimeInterval = 30
-    /// The stillness at the walk's start and end.
+    /// The stillness at the walk's start.
     private static let still: TimeInterval = 1.5
     /// The pause after each step, long enough to see what it did.
     static let beat: TimeInterval = 0.7
@@ -27,6 +27,9 @@ final class ReviewVideoTests: XCTestCase {
     static let resultTime: TimeInterval = 1.8
     /// How long a chapter's title shows.
     static let titleTime: TimeInterval = 1.6
+    /// The title the video ends on, and how long it shows.
+    static let closing = "End of the tour"
+    static let closingTime: TimeInterval = 3
     /// How long a ring shows before the finger touches, the pause XCUITest's event starts
     /// with (ADR 0115), and after it.
     static let ringLead: TimeInterval = QuiescenceShortcut.pause
@@ -111,13 +114,33 @@ final class ReviewVideoTests: XCTestCase {
         walk.overlays.append(
             Overlay(
                 picture: picture.png, start: shown, end: shown + Self.titleTime,
-                rect: CGRect(
-                    x: walk.frame.midX - picture.size.width / 2,
-                    y: walk.frame.midY - picture.size.height / 2,
-                    width: picture.size.width, height: picture.size.height),
-                fade: Self.fade))
+                rect: Self.middle(of: walk.frame, for: picture), fade: Self.fade))
         rest(Self.titleTime)
         light(from: start, in: walk)
+    }
+
+    /// Ends the video on the dim screen with a title that says so, which stays to the
+    /// last frame.
+    @MainActor
+    private func close(_ walk: Walk) {
+        let start = dim(in: walk)
+        let picture = ReviewVideoPictures.title(Self.closing)
+        let shown = now()
+        walk.overlays.append(
+            Overlay(
+                picture: picture.png, start: shown,
+                end: shown + Self.closingTime + Self.fade,
+                rect: Self.middle(of: walk.frame, for: picture), fade: Self.fade))
+        rest(Self.closingTime)
+        light(from: start, in: walk)
+    }
+
+    private static func middle(
+        of frame: CGRect, for picture: ReviewVideoPictures.Picture
+    ) -> CGRect {
+        CGRect(
+            x: frame.midX - picture.size.width / 2, y: frame.midY - picture.size.height / 2,
+            width: picture.size.width, height: picture.size.height)
     }
 
     /// Shows `text` at the foot of the screen until the next caption. The screen turns dim
@@ -241,18 +264,11 @@ final class ReviewVideoTests: XCTestCase {
         pause()
     }
 
-    private func endCaption(in walk: Walk) {
-        guard var caption = walk.caption else { return }
-        caption.end = now()
-        walk.overlays.append(caption)
-        walk.caption = nil
-    }
-
-    /// Ends the walk with a still moment and attaches its times, frame and overlays.
+    /// Ends the walk with its closing title and attaches its times, frame and overlays.
     @MainActor
     func end(_ walk: Walk) {
-        rest(Self.still)
-        endCaption(in: walk)
+        rest(Self.beat)
+        close(walk)
         let end = now()
         var overlays: [[String: Any]] = []
         for (index, overlay) in walk.overlays.enumerated() {
