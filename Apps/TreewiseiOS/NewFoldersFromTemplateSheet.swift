@@ -53,6 +53,7 @@ struct NewFoldersFromTemplateSheet: View {
                 Text("A file has the name of \(names.formatted(.list(type: .and))).")
             }
         }
+        .sheetFitsContent()
         .task { await start() }
     }
 
@@ -116,6 +117,7 @@ private struct NewFoldersForm: View {
                 summary
             }
         }
+        .reportsSheetHeight()
     }
 
     @ViewBuilder

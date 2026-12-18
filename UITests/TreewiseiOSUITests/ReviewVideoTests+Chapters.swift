@@ -156,19 +156,25 @@ extension ReviewVideoTests {
         show(roadmap, in: walk)
     }
 
-    /// The Trash, and Undo that brings a folder back.
+    /// Two files chosen with Select and moved to the Trash, and Undo that brings them back.
     @MainActor
     private func trashing(_ walk: Walk) {
         let app = walk.app
         openSamples(walk)
-        tap(row("Work", in: app), in: walk)
-        caption("Move to Trash, and Undo brings it back.", in: walk)
-        touchAndHold(row("Reports", in: app), in: walk)
+        tap(row("Documents", in: app), in: walk)
+        caption("Select chooses several files, here for the Trash.", in: walk)
+        tap(app.buttons["Select"].firstMatch, in: walk)
+        tap(row("Birthdays", in: app), in: walk)
+        tap(row("Car insurance", in: app), in: walk)
+        tap(app.buttons["Actions"].firstMatch, in: walk)
         tap(app.buttons["Move to Trash"].firstMatch, in: walk)
-        XCTAssertTrue(app.eventually { !self.row("Reports", in: app).exists }, "in the Trash")
+        XCTAssertTrue(app.eventually { !self.row("Birthdays", in: app).exists }, "in the Trash")
         show(in: walk)
+        tap(app.buttons["Done"].firstMatch, in: walk)
+        caption("Undo brings both back.", in: walk)
         tap(app.buttons["undo"].firstMatch, in: walk)
-        XCTAssertTrue(row("Reports", in: app).waitForExistence(timeout: Self.timeout), "back")
-        show(row("Reports", in: app), in: walk)
+        XCTAssertTrue(row("Birthdays", in: app).waitForExistence(timeout: Self.timeout), "back")
+        XCTAssertTrue(row("Car insurance", in: app).exists, "both are back")
+        show(row("Birthdays", in: app), in: walk)
     }
 }

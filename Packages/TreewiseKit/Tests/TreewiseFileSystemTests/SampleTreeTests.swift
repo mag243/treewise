@@ -53,7 +53,8 @@ import TreewiseTestSupport
         #expect(try SampleTree(language: language).make(at: samples))
         let tops = try FileManager.default.contentsOfDirectory(atPath: samples.path).sorted()
         let guide = SampleTree.guide.text(in: language)
-        #expect(tops == [documents, photos, work, guide].sorted())
+        let finances = SampleTree.finances.text(in: language)
+        #expect(tops == [documents, photos, work, guide, finances].sorted())
         #expect(FileManager.default.fileExists(atPath: samples.appendingPathComponent(file).path))
     }
 

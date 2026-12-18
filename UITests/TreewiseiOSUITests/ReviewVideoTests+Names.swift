@@ -81,11 +81,14 @@ extension ReviewVideoTests {
         tap(last(app.buttons.matching(identifier: "Documents")), "the template", in: walk)
         tap(app.buttons["Create Folders"].firstMatch, in: walk)
         tap(row("Photos", in: app), in: walk)
+        // The new Documents beside the photos, then the folders made in it.
+        tap(row("Documents", in: app), in: walk)
         XCTAssertTrue(
-            row("Invoices", in: app).waitForExistence(timeout: Self.timeout)
-                || row("Documents", in: app).exists, "the template's folders are made")
+            row("Invoices", in: app).waitForExistence(timeout: Self.timeout),
+            "the template's folders are made")
         show(in: walk)
 
+        renamingInAllYears(walk)
         caption("Settings holds the templates and the name patterns.", in: walk)
         tap(app.buttons["settings"].firstMatch, in: walk)
         tap(app.buttons["Templates"].firstMatch, in: walk)
@@ -94,5 +97,30 @@ extension ReviewVideoTests {
         tap(app.buttons["General"].firstMatch, in: walk)
         show(in: walk)
         tap(app.buttons["Done"].firstMatch, in: walk)
+    }
+
+    /// A folder of the last year in Finances renamed in the year before it too (ADR 0139).
+    @MainActor
+    private func renamingInAllYears(_ walk: Walk) {
+        let app = walk.app
+        openSamples(walk)
+        tap(row("Finances", in: app), in: walk)
+        caption("Finances holds a folder for each year, with the same folders.", in: walk)
+        tap(row("2025", in: app), in: walk)
+        touchAndHold(row("Tax", in: app), in: walk)
+        tap(app.buttons["Rename in All Years…"].firstMatch, in: walk)
+        let name = app.textFields["renameInAllYearsName"]
+        XCTAssertTrue(name.waitForExistence(timeout: Self.timeout), "the sheet opens")
+        caption("Rename in All Years gives the folder its new name in every year.", in: walk)
+        tap(name, in: walk)
+        type("es", into: name)
+        show(in: walk)
+        tap(app.buttons["renameInAllYearsRename"].firstMatch, in: walk)
+        XCTAssertTrue(row("Taxes", in: app).waitForExistence(timeout: Self.timeout), "2025")
+        show(row("Taxes", in: app), in: walk)
+        tap(app.buttons["Back"].firstMatch, in: walk)
+        tap(row("2024", in: app), in: walk)
+        XCTAssertTrue(row("Taxes", in: app).waitForExistence(timeout: Self.timeout), "2024")
+        show(row("Taxes", in: app), in: walk)
     }
 }

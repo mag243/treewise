@@ -126,7 +126,7 @@ extension SampleTree {
 
     private static let yearsStep: Step = {
         let last = years[years.count - 1]
-        let folder = way(documents, archive, last)
+        let folder = way(finances, last)
         return Step(
             heading: Name(
                 en: "One folder renamed in every year", nl: "Eén map hernoemd in elk jaar",

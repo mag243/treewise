@@ -2,9 +2,10 @@ import SwiftUI
 import TreewiseCore
 import TreewiseUI
 
-/// Save as Template… (ADR 0091, ADR 0099): the folder's tree read, its name proposed, and
-/// what is saved shown before Save. A name another template has asks to replace it. Saved as
-/// it is, its names as written, as the iPad has no add-on to write a year as `{year}`.
+/// Save as Template… (ADR 0091, ADR 0099, ADR 0160): the folder's tree read, its years
+/// written as `{year}` and its months, quarters and halves as repeating folders, its name
+/// proposed, and what is saved shown before Save. A name another template has asks to
+/// replace it.
 struct SaveTemplateSheet: View {
     let folder: FileItem.ID
     let browser: BrowserState
@@ -39,6 +40,7 @@ struct SaveTemplateSheet: View {
                     Section { Text(problem).foregroundStyle(.red) }
                 }
             }
+            .reportsSheetHeight()
             .navigationTitle(Text("Save as Template"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -60,6 +62,7 @@ struct SaveTemplateSheet: View {
                 Text("Replace it with this folder’s structure?")
             }
         }
+        .sheetFitsContent()
         .task { await read() }
     }
 

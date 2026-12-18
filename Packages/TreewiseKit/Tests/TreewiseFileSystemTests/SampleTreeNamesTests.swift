@@ -157,22 +157,29 @@ import TreewiseTestSupport
         #expect(!guide.contains("?"))
     }
 
-    /// The archive's two years hold the same folders, so one of them can be renamed in
-    /// both (ADR 0139), and the guide says where.
+    /// Two years in a top folder of their own hold the same folders, so one of them can be
+    /// renamed in both (ADR 0139), and the guide says where; the documents hold no year, so
+    /// their structure stays small as a template.
     @Test(arguments: [
-        ("en", "Documents/Archive", "Start here.pdf", ["Bank", "Insurance", "Tax"]),
-        ("nl", "Documenten/Archief", "Begin hier.pdf", ["Bank", "Belasting", "Verzekering"]),
-        ("de", "Dokumente/Archiv", "Hier starten.pdf", ["Bank", "Steuer", "Versicherung"]),
+        ("en", "Finances", "Start here.pdf", ["Bank", "Insurance", "Tax"]),
+        ("nl", "Financiën", "Begin hier.pdf", ["Bank", "Belasting", "Verzekering"]),
+        ("de", "Finanzen", "Hier starten.pdf", ["Bank", "Steuer", "Versicherung"]),
     ])
-    func theArchiveHoldsTwoYearsWithTheSameFolders(
-        language: String, archive: String, guide: String, folders: [String]
+    func aFolderOfItsOwnHoldsTwoYearsWithTheSameFolders(
+        language: String, finances: String, guide: String, folders: [String]
     ) throws {
         try SampleTree(language: language).make(at: samples)
         for year in ["2024", "2025"] {
-            let folder = samples.appendingPathComponent(archive).appendingPathComponent(year)
+            let folder = samples.appendingPathComponent(finances).appendingPathComponent(year)
             let held = try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted()
             #expect(held == folders, "\(year)")
         }
+        let documents = samples.appendingPathComponent(SampleTree.documents.text(in: language))
+        let years = FileManager.default.enumerator(atPath: documents.path)?.compactMap {
+            $0 as? String
+        }
+        .filter { ($0 as NSString).lastPathComponent == "2025" }
+        #expect(years == [])
         let text = PDFDocument(url: samples.appendingPathComponent(guide))?.string ?? ""
         #expect(text.contains("2025"))
         #expect(folders.contains { text.contains($0) && $0 != "Bank" })

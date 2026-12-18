@@ -49,6 +49,7 @@ struct RenameInAllYearsSheet: View {
                 Button("OK", role: .cancel) { dismiss() }
             }
         }
+        .sheetFitsContent()
         .task { await start() }
     }
 
@@ -119,6 +120,7 @@ private struct RenameInAllYearsForm: View {
                 }
             }
         }
+        .reportsSheetHeight()
     }
 
     @ViewBuilder
