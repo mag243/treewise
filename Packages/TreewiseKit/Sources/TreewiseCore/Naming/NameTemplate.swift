@@ -211,20 +211,18 @@ public struct NameTemplate: Hashable, Sendable {
     /// that the values fill, the parts most names in the folder fit, and a part without
     /// fixed text that leaves a gap last. A required field without a value leaves a `gap`,
     /// and an optional part without one falls away. A part whose module fields have no
-    /// value at all gives no name, and neither does a part of a choice that `isOffered`
-    /// leaves out. The names have no extension and are not yet checked: `ProposedName`
+    /// value at all gives no name, and of the parts of a choice only those `offered`
+    /// keeps give one. The names have no extension and are not yet checked: `ProposedName`
     /// does that.
     public func names(from values: [String: Value], context: Context) -> [MadeName] {
         let fixed = Self.fixedValues(in: values)
         let variants = self.variants
-        let isChoice = variants.count > 1
         let inOrder = ordered(variants, values: values, context: context, fixed: fixed)
-        return inOrder.compactMap { variant in
-            guard let made = make(variant.parts, from: values, context: context, fixed: fixed)
-            else { return nil }
-            guard isChoice else { return made }
-            return isOffered(variant, making: made, context: context, fixed: fixed) ? made : nil
+        let made = inOrder.compactMap { variant in
+            make(variant.parts, from: values, context: context, fixed: fixed).map { (variant, $0) }
         }
+        return variants.count > 1
+            ? offered(made, context: context, fixed: fixed) : made.map(\.1)
     }
 
     /// Whether the template holds a field for a date, and that field has this value.

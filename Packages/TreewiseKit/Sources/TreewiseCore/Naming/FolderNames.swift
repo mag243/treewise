@@ -18,6 +18,10 @@ public struct FolderNames: Hashable, Sendable {
     /// (ADR 0171).
     public let kindLanguage: String?
 
+    /// The most names that do not fit a pattern that are tried for nearly fitting it; in a
+    /// folder with more, only names that fit count in a series.
+    private static let mostNamesTried = 2_000
+
     private init(names: [String], stems: [String], kindLanguage: String?) {
         self.names = names
         self.stems = stems
@@ -27,12 +31,17 @@ public struct FolderNames: Hashable, Sendable {
     /// The names with each one that nearly fits `template` written right, as its repair
     /// writes it (ADR 0067), so it counts in the series it belongs to (ADR 0064). Made once
     /// for a pattern and a folder, not once per file: every name that does not fit is tried.
+    /// The names as they are for a pattern without a series, which reads none of them.
     public func writtenRight(by template: NameTemplate, fixed: [String: String] = [:])
         -> FolderNames
     {
+        guard template.continuesASeries else { return self }
         let fits = template.matcher(fixed: fixed)
-        let right = stems.map { stem in
-            fits(stem) ? stem : template.correctedName(stem, fixed: fixed) ?? stem
+        let fitting = stems.map(fits)
+        // Trying a name takes about a tenth of a millisecond, on the main actor.
+        guard fitting.count(where: { !$0 }) <= Self.mostNamesTried else { return self }
+        let right = zip(stems, fitting).map { stem, fits in
+            fits ? stem : template.correctedName(stem, fixed: fixed) ?? stem
         }
         return FolderNames(names: names, stems: right, kindLanguage: kindLanguage)
     }

@@ -73,6 +73,41 @@ import Testing
         #expect(offered.contains("2026.03.20 Bolt - Invoice 45"), "\(offered)")
     }
 
+    /// A part joined by spaces alone is a part for a kind all the same.
+    @Test func offersNoPartWithAGapWhateverJoinsItsFields() throws {
+        let values = ["date": Self.date, "text": .text("Contract"), "sender": .text("Bolt")]
+        let offered = try names(
+            "{date:yyyy.MM.dd} <Tax Office - VAT {year}.Q{seq:4}|{sender} {kind}|{text}>", values,
+            current: "Contract.pdf")
+        #expect(offered == ["2026.03.20 Contract", "2026.03.20 Tax Office - VAT 2025.Q4"])
+    }
+
+    /// With no part to offer, the parts stay, so the file has a name to fill in.
+    @Test func keepsThePartsWhenNoneIsOffered() throws {
+        let offered = try names(
+            "<{sender} - Invoice|{sender} - Quote>", ["text": .text("Contract")],
+            current: "Contract.pdf")
+        #expect(offered == [])
+        let withKind = try names(
+            "<{sender} - {kind}|{number} - {kind}>", ["sender": .text("Bolt")],
+            current: "Contract.pdf")
+        #expect(withKind == ["Bolt - \(NameTemplate.gap)"])
+    }
+
+    /// The pattern's date is no part of what the name says: without one the text is still first.
+    @Test func offersItsOwnTextFirstWithoutADate() throws {
+        let offered = try names(
+            Self.taxes, ["text": .text("Late filing notice")], current: "Late filing notice.pdf")
+        #expect(offered.first == "\(NameTemplate.gap) Tax Office - Late filing notice")
+    }
+
+    /// A pattern without a series reads none of the folder's names.
+    @Test func leavesTheNamesAsTheyAreForAPatternWithoutASeries() throws {
+        let template = try NameTemplate.parse("Tax Office - {text}", fields: Self.fields).get()
+        let names = FolderNames(["Tax Ofice - Letter.pdf"])
+        #expect(names.writtenRight(by: template) == names)
+    }
+
     /// Without a choice, a field without a value leaves a gap to fill in, as it did.
     @Test func leavesAGapInAPatternWithoutAChoice() throws {
         let values = ["date": Self.date, "sender": NameTemplate.Value.text("Bolt")]

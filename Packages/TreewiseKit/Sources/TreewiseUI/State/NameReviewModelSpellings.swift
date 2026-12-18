@@ -28,12 +28,17 @@ extension NameReviewModel {
         }
     }
 
+    /// The most patterns whose reading of the folder's names is kept.
+    private static let mostSeriesNamesKept = 8
+
     /// The folder's names with those that nearly fit `template` written right, so they
     /// count in their series (ADR 0064): made once for a pattern and the folder's names, as
     /// every name that does not fit is tried.
     func seriesNames(for template: NameTemplate) -> FolderNames {
         if let made = seriesNamesByPattern[template.text] { return made }
         let made = folderNames.writtenRight(by: template, fixed: folderValues)
+        // A pattern being typed is a new one at every key.
+        if seriesNamesByPattern.count >= Self.mostSeriesNamesKept { seriesNamesByPattern = [:] }
         seriesNamesByPattern[template.text] = made
         return made
     }

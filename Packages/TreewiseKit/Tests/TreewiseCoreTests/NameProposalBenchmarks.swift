@@ -53,6 +53,19 @@ struct NameProposalBenchmarks {
         try measure("{date|text} Invoice {seq}", Self.series, "names for a choice of parts")
     }
 
+    /// The folder's names read once for a pattern with a series, when none of them fits: each
+    /// is tried for a name that nearly fits (ADR 0064).
+    @Test func readingTheNamesOfAFolderForASeries() throws {
+        let template = try NameTemplate.parse("Invoices - {text} {seq}", fields: Self.fields).get()
+        let durations = (0..<Self.runs).map { _ in
+            ContinuousClock().measure { _ = FolderNames(Self.scans).writtenRight(by: template) }
+        }
+        let milliseconds = durations.sorted()[Self.runs / 2].formatted(
+            .units(allowed: [.milliseconds], fractionalPart: .show(length: 2)))
+        let what = "Naming: \(Self.fileCount) names that do not fit read for a series"
+        Attachment.record("\(what): \(milliseconds) (median of \(Self.runs))", named: "\(what).txt")
+    }
+
     /// Proposes as the review does: the folder's names are split once for all its files.
     private func measure(_ pattern: String, _ names: [String], _ kind: String) throws {
         let template = try NameTemplate.parse(pattern, fields: Self.fields).get()

@@ -21,17 +21,26 @@ extension NameTemplate {
         return keyed.sorted { $0.key < $1.key }.map(\.variant)
     }
 
-    /// Whether a part of a choice is offered with the name it made: not when it holds fixed
-    /// text and leaves a gap for a field from the document's contents, as `{kind}`, unless
-    /// the current name fits it. Such a part says what kind of name it is, and without the
-    /// value that tells so it is a guess; `{text}` and a date leave a gap to fill in.
+    /// Whether a part of a choice is offered with the name it made: not when it leaves a gap
+    /// for a field from the document's contents, as `{kind}`, unless the current name fits
+    /// it. Such a field tells what kind of name the part is for, and without its value the
+    /// part is a guess; `{text}` and a date leave a gap to fill in.
     func isOffered(
         _ variant: Variant, making made: MadeName, context: Context, fixed: [String: String]
     ) -> Bool {
         let fromContents = Set(Field.fromContents.map(\.name))
-        guard variant.hasFixedText, made.gaps.contains(where: fromContents.contains) else {
-            return true
-        }
+        guard made.gaps.contains(where: fromContents.contains) else { return true }
         return Self.matcher(for: variant.parts, fixed: fixed)(context.currentName) != nil
+    }
+
+    /// The names of the parts of a choice that are offered, in their order; all of them
+    /// when none is, so a file is not left without a name to fill in.
+    func offered(
+        _ made: [(variant: Variant, name: MadeName)], context: Context, fixed: [String: String]
+    ) -> [MadeName] {
+        let offered = made.filter {
+            isOffered($0.variant, making: $0.name, context: context, fixed: fixed)
+        }
+        return (offered.isEmpty ? made : offered).map(\.name)
     }
 }

@@ -45,6 +45,9 @@ extension NameTemplate {
             usesFileYear: year == nil && fileYear != nil)
     }
 
+    /// Whether the template continues a series: it holds a `{seq}`.
+    var continuesASeries: Bool { Self.counterSeries(in: parts) != nil }
+
     /// The series of the first `{seq}`, or nil without one.
     private static func counterSeries(in parts: [Part]) -> Series? {
         for part in parts {
