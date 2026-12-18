@@ -107,7 +107,7 @@ extension SampleTree {
                     + "waarop elk is gemaakt en de naam van de map.",
                 de: "Öffne \(folder.de) und wähle Namen für ganzen Ordner vorschlagen … im "
                     + "Menü Darstellung oben. Treewise benennt die zwei Scans nach dem "
-                    + "Tag, an dem jede erstellt wurde, und dem Namen des Ordners."))
+                    + "Tag, an dem jeder erstellt wurde, und dem Namen des Ordners."))
     }()
 
     private static let templateStep = Step(
