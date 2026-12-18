@@ -29,8 +29,9 @@ extension SampleTree {
     /// The tree's top folders, in the order a sidebar shows them.
     public static let tops = [documents, photos, work]
 
-    /// Every folder and file below the top folders.
-    public static let entries: [Entry] = documentEntries + otherEntries + summerPhotos + bills
+    /// The guide beside the top folders, and every folder and file below them.
+    public static let entries: [Entry] =
+        [guideEntry] + documentEntries + otherEntries + summerPhotos + bills
 
     private static let documentEntries: [Entry] = [
         .folder(documents, archive, age: 9 * day),

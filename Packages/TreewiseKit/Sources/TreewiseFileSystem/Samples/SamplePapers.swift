@@ -16,6 +16,9 @@ extension SampleDocuments {
     private static let ruleLine = 120.0
     /// Where a page's own content starts, below its title.
     static let top = 160.0
+    /// The space above a step of the guide, and between its heading and its text.
+    private static let stepGap = 16.0
+    private static let headingGap = 22.0
     private static let footRule = 62.0
     private static let footLine = 46.0
     private static let centsInWhole = 100
@@ -27,6 +30,7 @@ extension SampleDocuments {
 
     /// The page of `entry`, by what its file is.
     func page(for entry: SampleTree.Entry, key: String, title: String) -> SamplePage {
+        if entry.path.count == 1 { return guide(title: title) }
         if entry.isForSamplesOnly { return invoice(entry, title: title) }
         switch key {
         case "Garden plan": return gardenPlan(title: title)
@@ -94,6 +98,27 @@ extension SampleDocuments {
             page.text(words(row.label), x: Self.margin, y: line, size: Self.textSize, color: .grey)
             page.text(words(row.value), x: 300, y: line, size: Self.textSize, font: .bold)
             line += Self.rowHeight
+        }
+        return page
+    }
+
+    // MARK: - The guide
+
+    /// The guide: what the samples are, and each step under its heading.
+    private func guide(title: String) -> SamplePage {
+        var page = titled(title)
+        let width = page.size.width - 2 * Self.margin
+        var line = page.paragraph(
+            words(SampleTree.guideLead), x: Self.margin, y: Self.top, width: width,
+            size: Self.textSize, color: .grey)
+        for (index, step) in SampleTree.guideSteps.enumerated() {
+            line += Self.stepGap
+            page.text(
+                "\(index + 1)  \(words(step.heading))", x: Self.margin, y: line,
+                size: Self.headingSize, font: .bold, color: .accent)
+            line = page.paragraph(
+                words(step.text), x: Self.margin, y: line + Self.headingGap, width: width,
+                size: Self.textSize)
         }
         return page
     }

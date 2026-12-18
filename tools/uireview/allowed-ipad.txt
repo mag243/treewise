@@ -186,3 +186,11 @@ template-folder-keywords-portrait-iphone | outsideWindow | *  # the keyword bar'
 template-folder-keywords-portrait-iphone | listMargin | *  # the keyword bar's chips past its side, swiped to
 template-folder-keywords-portrait-iphone | cutByList | *  # the keyword bar's chips past its side, swiped to
 template-folder-keywords-portrait-iphone | cutShort | *  # a chip's example, measured in another font
+# Settings' General tab with cloud drives is longer than its sheet on the 11-inch iPad, so
+# its end scrolls beneath iPadOS 27's floating tab bar.
+general-landscape-11inch | overlap | text "Adds a location with made-up documents and photos to try Tre"  # scrolls under the tab bar
+general-portrait-11inch | overlap | text "Adds a location with made-up documents and photos to try Tre"  # scrolls under the tab bar
+general-landscape | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole
+general-portrait | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole
+general-landscape-11inch | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole
+general-portrait-11inch | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole

@@ -110,4 +110,50 @@ import TreewiseTestSupport
             #expect(values.first?["date"] != nil, "\(name) gets a date")
         }
     }
+
+    /// The guide beside the top folders says what to try, by the names of the folders and
+    /// files that are there and of the app's commands, in the language.
+    @Test(arguments: [
+        (
+            "en", "Start here.pdf", "Photos/Summer 2026", "Documents/Invoices/Greenfield Energy",
+            ["Rename with Suggestions", "Suggest Names for Whole Folder", "Save as Template"]
+        ),
+        (
+            "nl", "Begin hier.pdf", "Foto’s/Zomer 2026", "Documenten/Facturen/Groenveld Energie",
+            [
+                "Wijzig naam met voorstellen", "Stel namen voor de hele map voor",
+                "Bewaar als sjabloon",
+            ]
+        ),
+        (
+            "de", "Hier starten.pdf", "Fotos/Sommer 2026", "Dokumente/Rechnungen/Grünfeld Energie",
+            [
+                "Mit Vorschlägen umbenennen", "Namen für ganzen Ordner vorschlagen",
+                "Als Vorlage sichern",
+            ]
+        ),
+    ])
+    func theGuideSaysWhatToTryWhere(
+        language: String, name: String, photos: String, invoices: String, commands: [String]
+    ) throws {
+        try SampleTree(language: language).make(at: samples)
+        let guide = PDFDocument(url: samples.appendingPathComponent(name))?.string ?? ""
+        // A paragraph breaks a line where it likes, so the words are compared apart.
+        let words = Set(guide.split(whereSeparator: \.isWhitespace).map(String.init))
+        for path in [photos, invoices] {
+            #expect(
+                FileManager.default.fileExists(atPath: samples.appendingPathComponent(path).path))
+            for word in (path as NSString).lastPathComponent.split(separator: " ") {
+                #expect(words.contains { $0.contains(word) }, "\(word) of \(path)")
+            }
+        }
+        for command in commands {
+            for word in command.split(separator: " ") {
+                #expect(words.contains { $0.contains(word) }, "\(word) of \(command)")
+            }
+        }
+        #expect(guide.contains("IMG_4127"))
+        // A letter the page's letters do not hold is written as a question mark.
+        #expect(!guide.contains("?"))
+    }
 }
