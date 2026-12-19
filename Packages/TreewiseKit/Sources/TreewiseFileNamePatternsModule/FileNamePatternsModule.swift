@@ -30,7 +30,7 @@ public struct FileNamePatternsModule: NameModule {
         summaries: summaries,
         recognizes: [
             "{date}", "{text}", "{folder}", "{year}", "{seq}", "{seq:2}", "{seq:4}", "{seq:12}",
-            "{seq:2-24}", "{seq:2,4,6,8}", "<…|…>",
+            "{seq:2-24}", "{seq:2,4,6,8}", "{seq:+10}", "<…|…>",
         ],
         readsYearBefore: true)
 

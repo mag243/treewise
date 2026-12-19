@@ -170,6 +170,11 @@ import TreewiseCore
         #expect(CompletionFormat.cases(of: "x").map(\.format) == ["lower", "upper", "title"])
     }
 
+    @Test func offersARunningNumbersWidthsAndAStep() {
+        #expect(CompletionFormat.series.map(\.format) == ["01-", "001-", "+10"])
+        #expect(CompletionFormat.series.last?.example == "10, 20, 30")
+    }
+
     @Test func everyFormatOfferedIsOneThePatternsRead() {
         for format in CompletionFormat.dates(on: Self.day, language: .english) {
             #expect(NameTemplate.problemInForm(of: "{date:\(format.format)}") == nil)

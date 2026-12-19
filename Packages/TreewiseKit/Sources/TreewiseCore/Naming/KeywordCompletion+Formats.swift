@@ -48,9 +48,11 @@ extension CompletionFormat {
         }
     }
 
-    /// A running number's formats: two digits and three, counting from 1.
+    /// A running number's formats: two digits and three, counting from 1, and counting on by
+    /// a step (ADR 0182).
     public static let series = [
         CompletionFormat("01-", example: "01, 02, 03"),
         CompletionFormat("001-", example: "001, 002, 003"),
+        CompletionFormat("+10", example: "10, 20, 30"),
     ]
 }
