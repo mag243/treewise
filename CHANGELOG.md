@@ -11,7 +11,7 @@ the smallest, is in the commits.
 - **A contract is a kind of document:** `{kind}` writes `Contract` for a document whose heading names one, as `Employment Contract`, `Service Level Agreement` or `Huurovereenkomst`, in English, Dutch and German. A contract may mention invoices or a quote in its terms. A document headed or labelled as an invoice, a quote or a tax document, as by its invoice number, and a letter with a salutation are no contract, whatever contract they name. Your own words for a contract go in the Recognition list, beside those for invoices, quotes, tax documents and letters.
 
 ### Changed
-- **Setting up a new year is free on the Mac:** an empty year's folder offers the folders of the year before, a year that lacks a folder of the year before offers to add it, a template can be offered for every new folder in a folder, and a template takes a folder's name settings along. These came with the add-on Folder Structure Templates, which is gone: they are part of Treewise now.
+- **Treewise sets up a new year on the Mac:** an empty year's folder offers the folders of the year before, a year that lacks a folder of the year before offers to add it, a template can be offered for every new folder in a folder, and a template takes a folder's name settings along. Folder Structure Templates is no longer an add-on in Settings: what it did is part of Treewise.
 - **The File menu on the Mac keeps its length:** Save Folder Structure as Template… and Copy Folder Structure stay in the menu, greyed unless one folder is selected.
 
 ### Fixed
