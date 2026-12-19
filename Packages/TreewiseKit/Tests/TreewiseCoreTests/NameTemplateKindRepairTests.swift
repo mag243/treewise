@@ -42,6 +42,19 @@ import TreewiseCore
         #expect(try written("Acme - Herinnering") == nil)
     }
 
+    @Test(arguments: ["Agreement", "Overeenkomst", "Vertrag", "contract", "Contrct"])
+    func writesAContractAsThePatternDoes(word: String) throws {
+        #expect(try written("Acme - \(word)") == "Acme - Contract")
+    }
+
+    /// A word of its own a typo away from a kind's word is no kind written wrongly.
+    @Test(arguments: ["Contact", "Contrast", "Vortrag"])
+    func leavesAWordOfItsOwnAlone(word: String) throws {
+        #expect(try written("Acme - \(word)") == nil)
+        #expect(try template("{text} - {kind:@nl}").kindWord(in: "Acme - \(word)") == nil)
+        #expect(try template("{text} - {kind}").keeping(kindWord: word, language: "nl") == nil)
+    }
+
     @Test func leavesTheRightWordAlone() throws {
         #expect(try written("Acme - Factuur") == nil)
     }
