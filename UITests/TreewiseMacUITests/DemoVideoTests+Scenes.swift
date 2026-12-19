@@ -57,10 +57,9 @@ extension DemoVideoTests {
     }
 
     /// Suggest Names on a folder of tax letters: the pattern its names follow found, a name
-    /// with a typo offered written right, letters without a pattern offered a name in it, the
-    /// part of a scan's name Treewise cannot know typed in, and the names approved and
-    /// applied. The window is tall, as for the git scene, so
-    /// the overview opens inside it.
+    /// with a typo offered written right, letters and a scan without a pattern offered a name
+    /// in it, and the names approved and applied. The window is tall, as for the git scene,
+    /// so the overview opens inside it.
     @MainActor
     func names(dark: Bool) throws {
         let app = try launch(dark: dark, size: Self.tallWindowSize)
@@ -83,11 +82,10 @@ extension DemoVideoTests {
         point(at: "Tax Ofice", in: review)
         caption("Other letters get a name in the pattern", in: scene)
         point(at: "Payment reminder.pdf", in: review)
-        caption("Fill in what it can't know", in: scene)
-        fillIn("scan0042.pdf", with: "Assessment 2025", in: review, app: app)
+        caption("A scan gets a name too", in: scene)
+        point(at: "scan0042.pdf", in: review)
         caption("You approve, then it renames", in: scene)
         approveAndRename(in: review, app: app)
-        // Approve All takes the name filled in too, so all four letters are renamed.
         XCTAssertTrue(
             review.staticTexts["4 items renamed"].waitForExistence(timeout: Self.timeout),
             "every letter renamed")
