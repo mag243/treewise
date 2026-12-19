@@ -50,6 +50,7 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
         case .kind(.quote): String(localized: "Quote")
         case .kind(.tax): String(localized: "Tax document")
         case .kind(.letter): String(localized: "Letter")
+        case .kind(.contract): String(localized: "Contract")
         case .senders: String(localized: "Sender names")
         }
     }

@@ -32,6 +32,7 @@ import TreewiseCore
         ("nl", DocumentKind.invoice, "Factuur"), ("en", .invoice, "Invoice"),
         ("de", .invoice, "Rechnung"), ("nl", .quote, "Offerte"), ("nl", .tax, "Aanslag"),
         ("nl", .letter, "Brief"), ("de", .letter, "Schreiben"),
+        ("nl", .contract, "Contract"), ("de", .contract, "Vertrag"),
     ])
     func writesTheKindInALanguage(_ language: String, _ kind: DocumentKind, _ word: String)
         throws

@@ -79,7 +79,9 @@ import TreewiseTestSupport
         let model = try await review()
         let id = try #require(model.rows.first?.id)
         await model.keepSpelling(of: id)
-        #expect(model.modules.first?.templateText == "{text} - {kind:Nota|Offerte|Aanslag|Brief}")
+        #expect(
+            model.modules.first?.templateText
+                == "{text} - {kind:Nota|Offerte|Aanslag|Brief|Contract}")
         #expect(model.rows.map(\.originalName) == ["Bakker - Factuur.pdf"])
         #expect(model.rows.first?.currentName == "Bakker - Nota.pdf")
     }

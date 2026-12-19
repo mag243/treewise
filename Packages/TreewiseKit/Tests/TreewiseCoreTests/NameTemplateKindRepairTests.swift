@@ -83,13 +83,13 @@ import TreewiseCore
     @Test func keepingAWordWritesEveryKindIntoAPlainKind() throws {
         #expect(
             try template("{text} - {kind}").keeping(kindWord: "Nota", language: "nl")
-                == "{text} - {kind:Nota|Offerte|Aanslag|Brief}")
+                == "{text} - {kind:Nota|Offerte|Aanslag|Brief|Contract}")
     }
 
     @Test func keepingAWordKeepsTheLanguageOfTheOtherKinds() throws {
         #expect(
             try template("{text} - {kind:@en}").keeping(kindWord: "Nota", language: "nl")
-                == "{text} - {kind:Nota|Quote|Assessment|Letter}")
+                == "{text} - {kind:Nota|Quote|Assessment|Letter|Contract}")
     }
 
     @Test func keepingAWordReplacesTheUsersWordForItsKind() throws {
@@ -105,9 +105,10 @@ import TreewiseCore
     }
 
     @Test func keepingAWordChangesEveryKindField() throws {
+        let kind = "{kind:Nota|Offerte|Aanslag|Brief|Contract}"
         #expect(
             try template("{kind} {text} - {kind}").keeping(kindWord: "Nota", language: "nl")
-                == "{kind:Nota|Offerte|Aanslag|Brief} {text} - {kind:Nota|Offerte|Aanslag|Brief}")
+                == "\(kind) {text} - \(kind)")
     }
 
     @Test func keepingAWordThatNamesNoKindChangesNothing() throws {

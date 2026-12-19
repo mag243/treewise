@@ -2314,6 +2314,22 @@
         }
       }
     },
+    "Contract" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vertrag"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contract"
+          }
+        }
+      }
+    },
     "Copy" : {
       "localizations" : {
         "de" : {
