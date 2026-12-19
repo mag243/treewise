@@ -118,9 +118,17 @@ import TreewiseModuleInterface
             names: [10, 20, 30, 40, 50].map { "\(date($0 / 10)) Report \($0).pdf" },
             pattern: "{date:yyyy.MM.dd} Report {seq:+10}"),
         Row(
-            what: "11a fewer than five numbers by a fixed step",
-            names: [10, 20, 30, 40].map { "\(date($0 / 10)) Report \($0).pdf" },
+            what: "11a three numbers by a fixed step, none gone",
+            names: [10, 20, 30].map { "\(date($0 / 10)) Report \($0).pdf" },
+            pattern: "{date:yyyy.MM.dd} Report {seq:+10}"),
+        Row(
+            what: "11e fewer than five numbers by a fixed step with one gone",
+            names: [10, 20, 40, 50].map { "\(date($0 / 10)) Report \($0).pdf" },
             pattern: "{date:yyyy.MM.dd} Report {seq}"),
+        Row(
+            what: "11f fewer than five numbers by a step of two",
+            names: [2, 4, 6, 8].map { "Photo \($0).jpg" },
+            pattern: "Photo {seq}"),
         Row(
             what: "11b a series by a fixed step with a name gone, not starting on the step",
             names: [15, 25, 45, 55, 65].map { "\(date($0 / 10)) Report \($0).pdf" },

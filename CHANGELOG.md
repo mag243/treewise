@@ -7,7 +7,7 @@ the smallest, is in the commits.
 ## [Unreleased]
 
 ### Added
-- **A series can count on by a step:** `{seq:+10}` gives 10, 20, 30, … and `{seq:5+10}` gives 5, 15, 25, …. Suggest Names finds the step in five or more names such as `Report 10`, `Report 20`, … `Report 50` and offers `Report 60` next, where it offered `Report 51`.
+- **A series can count on by a step:** `{seq:+10}` gives 10, 20, 30, … and `{seq:5+10}` gives 5, 15, 25, …. Suggest Names finds the step in names such as `Report 10`, `Report 20`, `Report 30` and offers `Report 40` next, where it offered `Report 31`. Where a number is missing in between, or the step is two, it takes five names.
 
 ### Fixed
 - **A misspelled name no longer changes the pattern Suggest Names finds:** one name that writes `Tax Ofice` among the others made the sender a free text, and every other file was offered a name in that series. The sender stays fixed, and the misspelled name is offered written right.
