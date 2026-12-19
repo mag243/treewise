@@ -23,12 +23,7 @@ import TreewiseModuleInterface
         }
     }
 
-    /// An add-on of the other kind, for folder structures.
-    private struct StructureModule: FolderStructureModule {
-        let description = AddOnDescription(id: "structure", kind: .folderStructure)
-    }
-
-    private let host = InProcessModuleHost(modules: [EchoModule(), StructureModule()])
+    private let host = InProcessModuleHost(modules: [EchoModule()])
 
     private func request(_ name: String) -> NameRequest {
         NameRequest(
@@ -37,7 +32,7 @@ import TreewiseModuleInterface
     }
 
     @Test func listsTheModulesItRuns() async throws {
-        #expect(try await host.availableModules().map(\.id) == ["echo", "structure"])
+        #expect(try await host.availableModules().map(\.id) == ["echo"])
     }
 
     @Test func passesARequestToItsModule() async throws {

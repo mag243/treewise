@@ -24,9 +24,3 @@ extension AddOnModule {
         nil
     }
 }
-
-/// An add-on for folder structures (ADR 0091, ADR 0099, ADR 0160): Treewise recognizes the
-/// fields of a template and makes the folders itself, and offers the bar, a template for new
-/// folders and the name settings taken along while this add-on's licence lets it work. It
-/// is asked only for its description and licence state.
-public protocol FolderStructureModule: AddOnModule {}

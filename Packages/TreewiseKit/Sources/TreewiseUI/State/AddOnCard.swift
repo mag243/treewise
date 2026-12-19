@@ -19,9 +19,7 @@ public struct AddOnCard: Equatable, Sendable {
     /// the last add-on on in new folders, which stays on there (ADR 0070).
     public let newFoldersCanSwitch: Bool
     /// Whether the card offers its on/off and On in new folders: not for the only add-on
-    /// that may work, which stays on everywhere, so there is nothing to choose (ADR 0092),
-    /// nor for an add-on that makes folder structures, which is on while it may work
-    /// (ADR 0091).
+    /// that may work, which stays on everywhere, so there is nothing to choose (ADR 0092).
     public let hasChoices: Bool
     /// Whether the card shows its on/off switch: where it has choices and the add-on may
     /// work. One not tried, or without its licence, shows how to try or buy it instead of a
@@ -31,18 +29,16 @@ public struct AddOnCard: Equatable, Sendable {
     /// The card of an add-on chosen on or off (`isOnSetting`), with its licence when it is
     /// paid, `isLastWorking` when it is the last add-on on that may work, and
     /// `isLastInNewFolders` when it is the last add-on on in new folders, and
-    /// `isOnlyWorking` when no other add-on may work, and `makesFolderStructures` for an
-    /// add-on of that kind.
+    /// `isOnlyWorking` when no other add-on may work.
     public init(
         isOnSetting: Bool, licence: ModuleLicenceState?, isLastWorking: Bool,
-        isLastInNewFolders: Bool = false, isOnlyWorking: Bool = false,
-        makesFolderStructures: Bool = false
+        isLastInNewFolders: Bool = false, isOnlyWorking: Bool = false
     ) {
         let isLocked = licence.map { !$0.mayWork } ?? false
-        isOn = (isOnSetting || makesFolderStructures) && !isLocked
+        isOn = isOnSetting && !isLocked
         canSwitch = !isLocked && !(isOn && isLastWorking)
         newFoldersCanSwitch = isOn && !isLastInNewFolders
-        hasChoices = !isOnlyWorking && !makesFolderStructures
+        hasChoices = !isOnlyWorking
         showsSwitch = hasChoices && !isLocked
         tone =
             switch licence {

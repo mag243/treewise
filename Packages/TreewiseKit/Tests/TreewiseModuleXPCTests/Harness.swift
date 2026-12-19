@@ -179,19 +179,6 @@
         }
     }
 
-    /// An add-on for folder structures: licensed with the key "good", never tried without.
-    struct StubStructureModule: FolderStructureModule {
-        let description: AddOnDescription
-
-        init(id: String) {
-            description = AddOnDescription(id: id, kind: .folderStructure)
-        }
-
-        func licenceState(licence: LicenceContext) -> ModuleLicenceState? {
-            licence.keys.contains("good") ? .licensed(licensee: "Ada") : .notTried
-        }
-    }
-
     /// A server on an anonymous listener: real XPC, without a separate process.
     final class Harness: NSObject, NSXPCListenerDelegate {
         private let server: ModuleHostServer
@@ -199,14 +186,14 @@
         private let signal = RequestSignal()
         private var connections: [NSXPCConnection] = []
 
-        init(modules: [StubModule], structures: [StubStructureModule] = []) {
+        init(modules: [StubModule]) {
             let signal = signal
             let namers: [any AddOnModule] = modules.map { module in
                 var module = module
                 module.signal = signal
                 return module
             }
-            server = ModuleHostServer(modules: namers + structures)
+            server = ModuleHostServer(modules: namers)
             super.init()
             listener.delegate = self
             listener.resume()

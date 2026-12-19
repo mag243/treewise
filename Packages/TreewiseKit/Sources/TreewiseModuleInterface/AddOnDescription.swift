@@ -9,9 +9,6 @@ public struct AddOnDescription: Hashable, Sendable, Codable {
     public enum Kind: Hashable, Sendable, Codable {
         /// It proposes names for files and folders (ADR 0057).
         case names(NameCapabilities)
-        /// It is for folder structures: while it may work, Treewise offers a year's folders,
-        /// templates for new folders and what goes along with them (ADR 0091, ADR 0160).
-        case folderStructure
     }
 
     /// The id of the file name patterns module, the one that is on in a new folder.
@@ -70,16 +67,16 @@ public struct AddOnDescription: Hashable, Sendable, Codable {
 
     /// Whether it proposes names.
     public var proposesNames: Bool {
-        if case .names = kind { true } else { false }
+        switch kind {
+        case .names: true
+        }
     }
 
-    /// Whether it makes folder structures.
-    public var makesFolderStructures: Bool { kind == .folderStructure }
-
-    /// What it needs and offers for names; `NameCapabilities.none` for an add-on of another
-    /// kind, which the app never asks for names.
+    /// What it needs and offers for names.
     public var names: NameCapabilities {
-        if case .names(let capabilities) = kind { capabilities } else { .none }
+        switch kind {
+        case .names(let capabilities): capabilities
+        }
     }
 
     /// What it does, in the first of the languages it has a summary in, by their codes as
@@ -108,7 +105,7 @@ public struct AddOnDescription: Hashable, Sendable, Codable {
     }
 
     /// The add-ons the app offers for proposing names: those of `offered(_:)` that propose
-    /// names, never an add-on that makes folder structures (ADR 0091).
+    /// names.
     public static func offered(forNames all: [AddOnDescription]) -> [AddOnDescription] {
         offered(all.filter(\.proposesNames))
     }

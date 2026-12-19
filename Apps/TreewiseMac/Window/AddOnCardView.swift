@@ -280,8 +280,6 @@ final class AddOnCardView: NSView {
         switch module.kind {
         case .names:
             reads(module) + " · " + String(localized: "For \(files(module))")
-        case .folderStructure:
-            String(localized: "Reads folder names only · Makes folders from templates")
         }
     }
 

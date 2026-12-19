@@ -88,8 +88,7 @@ extension AddOnsSettingsTab {
         return AddOnCard(
             isOnSetting: settings.addOns.isOn(id), licence: states[id],
             isLastWorking: working == [id], isLastInNewFolders: inNewFolders == [id],
-            isOnlyWorking: allNames.filter { states[$0.id]?.mayWork ?? true }.map(\.id) == [id],
-            makesFolderStructures: module.makesFolderStructures)
+            isOnlyWorking: allNames.filter { states[$0.id]?.mayWork ?? true }.map(\.id) == [id])
     }
 
     /// The card of the add-on in `row`, open when it is the one selected.

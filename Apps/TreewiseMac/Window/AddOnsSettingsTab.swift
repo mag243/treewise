@@ -66,14 +66,11 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
     /// How many files the cache keeps values of; nil until counted.
     var cachedFiles: Int?
     /// The add-ons with a card: those for names but one that an add-on on replaces, which
-    /// follows the switches at once, then those that make folder structures.
+    /// follows the switches at once.
     var modules: [AddOnDescription] {
         AddOnsInUse.cards(
             allNames, mayWork: { self.states[$0]?.mayWork ?? true }, preferences: settings.addOns)
-            + folderModules
     }
-    /// The add-ons that make folder structures.
-    var folderModules: [AddOnDescription] = []
     var states: [String: ModuleLicenceState] = [:]
     var shown: [AddOnDescription] = []
     /// The add-on whose card is open; the first when none was chosen.
@@ -102,11 +99,9 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
             allNames, mayWork: { self.states[$0]?.mayWork ?? true }, preferences: settings.addOns)
     }
 
-    /// The add-ons that propose names in their order, then those that make folder structures
-    /// (ADR 0091).
+    /// The add-ons in their order.
     private var ordered: [AddOnDescription] {
         settings.addOns.ordered(catalog).compactMap { id in modules.first { $0.id == id } }
-            + modules.filter { $0.makesFolderStructures }
     }
 
     override func loadView() {
@@ -228,7 +223,6 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
             guard let self else { return }
             states = found
             allNames = all.filter(\.proposesNames)
-            folderModules = all.filter { $0.makesFolderStructures }
             enterKey.isHidden = found.isEmpty
             cachedFiles = await AppServices.contentValues?.fileCount
             update()
