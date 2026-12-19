@@ -58,7 +58,7 @@ extension DemoVideoTests {
 
     /// Suggest Names on a folder of tax letters: the pattern its names follow found, a name
     /// with a typo offered written right, letters and a scan without a pattern offered a name
-    /// in it, and the names approved and applied. The window is tall, as for the git scene,
+    /// in it, one name added to by hand, and the names approved and applied. The window is tall, as for the git scene,
     /// so the overview opens inside it.
     @MainActor
     func names(dark: Bool) throws {
@@ -84,8 +84,11 @@ extension DemoVideoTests {
         point(at: "Payment reminder.pdf", in: review)
         caption("A scan gets a name too", in: scene)
         point(at: "scan0042.pdf", in: review)
+        caption("Or type your own", in: scene)
+        add(" VAT 2025.Q4", toTheNameOf: "Payment reminder.pdf", in: review, app: app)
         caption("You approve, then it renames", in: scene)
         approveAndRename(in: review, app: app)
+        // Approve All takes the name typed too, so all four letters are renamed.
         XCTAssertTrue(
             review.staticTexts["4 items renamed"].waitForExistence(timeout: Self.timeout),
             "every letter renamed")

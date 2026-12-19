@@ -116,6 +116,30 @@ extension DemoVideoTests {
         rest(Self.beat * 3)
     }
 
+    /// Edits the proposed name of `file` and types `text` at the end of its stem, so the
+    /// viewer sees a name can be the user's own.
+    @MainActor
+    func add(_ text: String, toTheNameOf file: String, in review: XCUIElement, app: XCUIApplication)
+    {
+        let row = review.outlines.staticTexts[file]
+        XCTAssertTrue(row.waitForExistence(timeout: Self.timeout), file)
+        row.doubleClick()
+        let name = review.outlines.textFields.firstMatch
+        XCTAssertTrue(
+            app.eventually { (name.value(forKey: "hasKeyboardFocus") as? Bool) == true },
+            "the name is edited")
+        let value = name.value as? String ?? ""
+        let fileExtension = (value as NSString).pathExtension
+        let afterTheStem = fileExtension.isEmpty ? 0 : fileExtension.count + 1
+        // ⌘→ goes to the end of the line; End only scrolls in a Mac text field.
+        name.typeKey(.rightArrow, modifierFlags: .command)
+        for _ in 0..<afterTheStem { name.typeKey(.leftArrow, modifierFlags: []) }
+        name.typeText(text)
+        pause()
+        name.typeKey(.return, modifierFlags: [])
+        pause()
+    }
+
     /// Approves every proposed name and renames the files.
     @MainActor
     func approveAndRename(in review: XCUIElement, app: XCUIApplication) {
