@@ -17,8 +17,8 @@ public final class TemplateBarModel {
     let fileSystem: any FileSystemProviding
     let settings: any FolderSettingsStoring
     let templates: any FolderTemplateStoring
-    let addOnMayWork: @MainActor () async -> Bool
-    /// The folder at an id read as a template, as the add-on recognizes it (ADR 0102).
+    /// The folder at an id read as a template, with the fields Treewise recognizes
+    /// (ADR 0102, ADR 0160).
     let yearBefore: @MainActor (FileItem.ID) async -> FolderTree?
     /// Whether the bar offers missing folders, as Settings says (ADR 0102).
     let offersMissingFolders: @MainActor () -> Bool
@@ -28,26 +28,24 @@ public final class TemplateBarModel {
     public var isSpelledCorrectly: @MainActor (String) -> Bool = { _ in false }
 
     /// A model that reads folders from `fileSystem`, their settings from `settings` and the
-    /// templates from `templates`; the bar shows only while `addOnMayWork` says so. Missing
-    /// folders come from `yearBefore`, and the bar offers them while `offersMissingFolders`
-    /// says so (ADR 0102).
+    /// templates from `templates`. Missing folders come from `yearBefore`, and the bar offers
+    /// them while `offersMissingFolders` says so (ADR 0102).
     public init(
         fileSystem: any FileSystemProviding, settings: any FolderSettingsStoring,
-        templates: any FolderTemplateStoring, addOnMayWork: @escaping @MainActor () async -> Bool,
+        templates: any FolderTemplateStoring,
         yearBefore: @escaping @MainActor (FileItem.ID) async -> FolderTree? = { _ in nil },
         offersMissingFolders: @escaping @MainActor () -> Bool = { true }
     ) {
         self.fileSystem = fileSystem
         self.settings = settings
         self.templates = templates
-        self.addOnMayWork = addOnMayWork
         self.yearBefore = yearBefore
         self.offersMissingFolders = offersMissingFolders
     }
 
     /// What the bar offers in `folder`, or nil when it shows none.
     public func offer(in folder: FileItem) async -> Offer? {
-        guard folder.kind == .folder, await addOnMayWork(),
+        guard folder.kind == .folder,
             let items = try? await fileSystem.contents(of: folder.id),
             items.allSatisfy(\.isHidden)
         else { return nil }
@@ -60,8 +58,7 @@ public final class TemplateBarModel {
             settings: await settings.settings(forFolderAt: folder.id.rawValue),
             settingsAbove: above,
             yearBeforeHasFolders: await yearBeforeHasFolders(folder.id))
-        let source = TemplateBarRule.source(
-            for: known, addOnMayWork: true, templates: await templates.templates())
+        let source = TemplateBarRule.source(for: known, templates: await templates.templates())
         return source.map { Offer(folder: folder, source: $0) }
     }
 

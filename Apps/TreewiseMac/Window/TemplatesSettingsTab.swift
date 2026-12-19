@@ -3,12 +3,11 @@ import TreewiseCore
 import TreewiseUI
 import UniformTypeIdentifiers
 
-/// Settings' Templates tab (ADR 0091, ADR 0095, ADR 0099), laid out as the Names tab: the
+/// Settings' Templates tab (ADR 0095, ADR 0099, ADR 0184), laid out as the Names tab: the
 /// saved templates under their heading, each with its number of folders, renamed in the list
 /// and deleted with −, Import… and Export…, and the tree of the one selected below, edited in
-/// place. It is Treewise's own, so it works without the add-on; while the add-on may work, a
-/// row below says whether a year's folder offers the folders of the year before it lacks
-/// (ADR 0102).
+/// place. A row below says whether a year's folder offers the folders of the year before it
+/// lacks (ADR 0102).
 @MainActor
 final class TemplatesSettingsTab: NSViewController, NSTableViewDataSource, NSTableViewDelegate,
     NSTextFieldDelegate
@@ -137,8 +136,6 @@ final class TemplatesSettingsTab: NSViewController, NSTableViewDataSource, NSTab
         problem.isHidden = model.problem == nil
         remove.isEnabled = selected != nil
         exportButton.isEnabled = selected != nil
-        // Followed, so a licence entered while the tab is open shows the setting at once.
-        missingForm.grid.isHidden = !FolderTemplatesService.addOnMayWork
     }
 
     private func showSelected() {
@@ -276,8 +273,6 @@ final class TemplatesSettingsTab: NSViewController, NSTableViewDataSource, NSTab
         showSelected()
         remove.isEnabled = selected != nil
         exportButton.isEnabled = selected != nil
-        // Followed, so a licence entered while the tab is open shows the setting at once.
-        missingForm.grid.isHidden = !FolderTemplatesService.addOnMayWork
     }
 
     func controlTextDidEndEditing(_ notification: Notification) {

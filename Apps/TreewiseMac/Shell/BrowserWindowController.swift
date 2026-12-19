@@ -213,7 +213,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
     /// A licence or trial can change in Settings, so the template items follow it whenever a
     /// window comes to the front (ADR 0095).
     func windowDidBecomeKey(_ notification: Notification) {
-        Task { await FolderTemplatesService.refresh(licences: browser.licences) }
+        Task { await FolderTemplatesService.refresh() }
     }
 
     /// Every window's file operations share one history (ADR 0037).

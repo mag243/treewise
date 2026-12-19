@@ -18,8 +18,7 @@ import TreewiseUI
     private func model() -> TemplateBarModel {
         TemplateBarModel(
             fileSystem: ChangingFileSystem(), settings: settings,
-            templates: MemoryFolderTemplates([Self.household, Self.club]),
-            addOnMayWork: { true })
+            templates: MemoryFolderTemplates([Self.household, Self.club]))
     }
 
     @Test func aFolderMadeFromATemplateRemembersIt() async {

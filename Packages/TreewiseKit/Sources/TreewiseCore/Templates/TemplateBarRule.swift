@@ -38,15 +38,12 @@ public enum TemplateBarRule {
 
     /// The source of the bar for `folder`, or nil when it shows none.
     ///
-    /// It shows while the add-on may work, in a folder that holds nothing but hidden items
-    /// and was not closed for. The folder above it decides first: None offers nothing, and
+    /// It shows in a folder that holds nothing but hidden items and was not closed for. The folder above it decides first: None offers nothing, and
     /// a template chosen there is offered when it still exists. Otherwise, in a folder with
     /// a year in its path, the same folder a year before when it holds folders, else the one
     /// template rooted at `{year}` when the folder itself is a year's.
-    public static func source(
-        for folder: Folder, addOnMayWork: Bool, templates: [FolderTemplate]
-    ) -> Source? {
-        guard addOnMayWork, folder.holdsOnlyHiddenItems, folder.settings?.templateBarClosed != true
+    public static func source(for folder: Folder, templates: [FolderTemplate]) -> Source? {
+        guard folder.holdsOnlyHiddenItems, folder.settings?.templateBarClosed != true
         else { return nil }
         switch folder.settingsAbove?.newFolders ?? .automatic {
         case .none:

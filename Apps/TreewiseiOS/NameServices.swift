@@ -23,11 +23,10 @@ enum NameServices {
     static let templateOriginsShown = TemplateOriginsShown()
 
     /// What remembers the templates a folder was made from (ADR 0141), for `browser`'s
-    /// folders; the iPad has no template bar, nor the add-on that would offer in it.
+    /// folders; the iPad has no template bar.
     static func templateOrigins(for browser: BrowserState) -> TemplateBarModel {
         TemplateBarModel(
-            fileSystem: browser.fileSystem, settings: folderSettings, templates: templates,
-            addOnMayWork: { false })
+            fileSystem: browser.fileSystem, settings: folderSettings, templates: templates)
     }
 
     /// Where the folder settings, the templates and the sync's own files are kept.

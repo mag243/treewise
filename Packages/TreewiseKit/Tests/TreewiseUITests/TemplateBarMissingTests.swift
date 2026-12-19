@@ -16,13 +16,12 @@ import TreewiseUI
     let settings = MemoryFolderSettings()
     let templates = MemoryFolderTemplates([year])
 
-    private func model(mayWork: Bool = true, offersMissing: Bool = true) -> TemplateBarModel {
+    private func model(offersMissing: Bool = true) -> TemplateBarModel {
         let fileSystem = fileSystem
         return TemplateBarModel(
             fileSystem: fileSystem, settings: settings, templates: templates,
-            addOnMayWork: { mayWork },
             yearBefore: { id in
-                // As the add-on reads it: the year as `{year}`.
+                // As Treewise reads it: the year as `{year}`.
                 guard let folder = try? await fileSystem.item(at: id),
                     let tree = try? await fileSystem.folderTree(of: folder)
                 else { return nil }
@@ -66,12 +65,6 @@ import TreewiseUI
         let (_, year) = try await years()
         let receipts = try await fileSystem.item(at: FileItem.ID("\(year.id.rawValue)/Receipts"))
         #expect(await model().missing(in: receipts, all: true) == nil)
-    }
-
-    @Test func offersNothingWhileTheAddOnMayNotWork() async throws {
-        let (_, year) = try await years()
-        #expect(await model(mayWork: false).missing(in: year) == nil)
-        #expect(await model(mayWork: false).missing(in: year, all: true) == nil)
     }
 
     @Test func theBarLeavesAnEmptyYearToItsOwnBarAndTheMenuDoesNot() async throws {

@@ -12,7 +12,7 @@ extension TemplateBarModel {
         public let yearBefore: FileItem.ID
         /// The year of the folder.
         public let year: Int
-        /// The folder a year before read as a template, as the add-on recognizes it.
+        /// The folder a year before read as a template, with the fields Treewise recognizes.
         public let recognized: FolderTree
         /// The folders missing.
         public let missing: MissingFolders
@@ -23,13 +23,13 @@ extension TemplateBarModel {
         public let templates: [FolderTemplate]
     }
 
-    /// What `folder` lacks of the year before, while the add-on may work; nil when nothing
+    /// What `folder` lacks of the year before; nil when nothing
     /// is missing or `folder` is no year's own. For the bar, `all` false, only in a folder
     /// that holds items, while Settings offers them, and without the folders closed; for
     /// the menus, `all` true, every folder missing.
     public func missing(in folder: FileItem, all: Bool = false) async -> MissingOffer? {
         guard folder.kind == .folder, let year = YearFolders.ownYear(of: folder.id),
-            let before = YearFolders.folderBefore(folder.id), await addOnMayWork()
+            let before = YearFolders.folderBefore(folder.id)
         else { return nil }
         var closed: Set<[String]> = []
         if !all {

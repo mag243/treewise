@@ -15,7 +15,6 @@ import TreewiseUI
         let fileSystem = fileSystem
         let model = TemplateBarModel(
             fileSystem: fileSystem, settings: settings, templates: MemoryFolderTemplates(),
-            addOnMayWork: { true },
             yearBefore: { id in
                 guard let folder = try? await fileSystem.item(at: id),
                     let tree = try? await fileSystem.folderTree(of: folder)

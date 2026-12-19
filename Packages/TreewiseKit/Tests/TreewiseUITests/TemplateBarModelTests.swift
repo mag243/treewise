@@ -16,10 +16,8 @@ import TreewiseUI
     let settings = MemoryFolderSettings()
     let templates = MemoryFolderTemplates([year, client])
 
-    private func model(mayWork: Bool = true) -> TemplateBarModel {
-        TemplateBarModel(
-            fileSystem: fileSystem, settings: settings, templates: templates,
-            addOnMayWork: { mayWork })
+    private func model() -> TemplateBarModel {
+        TemplateBarModel(fileSystem: fileSystem, settings: settings, templates: templates)
     }
 
     /// A folder whose id is its path, as on disk, so the year in it counts.
@@ -29,12 +27,6 @@ import TreewiseUI
         let year = try await fileSystem.addFolder("2027", in: household.id)
         let offer = await model().offer(in: year)
         #expect(offer?.source == .template(Self.year))
-    }
-
-    @Test func offersNothingWhileTheAddOnMayNotWork() async throws {
-        let household = try await fileSystem.addFolder("Household", in: "documents")
-        let year = try await fileSystem.addFolder("2027", in: household.id)
-        #expect(await model(mayWork: false).offer(in: year) == nil)
     }
 
     @Test func offersNothingOnceTheFolderHoldsSomething() async throws {

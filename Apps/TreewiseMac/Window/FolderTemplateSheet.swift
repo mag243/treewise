@@ -214,10 +214,7 @@ private final class FolderTemplateSheetController: NSViewController, NSTextField
     }
 
     private func offerRow() -> NSView {
-        // Offering a template in a folder is the add-on's (ADR 0099).
-        if making.templateID != nil, FolderTemplatesService.addOnMayWork,
-            case .inside(let folder) = making.place
-        {
+        if making.templateID != nil, case .inside(let folder) = making.place {
             let name = folder.rawValue.split(separator: "/").last.map(String.init) ?? ""
             offer.title = String(localized: "Offer for new folders in \(name)")
         } else {

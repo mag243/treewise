@@ -2,7 +2,7 @@ import XCTest
 
 /// The UI review's walk through folder templates (ADR 0103): `tools/build.sh uireview
 /// templates`. The bar in an empty year and with missing folders, and the sheets that make
-/// and save a structure, with the add-on in its trial.
+/// and save a structure.
 extension UIReviewTests {
     @MainActor
     func testTemplates() throws {

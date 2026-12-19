@@ -202,15 +202,12 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
 
     /// The add-ons, with each paid one's licence. None that another replaces is shown while
     /// that one is on and may work, and the choices made for it go to that one (ADR 0067);
-    /// one without a licence or turned off replaces nothing (ADR 0071, ADR 0161). A trial started or a key entered here reaches
-    /// the template items and the Templates tab at once (ADR 0095, ADR 0102).
+    /// one without a licence or turned off replaces nothing (ADR 0071, ADR 0161).
     func load() {
         let host = AppServices.moduleHost
         let context = licences.context()
         let settings = settings
-        let licences = licences
         Task { [weak self] in
-            await FolderTemplatesService.refresh(licences: licences)
             let all = (try? await host.availableModules()) ?? []
             var found: [String: ModuleLicenceState] = [:]
             for module in all where !module.isFree {

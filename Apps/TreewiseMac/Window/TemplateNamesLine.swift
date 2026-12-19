@@ -3,7 +3,7 @@ import TreewiseCore
 
 /// The line below a template's tree in Settings' Templates tab that says which name settings
 /// the selected folder gives the folders made from it, with Remove (ADR 0101). It shows only
-/// while the add-on may work and the folder has name settings.
+/// while the folder has name settings.
 @MainActor
 final class TemplateNamesLine: NSObject {
     private let label = NSTextField(wrappingLabelWithString: "")
@@ -28,7 +28,7 @@ final class TemplateNamesLine: NSObject {
 
     /// Shows the name settings of the folder selected, or hides the line.
     func show(_ names: FolderNameSettings?) {
-        guard let names, FolderTemplatesService.addOnMayWork else {
+        guard let names else {
             view.isHidden = true
             return
         }

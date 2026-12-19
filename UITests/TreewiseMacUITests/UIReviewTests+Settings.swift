@@ -62,7 +62,7 @@ extension UIReviewTests {
     }
 
     /// Every tab of Settings; every add-on card open in turn and back to the first, then
-    /// each paid one's trial started from its card; and the Templates tab with the add-on.
+    /// each paid one's trial started from its card; and the Templates tab.
     @MainActor
     private func settings(appearance: String?) throws {
         let app = try launch(appearance: appearance)

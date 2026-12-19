@@ -4999,22 +4999,6 @@
         }
       }
     },
-    "Missing folders are offered while Folder Structure Templates works. Its trial or licence may have ended." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fehlende Ordner werden angeboten, solange Folder Structure Templates funktioniert. Die Testphase oder Lizenz ist vielleicht abgelaufen."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ontbrekende mappen worden aangeboden zolang Folder Structure Templates werkt. De proefperiode of licentie is mogelijk verlopen."
-          }
-        }
-      }
-    },
     "Missing folders come from the same folder a year before." : {
       "localizations" : {
         "de" : {

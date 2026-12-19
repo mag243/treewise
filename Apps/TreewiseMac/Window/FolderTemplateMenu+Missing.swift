@@ -3,15 +3,14 @@ import TreewiseCore
 import TreewiseUI
 
 /// Add Missing Folders from 2026… on a year's own folder, and the sheet that makes the
-/// folders of the year before it lacks (ADR 0102). Paid, like the bar: it shows only while
-/// the add-on may work.
+/// folders of the year before it lacks (ADR 0102).
 extension FolderTemplateMenu {
     /// Add Missing Folders from 2026…, for `folder` when it is a year's own folder.
     static func missingItem(
         for folder: FileItem.ID, browser: BrowserState, undoManager: UndoManager?,
         enabled: Bool = true
     ) -> NSMenuItem? {
-        guard FolderTemplatesService.addOnMayWork, let year = YearFolders.ownYear(of: folder),
+        guard let year = YearFolders.ownYear(of: folder),
             let before = YearFolders.folderBefore(folder)
         else { return nil }
         let item = ClosureMenuItem(
@@ -47,10 +46,6 @@ extension FolderTemplateMenu {
                 localized: "Missing folders come from the same folder a year before.")
         } else if await FolderTemplatesService.recognized(before, in: fileSystem) == nil {
             alert.messageText = String(localized: "The folders of \(name) could not be read")
-            alert.informativeText = String(
-                localized:
-                    "Missing folders are offered while Folder Structure Templates works. Its trial or licence may have ended."
-            )
         } else {
             alert.messageText = String(localized: "No folders are missing")
             alert.informativeText = String(

@@ -1,7 +1,7 @@
 import XCTest
 
-/// Folder structure templates, which are Treewise's own and work without the add-on (ADR 0091,
-/// ADR 0095, ADR 0099): saving a folder's structure, making it in another folder, and editing
+/// Folder structure templates, which are Treewise's own in full (ADR 0095, ADR 0099,
+/// ADR 0184): saving a folder's structure, making it in another folder, and editing
 /// a template's tree in Settings. The app keeps a UI test's templates apart from the user's.
 /// Undoing the folders made is left to `BrowserStateFolderTemplateTests`, as it moves them to
 /// the Trash.
@@ -58,9 +58,9 @@ extension LaunchTests {
         XCTAssertTrue(
             sheet.staticTexts["Makes 3 folders."].appeared(timeout: Self.launchTimeout),
             "it says what it makes")
-        XCTAssertFalse(
+        XCTAssertTrue(
             sheet.checkBoxes.firstMatch.exists,
-            "offering a template for new folders needs the add-on, not tried here")
+            "the sheet offers the template for new folders there")
         create.click()
         XCTAssertTrue(
             window.staticTexts["Made 3 folders."].appeared(timeout: Self.launchTimeout),
@@ -173,7 +173,7 @@ extension LaunchTests {
     }
 
     /// A folder made to repeat with Insert Field ▸ Each Month makes one folder per month
-    /// (ADR 0100), without the add-on.
+    /// (ADR 0100).
     @MainActor
     func testAFolderThatRepeatsEachMonthMakesTwelve() throws {
         try makeClientFolder()
@@ -242,10 +242,10 @@ extension LaunchTests {
         XCTAssertTrue(window.tables.staticTexts["Documents"].appeared(timeout: Self.launchTimeout))
     }
 
-    /// A template whose folder keeps name settings (ADR 0101) reads and is edited without
-    /// the add-on, and Settings shows no line of them while the add-on may not work.
+    /// A template whose folder keeps name settings (ADR 0101) reads and is edited, and
+    /// Settings says below the tree which settings the folder selected gives.
     @MainActor
-    func testATemplatesNameSettingsStayHiddenWithoutTheAddOn() throws {
+    func testATemplatesNameSettingsShowBelowItsTree() throws {
         try seedTemplateWithNameSettings()
         let app = try launchApp()
         XCTAssertTrue(
@@ -258,10 +258,10 @@ extension LaunchTests {
         XCTAssertTrue(tax.appeared(timeout: Self.launchTimeout), "with its folders")
         tax.click()
         XCTAssertTrue(templates.buttons["Delete Folder"].isEnabled, "the folder is selected")
-        XCTAssertFalse(
-            templates.staticTexts["templateNameSettings"].exists,
-            "without the add-on the line stays hidden")
-        XCTAssertFalse(templates.buttons["removeTemplateNameSettings"].exists)
+        XCTAssertTrue(
+            templates.staticTexts["templateNameSettings"].appeared(timeout: Self.launchTimeout),
+            "the line says which name settings the folder gives")
+        XCTAssertTrue(templates.buttons["removeTemplateNameSettings"].exists, "with Remove")
     }
 
     /// Writes an invented template with name settings on its folder Tax where the app keeps a

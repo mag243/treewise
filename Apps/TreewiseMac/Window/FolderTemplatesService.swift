@@ -4,11 +4,9 @@ import TreewiseFileSystem
 import TreewiseModuleInterface
 import TreewiseUI
 
-/// What every window shares of folder structure templates (ADR 0091, ADR 0095, ADR 0099):
-/// the saved templates, and the add-on with whether it may work now. Templates and
-/// recognizing their fields are Treewise's own and in every build; the add-on adds the bar,
-/// the offers and the name settings taken along (ADR 0160).
-/// Menus are built at once, so they read what `refresh` found last.
+/// What every window shares of folder structure templates (ADR 0099, ADR 0184): the saved
+/// templates, and the names of the add-ons the build carries, for the name settings a
+/// template keeps (ADR 0101). All of it is Treewise's own and in every build.
 @MainActor
 enum FolderTemplatesService {
     /// The saved templates.
@@ -16,7 +14,7 @@ enum FolderTemplatesService {
     /// The templates as menus, sheets and Settings show them.
     static let templates = FolderTemplatesModel(store: store)
 
-    /// What changes while Treewise runs: the copied structure and the add-on's state.
+    /// What changes while Treewise runs: the copied structure and the add-ons' names.
     static let state = FolderTemplatesState()
 
     /// The structure Copy Folder Structure copied (ADR 0099).
@@ -28,41 +26,28 @@ enum FolderTemplatesService {
     /// The name of each add-on the build carries, by its id (ADR 0101).
     static var addOnNames: [String: String] { state.addOnNames }
 
-    /// Whether the build carries the add-on and it may work now.
-    static var addOnMayWork: Bool { state.addOnMayWork }
-
-    /// Finds the add-on and its licence state, and reads the templates.
-    static func refresh(licences: LicenceKeeper?) async {
+    /// Finds the add-ons' names and reads the templates.
+    static func refresh() async {
         let host = AppServices.moduleHost
         let modules = (try? await host.availableModules()) ?? []
         let names = Dictionary(
             modules.map { ($0.id, NameReviewText.name(of: $0)) },
             uniquingKeysWith: { first, _ in first })
-        let found = modules.first(where: \.makesFolderStructures)
-        var mayWork = false
-        if let found {
-            let licence = try? await host.licenceState(
-                moduleID: found.id, licence: licences?.context() ?? .none)
-            mayWork = licence?.mayWork ?? true
-        }
-        state.found(addOnID: found?.id, mayWork: mayWork, addOnNames: names)
+        state.found(addOnNames: names)
         await templates.load()
     }
 
-    /// The tree of `folder`, each folder with its name settings while the add-on may work
-    /// (ADR 0101), for saving it, copying it or offering it in the bar.
+    /// The tree of `folder`, each folder with its name settings (ADR 0101), for saving it,
+    /// copying it or offering it in the bar.
     static func tree(of folder: FileItem, in fileSystem: any FileSystemProviding) async throws
         -> FolderTree
     {
-        guard addOnMayWork else { return try await fileSystem.folderTree(of: folder) }
         let store = AppServices.folderSettings
         return try await fileSystem.folderTree(of: folder) { await store.names(of: $0) }
     }
 
-    /// Gives the folders made from `tree` the name settings it keeps, while the add-on may
-    /// work (ADR 0101).
+    /// Gives the folders made from `tree` the name settings it keeps (ADR 0101).
     static func giveNames(of tree: FolderTree, to made: [[String]: FileItem.ID]) async {
-        guard addOnMayWork else { return }
         await AppServices.folderSettings.give(
             namesOf: tree, to: made, catalog: Set(addOnNames.keys))
     }
@@ -83,7 +68,6 @@ enum FolderTemplatesService {
         let fileSystem = browser.fileSystem
         let bar = TemplateBarModel(
             fileSystem: fileSystem, settings: AppServices.folderSettings, templates: store,
-            addOnMayWork: { addOnMayWork },
             yearBefore: { await recognized($0, in: fileSystem) },
             offersMissingFolders: { AppServices.settings.offersMissingFolders })
         bar.isSpelledCorrectly = isSpelledCorrectly
@@ -105,12 +89,11 @@ enum FolderTemplatesService {
     }
 
     /// The folder at `id` read as a template, with the fields Treewise recognizes, for the
-    /// bar and missing folders (ADR 0094, ADR 0102, ADR 0160); nil while the add-on, which
-    /// they belong to, may not work.
+    /// bar and missing folders (ADR 0094, ADR 0102, ADR 0160).
     static func recognized(_ id: FileItem.ID, in fileSystem: any FileSystemProviding) async
         -> FolderTree?
     {
-        guard addOnMayWork, let folder = try? await fileSystem.item(at: id),
+        guard let folder = try? await fileSystem.item(at: id),
             let tree = try? await tree(of: folder, in: fileSystem)
         else { return nil }
         return FolderStructureRecognizer.template(of: tree, yearAbove: YearFolders.year(of: id))

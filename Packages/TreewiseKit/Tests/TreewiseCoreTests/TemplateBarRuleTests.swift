@@ -14,13 +14,13 @@ import Testing
 
     private static func ask(
         _ path: String, empty: Bool = true, own: FolderSettings? = nil,
-        above: FolderSettings? = nil, mayWork: Bool = true, yearBeforeHasFolders: Bool = false,
+        above: FolderSettings? = nil, yearBeforeHasFolders: Bool = false,
         templates: [FolderTemplate] = [year, client]
     ) -> TemplateBarRule.Source? {
         let folder = TemplateBarRule.Folder(
             id: FileItem.ID(path), holdsOnlyHiddenItems: empty, settings: own,
             settingsAbove: above, yearBeforeHasFolders: yearBeforeHasFolders)
-        return TemplateBarRule.source(for: folder, addOnMayWork: mayWork, templates: templates)
+        return TemplateBarRule.source(for: folder, templates: templates)
     }
 
     private static func settings(_ offer: FolderSettings.NewFolders) -> FolderSettings {
@@ -79,10 +79,6 @@ import Testing
 
     @Test func offersNothingInAFolderThatHoldsSomething() {
         #expect(Self.ask("/v/Household/2027", empty: false, yearBeforeHasFolders: true) == nil)
-    }
-
-    @Test func offersNothingWhileTheAddOnMayNotWork() {
-        #expect(Self.ask("/v/Household/2027", mayWork: false, yearBeforeHasFolders: true) == nil)
     }
 
     @Test func aYearDeeperInThePathOffersTheSameFolderAYearBeforeButNoTemplate() {
