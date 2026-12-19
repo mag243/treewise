@@ -853,7 +853,15 @@ cmd_iosreview() {
     pids+=("$!")
   done
   for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
-  ((failed == 0)) || fail "The iPad UI review's walk failed; logs: build/logs/iosreview*.log"
+  if ((failed != 0)); then
+    # The next run writes over the results and logs, so a failed walk's are set aside: its
+    # screenshot at the failure is what tells why a step that passes on a rerun failed.
+    local kept="$REPORT_DIR/failed-iosreview"
+    rm -rf "$kept"
+    mkdir -p "$kept"
+    cp -R "$REPORT_DIR"/IPadReview*.xcresult "$LOG_DIR"/iosreview*.log "$kept"/
+    fail "The iPad UI review's walk failed; results and logs kept in ${kept#"$ROOT_DIR"/}"
+  fi
   for device in "" 11inch iphone; do
     xcrun xcresulttool export attachments \
       --path "$REPORT_DIR/IPadReview${device:+-$device}.xcresult" \

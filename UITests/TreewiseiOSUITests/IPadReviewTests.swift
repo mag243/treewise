@@ -255,11 +255,19 @@ final class IPadReviewTests: XCTestCase {
         app.buttons["settings"].firstMatch.tap()
     }
 
-    /// Closes the menu that shows `item`, and checks it is gone.
+    /// Closes the menu that shows `item`, and checks it is gone. Where it stays, what the
+    /// app showed is kept with the failure, to tell what the tap landed on.
     @MainActor
     private func closeMenu(showing item: XCUIElement, in app: XCUIApplication) {
         app.coordinate(withNormalizedOffset: Self.emptyPoint).tap()
-        XCTAssertTrue(app.eventually { !item.exists }, "the menu closed")
+        let closed = app.eventually { !item.exists }
+        if !closed {
+            let shown = XCTAttachment(string: app.debugDescription)
+            shown.name = "what the app showed while the menu stayed"
+            shown.lifetime = .keepAlways
+            add(shown)
+        }
+        XCTAssertTrue(closed, "the menu closed")
         settleScreen()
     }
 
