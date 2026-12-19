@@ -9,7 +9,8 @@ import TreewiseUI
 /// Structure for a single folder selected.
 ///
 /// Invariant: the items stay in the menu for the app's life, in the same places, changed in
-/// place and hidden where they do not apply. They follow the window in front as it changes,
+/// place and greyed where they do not apply; Add Missing Folders from…, whose title names a
+/// year's folder, is hidden outside one. They follow the window in front as it changes,
 /// not as the menu is read: a reader counts no hidden item, so one that showed itself during
 /// a read would move every item below it under a reader that reads the menu in parts, as
 /// VoiceOver or a UI test.
@@ -52,7 +53,12 @@ final class FileMenuTemplates: NSObject, NSMenuDelegate, NSMenuItemValidation {
         newFolders.submenu = submenu
         newFolders.isEnabled = false
         for item in [missing, save, copy, paste] { item.target = self }
-        for item in [missing, save, copy] { item.isHidden = true }
+        missing.isHidden = true
+        for (item, symbol) in [
+            (save, FolderTemplateMenu.saveSymbol), (copy, FolderTemplateMenu.copySymbol),
+        ] {
+            item.show(NSImage(systemSymbolName: symbol, accessibilityDescription: nil))
+        }
         NotificationCenter.default.addObserver(
             self, selector: #selector(windowCameToFront(_:)),
             name: NSWindow.didBecomeKeyNotification, object: nil)
@@ -87,8 +93,8 @@ final class FileMenuTemplates: NSObject, NSMenuDelegate, NSMenuItemValidation {
         showTemplates()
         for item in [missing, save, copy, paste] {
             let made = made(for: item)
-            // Paste Folder Structure… stays, greyed, where there is nothing to paste into.
-            item.isHidden = made == nil && item !== paste
+            // The others stay, greyed, where they do not apply.
+            item.isHidden = made == nil && item === missing
             guard let made else { continue }
             if item.title != made.title { item.title = made.title }
             if item.image == nil { item.show(made.image) }

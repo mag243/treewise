@@ -9,6 +9,9 @@ extension LaunchTests {
     private static let templateItems = [
         "New Folders from Template", "Paste Folder Structure…",
     ]
+    private static let singleFolderItems = [
+        "Save Folder Structure as Template…", "Copy Folder Structure",
+    ]
 
     @MainActor
     private func count(of title: String, in menu: XCUIElement) -> Int {
@@ -22,12 +25,28 @@ extension LaunchTests {
         let app = try launchApp()
         XCTAssertTrue(app.tables.staticTexts["Readme.txt"].appeared(timeout: Self.launchTimeout))
         let file = app.menuBarItems["File"]
-        // A folder has Save Folder Structure as Template… and Copy Folder Structure; a file
-        // has neither.
         for read in 1...Self.reads {
             app.tables.staticTexts[read.isMultiple(of: 2) ? "Documents" : "Readme.txt"].click()
             XCTAssertEqual(count(of: "Rename", in: file), 1, "read \(read)")
             XCTAssertEqual(count(of: "Paste Folder Structure…", in: file), 1, "read \(read)")
+        }
+    }
+
+    @MainActor
+    func testTheFileMenuGreysASingleFoldersItemsWhileAFileIsSelected() throws {
+        try Data("read me".utf8).write(
+            to: try XCTUnwrap(root).appendingPathComponent("Readme.txt"))
+        let app = try launchApp()
+        XCTAssertTrue(app.tables.staticTexts["Readme.txt"].appeared(timeout: Self.launchTimeout))
+        let file = app.menuBarItems["File"]
+        for (name, applies) in [("Readme.txt", false), ("Documents", true)] {
+            app.tables.staticTexts[name].click()
+            for title in Self.singleFolderItems {
+                let item = file.menuItems[title]
+                XCTAssertTrue(item.exists, "\(title) stays in the menu for \(name)")
+                XCTAssertTrue(
+                    app.eventually { item.isEnabled == applies }, "\(title) for \(name)")
+            }
         }
     }
 

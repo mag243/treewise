@@ -37,11 +37,15 @@ enum FolderTemplateMenu {
         return item
     }
 
+    /// The symbols beside Save Folder Structure as Template… and Copy Folder Structure.
+    static let saveSymbol = "square.and.arrow.down"
+    static let copySymbol = "doc.on.doc"
+
     /// Save Folder Structure as Template…, for `folder`.
     static func saveItem(for folder: FileItem, browser: BrowserState) -> NSMenuItem? {
         guard folder.kind == .folder else { return nil }
         return ClosureMenuItem(
-            String(localized: "Save Folder Structure as Template…"), symbol: "square.and.arrow.down"
+            String(localized: "Save Folder Structure as Template…"), symbol: saveSymbol
         ) {
             guard let window = NSApp.keyWindow else { return }
             SaveTemplateSheet.present(for: folder, browser: browser, on: window)
@@ -53,7 +57,7 @@ enum FolderTemplateMenu {
     static func copyItem(for folder: FileItem, browser: BrowserState) -> NSMenuItem? {
         guard folder.kind == .folder else { return nil }
         return ClosureMenuItem(
-            String(localized: "Copy Folder Structure"), symbol: "doc.on.doc"
+            String(localized: "Copy Folder Structure"), symbol: copySymbol
         ) {
             let window = NSApp.keyWindow
             Task {

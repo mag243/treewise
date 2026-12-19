@@ -9,6 +9,9 @@ the smallest, is in the commits.
 ### Added
 - **A series can count on by a step:** `{seq:+10}` gives 10, 20, 30, … and `{seq:5+10}` gives 5, 15, 25, …. Suggest Names finds the step in names such as `Report 10`, `Report 20`, `Report 30` and offers `Report 40` next, where it offered `Report 31`. Where a number is missing in between, or the step is two, it takes five names.
 
+### Changed
+- **The File menu on the Mac keeps its length:** Save Folder Structure as Template… and Copy Folder Structure stay in the menu, greyed unless one folder is selected.
+
 ### Fixed
 - **A misspelled name no longer changes the pattern Suggest Names finds:** one name that writes `Tax Ofice` among the others made the sender a free text, and every other file was offered a name in that series. The sender stays fixed, and the misspelled name is offered written right.
 - **A file whose name says something is offered that first** in a folder with several kinds of names, and the next period of a series after it; a scan without a name still gets the next period first.
