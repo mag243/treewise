@@ -180,6 +180,7 @@ UIREVIEW_CATEGORIES=" settings browser templates names proposals dialogs git "
 uireview_more_tests() {
   case "$1" in
     settings) echo testRecognitionLanguages ;;
+    browser) echo testFileMenu ;;
     names) echo testNameRows testKeptSpelling testLargeFolder ;;
   esac
 }

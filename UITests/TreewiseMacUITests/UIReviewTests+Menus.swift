@@ -20,6 +20,28 @@ extension UIReviewTests {
         }
     }
 
+    /// The File menu with a file and with a folder selected (ADR 0099): the template items
+    /// stay, greyed where they do not apply, so both menus are as long.
+    @MainActor
+    func testFileMenu() throws {
+        try eachAppearance { appearance in
+            let app = try launch(appearance: appearance)
+            let window = app.windows.firstMatch
+            let file = app.menuBarItems["File"]
+            for (name, shot) in [("Notes.md", "file"), ("Projects", "folder")] {
+                let item = window.tables.staticTexts[name]
+                XCTAssertTrue(item.waitForExistence(timeout: Self.timeout), "\(name) shows")
+                press(item, in: window.scrollViews.firstMatch)
+                file.click()
+                let menu = file.menus.firstMatch
+                XCTAssertTrue(menu.waitForExistence(timeout: Self.timeout), "the menu opens")
+                settleScreen()
+                keepScreen(over: menu, as: "browser-menu-file-on-\(shot)", appearance: appearance)
+                app.typeKey(.escape, modifierFlags: [])
+            }
+        }
+    }
+
     /// The context menu of a file and of a folder in the root (ADR 0142): what shows, its
     /// groups and its submenus' lines.
     @MainActor
@@ -53,8 +75,8 @@ extension UIReviewTests {
         app.typeKey(.escape, modifierFlags: [])
     }
 
-    /// Keeps the part of the screen under `window`, with what lies over it, as a screen of
-    /// the review. Nothing in a menu is checked: XCUITest does not see a menu item's symbol,
+    /// Keeps the part of the screen under `window`, a window or an open menu, with what lies
+    /// over it, as a screen of the review. Nothing in a menu is checked: XCUITest does not see a menu item's symbol,
     /// so the screenshot is looked at.
     @MainActor
     private func keepScreen(over window: XCUIElement, as name: String, appearance: String?) {

@@ -10,10 +10,11 @@ import TreewiseUI
 ///
 /// Invariant: the items stay in the menu for the app's life, in the same places, changed in
 /// place and greyed where they do not apply; Add Missing Folders from…, whose title names a
-/// year's folder, is hidden outside one. They follow the window in front as it changes,
-/// not as the menu is read: a reader counts no hidden item, so one that showed itself during
-/// a read would move every item below it under a reader that reads the menu in parts, as
-/// VoiceOver or a UI test.
+/// year's folder, is hidden outside one. They show no symbol, as the menu bar is text and
+/// shortcuts (ADR 0052). They follow the window in front as it changes, not as the menu is
+/// read: a reader counts no hidden item, so one that showed itself during a read would move
+/// every item below it under a reader that reads the menu in parts, as VoiceOver or a UI
+/// test.
 @MainActor
 final class FileMenuTemplates: NSObject, NSMenuDelegate, NSMenuItemValidation {
     /// The File menu's delegate, kept for the app's life.
@@ -54,11 +55,6 @@ final class FileMenuTemplates: NSObject, NSMenuDelegate, NSMenuItemValidation {
         newFolders.isEnabled = false
         for item in [missing, save, copy, paste] { item.target = self }
         missing.isHidden = true
-        for (item, symbol) in [
-            (save, FolderTemplateMenu.saveSymbol), (copy, FolderTemplateMenu.copySymbol),
-        ] {
-            item.show(NSImage(systemSymbolName: symbol, accessibilityDescription: nil))
-        }
         NotificationCenter.default.addObserver(
             self, selector: #selector(windowCameToFront(_:)),
             name: NSWindow.didBecomeKeyNotification, object: nil)
@@ -97,7 +93,6 @@ final class FileMenuTemplates: NSObject, NSMenuDelegate, NSMenuItemValidation {
             item.isHidden = made == nil && item === missing
             guard let made else { continue }
             if item.title != made.title { item.title = made.title }
-            if item.image == nil { item.show(made.image) }
         }
     }
 
@@ -154,7 +149,6 @@ final class FileMenuTemplates: NSObject, NSMenuDelegate, NSMenuItemValidation {
             let fresh = made.submenu
         else { return }
         listed = now
-        if newFolders.image == nil { newFolders.image = made.image }
         let entries = fresh.items
         fresh.removeAllItems()
         newFolders.submenu?.items = entries
