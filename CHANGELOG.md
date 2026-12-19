@@ -8,7 +8,7 @@ the smallest, is in the commits.
 
 ### Added
 - **A series can count on by a step:** `{seq:+10}` gives 10, 20, 30, … and `{seq:5+10}` gives 5, 15, 25, …. Suggest Names finds the step in names such as `Report 10`, `Report 20`, `Report 30` and offers `Report 40` next, where it offered `Report 31`. Where a number is missing in between, or the step is two, it takes five names.
-- **A contract is a kind of document:** `{kind}` writes `Contract` for a document whose heading names one, as `Employment Contract`, `Service Level Agreement` or `Huurovereenkomst`, in English, Dutch and German. A contract may mention invoices or a quote in its terms; an invoice, a quote, a tax document or a letter that names a contract stays what it is. Your own words for a contract go in the Recognition list, beside those for invoices, quotes, tax documents and letters.
+- **A contract is a kind of document:** `{kind}` writes `Contract` for a document whose heading names one, as `Employment Contract`, `Service Level Agreement` or `Huurovereenkomst`, in English, Dutch and German. A contract may mention invoices or a quote in its terms. A document headed or labelled as an invoice, a quote or a tax document, as by its invoice number, and a letter with a salutation are no contract, whatever contract they name. Your own words for a contract go in the Recognition list, beside those for invoices, quotes, tax documents and letters.
 
 ### Changed
 - **The File menu on the Mac keeps its length:** Save Folder Structure as Template… and Copy Folder Structure stay in the menu, greyed unless one folder is selected.
