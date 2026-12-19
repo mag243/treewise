@@ -9,17 +9,22 @@ enum RunningNumbers {
     /// The fewest numbers that show a step other than one.
     private static let fewestForAStep = 3
 
+    /// The fewest numbers that show a step to write in the pattern: fewer, as `2, 4, 6`, may
+    /// as well be what is left of a series by one (ADR 0182).
+    static let fewestForAWrittenStep = 5
+
     /// The series `numbers` are, as a pattern writes it, or nil when they do not count on:
-    /// `{seq}`, with the step where it is above one and every number is on it, as
-    /// `{seq:+10}` or, for 15, 25, 35, `{seq:5+10}` (ADR 0182). The first number written is
-    /// what a number leaves when divided by the step, so a lower number fits too. With a
-    /// number off the step the series is a plain one, which every name there fits.
+    /// `{seq}`, with the step where it is above one, every number is on it and at least
+    /// `fewestForAWrittenStep` numbers show it, as `{seq:+10}` or, from 15 by tens,
+    /// `{seq:5+10}` (ADR 0182). The first number written is what a number leaves when
+    /// divided by the step, so a lower number fits too. With a number off the step, or
+    /// with fewer numbers, the series is a plain one, which every name there fits.
     static func field(for numbers: [Int]) -> String? {
         guard countOn(numbers) else { return nil }
         let sorted = Set(numbers).sorted()
         let distances = zip(sorted, sorted.dropFirst()).map { $1 - $0 }
         guard let step = distances.min(), let lowest = sorted.first, step > 1,
-            distances.allSatisfy({ $0 % step == 0 })
+            sorted.count >= fewestForAWrittenStep, distances.allSatisfy({ $0 % step == 0 })
         else { return plain }
         let left = lowest % step
         let first = left == 0 && lowest > 0 ? "" : String(left)

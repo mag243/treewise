@@ -24,14 +24,18 @@ import TreewiseModuleInterface
         #expect(!RunningNumbers.countOn(numbers))
     }
 
-    /// The step is written where it is above one and every number is on it (ADR 0182).
+    /// The step is written where it is above one, every number is on it and there are at
+    /// least five of them (ADR 0182).
     @Test(
         arguments: [
             ([1, 2, 3, 4], "{seq}"), ([1, 2, 4, 7], "{seq}"), ([412, 413], "{seq}"),
             ([1, 2, 3, 4, 5, 6, 7, 8, 9, 100], "{seq}"),
-            ([10, 20, 30], "{seq:+10}"), ([10, 20, 40], "{seq:+10}"), ([15, 25, 35], "{seq:5+10}"),
-            ([4411, 4421, 4431], "{seq:1+10}"), ([0, 10, 20], "{seq:0+10}"),
-            ([2, 4, 6, 8], "{seq:+2}"), ([100, 200, 300, 400, 500, 10_000], "{seq:+100}"),
+            ([10, 20, 30, 40, 50], "{seq:+10}"), ([10, 20, 40, 50, 60], "{seq:+10}"),
+            ([15, 25, 35, 45, 55], "{seq:5+10}"), ([4411, 4421, 4431, 4441, 4451], "{seq:1+10}"),
+            ([0, 10, 20, 30, 40], "{seq:0+10}"), ([2, 4, 6, 8, 10], "{seq:+2}"),
+            ([100, 200, 300, 400, 500, 10_000], "{seq:+100}"),
+            ([10, 20, 30], "{seq}"), ([10, 20, 30, 40], "{seq}"), ([2, 4, 6], "{seq}"),
+            ([10, 10, 20, 20, 30, 40], "{seq}"),
             ([10, 20, 30, 40, 50, 60, 70, 80, 90, 95], "{seq:+5}"),
             ([10, 20, 30, 40, 50, 60, 70, 80, 90, 1005], "{seq}"),
         ] as [([Int], String)])
@@ -46,7 +50,7 @@ import TreewiseModuleInterface
 
     /// With the numbers apart, a number is a plain `{seq}` whatever its step.
     @Test func keepsANumberByAStepApartAsAPlainSeries() {
-        let names = [10, 20, 30, 40].enumerated().map {
+        let names = [10, 20, 30, 40, 50].enumerated().map {
             "2025.0\($0 + 1).10 Report \($1).pdf"
         }
         let apart = FileNamePatternsModule().derivedTemplates(
@@ -57,7 +61,7 @@ import TreewiseModuleInterface
 
     /// A new file gets the number a step above the highest.
     @Test func theSeriesWrittenFitsItsNamesAndCountsOnByItsStep() throws {
-        let names = [10, 20, 30, 40].map { "Plan \($0).pdf" }
+        let names = [10, 20, 30, 40, 50].map { "Plan \($0).pdf" }
         let written = FileNamePatternsModule().derivedTemplates(
             fromNames: names, folderName: "Documents", licence: .none)
         let template = try NameTemplate.parse(
@@ -71,7 +75,7 @@ import TreewiseModuleInterface
                 siblingNames: names.map { ProposedName.stem(of: $0) }, currentName: "scan",
                 fileYear: 2026)
         ).first?.name
-        #expect(next == "Plan 50")
+        #expect(next == "Plan 60")
     }
 
     /// A number that is no series is read with the words beside it, so a name that fits
