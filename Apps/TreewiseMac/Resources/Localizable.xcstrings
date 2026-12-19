@@ -3431,23 +3431,6 @@
         }
       }
     },
-    "Folder Structure Templates needs a licence or its trial." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Folder Structure Templates braucht eine Lizenz oder die Testphase."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Folder Structure Templates heeft een licentie of de proefperiode nodig."
-          }
-        }
-      }
-    },
     "Folder Templates" : {
       "localizations" : {
         "de" : {
