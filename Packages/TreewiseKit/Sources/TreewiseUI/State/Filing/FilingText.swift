@@ -141,7 +141,8 @@ public enum FilingText {
                 bundle: .module)
     }
 
-    /// The line below several files: the folders, and what has none yet.
+    /// The line below several files: the folders, where the line above names none, and what
+    /// has none yet.
     @MainActor
     public static func detail(several review: FilingReviewModel) -> String {
         guard review.onlyFolder == nil else {
@@ -151,7 +152,7 @@ public enum FilingText {
         let several = open.count { !$0.proposal.several.isEmpty }
         let unknown = open.count - several
         var parts =
-            review.folders.isEmpty
+            review.folders.count < 2
             ? [] : [briefNames(review.folders).joined(separator: " · ")]
         if several > 0 {
             parts.append(

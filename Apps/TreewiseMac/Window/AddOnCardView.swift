@@ -272,6 +272,7 @@ final class AddOnCardView: NSView {
         let label = NSTextField(labelWithString: text)
         label.font = .preferredFont(forTextStyle: .caption1)
         label.textColor = .secondaryLabelColor
+        label.lineBreakMode = .byTruncatingTail
         return label
     }
 

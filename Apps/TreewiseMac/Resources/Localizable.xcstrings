@@ -7401,13 +7401,13 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Liest die Dokumente in Ordnern, die du wählst · Findet, wohin Dateien gehören"
+            "value" : "Liest gewählte Ordner · Findet, wohin Dateien gehören"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leest de documenten in mappen die je kiest · Vindt waar bestanden horen"
+            "value" : "Leest gekozen mappen · Vindt waar bestanden horen"
           }
         }
       }

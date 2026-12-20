@@ -131,6 +131,9 @@ final class SidebarCell: NSTableCellView {
         count.textColor = .secondaryLabelColor
         count.isHidden = true
         count.setAccessibilityIdentifier("filingCount")
+        // A long name gives way to the count, not the count to the name.
+        count.setContentCompressionResistancePriority(.required, for: .horizontal)
+        accessories.setClippingResistancePriority(.required, for: .horizontal)
         accessories.orientation = .horizontal
         // A hidden eject button or mark takes no room, so the name runs up to what shows.
         accessories.detachesHiddenViews = true

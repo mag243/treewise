@@ -100,6 +100,8 @@ import TreewiseModuleInterface
         #expect(
             String(FilingText.line(several: oneFolder).characters)
                 == "File 1 of the 2 selected files in Docs › Tax")
+        #expect(
+            FilingText.detail(several: oneFolder) == "Treewise does not know where 1 belongs")
         let none = FilingReviewModel(
             [proposal("c", .ofNone, []), proposal("d", .ofNone, [])],
             nameThere: { item, _ in item.name })
