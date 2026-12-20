@@ -31,6 +31,8 @@ public final class ScriptedModuleHost: AddOnHosting {
         [(moduleID: String, candidates: [String: [String: [ScoredValue]]])]
     >([])
     private let gate = Mutex(Gate())
+    /// What it answers as an add-on for filing (ADR 0189).
+    public let filing = ScriptedFiling()
 
     /// The requests being answered, and those held back until enough are open.
     private struct Gate {

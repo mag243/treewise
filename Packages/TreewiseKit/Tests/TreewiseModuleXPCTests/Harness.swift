@@ -186,14 +186,14 @@
         private let signal = RequestSignal()
         private var connections: [NSXPCConnection] = []
 
-        init(modules: [StubModule]) {
+        init(modules: [StubModule], filing: [any FilingModule] = []) {
             let signal = signal
             let namers: [any AddOnModule] = modules.map { module in
                 var module = module
                 module.signal = signal
                 return module
             }
-            server = ModuleHostServer(modules: namers)
+            server = ModuleHostServer(modules: namers + filing)
             super.init()
             listener.delegate = self
             listener.resume()

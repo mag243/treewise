@@ -94,7 +94,7 @@
             return try decode([ModuleLicenceState].self, from: data).first
         }
 
-        private func decode<Value: Decodable>(_ type: Value.Type, from data: Data) throws -> Value {
+        func decode<Value: Decodable>(_ type: Value.Type, from data: Data) throws -> Value {
             guard data.count <= Self.maximumResponseBytes,
                 let value = try? ModuleWire.decode(type, from: data)
             else { throw NameModuleHostError.invalidResponse }
@@ -102,7 +102,7 @@
         }
 
         /// Sends one message and waits for its reply, the timeout or cancellation.
-        private func ask(
+        func ask(
             _ send: (any ModuleHostXPCProtocol, @escaping @Sendable (Data?) -> Void) -> Void
         ) async throws -> Data {
             let pending = PendingReply()

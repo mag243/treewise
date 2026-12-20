@@ -3,6 +3,10 @@ import TreewiseCore
 /// What an add-on that proposes names needs and offers, beside what every add-on has
 /// (ADR 0057, ADR 0098).
 public struct NameCapabilities: Hashable, Sendable, Codable {
+    /// What an add-on of another kind has for names: nothing.
+    public static let none = NameCapabilities(
+        contentTypes: [], neededContent: [], fields: [], defaultTemplate: "")
+
     /// The uniform type identifiers it handles, each with its subtypes. Other files
     /// are never sent to it.
     public let contentTypes: Set<String>

@@ -12,7 +12,7 @@
         private static let logger = Logger(
             subsystem: LogSubsystem.name, category: "ModuleHostServer")
 
-        private let modules: [any AddOnModule]
+        let modules: [any AddOnModule]
 
         /// Creates a server for add-ons.
         public init(modules: [any AddOnModule]) {
@@ -94,7 +94,7 @@
         }
 
         /// Runs `work` and replies with its encoded answer, or nil when it fails.
-        private func run(
+        func run(
             _ moduleID: String, reply: @escaping @Sendable (Data?) -> Void,
             work operation: @escaping @Sendable () async throws -> some Encodable & Sendable
         ) {

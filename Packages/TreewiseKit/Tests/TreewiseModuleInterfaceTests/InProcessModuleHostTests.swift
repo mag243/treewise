@@ -67,10 +67,11 @@ import TreewiseModuleInterface
         }
     }
 
-    @Test func asksAnAddOnForFolderStructuresNoNames() async {
+    @Test func asksAnAddOnForNamesNothingOfFiling() async {
         await #expect(throws: NameModuleHostError.moduleFailed) {
-            try await host.derivedTemplates(
-                moduleID: "structure", names: ["a"], folderName: "", licence: .none)
+            try await host.filingLearned(
+                moduleID: "echo",
+                lesson: FilingLesson(memory: nil, folderName: "A", added: [], licence: .none))
         }
     }
 }

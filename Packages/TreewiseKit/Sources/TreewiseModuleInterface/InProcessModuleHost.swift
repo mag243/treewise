@@ -5,6 +5,9 @@ import TreewiseCore
 public enum AddOnLimits {
     /// The most templates a module's recognition offers (ADR 0067).
     public static let maximumTemplates = 5
+    /// The most places taken from an add-on for filing: the few a proposal shows and the
+    /// others its menu offers.
+    public static let maximumPlaces = 8
 }
 
 /// Runs add-ons inside the app's own process, as the iPad does with the free modules, which
@@ -49,6 +52,31 @@ public struct InProcessModuleHost: AddOnHosting {
             throw NameModuleHostError.moduleFailed
         }
         return module.licenceState(licence: licence)
+    }
+
+    public func filingRecord(moduleID: String, request: ContentRequest) async throws
+        -> FilingRecord?
+    {
+        try await filingModule(moduleID).record(for: request)
+    }
+
+    public func filingLearned(moduleID: String, lesson: FilingLesson) async throws
+        -> FilingLearned?
+    {
+        try await filingModule(moduleID).learn(lesson)
+    }
+
+    public func filingAdvice(moduleID: String, question: FilingQuestion) async throws
+        -> FilingAdvice?
+    {
+        try await filingModule(moduleID).advice(on: question)?.limited
+    }
+
+    private func filingModule(_ id: String) throws -> any FilingModule {
+        guard let module = modules.first(where: { $0.id == id }) as? any FilingModule else {
+            throw NameModuleHostError.moduleFailed
+        }
+        return module
     }
 
     private func nameModule(_ id: String) throws -> any NameModule {

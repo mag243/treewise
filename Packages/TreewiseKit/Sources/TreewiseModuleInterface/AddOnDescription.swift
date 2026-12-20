@@ -9,6 +9,8 @@ public struct AddOnDescription: Hashable, Sendable, Codable {
     public enum Kind: Hashable, Sendable, Codable {
         /// It proposes names for files and folders (ADR 0057).
         case names(NameCapabilities)
+        /// It finds where files belong (ADR 0189).
+        case filing(FilingCapabilities)
     }
 
     /// The id of the file name patterns module, the one that is on in a new folder.
@@ -67,16 +69,18 @@ public struct AddOnDescription: Hashable, Sendable, Codable {
 
     /// Whether it proposes names.
     public var proposesNames: Bool {
-        switch kind {
-        case .names: true
-        }
+        if case .names = kind { true } else { false }
     }
 
-    /// What it needs and offers for names.
+    /// What it needs and offers for names; `NameCapabilities.none` for an add-on of another
+    /// kind, which the app never asks for names.
     public var names: NameCapabilities {
-        switch kind {
-        case .names(let capabilities): capabilities
-        }
+        if case .names(let capabilities) = kind { capabilities } else { .none }
+    }
+
+    /// What it needs for finding where files belong; nil for an add-on of another kind.
+    public var filing: FilingCapabilities? {
+        if case .filing(let capabilities) = kind { capabilities } else { nil }
     }
 
     /// What it does, in the first of the languages it has a summary in, by their codes as
