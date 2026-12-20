@@ -1,0 +1,110 @@
+import Foundation
+import Synchronization
+import TreewiseCore
+import TreewiseFileSystem
+import TreewiseModuleInterface
+import TreewiseTestSupport
+
+@testable import TreewiseUI
+
+/// A keeper on folders of a test's own, with an add-on that takes the first word of a
+/// document for the folder of 2025 it belongs in.
+@MainActor
+final class FilingKeeperHarness {
+    static let addOnID = "filing"
+
+    let root: TempDirectory
+    let host: ScriptedModuleHost
+    let changes = ScriptedTreeChanges()
+    let folders: FolderSettingsStore
+    let store: FilingStore
+    let watched: WatchedFolderStore
+    var isOn = true
+    private(set) lazy var keeper = makeKeeper()
+
+    init() throws {
+        root = try TempDirectory()
+        for folder in ["private", "In", "Docs/2025/Salary", "Docs/2025/Tax"] {
+            try root.makeFolder(folder)
+        }
+        host = ScriptedModuleHost(
+            modules: [
+                AddOnDescription(
+                    id: Self.addOnID,
+                    kind: .filing(
+                        FilingCapabilities(
+                            contentTypes: ["public.plain-text"], neededContent: [.text],
+                            contentPages: 1, version: 1)))
+            ], answers: [:])
+        folders = FolderSettingsStore(directory: root.url("private"))
+        store = FilingStore(directory: root.url("private/Filing"))
+        watched = WatchedFolderStore(directory: root.url("private"))
+        script()
+    }
+
+    /// Another keeper on the same folders, as after Treewise was quit and opened.
+    func makeKeeper() -> FilingKeeper {
+        FilingKeeper(
+            dependencies: FilingDependencies(
+                host: host, isOn: { [weak self] _ in self?.isOn ?? false }, licence: { .none },
+                folders: folders, store: store, watched: watched, fileSystem: LocalFileSystem(),
+                changes: changes, templates: MemoryFolderTemplates(), deviceName: "Mac",
+                quietTime: .zero))
+    }
+
+    private func script() {
+        host.filing.setRecord { request in
+            FilingRecord(
+                data: Data((request.content.text ?? "").utf8),
+                saysSomething: request.content.text?.isEmpty == false)
+        }
+        host.filing.setLearned { lesson in
+            FilingLearned(
+                memory: FilingMemory(data: Data("known".utf8)),
+                report: lesson.isLast ? FilingReport(folders: [], mixups: [], copies: []) : nil)
+        }
+        host.filing.setAdvice { question in
+            let word = String(bytes: question.record.data, encoding: .utf8) ?? ""
+            guard let learned = question.learned.first, word != "unknown" else {
+                return FilingAdvice(sureness: .ofNone, places: [], sender: nil)
+            }
+            let names = word.split(separator: " ").map(String.init)
+            return FilingAdvice(
+                sureness: names.count == 1 ? .ofOne : .ofOneOfThree,
+                places: names.map {
+                    FilingPlace(
+                        id: learned.id, folders: ["{year}", $0], year: 2025, share: 1,
+                        documents: 1, documentsOfSender: 0)
+                }, sender: nil)
+        }
+    }
+
+    var docs: FileItem.ID { FileItem.ID(root.url("Docs").path) }
+    var inbox: FileItem.ID { FileItem.ID(root.url("In").path) }
+
+    func item(_ path: String) async throws -> FileItem {
+        try await LocalFileSystem().item(at: FileItem.ID(root.url(path).path))
+    }
+
+    /// Has the keeper learn from Docs and read it.
+    func learnFromDocs() async {
+        await keeper.refresh()
+        await keeper.learn(from: docs, keeper.newSource)
+        await keeper.settle()
+    }
+
+    /// Watches In, with the files that are there.
+    func watchInbox(_ change: (inout WatchedFolder) -> Void = { _ in }) async {
+        var folder = keeper.newWatchedFolder(at: inbox)
+        folder.includesFilesThere = true
+        change(&folder)
+        await keeper.watch(folder)
+        await keeper.settle()
+    }
+
+    /// Waits until work that a change started made `condition` hold.
+    func wait(until condition: @MainActor () -> Bool) async {
+        _ = await eventuallyOnDisk(condition)
+        await keeper.settle()
+    }
+}

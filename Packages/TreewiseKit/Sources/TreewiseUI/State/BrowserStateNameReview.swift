@@ -70,7 +70,7 @@ extension BrowserState {
             of: selection, examples: examples, in: folder, host: host, store: store)
     }
 
-    private func makeNameReview(
+    func makeNameReview(
         of selection: [FileItem], examples: [FileItem] = [], in folder: FileItem,
         host: any AddOnHosting, store: any FolderSettingsStoring
     ) async -> NameReviewModel? {

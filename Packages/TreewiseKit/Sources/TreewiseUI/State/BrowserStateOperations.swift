@@ -146,7 +146,7 @@ extension BrowserState {
     /// Passes a transfer's progress on to `progress` while that transfer
     /// runs; progress arriving after it ended is dropped, so it cannot bring
     /// the panel back.
-    private func reporter() -> @Sendable (OperationProgress) -> Void {
+    func reporter() -> @Sendable (OperationProgress) -> Void {
         { [weak self] progress in
             Task { @MainActor in
                 guard let self, self.runningTransfer != nil else { return }
