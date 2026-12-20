@@ -12,6 +12,7 @@ enum SyncWatcher {
     private static let refreshes = CoalescedWork {
         await AppServices.sync.refresh()
         await FolderTemplatesService.templates.load()
+        FilingService.shared.refresh()
     }
 
     /// Starts the sync over the cloud locations of the sidebar (ADR 0049).

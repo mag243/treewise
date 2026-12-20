@@ -32,6 +32,8 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
     /// Ejects volumes: the eject buttons and the context menu (ADR 0044).
     private(set) var eject: (([FileItem]) -> Void)?
     /// Whether a folder's row marks it as a git repository's top folder (ADR 0149).
+    /// How many files of each watched folder can be filed (ADR 0188).
+    var filingCounts: [FileItem.ID: Int] = [:]
     private(set) var marksRepository: (FileItem.ID) -> Bool = { _ in false }
     var showsGitStatus = false
     private(set) var drop: DropAction?
@@ -85,6 +87,7 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
             follow(view.pathToReveal)
         }
         updateGit(with: view)
+        showFilingCounts(view.filingCounts)
         if showsHiddenFiles != view.showsHiddenFiles {
             showsHiddenFiles = view.showsHiddenFiles
             reloadFolders()
@@ -174,6 +177,7 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
             (cell as? SidebarCell)?.eject = nil
             (cell as? SidebarCell)?.marksRepository = false
             (cell as? SidebarCell)?.gitState = nil
+            (cell as? SidebarCell)?.filingCount = 0
             return cell
         case .item(let folder):
             let cell = reusedCell(Self.cellIdentifier, in: outlineView, withIcon: true)
@@ -186,6 +190,7 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
                 folder.isEjectable ? { [weak self] in self?.eject?([folder]) } : nil
             (cell as? SidebarCell)?.marksRepository = marksRepository(folder.id)
             (cell as? SidebarCell)?.gitState = gitState(folder.id)
+            (cell as? SidebarCell)?.filingCount = filingCounts[folder.id] ?? 0
             return cell
         }
     }
@@ -223,9 +228,6 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
         return SidebarSelection.Candidate(row: row, isFavorite: isFavorite)
     }
 
-    /// Loads the open locations of the tree again and forgets the closed
-    /// ones, after the hidden-files setting changed. A reloaded location gets
-    /// new rows, so folders open inside it close.
     /// Reads the folder a pane shows again in the tree when its listing changed, not when the
     /// pane went to another folder (ADR 0112).
     private func follow(_ listing: SidebarShownListing) {
@@ -237,6 +239,9 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
         readAgain(shown: listing.folder)
     }
 
+    /// Loads the open locations of the tree again and forgets the closed
+    /// ones, after the hidden-files setting changed. A reloaded location gets
+    /// new rows, so folders open inside it close.
     private func reloadFolders() {
         guard let outline, roots.count > 1, let computer = roots[1].children?.first else { return }
         watches.endAll()
@@ -266,24 +271,6 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
         outline?.reloadItem(node, reloadChildren: true)
         outline?.expandItem(node)
         await dropTriangles(of: node.children ?? [])
-    }
-
-    /// Takes the disclosure triangle off the rows whose folder turns out to hold no
-    /// subfolders, where that is known without a costly reading (ADR 0108). During a drag a
-    /// row is redrawn only once it ends, as a redrawn row loses the drop on it.
-    func dropTriangles(of nodes: [SidebarNode]) async {
-        guard let subfolderPresence else { return }
-        for node in nodes where node.children == nil {
-            guard let folder = node.item,
-                await subfolderPresence(folder.id) == .absent, node.children == nil
-            else { continue }
-            node.children = []
-            if springLoading.isDragging {
-                redrawnAfterDrag.append(node)
-            } else {
-                outline?.reloadItem(node)
-            }
-        }
     }
 
     /// The drag left the sidebar, dropped or ended: what it opened may be redrawn now.

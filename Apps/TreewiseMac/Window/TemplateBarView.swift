@@ -8,10 +8,7 @@ import TreewiseUI
 /// it lacks: `2027 lacks 1 folder of 2026.` with Create Folders… and, for the one `{year}`
 /// template lacking them, Add to Template. Its close button's menu hides it.
 @MainActor
-final class TemplateBarView: NSStackView {
-    private static let padding: CGFloat = 8
-    private static let cornerRadius: CGFloat = 8
-
+final class TemplateBarView: AccentBar {
     /// What the bar offers.
     enum Shown {
         /// A template's folders, in an empty folder.
@@ -57,16 +54,11 @@ final class TemplateBarView: NSStackView {
 
     init(browser: BrowserState) {
         self.browser = browser
-        super.init(frame: .zero)
+        super.init()
         label.lineBreakMode = .byTruncatingTail
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         label.setAccessibilityIdentifier("templateBarText")
-        close.image = NSImage(
-            systemSymbolName: "xmark.circle.fill",
-            accessibilityDescription: String(localized: "Close"))
-        close.isBordered = false
-        close.target = self
-        close.action = #selector(showCloseMenu)
+        Self.setUpClose(close, target: self, action: #selector(showCloseMenu))
         close.setAccessibilityIdentifier("templateBarClose")
         create.controlSize = .small
         create.setAccessibilityIdentifier("templateBarCreate")
@@ -84,34 +76,16 @@ final class TemplateBarView: NSStackView {
         setViews(
             [label, spacer, addToTemplate, firstName, secondName, addAnyway, create, close],
             in: .leading)
-        edgeInsets = NSEdgeInsets(
-            top: Self.padding, left: Self.padding * 2, bottom: Self.padding,
-            right: Self.padding)
-        wantsLayer = true
         setAccessibilityIdentifier("templateBar")
-        isHidden = true
         NotificationCenter.default.addObserver(
             self, selector: #selector(foldersMade), name: FolderTemplateSheet.foldersMade,
             object: nil)
-    }
-
-    override var wantsUpdateLayer: Bool { true }
-
-    /// A layer's colour does not follow the appearance or the accent colour by itself, so
-    /// it is set again whenever AppKit asks the view to update.
-    override func updateLayer() {
-        layer?.cornerRadius = Self.cornerRadius
-        let fill = NSColor.controlAccentColor.withAlphaComponent(Tint.accentFill)
-        layer?.backgroundColor = fill.cgColor
     }
 
     /// Folders made anywhere, at any depth, may be those the bar offers.
     @objc private func foldersMade() {
         lookAgain()
     }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { nil }
 
     /// Looks again what `folder` is offered, when it or what it holds changed.
     func follow(folder: FileItem?, items: [FileItem]) {

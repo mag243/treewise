@@ -1,0 +1,205 @@
+import AppKit
+import TreewiseCore
+import TreewiseModuleInterface
+import TreewiseUI
+
+/// The bar above a folder's list that says where the selected files belong, and files them
+/// (ADR 0185, ADR 0188): one sentence with the reason below it, and the buttons that go with
+/// what it says. It is as high in every case.
+@MainActor
+final class FilingBarView: AccentBar {
+    private static let textSpacing: CGFloat = 1
+
+    let browser: BrowserState
+    let model: FilingBarModel
+    private let line = FilingLabel()
+    private let reason = NSTextField(labelWithString: "")
+    private let spinner = NSProgressIndicator()
+    private let close = NSButton()
+    private lazy var file = ClosureButton(title: FilingText.file) { [weak self] in self?.fileNow() }
+    private lazy var review = ClosureButton(title: FilingText.review) { [weak self] in
+        self?.showReview()
+    }
+    /// Other ▾, Choose Folder ▾ or Choose Folder…, by what the bar says.
+    private let other = FilingChoiceButton()
+    private lazy var settings = ClosureButton(title: String(localized: "Filing Settings…")) {
+        SettingsWindow.showFiling()
+    }
+
+    init(browser: BrowserState) {
+        self.browser = browser
+        model = FilingService.shared.bar(for: browser)
+        super.init()
+        line.setAccessibilityIdentifier("filingBarText")
+        reason.font = .preferredFont(forTextStyle: .caption1)
+        reason.textColor = .secondaryLabelColor
+        reason.lineBreakMode = .byTruncatingTail
+        reason.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        reason.setAccessibilityIdentifier("filingBarReason")
+        spinner.style = .spinning
+        spinner.controlSize = .small
+        spinner.isDisplayedWhenStopped = false
+        Self.setUpClose(close, target: self, action: #selector(dismissFile))
+        close.setAccessibilityIdentifier("filingBarClose")
+        other.run = { [weak self] in self?.chooseOther() }
+        let buttons: [(NSButton, String)] = [
+            (file, "filingBarFile"), (review, "filingBarReview"), (other, "filingBarOther"),
+            (settings, "filingBarSettings"),
+        ]
+        for (button, id) in buttons {
+            button.controlSize = .small
+            button.setContentCompressionResistancePriority(.required, for: .horizontal)
+            button.setAccessibilityIdentifier(id)
+        }
+        let text = NSStackView(views: [line, reason])
+        text.orientation = .vertical
+        text.alignment = .leading
+        text.spacing = Self.textSpacing
+        // The reason keeps its room when there is none, so the bar is as high in every case.
+        text.detachesHiddenViews = false
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        setViews([spinner, text, spacer, settings, file, review, other, close], in: .leading)
+        setAccessibilityIdentifier("filingBar")
+        Observing.follow(self) { $0.update() }
+    }
+
+    /// Follows the files selected in the pane, and the proposals ready for them.
+    func follow(_ selected: [FileItem]) {
+        model.follow(selected)
+    }
+
+    private func update() {
+        let shown = model.shown
+        isHidden = shown == nil
+        for button in [file, review, other, settings] as [NSButton] { button.isHidden = true }
+        line.toolTip = nil
+        close.toolTip = nil
+        switch shown {
+        case .reading(let count):
+            line.show(AttributedString(FilingText.reading(count)))
+        case .one(let entry):
+            show(entry)
+        case .inPlace(let entry):
+            line.show(FilingText.line(inPlace: entry.item))
+            reason.stringValue = ""
+            offerOther(String(localized: "Other"), isMenu: true)
+        case .several:
+            showSeveral()
+        case .failed(let problem):
+            line.show(AttributedString(FilingText.text(for: problem)))
+            reason.stringValue = ""
+        case nil:
+            break
+        }
+        showSpinner(while: shown)
+    }
+
+    private func showSpinner(while shown: FilingBarModel.Shown?) {
+        guard case .reading = shown else {
+            spinner.isHidden = true
+            return spinner.stopAnimation(nil)
+        }
+        reason.stringValue = ""
+        spinner.isHidden = false
+        spinner.startAnimation(nil)
+    }
+
+    private func show(_ entry: FilingReviewModel.Entry) {
+        let proposal = entry.proposal
+        if let destination = entry.destination {
+            line.show(FilingText.line(filing: entry, in: destination))
+            line.toolTip = FilingText.path(destination)
+            reason.stringValue = FilingText.reason(destination, sender: proposal.sender) ?? ""
+            file.isHidden = false
+            file.isEnabled = entry.isFiled
+            offerOther(String(localized: "Other"), isMenu: true)
+        } else if !proposal.several.isEmpty {
+            line.show(
+                FilingText.line(oneOf: proposal.several),
+                orShort: FilingText.shortLine(oneOf: proposal.several))
+            line.toolTip = proposal.several.map(FilingText.path).joined(separator: "\n")
+            reason.stringValue = String(localized: "Treewise is not sure which of these.")
+            offerOther(String(localized: "Choose Folder"), isMenu: true)
+        } else if FilingService.shared.keeper.learned.isEmpty {
+            line.show(
+                AttributedString(localized: "Treewise has no folders to learn from yet."))
+            reason.stringValue = String(
+                localized:
+                    "Point at the folders your documents go to, and it learns what belongs where."
+            )
+            settings.isHidden = false
+        } else {
+            line.show(FilingText.line(unsure: proposal))
+            reason.stringValue = ""
+            offerOther(
+                String(localized: "Choose Folder"), isMenu: !proposal.destinations.isEmpty)
+        }
+        if FilingService.shared.keeper.proposals[entry.id] != nil {
+            close.toolTip = String(localized: "Don't propose for this file")
+        }
+    }
+
+    private func showSeveral() {
+        guard let files = model.review else { return }
+        line.show(FilingText.line(several: files))
+        line.toolTip = files.folders.map(FilingText.path).joined(separator: "\n")
+        reason.stringValue = FilingText.detail(several: files)
+        file.isHidden = files.onlyFolder == nil
+        file.isEnabled = !files.moves.isEmpty
+        review.isHidden = false
+    }
+
+    private func offerOther(_ title: String, isMenu: Bool) {
+        other.isHidden = false
+        other.show(title, isMenu: isMenu)
+    }
+
+    // MARK: - What the buttons do
+
+    private func fileNow() {
+        guard let moves = model.review?.moves, !moves.isEmpty else { return }
+        file.isEnabled = false
+        Task { [browser] in
+            await FilingService.shared.file(moves, in: browser)
+            // A file that stayed, as one whose name was taken, can be filed again.
+            file.isEnabled = true
+        }
+    }
+
+    private func showReview() {
+        guard let files = model.review, let window else { return }
+        FilingReviewSheet.present(files, browser: browser, on: window)
+    }
+
+    private func chooseOther() {
+        guard let entry = model.review?.entries.first else { return }
+        guard !entry.proposal.destinations.isEmpty || entry.destination != nil else {
+            return chooseFolder()
+        }
+        var dismiss: (@MainActor () -> Void)?
+        if FilingService.shared.keeper.proposals[entry.id] != nil {
+            dismiss = { [weak self] in self?.dismissFile() }
+        }
+        let menu = FilingMenu.make(
+            for: entry, choose: { [weak self] in self?.choose($0) },
+            chooseFolder: { [weak self] in self?.chooseFolder() },
+            keepName: { [weak self] in self?.model.keepName() }, dismiss: dismiss)
+        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: other.bounds.height), in: other)
+    }
+
+    private func choose(_ destination: FilingDestination) {
+        Task { await model.choose(destination) }
+    }
+
+    private func chooseFolder() {
+        guard let window else { return }
+        FilingService.chooseFolder(on: window) { [weak self] folder in
+            self?.choose(FilingDestination(chosen: folder))
+        }
+    }
+
+    @objc private func dismissFile() {
+        Task { await model.dismiss() }
+    }
+}

@@ -2,7 +2,8 @@ import AppKit
 
 /// The Settings window (⌘,), as Mac apps have it (ADR 0081): a tab view in the
 /// window's toolbar with General, Other Apps (ADR 0177), Names (ADR 0057), Templates
-/// (ADR 0091, ADR 0099), Commands (ADR 0155) and Add-ons (ADR 0070),
+/// (ADR 0091, ADR 0099), Filing while Smart Filing works (ADR 0188), Commands (ADR 0155)
+/// and Add-ons (ADR 0070),
 /// laid out as Mac apps lay out settings. It opens on General each time, and
 /// changes apply at once.
 @MainActor
@@ -15,8 +16,10 @@ enum SettingsWindow {
     static let identifier = NSUserInterfaceItemIdentifier("TreewiseSettings")
 
     private static var controller: NSWindowController?
-    /// Where Commands is among the tabs.
-    private static let commandsTab = 4
+    /// The identifiers of the tabs that other parts of Treewise open.
+    private static let templatesTab = "templates"
+    private static let filingTab = "filing"
+    private static let commandsTab = "commands"
 
     /// Shows the window, made the first time.
     static func show() {
@@ -31,9 +34,40 @@ enum SettingsWindow {
 
     /// Shows the window at Commands, as Edit Commands… does (ADR 0155).
     static func showCommands() {
+        show(commandsTab)
+    }
+
+    /// Shows the window at Filing, as the filing bar does (ADR 0188).
+    static func showFiling() {
+        show(filingTab)
+    }
+
+    private static func show(_ tab: String) {
         show()
-        let tabs = controller?.contentViewController as? NSTabViewController
-        tabs?.selectedTabViewItemIndex = commandsTab
+        guard let tabs = controller?.contentViewController as? NSTabViewController,
+            let index = index(of: tab, in: tabs)
+        else { return }
+        tabs.selectedTabViewItemIndex = index
+    }
+
+    private static func index(of tab: String, in tabs: NSTabViewController) -> Int? {
+        tabs.tabViewItems.firstIndex { $0.identifier as? String == tab }
+    }
+
+    /// Puts the Filing tab after Templates while Smart Filing is on and may work, and takes
+    /// it away while not, so the free app shows nothing of it (ADR 0188).
+    private static func showFilingTab(in tabs: NSTabViewController) {
+        let keeper = FilingService.shared.keeper
+        let shown = index(of: filingTab, in: tabs)
+        if keeper.isWorking, shown == nil, let templates = index(of: templatesTab, in: tabs) {
+            tabs.insertTabViewItem(
+                pane(
+                    FilingSettingsTab(keeper: keeper), "Filing", FilingService.symbol,
+                    id: filingTab), at: templates + 1)
+        } else if !keeper.isWorking, let shown {
+            if tabs.selectedTabViewItemIndex == shown { tabs.selectedTabViewItemIndex = 0 }
+            tabs.removeTabViewItem(tabs.tabViewItems[shown])
+        }
     }
 
     private static func make() -> NSWindowController {
@@ -58,14 +92,17 @@ enum SettingsWindow {
         tabs.addTabViewItem(
             pane(
                 TemplatesSettingsTab(model: FolderTemplatesService.templates), "Templates",
-                "folder.badge.gearshape"))
+                "folder.badge.gearshape", id: templatesTab))
         tabs.addTabViewItem(
-            pane(CommandsSettingsTab(settings: settings), "Commands", "apple.terminal"))
+            pane(
+                CommandsSettingsTab(settings: settings), "Commands", "apple.terminal",
+                id: commandsTab))
         tabs.addTabViewItem(
             pane(
                 AddOnsSettingsTab(
                     settings: settings, licences: LaunchOptions.licenceKeeper(for: settings)),
                 "Add-ons", "puzzlepiece.extension"))
+        Observing.follow(tabs) { showFilingTab(in: $0) }
         let window = NSWindow(contentViewController: tabs)
         window.identifier = identifier
         window.styleMask = [.titled, .closable]
@@ -75,12 +112,14 @@ enum SettingsWindow {
     }
 
     private static func pane(
-        _ controller: NSViewController, _ label: String.LocalizationValue, _ symbol: String
+        _ controller: NSViewController, _ label: String.LocalizationValue, _ symbol: String,
+        id: String? = nil
     ) -> NSTabViewItem {
         // The tab view controller titles the window by the chosen tab's controller, not
         // by its label, so the controller carries the label too.
         controller.title = String(localized: label)
         let item = NSTabViewItem(viewController: controller)
+        if let id { item.identifier = id }
         item.label = String(localized: label)
         item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: item.label)
         return item

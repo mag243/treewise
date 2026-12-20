@@ -1,5 +1,6 @@
 import AppKit
 import TreewiseCore
+import TreewiseModuleInterface
 import TreewiseUI
 
 /// What the list reports back to its pane.
@@ -56,6 +57,8 @@ struct FileTableContent {
     var downloads: [FileItem.ID: Double] = [:]
     /// The items' states in their git repository, the unchanged left out (ADR 0149).
     var gitStates: [FileItem.ID: GitItemState] = [:]
+    /// How sure Treewise is of the folder of each file with a proposal (ADR 0188).
+    var filing: [FileItem.ID: FilingSureness] = [:]
     /// Whether names show their extension (ADR 0023).
     var showsExtensions: Bool
     /// The height of the rows, from the row density setting.

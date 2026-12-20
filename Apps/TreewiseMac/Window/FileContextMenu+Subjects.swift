@@ -22,6 +22,16 @@ extension FileContextMenu {
             shown.append(structure)
         }
         shown.append(suggestNamesMenu())
+        // Only while Smart Filing works (ADR 0188).
+        let keeper = FilingService.shared.keeper
+        if keeper.isWorking {
+            let browser = browser
+            shown.append(
+                ClosureMenuItem(
+                    FilingText.file, symbol: FilingService.symbol,
+                    enabled: keeper.canAsk(about: items)
+                ) { browser.asksWhereToFile = true })
+        }
         return shown
     }
 

@@ -1,5 +1,6 @@
 import AppKit
 import TreewiseCore
+import TreewiseModuleInterface
 
 /// What a pane's icon view shows: an `NSCollectionView` of tiles (ADR 0025),
 /// with the same actions as the list, which shows `items` in the order given.
@@ -20,6 +21,8 @@ struct FileGridContent {
     var downloads: [FileItem.ID: Double] = [:]
     /// The items' states in their git repository, the unchanged left out (ADR 0149).
     var gitStates: [FileItem.ID: GitItemState] = [:]
+    /// How sure Treewise is of the folder of each file with a proposal (ADR 0188).
+    var filing: [FileItem.ID: FilingSureness] = [:]
     /// Whether names show their extension (ADR 0023).
     var showsExtensions: Bool
     var actions: FileTableActions

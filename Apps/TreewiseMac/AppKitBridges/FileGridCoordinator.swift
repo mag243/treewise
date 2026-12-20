@@ -1,5 +1,6 @@
 import AppKit
 import TreewiseCore
+import TreewiseModuleInterface
 import TreewiseUI
 
 /// The icon view's layout: rows of tiles. It shows no gap between tiles
@@ -52,6 +53,7 @@ final class FileGridCoordinator: NSObject, NSCollectionViewDataSource, NSCollect
     private var cutItems: Set<FileItem.ID> = []
     private var downloads: [FileItem.ID: Double] = [:]
     private var gitStates: [FileItem.ID: GitItemState] = [:]
+    private var filing: [FileItem.ID: FilingSureness] = [:]
     private var isActive = true
     /// Set while the view is brought in line with the state, so its own
     /// selection changes are not sent back as user actions.
@@ -127,14 +129,18 @@ final class FileGridCoordinator: NSObject, NSCollectionViewDataSource, NSCollect
                 tile.isActivePane = isActive
             }
         }
-        guard downloads != view.downloads || gitStates != view.gitStates else { return }
+        guard
+            downloads != view.downloads || gitStates != view.gitStates || filing != view.filing
+        else { return }
         downloads = view.downloads
         gitStates = view.gitStates
+        filing = view.filing
         for path in grid.indexPathsForVisibleItems() where items.indices.contains(path.item) {
             let item = items[path.item]
             let tile = grid.item(at: path) as? FileGridItem
             tile?.showCloudStatus(isOnlyOnline: item.isOnlyOnline, download: downloads[item.id])
             tile?.showGitState(gitStates[item.id])
+            tile?.showFiling(filing[item.id])
         }
     }
 
@@ -158,6 +164,7 @@ final class FileGridCoordinator: NSObject, NSCollectionViewDataSource, NSCollect
         tile.isActivePane = isActive
         tile.showCloudStatus(isOnlyOnline: item.isOnlyOnline, download: downloads[item.id])
         tile.showGitState(gitStates[item.id])
+        tile.showFiling(filing[item.id])
         return tile
     }
 

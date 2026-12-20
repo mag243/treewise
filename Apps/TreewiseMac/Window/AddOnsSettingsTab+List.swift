@@ -3,8 +3,8 @@ import TreewiseModuleInterface
 import TreewiseUI
 
 /// The list of cards: a card per add-on, the selected one open (ADR 0092), dragged or
-/// moved by accessibility actions to set the order (ADR 0070), the add-ons that make folders
-/// apart under a heading of their own (ADR 0106).
+/// moved by accessibility actions to set the order (ADR 0070), the add-on for filing apart
+/// under a heading of its own (ADR 0106, ADR 0188).
 extension AddOnsSettingsTab {
     func numberOfRows(in tableView: NSTableView) -> Int {
         shown.count
@@ -58,13 +58,13 @@ extension AddOnsSettingsTab {
         return SettingsList.subheading(title).fittingSize.height + Self.headingSpacing + height
     }
 
-    /// Names over the add-ons that propose names and Folders over those that make folder
-    /// structures, when the list holds both; nil for a card that starts neither.
+    /// Names over the add-ons that propose names and Filing over the one that finds where
+    /// files belong, when the list holds both; nil for a card that starts neither.
     func heading(for row: Int) -> String? {
         let names = shown.filter(\.proposesNames).count
         guard names > 0, names < shown.count else { return nil }
         if row == 0 { return String(localized: "Names") }
-        return row == names ? String(localized: "Folders") : nil
+        return row == names ? String(localized: "Filing") : nil
     }
 
     /// Whether the card in `row` is taken at `point`, in the table's coordinates: on its

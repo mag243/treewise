@@ -1,5 +1,6 @@
 import AppKit
 import TreewiseCore
+import TreewiseModuleInterface
 import TreewiseUI
 
 /// Feeds the list's table view and turns its events into `FileTableActions`.
@@ -27,8 +28,10 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
     /// Whether names show their extension (ADR 0023).
     private var showsExtensions = true
     private var cutItems: Set<FileItem.ID> = []
-    private var downloads: [FileItem.ID: Double] = [:]
+    var downloads: [FileItem.ID: Double] = [:]
     private var gitStates: [FileItem.ID: GitItemState] = [:]
+    /// How sure Treewise is of the folder of each file with a proposal (ADR 0188).
+    var filing: [FileItem.ID: FilingSureness] = [:]
     /// Set while the table is brought in line with the state, so its own
     /// notifications are not sent back as user actions.
     private var isApplyingState = false
@@ -84,14 +87,12 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
             showsExtensions = view.showsExtensions
             table.reloadData()
         }
-        if downloads != view.downloads {
-            downloads = view.downloads
-            showDownloads(in: table)
-        }
+        showDownloads(view.downloads, in: table)
         if gitStates != view.gitStates {
             gitStates = view.gitStates
             if !itemsChanged { showGitStates(in: table) }
         }
+        showFiling(view.filing, in: table)
         if table.rowHeight != view.rowHeight { table.rowHeight = view.rowHeight }
         columnsGiveWay = view.columnsGiveWay
         showColumns(view.columns, sortedBy: view.sort, in: table)
@@ -118,19 +119,6 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
         let rows = IndexSet(items.indices.filter { selection.contains(items[$0].id) })
         if table.selectedRowIndexes != rows {
             table.selectRowIndexes(rows, byExtendingSelection: false)
-        }
-    }
-
-    /// Shows the downloads in the rows that have a view, those on screen and those AppKit
-    /// keeps ready beside them, without reloading a row that may be being renamed; a row
-    /// made later reads them when it is shown.
-    private func showDownloads(in table: NSTableView) {
-        table.enumerateAvailableRowViews { _, row in
-            guard items.indices.contains(row), items[row].isOnlyOnline else { return }
-            let item = items[row]
-            let cell = table.view(atColumn: 0, row: row, makeIfNecessary: false)
-            (cell as? FileNameCell)?.showCloudStatus(
-                isOnlyOnline: item.isOnlyOnline, download: downloads[item.id])
         }
     }
 
@@ -183,6 +171,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
             (cell as? FileNameCell)?.showCloudStatus(
                 isOnlyOnline: item.isOnlyOnline, download: downloads[item.id])
             (cell as? FileNameCell)?.showGitState(gitStates[item.id])
+            showFiling(of: item, in: cell as? FileNameCell)
         }
         return cell
     }
@@ -286,9 +275,8 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
                 icon.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
                 icon.widthAnchor.constraint(equalToConstant: ListMetrics.iconSize.width),
                 icon.heightAnchor.constraint(equalToConstant: ListMetrics.iconSize.height),
-                text.leadingAnchor.constraint(
-                    equalTo: icon.trailingAnchor, constant: ListMetrics.iconSpacing),
             ]
+            (cell as? FileNameCell)?.placeFilingMark(between: icon, and: text)
         } else {
             constraints.append(
                 text.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: cellPadding))

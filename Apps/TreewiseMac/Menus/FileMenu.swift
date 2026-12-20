@@ -53,6 +53,7 @@ enum FileMenu {
             MenuItem.make(
                 "Suggest Names by Example…",
                 #selector(Window.suggestNamesByExample(_:))),
+            FileMenuFiling.shared.item,
             MenuItem.make("Extract All…", #selector(Window.extractAll(_:))),
             MenuItem.make("Compress to ZIP", #selector(Window.compressToZip(_:))),
             compress,

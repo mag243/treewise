@@ -38,6 +38,8 @@ struct SidebarContent {
     var followRepository: (FileItem.ID) async -> Void = { _ in }
     /// Changes whenever a repository's state is read, so the rows show it again.
     var gitRevision = 0
+    /// How many files of each watched folder can be filed (ADR 0188).
+    var filingCounts: [FileItem.ID: Int] = [:]
     var drop: DropAction
     /// Adds, removes and moves favorites (ADR 0050).
     var favoriteActions: SidebarFavoriteActions

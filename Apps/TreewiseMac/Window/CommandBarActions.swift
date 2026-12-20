@@ -40,10 +40,18 @@ final class CommandBarActions: NSStackView {
         // The clipboard changed, or may have: another app's files count too.
         if browser.clipboard == nil { pasteboardHasFiles = FilePasteboard.hasFileURLs }
         for action in Action.allCases { buttons[action]?.isEnabled = canRun(action) }
-        guard let extract = buttons[.extract] else { return false }
-        let showsExtract = browser.canExtractSelection
-        defer { extract.isHidden = !showsExtract }
-        return extract.isHidden == showsExtract
+        // Extract shows for an archive, File only while Smart Filing works (ADR 0188).
+        let shows: [(Action, Bool)] = [
+            (.extract, browser.canExtractSelection),
+            (.file, FilingService.shared.keeper.isWorking),
+        ]
+        var changed = false
+        for (action, isShown) in shows {
+            guard let button = buttons[action], button.isHidden == isShown else { continue }
+            button.isHidden = !isShown
+            changed = true
+        }
+        return changed
     }
 
     @objc private func becameActive() {
@@ -58,6 +66,7 @@ final class CommandBarActions: NSStackView {
         case .paste: browser.canAddItems && (browser.clipboard != nil || pasteboardHasFiles)
         case .rename: browser.canRenameSelection
         case .extract: browser.canExtractSelection
+        case .file: FilingService.shared.keeper.canAsk(about: browser.selectedItems)
         case .share: !browser.selectedItems.isEmpty
         case .trash: browser.canTrashSelection
         case .terminal: TerminalOpener.isAvailable && browser.terminalFolder != nil
@@ -74,6 +83,7 @@ final class CommandBarActions: NSStackView {
         case .paste: clipboard.paste()
         case .rename: browser.renameRequest = browser.selectedItems.first?.id
         case .extract: ArchiveCommands(browser: browser, undoManager: undoManager).extract()
+        case .file: browser.asksWhereToFile = true
         case .share: share()
         case .trash: Task { await browser.moveSelectionToTrash(undoManager: undoManager) }
         case .terminal: TerminalOpener.open(browser.terminalFolder, settings: browser.settings)
@@ -90,7 +100,7 @@ final class CommandBarActions: NSStackView {
 
 /// The actions of the command bar, in their order.
 private enum Action: CaseIterable {
-    case cut, copy, paste, rename, extract, share, trash, terminal
+    case cut, copy, paste, rename, file, extract, share, trash, terminal
 
     var title: String {
         switch self {
@@ -98,6 +108,7 @@ private enum Action: CaseIterable {
         case .copy: String(localized: "Copy")
         case .paste: String(localized: "Paste")
         case .rename: String(localized: "Rename")
+        case .file: FilingText.file
         case .extract: String(localized: "Extract All…")
         case .share: String(localized: "Share")
         case .trash: String(localized: "Move to Trash")
@@ -111,6 +122,7 @@ private enum Action: CaseIterable {
         case .copy: "doc.on.doc"
         case .paste: "doc.on.clipboard"
         case .rename: "pencil"
+        case .file: FilingService.symbol
         case .extract: "arrow.up.bin"
         case .share: "square.and.arrow.up"
         case .trash: "trash"

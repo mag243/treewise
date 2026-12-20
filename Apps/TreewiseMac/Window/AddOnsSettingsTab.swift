@@ -66,11 +66,14 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
     /// How many files the cache keeps values of; nil until counted.
     var cachedFiles: Int?
     /// The add-ons with a card: those for names but one that an add-on on replaces, which
-    /// follows the switches at once.
+    /// follows the switches at once, then those for filing.
     var modules: [AddOnDescription] {
         AddOnsInUse.cards(
             allNames, mayWork: { self.states[$0]?.mayWork ?? true }, preferences: settings.addOns)
+            + filing
     }
+    /// The add-ons that find where files belong (ADR 0188).
+    var filing: [AddOnDescription] = []
     var states: [String: ModuleLicenceState] = [:]
     var shown: [AddOnDescription] = []
     /// The add-on whose card is open; the first when none was chosen.
@@ -99,9 +102,10 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
             allNames, mayWork: { self.states[$0]?.mayWork ?? true }, preferences: settings.addOns)
     }
 
-    /// The add-ons in their order.
+    /// The add-ons for names in their order, then those for filing.
     private var ordered: [AddOnDescription] {
         settings.addOns.ordered(catalog).compactMap { id in modules.first { $0.id == id } }
+            + filing
     }
 
     override func loadView() {
@@ -223,6 +227,9 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
             guard let self else { return }
             states = found
             allNames = all.filter(\.proposesNames)
+            filing = all.filter { $0.filing != nil }
+            // A trial started or a key entered here may have filing work.
+            FilingService.shared.refresh()
             enterKey.isHidden = found.isEmpty
             cachedFiles = await AppServices.contentValues?.fileCount
             update()

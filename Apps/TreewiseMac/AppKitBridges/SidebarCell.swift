@@ -1,5 +1,6 @@
 import AppKit
 import TreewiseCore
+import TreewiseUI
 
 /// A sidebar row: an icon and a name, or a section heading without an icon;
 /// a volume that can be ejected has an eject button at the end (ADR 0044), and a git
@@ -16,6 +17,7 @@ final class SidebarCell: NSTableCellView {
     private let ejectButton = NSButton()
     private let repositoryMark = NSImageView()
     private let gitBadge = GitBadgeView()
+    private let count = NSTextField(labelWithString: "")
     /// The mark and the eject button, at the row's end.
     private let accessories = NSStackView()
     /// The name stops before the accessories while there are some, else near the edge.
@@ -34,6 +36,18 @@ final class SidebarCell: NSTableCellView {
     var marksRepository = false {
         didSet {
             repositoryMark.isHidden = !marksRepository
+            placeName()
+        }
+    }
+
+    /// How many files of the row's folder can be filed; 0 shows nothing (ADR 0188).
+    var filingCount = 0 {
+        didSet {
+            count.isHidden = filingCount == 0
+            count.stringValue = filingCount.formatted()
+            let text = FilingText.ready(filingCount)
+            count.toolTip = text
+            count.setAccessibilityLabel(text)
             placeName()
         }
     }
@@ -93,7 +107,7 @@ final class SidebarCell: NSTableCellView {
     }
 
     private func placeName() {
-        let hasAccessory = eject != nil || marksRepository
+        let hasAccessory = eject != nil || marksRepository || filingCount > 0
         // Deactivated first, so the two never hold at once.
         beforeEject?.isActive = false
         beforeEdge?.isActive = false
@@ -112,11 +126,16 @@ final class SidebarCell: NSTableCellView {
     }
 
     private func setUpAccessories() {
+        count.font = .monospacedDigitSystemFont(
+            ofSize: NSFont.smallSystemFontSize, weight: .regular)
+        count.textColor = .secondaryLabelColor
+        count.isHidden = true
+        count.setAccessibilityIdentifier("filingCount")
         accessories.orientation = .horizontal
         // A hidden eject button or mark takes no room, so the name runs up to what shows.
         accessories.detachesHiddenViews = true
         accessories.spacing = ListMetrics.iconSpacing
-        accessories.setViews([repositoryMark, ejectButton], in: .trailing)
+        accessories.setViews([count, repositoryMark, ejectButton], in: .trailing)
         accessories.translatesAutoresizingMaskIntoConstraints = false
         addSubview(accessories)
         NSLayoutConstraint.activate([

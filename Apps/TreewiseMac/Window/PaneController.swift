@@ -1,6 +1,7 @@
 import AppKit
 import TreewiseCore
 import TreewiseFileSystem
+import TreewiseModuleInterface
 import TreewiseUI
 
 /// One half of a window, or its only one: the folder's list or icons, with a message over
@@ -20,6 +21,7 @@ final class PaneController: NSViewController {
     }
     private let caption = PaneCaption()
     private lazy var templateBar = TemplateBarView(browser: browser)
+    private lazy var filingBar = FilingBarView(browser: browser)
     private let list = FileTableCoordinator()
     private let grid = FileGridCoordinator()
     private lazy var listView = list.makeScrollView()
@@ -42,14 +44,14 @@ final class PaneController: NSViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    /// How firmly the template bar and the status bar keep their own height.
+    /// How firmly the bars above the list and the status bar keep their own height.
     private static let barHugging = NSLayoutConstraint.Priority(999)
 
     override func loadView() {
         message.alignment = .center
         message.isSelectable = false
         let rows = NSStackView(views: [
-            caption, templateBar, folderArea, Self.separator(), statusBar,
+            caption, templateBar, filingBar, folderArea, Self.separator(), statusBar,
         ])
         rows.orientation = .vertical
         rows.spacing = 0
@@ -62,7 +64,7 @@ final class PaneController: NSViewController {
         }
         folderArea.setContentHuggingPriority(.defaultLow, for: .vertical)
         // Above any other wish for height in the half, so a bar never stretches by chance.
-        for bar in [templateBar, statusBar] as [NSStackView] {
+        for bar in [templateBar, filingBar, statusBar] as [NSStackView] {
             bar.setHuggingPriority(Self.barHugging, for: .vertical)
         }
         view = rows
@@ -92,6 +94,7 @@ final class PaneController: NSViewController {
         showMessage(content: content, isEmpty: items.isEmpty)
         templateBar.follow(folder: content.folder, items: items)
         let isFocused = browser.layout.focusedPaneIndex == paneIndex
+        follow(selected: items.filter { content.selection.contains($0.id) }, isFocused: isFocused)
         caption.isHidden = !browser.layout.isSplit
         caption.show(folder: content.folder?.name ?? "", isActive: isFocused)
         let counts = statusText(items: items, content: content)
@@ -118,6 +121,7 @@ final class PaneController: NSViewController {
             uniqueKeysWithValues: items.compactMap { item in
                 browser.gitState(of: item, in: tab).map { (item.id, $0) }
             })
+        let filing = content.folder.map(filing(in:)) ?? [:]
         switch browser.viewMode(of: paneIndex) {
         case .list:
             show(listView)
@@ -128,7 +132,7 @@ final class PaneController: NSViewController {
                     isActive: isActive, cutItems: cutItems,
                     renameRequest: renameRequest, revealRequest: revealRequest,
                     downloads: downloads, gitStates: gitStates,
-                    showsExtensions: browser.settings.showsExtensions,
+                    filing: filing, showsExtensions: browser.settings.showsExtensions,
                     rowHeight: browser.settings.rowDensity.rowHeight,
                     columnsGiveWay: browser.layout.isSplit, actions: actions))
         case .icons:
@@ -138,7 +142,8 @@ final class PaneController: NSViewController {
                     folder: content.folder, items: items, selection: content.selection,
                     isActive: isActive, cutItems: cutItems, renameRequest: renameRequest,
                     revealRequest: revealRequest, downloads: downloads, gitStates: gitStates,
-                    showsExtensions: browser.settings.showsExtensions, actions: actions))
+                    filing: filing, showsExtensions: browser.settings.showsExtensions,
+                    actions: actions))
         }
     }
 
@@ -190,10 +195,29 @@ final class PaneController: NSViewController {
 
     private func statusText(items: [FileItem], content: TreewiseUI.TabContent) -> String {
         let selected = items.filter { content.selection.contains($0.id) }
-        return StatusLine.text(
+        let line = StatusLine.text(
             itemCount: items.count, selectedCount: content.selection.count,
             selectedSize: selected.compactMap(\.size).reduce(0, +),
             availableCapacity: content.availableCapacity, locale: .autoupdatingCurrent)
+        let ready = content.folder.map { FilingService.shared.keeper.readyCount(in: $0.id) } ?? 0
+        return ready > 0 ? line + " · " + FilingText.ready(ready) : line
+    }
+
+    // MARK: - Filing
+
+    /// How sure Treewise is of the folder of each file here with a proposal (ADR 0188).
+    private func filing(in folder: FileItem) -> [FileItem.ID: FilingSureness] {
+        FilingService.shared.keeper.proposals
+            .filter { $0.value.item.parentID == folder.id }.mapValues(\.sureness)
+    }
+
+    /// Has the filing bar speak of the files selected, and find out where they belong when
+    /// the user asked (ADR 0185).
+    private func follow(selected: [FileItem], isFocused: Bool) {
+        filingBar.follow(selected)
+        guard isFocused, browser.asksWhereToFile else { return }
+        browser.asksWhereToFile = false
+        filingBar.model.ask(about: selected)
     }
 
     // MARK: - Downloads

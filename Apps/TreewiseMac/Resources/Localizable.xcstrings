@@ -318,6 +318,180 @@
         }
       }
     },
+    "%lld documents" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokument"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documenten"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents are only in the cloud and are not read." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokument ist nur in der Cloud und wird nicht gelesen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente sind nur in der Cloud und werden nicht gelesen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document is only in the cloud and is not read."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents are only in the cloud and are not read."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document staat alleen in de cloud en wordt niet gelezen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documenten staan alleen in de cloud en worden niet gelezen."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld files" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datei"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dateien"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bestand"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bestanden"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld files already fit" : {
       "localizations" : {
         "de" : {
@@ -804,6 +978,22 @@
         }
       }
     },
+    "A folder in every year is one line, with {year} for the year." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Ordner, den es in jedem Jahr gibt, ist eine Zeile, mit {year} für das Jahr."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een map die in elk jaar voorkomt is één regel, met {year} voor het jaar."
+          }
+        }
+      }
+    },
     "A language of your Mac" : {
       "localizations" : {
         "de" : {
@@ -832,6 +1022,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een naampatroon is leeg. Gebruik * voor elke naam."
+          }
+        }
+      }
+    },
+    "A new PDF, .txt or .md file in a watched folder is read, and when Treewise is sure where it belongs, a guess is ready there. Nothing is moved until you file it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine neue PDF-, .txt- oder .md-Datei in einem überwachten Ordner wird gelesen. Ist Treewise sicher, wohin sie gehört, liegt dort ein Vorschlag bereit. Nichts wird bewegt, bis du es ablegst."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een nieuwe pdf of een nieuw .txt- of .md-bestand in een gevolgde map wordt gelezen. Als Treewise zeker weet waar het hoort, staat daar een voorstel klaar. Er wordt niets verplaatst tot je het opbergt."
           }
         }
       }
@@ -1112,6 +1318,38 @@
         }
       }
     },
+    "Add Folder to Learn From" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner zum Lernen hinzufügen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg map toe om van te leren"
+          }
+        }
+      }
+    },
+    "Add Folder to Watch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner zum Überwachen hinzufügen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg map toe om te volgen"
+          }
+        }
+      }
+    },
     "Add Missing Folders from %@…" : {
       "localizations" : {
         "de" : {
@@ -1371,6 +1609,54 @@
         }
       }
     },
+    "All Folders…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Ordner …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle mappen…"
+          }
+        }
+      }
+    },
+    "All folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle mappen"
+          }
+        }
+      }
+    },
+    "All to One Folder…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle in einen Ordner …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles naar één map…"
+          }
+        }
+      }
+    },
     "Already fits" : {
       "localizations" : {
         "de" : {
@@ -1419,6 +1705,22 @@
         }
       }
     },
+    "Also leave out folders named:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch Ordner auslassen mit Namen:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat ook mappen weg met de naam:"
+          }
+        }
+      }
+    },
     "Also read names in the same folder a year before" : {
       "localizations" : {
         "de" : {
@@ -1431,6 +1733,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ook namen lezen in dezelfde map een jaar eerder"
+          }
+        }
+      }
+    },
+    "Also the %lld files already there" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Auch die %lld Datei, die schon da ist"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Auch die %lld Dateien, die schon da sind"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Also the %lld file already there"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Also the %lld files already there"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ook het %lld bestand dat er al staat"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ook de %lld bestanden die er al staan"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Also the files already there" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch die Dateien, die schon da sind"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ook de bestanden die er al staan"
+          }
+        }
+      }
+    },
+    "Also when sure it is one of three folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch wenn es sicher einer von drei Ordnern ist"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ook als het zeker een van drie mappen is"
           }
         }
       }
@@ -1894,6 +2286,22 @@
         }
       }
     },
+    "Change Folders…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner ändern …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig mappen…"
+          }
+        }
+      }
+    },
     "Changed outside this Mac" : {
       "localizations" : {
         "de" : {
@@ -1955,6 +2363,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Door een ander apparaat vervangen wijzigingen"
+          }
+        }
+      }
+    },
+    "Change…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändern …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig…"
           }
         }
       }
@@ -2035,6 +2459,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keuze"
+          }
+        }
+      }
+    },
+    "Choose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auswählen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies"
+          }
+        }
+      }
+    },
+    "Choose Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner auswählen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies map"
           }
         }
       }
@@ -2831,6 +3287,38 @@
         }
       }
     },
+    "Don't Propose for This File" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Datei nichts vorschlagen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen voorstel voor dit bestand"
+          }
+        }
+      }
+    },
+    "Don't propose for this file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Datei nichts vorschlagen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen voorstel voor dit bestand"
+          }
+        }
+      }
+    },
     "Done" : {
       "localizations" : {
         "de" : {
@@ -3023,6 +3511,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elk kwartaal"
+          }
+        }
+      }
+    },
+    "Each file goes to the folder Treewise guesses for it, under the name by that folder's pattern. Change a folder or a name, or leave a file out." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Datei kommt in den Ordner, den Treewise für sie vorschlägt, mit dem Namen nach dem Muster dieses Ordners. Ändere einen Ordner oder Namen, oder lass eine Datei aus."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk bestand gaat naar de map die Treewise ervoor voorstelt, met de naam volgens het patroon van die map. Wijzig een map of een naam, of laat een bestand weg."
           }
         }
       }
@@ -3319,6 +3823,138 @@
         }
       }
     },
+    "File %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ablegen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berg %@ op"
+          }
+        }
+      }
+    },
+    "File %lld Files" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datei ablegen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dateien ablegen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "File %lld File"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "File %lld Files"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Berg %lld bestand op"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Berg %lld bestanden op"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "File %lld files" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datei ablegen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dateien ablegen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "File %lld file"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "File %lld files"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Berg %lld bestand op"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Berg %lld bestanden op"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "File names" : {
       "localizations" : {
         "de" : {
@@ -3335,6 +3971,22 @@
         }
       }
     },
+    "Files and their folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateien und ihre Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestanden en hun mappen"
+          }
+        }
+      }
+    },
     "Files named" : {
       "localizations" : {
         "de" : {
@@ -3347,6 +3999,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bestanden met naam"
+          }
+        }
+      }
+    },
+    "Filing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ablage"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opbergen"
+          }
+        }
+      }
+    },
+    "Filing Settings…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen für Ablage …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen voor opbergen…"
           }
         }
       }
@@ -3544,22 +4228,6 @@
         }
       }
     },
-    "Folders" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordner"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mappen"
-          }
-        }
-      }
-    },
     "Folders Above" : {
       "localizations" : {
         "de" : {
@@ -3572,6 +4240,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bovenliggende mappen"
+          }
+        }
+      }
+    },
+    "Folders Treewise Learns From" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner, aus denen Treewise lernt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mappen waar Treewise van leert"
+          }
+        }
+      }
+    },
+    "Folders Treewise Watches" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner, die Treewise überwacht"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mappen die Treewise volgt"
           }
         }
       }
@@ -3652,6 +4352,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mappen van ‘%@’"
+          }
+        }
+      }
+    },
+    "Folders to read" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu lesende Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te lezen mappen"
           }
         }
       }
@@ -4075,6 +4791,22 @@
         }
       }
     },
+    "Hide Folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner ausblenden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verberg mappen"
+          }
+        }
+      }
+    },
     "Hide Others" : {
       "localizations" : {
         "de" : {
@@ -4289,6 +5021,22 @@
         }
       }
     },
+    "Include…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnehmen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neem op…"
+          }
+        }
+      }
+    },
     "Insert Field" : {
       "localizations" : {
         "de" : {
@@ -4349,6 +5097,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Factuur"
+          }
+        }
+      }
+    },
+    "It belongs in one of these" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es gehört in einen von diesen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het hoort in een van deze"
           }
         }
       }
@@ -4430,6 +5194,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laat aan"
+          }
+        }
+      }
+    },
+    "Keep the Name It Has" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzigen Namen behalten"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behoud de huidige naam"
           }
         }
       }
@@ -4608,6 +5388,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laatste wijzigingen"
+          }
+        }
+      }
+    },
+    "Learn from “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus „%@“ lernen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leer van ‘%@’"
           }
         }
       }
@@ -5010,6 +5806,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ontbrekende mappen:"
+          }
+        }
+      }
+    },
+    "More About This…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr dazu …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meer hierover…"
           }
         }
       }
@@ -5438,6 +6250,22 @@
         }
       }
     },
+    "New name of %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Name von %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe naam van %@"
+          }
+        }
+      }
+    },
     "New name:" : {
       "localizations" : {
         "de" : {
@@ -5730,6 +6558,22 @@
         }
       }
     },
+    "Of each document: who sent it, what kind it is, what it is about, the years in it, and the words it uses, as a list without their order, without numbers, and each long word by its start. Such a list says something of a document, as names in it do. The text is not kept." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von jedem Dokument: wer es gesendet hat, welcher Art es ist, worum es geht, die Jahre darin und die Wörter, die es verwendet, als Liste ohne Reihenfolge, ohne Zahlen und von jedem langen Wort nur der Anfang. Eine solche Liste sagt etwas über ein Dokument aus, so wie Namen darin. Der Text wird nicht aufbewahrt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van elk document: wie het stuurde, wat voor soort het is, waar het over gaat, de jaren erin en de woorden die erin staan, als lijst zonder volgorde, zonder getallen en van elk lang woord alleen het begin. Zo’n lijst zegt iets over een document, net als namen erin. De tekst wordt niet bewaard."
+          }
+        }
+      }
+    },
     "Off" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5779,6 +6623,22 @@
         }
       }
     },
+    "Old*, Copies" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt*, Kopien"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oud*, Kopieën"
+          }
+        }
+      }
+    },
     "On" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -5808,6 +6668,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aan in nieuwe mappen"
+          }
+        }
+      }
+    },
+    "On this Mac, in Treewise's own folder. It is not sent anywhere and not synced. If you sync settings through a cloud drive, which folders you pointed at goes along to your other devices; what was read does not." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Mac, im eigenen Ordner von Treewise. Es wird nirgendwohin gesendet und nicht synchronisiert. Synchronisierst du Einstellungen über ein Cloud-Laufwerk, geht mit, welche Ordner du angegeben hast, aber nicht, was gelesen wurde."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op deze Mac, in de eigen map van Treewise. Het wordt nergens naartoe gestuurd en niet gesynchroniseerd. Synchroniseer je instellingen via een clouddrive, dan gaat wel mee welke mappen je hebt aangewezen; wat er gelezen is niet."
+          }
+        }
+      }
+    },
+    "One of three folders – choose a folder to file these" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einer von drei Ordnern – wähle einen Ordner, um diese abzulegen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een van drie mappen – kies een map om deze op te bergen"
           }
         }
       }
@@ -5976,6 +6868,22 @@
         }
       }
     },
+    "Other" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere"
+          }
+        }
+      }
+    },
     "Other Apps" : {
       "localizations" : {
         "de" : {
@@ -5988,6 +6896,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Andere apps"
+          }
+        }
+      }
+    },
+    "Other Folder…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderer Ordner …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere map…"
+          }
+        }
+      }
+    },
+    "Other folders it might belong in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere mögliche Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere mappen waar het kan horen"
+          }
+        }
+      }
+    },
+    "PDF, .txt and .md files: of a folder to learn from, those of the years you chose in the folders you ticked; of a folder to watch, each new one. Of a PDF it reads the first three pages. It reads nothing else on the Mac unless you ask where a file belongs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF-, .txt- und .md-Dateien: aus einem Ordner zum Lernen die der gewählten Jahre in den angekreuzten Ordnern; aus einem überwachten Ordner jede neue Datei. Von einer PDF liest es die ersten drei Seiten. Sonst liest es nichts auf dem Mac, außer du fragst, wohin eine Datei gehört."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pdf-, .txt- en .md-bestanden: van een map om van te leren die van de jaren die je koos, in de mappen die je aanvinkte; van een map om te volgen elk nieuw bestand. Van een pdf leest het de eerste drie pagina’s. Verder leest het niets op de Mac, tenzij je vraagt waar een bestand hoort."
           }
         }
       }
@@ -6120,6 +7076,22 @@
         }
       }
     },
+    "Point at the folders your documents go to, and it learns what belongs where." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib die Ordner an, in die deine Dokumente kommen, dann lernt es, was wohin gehört."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijs de mappen aan waar je documenten heen gaan, dan leert het wat waar hoort."
+          }
+        }
+      }
+    },
     "Previous" : {
       "localizations" : {
         "de" : {
@@ -6148,6 +7120,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy"
+          }
+        }
+      }
+    },
+    "Propose by Itself" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von selbst vorschlagen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uit zichzelf voorstellen"
           }
         }
       }
@@ -6206,6 +7194,64 @@
         }
       }
     },
+    "Read %lld Documents" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokument lesen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente lesen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Read %lld Document"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Read %lld Documents"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lees %lld document"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lees %lld documenten"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Read the folder again" : {
       "localizations" : {
         "de" : {
@@ -6244,6 +7290,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld Dateien werden gelesen …"
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reading %lld file…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reading %lld files…"
+                }
+              }
+            }
           }
         },
         "nl" : {
@@ -6527,6 +7591,22 @@
         }
       }
     },
+    "Remove Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner entfernen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder map"
+          }
+        }
+      }
+    },
     "Remove Name Settings" : {
       "localizations" : {
         "de" : {
@@ -6555,6 +7635,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijder patroon"
+          }
+        }
+      }
+    },
+    "Remove a folder from the list in Settings, and what was kept of it is removed at once. Untick a folder there, and the same goes for that folder. The report shows what was read. While Treewise is quit, nothing is read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entferne einen Ordner in den Einstellungen aus der Liste, und was davon aufbewahrt wurde, wird sofort entfernt. Wählst du dort einen Ordner ab, gilt das für diesen Ordner. Der Bericht zeigt, was gelesen wurde. Solange Treewise beendet ist, wird nichts gelesen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haal een map van de lijst in Instellingen, en wat ervan bewaard is wordt meteen verwijderd. Vink je daar een map uit, dan geldt dat voor die map. Het verslag laat zien wat er gelezen is. Zolang Treewise gestopt is, wordt er niets gelezen."
           }
         }
       }
@@ -6914,6 +8010,22 @@
         }
       }
     },
+    "Report…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bericht …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verslag…"
+          }
+        }
+      }
+    },
     "Repository's Name" : {
       "localizations" : {
         "de" : {
@@ -7055,6 +8167,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rechterpaneel"
+          }
+        }
+      }
+    },
+    "Right at least 95 times in 100, by what your folders showed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindestens 95 von 100 Mal richtig, nach dem, was deine Ordner zeigten."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minstens 95 van de 100 keer goed, naar wat je mappen lieten zien."
           }
         }
       }
@@ -8046,6 +9174,38 @@
         }
       }
     },
+    "Stop Learning" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mehr lernen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop met leren"
+          }
+        }
+      }
+    },
+    "Stop learning from “%@”?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mehr aus „%@“ lernen?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppen met leren van ‘%@’?"
+          }
+        }
+      }
+    },
     "Stopped: a name could not be given, and the rest stayed as it was." : {
       "localizations" : {
         "de" : {
@@ -8238,6 +9398,22 @@
         }
       }
     },
+    "Taking it back" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widerrufen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toestemming intrekken"
+          }
+        }
+      }
+    },
     "Tax document" : {
       "localizations" : {
         "de" : {
@@ -8397,6 +9573,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het bestand is geen sjabloon, of is gemaakt met een nieuwere Treewise."
+          }
+        }
+      }
+    },
+    "The folder cannot be read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner kann nicht gelesen werden."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De map kan niet worden gelezen."
           }
         }
       }
@@ -8759,6 +9951,22 @@
         }
       }
     },
+    "This file belongs in one of three folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei gehört in einen von drei Ordnern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bestand hoort in een van drie mappen"
+          }
+        }
+      }
+    },
     "This file holds no Recognition list." : {
       "localizations" : {
         "de" : {
@@ -8819,6 +10027,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deze naam past al."
+          }
+        }
+      }
+    },
+    "This name cannot be used" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Name kann nicht verwendet werden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze naam kan niet worden gebruikt"
           }
         }
       }
@@ -8936,6 +10160,22 @@
         }
       }
     },
+    "Treewise and its add-on. The add-on runs apart: it gets data and gives data back, and reaches no file and no network." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise und sein Add-on. Das Add-on läuft getrennt: Es bekommt Daten und gibt Daten zurück und erreicht keine Datei und kein Netzwerk."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise en zijn add-on. De add-on draait apart: die krijgt gegevens en geeft gegevens terug, en kan bij geen enkel bestand en niet op het netwerk."
+          }
+        }
+      }
+    },
     "Treewise can keep itself up to date only from the Applications folder. Afterwards you can move this copy to the Trash." : {
       "localizations" : {
         "de" : {
@@ -8984,6 +10224,70 @@
         }
       }
     },
+    "Treewise does not know – these stay where they are" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise weiß es nicht – diese bleiben, wo sie sind"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise weet het niet – deze blijven waar ze zijn"
+          }
+        }
+      }
+    },
+    "Treewise has no folders to learn from yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise hat noch keine Ordner zum Lernen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise heeft nog geen mappen om van te leren."
+          }
+        }
+      }
+    },
+    "Treewise is not sure which of these." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise ist nicht sicher, welcher von diesen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise weet niet zeker welke van deze."
+          }
+        }
+      }
+    },
+    "Treewise knows where this file belongs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise weiß, wohin diese Datei gehört"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise weet waar dit bestand hoort"
+          }
+        }
+      }
+    },
     "Treewise no longer shows files instead of Finder" : {
       "localizations" : {
         "de" : {
@@ -9000,6 +10304,22 @@
         }
       }
     },
+    "Treewise proposes these folders and those below them. To learn what belongs where, it reads the names there and the most recent documents of each folder, on this Mac, and keeps what it found, not their text. Nothing is sent anywhere." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise schlägt diese Ordner vor und die darunter. Um zu lernen, was wohin gehört, liest es die Namen dort und die neuesten Dokumente jedes Ordners, auf diesem Mac, und bewahrt auf, was es fand, nicht den Text. Nichts wird gesendet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise stelt deze mappen voor en de mappen eronder. Om te leren wat waar hoort leest het de namen daar en de nieuwste documenten van elke map, op deze Mac, en bewaart het wat het vond, niet de tekst. Er wordt niets verstuurd."
+          }
+        }
+      }
+    },
     "Treewise quotes %@ itself. Take away the quotes around it." : {
       "localizations" : {
         "de" : {
@@ -9012,6 +10332,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treewise zet %@ zelf tussen aanhalingstekens. Haal de aanhalingstekens eromheen weg."
+          }
+        }
+      }
+    },
+    "Treewise reads each new PDF, .txt and .md file here to see where it belongs. Nothing is moved until you file it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise liest hier jede neue PDF-, .txt- und .md-Datei, um zu sehen, wohin sie gehört. Nichts wird bewegt, bis du es ablegst."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise leest elk nieuw pdf-, .txt- en .md-bestand hier om te zien waar het hoort. Er wordt niets verplaatst tot je het opbergt."
+          }
+        }
+      }
+    },
+    "Treewise reads the documents in the folders ticked here to learn what belongs where. Of each document it keeps the words it uses, not its text, and only on the Mac that read it. Your other Macs with Smart Filing learn from this folder too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise liest die Dokumente in den hier angekreuzten Ordnern, um zu lernen, was wohin gehört. Von jedem Dokument bewahrt es die verwendeten Wörter auf, nicht den Text, und nur auf dem Mac, der es gelesen hat. Deine anderen Macs mit Intelligenter Ablage lernen auch aus diesem Ordner."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise leest de documenten in de mappen die hier zijn aangevinkt om te leren wat waar hoort. Van elk document bewaart het de gebruikte woorden, niet de tekst, en alleen op de Mac die het las. Je andere Macs met Slim opbergen leren ook van deze map."
           }
         }
       }
@@ -9440,6 +10792,38 @@
         }
       }
     },
+    "Watch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überwachen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volg"
+          }
+        }
+      }
+    },
+    "Watch “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ überwachen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volg ‘%@’"
+          }
+        }
+      }
+    },
     "Website" : {
       "localizations" : {
         "de" : {
@@ -9472,6 +10856,70 @@
         }
       }
     },
+    "What Smart Filing Reads and Keeps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was die Intelligente Ablage liest und aufbewahrt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat Slim opbergen leest en bewaart"
+          }
+        }
+      }
+    },
+    "What Treewise learned from this folder is removed, on your other devices too. The folder and its documents stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was Treewise aus diesem Ordner gelernt hat, wird entfernt, auch auf deinen anderen Geräten. Der Ordner und seine Dokumente bleiben, wie sie sind."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat Treewise van deze map leerde wordt verwijderd, ook op je andere apparaten. De map en de documenten blijven zoals ze zijn."
+          }
+        }
+      }
+    },
+    "What Treewise learned from “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was Treewise aus „%@“ gelernt hat"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat Treewise leerde van ‘%@’"
+          }
+        }
+      }
+    },
+    "What Treewise reads" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was Treewise liest"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat Treewise leest"
+          }
+        }
+      }
+    },
     "What add-ons found in contents" : {
       "localizations" : {
         "de" : {
@@ -9488,6 +10936,22 @@
         }
       }
     },
+    "What it keeps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was es aufbewahrt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat het bewaart"
+          }
+        }
+      }
+    },
     "What to look for" : {
       "localizations" : {
         "de" : {
@@ -9500,6 +10964,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Waarnaar gezocht wordt"
+          }
+        }
+      }
+    },
+    "When sure of one folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn es bei einem Ordner sicher ist"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als het zeker is van één map"
+          }
+        }
+      }
+    },
+    "Where" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waar"
+          }
+        }
+      }
+    },
+    "Which Files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Dateien"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welke bestanden"
+          }
+        }
+      }
+    },
+    "Who reads it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer es liest"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie het leest"
           }
         }
       }
@@ -9532,6 +11060,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Venster ernaast"
+          }
+        }
+      }
+    },
+    "With a lighter mark; you choose which of the three." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einem leichteren Zeichen; du wählst, welcher der drei."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met een lichter teken; jij kiest welke van de drie."
+          }
+        }
+      }
+    },
+    "Without this, only files added from now on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne dies nur Dateien, die ab jetzt dazukommen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonder dit alleen bestanden die er vanaf nu bij komen."
           }
         }
       }
@@ -9613,6 +11173,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jaar:"
+          }
+        }
+      }
+    },
+    "Years" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jahre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jaren"
+          }
+        }
+      }
+    },
+    "Years:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jahre:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jaren:"
           }
         }
       }
@@ -9831,6 +11423,22 @@
         }
       }
     },
+    "looks like copies" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sehen wie Kopien aus"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lijken kopieën"
+          }
+        }
+      }
+    },
     "macOS didn't keep the setting, so Finder goes on showing files." : {
       "localizations" : {
         "de" : {
@@ -9843,6 +11451,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS heeft de instelling niet bewaard, dus Finder blijft bestanden tonen."
+          }
+        }
+      }
+    },
+    "new folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "neuer Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nieuwe map"
           }
         }
       }

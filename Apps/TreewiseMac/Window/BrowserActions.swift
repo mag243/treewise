@@ -49,6 +49,10 @@ struct BrowserActions {
     func suggestNamesByExample() {
         NameReviewWindow.showByExample(of: browser, undoManager: undoManager)
     }
+    /// Whether Treewise can find out where the selected files belong
+    /// (ADR 0185).
+    var canFile: Bool { FilingService.shared.keeper.canAsk(about: browser.selectedItems) }
+    func file() { browser.asksWhereToFile = true }
     var canExtract: Bool { browser.canExtractSelection }
     var canCompress: Bool { browser.canCompressSelection }
     /// Extracting and compressing the selection (ADR 0074).
