@@ -51,6 +51,9 @@
 #               starts it confined to the sandbox volumes, attached first (ADR 0019).
 #   run-official The same as run, with the official build from the private workspace
 #               (ADR 0057): tools/build.sh run-official sandbox.
+#   preview     The official build with the add-ons that are not released yet, from
+#               Preview.xcworkspace in treewise-modules: no release is built from it.
+#   run-preview The same as run, with that build: tools/build.sh run-preview sandbox.
 #   package     Release archive of the official macOS app, from the workspace in
 #               treewise-modules with its paid add-on (ADR 0087), signed with the Developer ID,
 #               notarized and stapled, zipped as build/release/Treewise-<version>-<build>.zip,
@@ -154,11 +157,13 @@ PROBE_MODULE_ID="me.m-domain.treewise.sandbox-probe"
 MODULES_DIR="${TREEWISE_MODULES_DIR:-$ROOT_DIR/../treewise-modules}"
 OFFICIAL_WORKSPACE="$MODULES_DIR/Treewise.xcworkspace"
 OFFICIAL_DERIVED_DATA="$BUILD_DIR/DerivedData-official"
+PREVIEW_WORKSPACE="$MODULES_DIR/Preview.xcworkspace"
+PREVIEW_DERIVED_DATA="$BUILD_DIR/DerivedData-preview"
 LOG_DIR="$BUILD_DIR/logs"
 REPORT_DIR="$BUILD_DIR/reports"
 EXPORT_OPTIONS="$TOOLS_DIR/ExportOptions-mac.plist"
 MAC_DESTINATION="platform=macOS,arch=$(uname -m)"
-COMMANDS=" check format test crossvolume benchmark probe coverage build apptest iostest iosuitest iosreview run package export appstorescreenshots appstoreartwork duo fixture sandbox icon publish screenshots demovideos reviewvideo sandboxtest uireview official run-official downloads quick verify ci all clean help "
+COMMANDS=" check format test crossvolume benchmark probe coverage build apptest iostest iosuitest iosreview run package export appstorescreenshots appstoreartwork duo fixture sandbox icon publish screenshots demovideos reviewvideo sandboxtest uireview official run-official preview run-preview downloads quick verify ci all clean help "
 # The UI tests that make the download page's screenshots, not run by apptest (ADR 0041).
 SCREENSHOT_TESTS="TreewiseMacUITests/ScreenshotTests"
 BENCHMARK_TESTS="TreewiseMacUITests/BenchmarkTests"
@@ -999,6 +1004,23 @@ cmd_run_official() {
   launch_app "$OFFICIAL_DERIVED_DATA" "$@"
 }
 
+# Builds the official app with the add-ons that are not released yet.
+cmd_preview() {
+  step "Preview build"
+  [[ -d "$PREVIEW_WORKSPACE" ]] \
+    || fail "No ${PREVIEW_WORKSPACE}: the private treewise-modules folder belongs beside treewise."
+  xcodebuild_logged build-preview -workspace "$PREVIEW_WORKSPACE" \
+    -derivedDataPath "$PREVIEW_DERIVED_DATA" -scheme "$MAC_SCHEME" \
+    -destination "$MAC_DESTINATION" build
+  ok "$MAC_SCHEME, with the add-ons that are not released yet"
+}
+
+# Runs the preview build, as cmd_run runs the open one.
+cmd_run_preview() {
+  cmd_preview
+  launch_app "$PREVIEW_DERIVED_DATA" "$@"
+}
+
 # Starts the Debug app built in the DerivedData [1], with the words after it as its
 # arguments; `sandbox` first confines it to the sandbox volumes, attached first.
 launch_app() {
@@ -1537,6 +1559,7 @@ run_command() {
     clean) timed clean cmd_clean ;;
     downloads) timed downloads cmd_downloads ;;
     official) timed official cmd_official ;;
+    preview) timed preview cmd_preview ;;
     quick) run_command check; run_command test ;;
     verify) run_command check; run_command test; run_command build ;;
     ci) run_command verify; run_command apptest; run_command uireview; run_command iosreview ;;
@@ -1559,6 +1582,9 @@ while (($#)); do
     exit 0
   elif [[ "$c" == run-official ]]; then
     cmd_run_official "$@"
+    exit
+  elif [[ "$c" == run-preview ]]; then
+    cmd_run_preview "$@"
     exit 0
   elif [[ ( "$c" == test || "$c" == apptest ) && -n "${1:-}" && "$COMMANDS" != *" $1 "* ]]; then
     # test and apptest take an optional filter as their next word, unless that
