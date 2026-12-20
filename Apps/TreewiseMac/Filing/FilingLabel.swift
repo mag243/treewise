@@ -6,6 +6,8 @@ import AppKit
 final class FilingLabel: NSTextField {
     private var whole = NSAttributedString()
     private var short: NSAttributedString?
+    /// The room AppKit keeps at both ends of a label's text.
+    private static let edges: CGFloat = 4
 
     init() {
         super.init(frame: .zero)
@@ -25,13 +27,22 @@ final class FilingLabel: NSTextField {
         whole = Self.styled(text)
         self.short = short.map { Self.styled($0) }
         attributedStringValue = whole
+        invalidateIntrinsicContentSize()
         needsLayout = true
+    }
+
+    /// As wide as the whole text, also while the short one shows, so the label takes the
+    /// room for the whole when there is room again.
+    override var intrinsicContentSize: NSSize {
+        var size = super.intrinsicContentSize
+        if short != nil { size.width = max(size.width, ceil(whole.size().width) + Self.edges) }
+        return size
     }
 
     override func layout() {
         super.layout()
         guard let short else { return }
-        let fitting = whole.size().width <= bounds.width ? whole : short
+        let fitting = whole.size().width + Self.edges <= bounds.width + 1 ? whole : short
         if attributedStringValue != fitting { attributedStringValue = fitting }
     }
 

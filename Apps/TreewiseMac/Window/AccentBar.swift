@@ -4,7 +4,8 @@ import AppKit
 /// the template bar (ADR 0094) and the filing bar (ADR 0188).
 @MainActor
 class AccentBar: NSStackView {
-    private static let padding: CGFloat = 8
+    /// The room above and below what the bar holds, and at its end.
+    static let padding: CGFloat = 8
     private static let cornerRadius: CGFloat = 8
 
     init() {

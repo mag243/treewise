@@ -258,7 +258,7 @@
         }
       }
     },
-    "%lld belong in one of a few folders." : {
+    "%lld belong in one of a few folders" : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -266,13 +266,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld gehört in einen von mehreren Ordnern."
+                  "value" : "%lld gehört in einen von mehreren Ordnern"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld gehören in einen von mehreren Ordnern."
+                  "value" : "%lld gehören in einen von mehreren Ordnern"
                 }
               }
             }
@@ -284,13 +284,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld belongs in one of a few folders."
+                  "value" : "%lld belongs in one of a few folders"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld belong in one of a few folders."
+                  "value" : "%lld belong in one of a few folders"
                 }
               }
             }
@@ -302,13 +302,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld hoort in een van enkele mappen."
+                  "value" : "%lld hoort in een van enkele mappen"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld horen in een van enkele mappen."
+                  "value" : "%lld horen in een van enkele mappen"
                 }
               }
             }
@@ -4111,7 +4111,7 @@
         }
       }
     },
-    "Treewise does not know where %lld belong." : {
+    "Treewise does not know where %lld belong" : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -4119,13 +4119,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Treewise weiß nicht, wohin %lld gehört."
+                  "value" : "Treewise weiß nicht, wohin %lld gehört"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Treewise weiß nicht, wohin %lld gehören."
+                  "value" : "Treewise weiß nicht, wohin %lld gehören"
                 }
               }
             }
@@ -4137,13 +4137,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Treewise does not know where %lld belongs."
+                  "value" : "Treewise does not know where %lld belongs"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Treewise does not know where %lld belong."
+                  "value" : "Treewise does not know where %lld belong"
                 }
               }
             }
@@ -4155,13 +4155,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Treewise weet niet waar %lld hoort."
+                  "value" : "Treewise weet niet waar %lld hoort"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Treewise weet niet waar %lld horen."
+                  "value" : "Treewise weet niet waar %lld horen"
                 }
               }
             }
@@ -4181,6 +4181,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treewise weet niet zeker waar %@ hoort."
+          }
+        }
+      }
+    },
+    "Treewise knows the folder of %lld of the %lld selected files." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise kennt den Ordner von %1$lld der %2$lld ausgewählten Dateien."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Treewise knows where %1$lld of the %2$lld selected files belong."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise weet de map van %1$lld van de %2$lld geselecteerde bestanden."
           }
         }
       }
@@ -4941,28 +4963,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’ begint met een punt, dus Finder zou de map verbergen."
-          }
-        }
-      }
-    },
-    "Treewise knows the folder of %lld of the %lld selected files." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treewise kennt den Ordner von %1$lld der %2$lld ausgewählten Dateien."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Treewise knows where %1$lld of the %2$lld selected files belong."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treewise weet de map van %1$lld van de %2$lld geselecteerde bestanden."
           }
         }
       }

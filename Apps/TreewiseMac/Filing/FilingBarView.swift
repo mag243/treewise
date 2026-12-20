@@ -60,6 +60,11 @@ final class FilingBarView: AccentBar {
         let spacer = NSView()
         spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
         setViews([spinner, text, spacer, settings, file, review, other, close], in: .leading)
+        // Two lines are higher than the buttons the stack view measures itself by.
+        NSLayoutConstraint.activate([
+            text.topAnchor.constraint(equalTo: topAnchor, constant: Self.padding),
+            text.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Self.padding),
+        ])
         setAccessibilityIdentifier("filingBar")
         Observing.follow(self) { $0.update() }
     }

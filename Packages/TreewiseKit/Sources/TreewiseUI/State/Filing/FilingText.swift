@@ -138,12 +138,12 @@ public enum FilingText {
             ? [] : [briefNames(review.folders).joined(separator: " · ")]
         if several > 0 {
             parts.append(
-                String(localized: "\(several) belong in one of a few folders.", bundle: .module))
+                String(localized: "\(several) belong in one of a few folders", bundle: .module))
         }
         if unknown > 0 {
             parts.append(
                 String(
-                    localized: "Treewise does not know where \(unknown) belong.", bundle: .module))
+                    localized: "Treewise does not know where \(unknown) belong", bundle: .module))
         }
         return parts.joined(separator: " · ")
     }

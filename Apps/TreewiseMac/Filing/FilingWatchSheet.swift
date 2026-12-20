@@ -26,6 +26,7 @@ enum FilingWatchSheet {
 private final class FilingWatchController: NSViewController {
     private static let width: CGFloat = 460
     private static let noteIndent: CGFloat = 20
+    private static let noteSpacing: CGFloat = 3
     private static var innerWidth: CGFloat { width - 2 * SheetLayout.margin }
 
     private var folder: WatchedFolder
@@ -70,8 +71,9 @@ private final class FilingWatchController: NSViewController {
             [title, leave, more, SettingsList.subheading(String(localized: "Propose by Itself"))]
                 + sureness()
                 + [
-                    SettingsList.subheading(String(localized: "Which Files")), there,
-                    note(String(localized: "Without this, only files added from now on.")),
+                    SettingsList.subheading(String(localized: "Which Files")),
+                    noted(
+                        there, String(localized: "Without this, only files added from now on.")),
                     buttons(),
                 ])
         stack.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
@@ -89,11 +91,11 @@ private final class FilingWatchController: NSViewController {
         ) { [weak self] in self?.folder.proposesOneOfThree = $0 }
         three.state = folder.proposesOneOfThree ? .on : .off
         return [
-            one,
-            note(
+            noted(
+                one,
                 String(localized: "Right at least 95 times in 100, by what your folders showed.")),
-            three,
-            note(String(localized: "With a lighter mark; you choose which of the three.")),
+            noted(
+                three, String(localized: "With a lighter mark; you choose which of the three.")),
         ]
     }
 
@@ -112,11 +114,15 @@ private final class FilingWatchController: NSViewController {
         return row
     }
 
-    /// A note under a checkbox, in line with its title.
-    private func note(_ text: String) -> NSView {
+    /// A checkbox with a note under it, in line with its title.
+    private func noted(_ box: NSButton, _ text: String) -> NSView {
         let note = SettingsList.note(text, width: Self.innerWidth - Self.noteIndent)
         let row = NSStackView(views: [note])
         row.edgeInsets = NSEdgeInsets(top: 0, left: Self.noteIndent, bottom: 0, right: 0)
-        return row
+        let stack = NSStackView(views: [box, row])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = Self.noteSpacing
+        return stack
     }
 }
