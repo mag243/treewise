@@ -96,7 +96,8 @@
 #               appearance, checked for quirks such as cut-off or overlapping controls,
 #               with a screenshot of each in build/ui-review/index.html. Ends red on a
 #               finding not in tools/uireview/allowed.txt. Followed by categories, only
-#               those: settings, browser, templates, names, proposals, dialogs or git;
+#               those: settings, browser, templates, names, proposals, dialogs, git
+#               or filing, the last on the preview build;
 #               or by one of their tests, as testNameRows, only that one; and by `all`,
 #               in light and in dark. On demand only; takes the screen.
 #   sandboxtest The overview of proposed names from start to end on sandbox volumes made
@@ -180,7 +181,7 @@ SANDBOX_TESTS="TreewiseMacUITests/SandboxVolumeTests"
 # The UI review's walk, on the official build only, not run by apptest (ADR 0103).
 UIREVIEW_TESTS="TreewiseMacUITests/UIReviewTests"
 UIREVIEW_DIR="$BUILD_DIR/ui-review"
-UIREVIEW_CATEGORIES=" settings browser templates names proposals dialogs git "
+UIREVIEW_CATEGORIES=" settings browser templates names proposals dialogs git filing "
 # The tests of a category beside its own walk, test<Category>.
 uireview_more_tests() {
   case "$1" in
@@ -684,6 +685,13 @@ cmd_uireview() {
   local of="${categories[*]}"
   step "UI review${of:+ of ${of// /, }}${variants:+ (light and dark)}"
   require_paid_module
+  # Filing is in the preview build only; without its name its walk is skipped.
+  local workspace="$OFFICIAL_WORKSPACE" derived="$OFFICIAL_DERIVED_DATA"
+  local -x TEST_RUNNER_UIREVIEW_PREVIEW=""
+  if [[ " $of " == *" filing "* || " $of " == *" testFiling "* ]]; then
+    workspace="$PREVIEW_WORKSPACE" derived="$PREVIEW_DERIVED_DATA"
+    TEST_RUNNER_UIREVIEW_PREVIEW=1
+  fi
   input_source_select
   local bundle; bundle="$(result_bundle UIReview)"
   rm -rf "$UIREVIEW_DIR"
@@ -691,8 +699,8 @@ cmd_uireview() {
   # xcodebuild hands TEST_RUNNER_ variables to the tests without the prefix.
   local -x TEST_RUNNER_UIREVIEW_APPEARANCES=""
   [[ "$variants" == all ]] && TEST_RUNNER_UIREVIEW_APPEARANCES="light,dark"
-  xcodebuild_logged uireview -workspace "$OFFICIAL_WORKSPACE" \
-    -derivedDataPath "$OFFICIAL_DERIVED_DATA" -scheme "$MAC_SCHEME" \
+  xcodebuild_logged uireview -workspace "$workspace" \
+    -derivedDataPath "$derived" -scheme "$MAC_SCHEME" \
     -destination "$MAC_DESTINATION" -resultBundlePath "$bundle" "${only[@]}" test
   local exported="$UIREVIEW_DIR/attachments"
   xcrun xcresulttool export attachments --path "$bundle" --output-path "$exported" >/dev/null
