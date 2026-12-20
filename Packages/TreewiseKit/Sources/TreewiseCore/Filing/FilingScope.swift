@@ -15,6 +15,12 @@ public struct FilingScope: Hashable, Sendable {
             .compactMap(\.year).max()
     }
 
+    /// The years read, nil where no folder has a year or all are read.
+    public var years: ClosedRange<Int>? {
+        guard let newestYear, let years = source.years, years > 0 else { return nil }
+        return (newestYear - years + 1)...newestYear
+    }
+
     /// Whether the files directly in the folder at this path are read.
     public func reads(_ folder: [String]) -> Bool {
         let place = FilingYear.place(of: folder)

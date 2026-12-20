@@ -55,6 +55,26 @@ import TreewiseCore
         #expect(changes.toRead == [1: file(1)])
     }
 
+    /// A folder that cannot be read for now says nothing of what is in it.
+    @Test func aFileInAFolderThatCannotBeReadIsNotForgotten() {
+        let known = known(file(1, in: ["2025", "Tax"]), file(2, in: ["2024"]))
+        #expect(FilingChanges(from: known, to: [], unreadable: [["2025"]]).removed == [2])
+        #expect(FilingChanges(from: known, to: [], unreadable: [[]]).removed.isEmpty)
+    }
+
+    /// A file kept only online is not downloaded to read it; one read before stays known.
+    @Test func aFileOnlyOnlineIsReadOnceItIsHere() {
+        let changed = file(2, size: 11)
+        let changes = FilingChanges(
+            from: known(file(1), file(2)), to: [file(1), changed, file(3)],
+            onlyOnline: [file(1).key, changed.key, file(3).key])
+        #expect(changes.isEmpty)
+        let moved = file(1, in: ["2024"])
+        #expect(
+            FilingChanges(from: known(file(1)), to: [moved], onlyOnline: [moved.key]).moved
+                == [1: moved])
+    }
+
     @Test func aNumberInUseIsNotGivenAgain() {
         let changes = FilingChanges(from: [7: file(1)], to: [file(2), file(3)])
         #expect(Set(changes.toRead.keys) == [8, 9])

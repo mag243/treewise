@@ -13,7 +13,15 @@ public struct FilingChanges: Hashable, Sendable {
 
     /// What there is to do to go by the files `found` now in place of those `known` by number. A new file gets a
     /// number above all known ones.
-    public init(from known: [Int: FilingFile], to found: [FilingFile]) {
+    ///
+    /// - Parameters:
+    ///   - onlyOnline: The files found that are not on this Mac: reading one would download
+    ///     it, so a new or changed one waits.
+    ///   - unreadable: The folders that could not be read: what is known of them stays.
+    public init(
+        from known: [Int: FilingFile], to found: [FilingFile],
+        onlyOnline: Set<FilingFile.Key> = [], unreadable: [[String]] = []
+    ) {
         var numbers: [FilingFile.Key: Int] = [:]
         for (number, file) in known { numbers[file.key] = number }
         var next = (known.keys.max() ?? 0) + 1
@@ -22,18 +30,23 @@ public struct FilingChanges: Hashable, Sendable {
         var seen: Set<FilingFile.Key> = []
         for file in found where seen.insert(file.key).inserted {
             guard let number = numbers[file.key], let before = known[number] else {
-                toRead[next] = file
-                next += 1
+                if !onlyOnline.contains(file.key) {
+                    toRead[next] = file
+                    next += 1
+                }
                 continue
             }
             if !file.hasContents(of: before) {
-                toRead[number] = file
+                if !onlyOnline.contains(file.key) { toRead[number] = file }
             } else if file != before {
                 moved[number] = file
             }
         }
         self.toRead = toRead
         self.moved = moved
-        removed = known.filter { !seen.contains($0.value.key) }.keys.sorted()
+        removed =
+            known.filter { _, file in
+                !seen.contains(file.key) && !unreadable.contains { file.folders.starts(with: $0) }
+            }.keys.sorted()
     }
 }
