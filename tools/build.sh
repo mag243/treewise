@@ -97,7 +97,7 @@
 #               with a screenshot of each in build/ui-review/index.html. Ends red on a
 #               finding not in tools/uireview/allowed.txt. Followed by categories, only
 #               those: settings, browser, templates, names, proposals, dialogs, git
-#               or smartfiling, the last on the preview build;
+#               or smartFiling, the last on the preview build;
 #               or by one of their tests, as testNameRows, only that one; and by `all`,
 #               in light and in dark. On demand only; takes the screen.
 #   sandboxtest The overview of proposed names from start to end on sandbox volumes made
@@ -181,7 +181,7 @@ SANDBOX_TESTS="TreewiseMacUITests/SandboxVolumeTests"
 # The UI review's walk, on the official build only, not run by apptest (ADR 0103).
 UIREVIEW_TESTS="TreewiseMacUITests/UIReviewTests"
 UIREVIEW_DIR="$BUILD_DIR/ui-review"
-UIREVIEW_CATEGORIES=" settings browser templates names proposals dialogs git smartfiling "
+UIREVIEW_CATEGORIES=" settings browser templates names proposals dialogs git smartFiling "
 # The tests of a category beside its own walk, test<Category>.
 uireview_more_tests() {
   case "$1" in
@@ -688,7 +688,7 @@ cmd_uireview() {
   # Smart Filing is in the preview build only; without its name its walk is skipped.
   local workspace="$OFFICIAL_WORKSPACE" derived="$OFFICIAL_DERIVED_DATA"
   local -x TEST_RUNNER_UIREVIEW_PREVIEW=""
-  if [[ " $of " == *" smartfiling "* || " $of " == *" testSmartFiling "* ]]; then
+  if [[ " $of " == *" smartFiling "* || " $of " == *" testSmartFiling "* ]]; then
     workspace="$PREVIEW_WORKSPACE" derived="$PREVIEW_DERIVED_DATA"
     TEST_RUNNER_UIREVIEW_PREVIEW=1
   fi
