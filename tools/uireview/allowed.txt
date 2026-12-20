@@ -28,3 +28,10 @@ recognition-languages-one-folded | cutShortWithRoom | text "Kinds of document"  
 # The History window's bar under a diff cut short is a status bar, kept low on purpose; its
 # small Show All button sits closer to the window's bottom than a row of dialog buttons.
 git-history-part | bottomRowLow | button "Show All"  # a status bar's button, low by design
+# Filing's rows set their second line, the reason beside a folder and a group's heading in a
+# font smaller than the list's, which the check measures in; each shows whole.
+filing-settings | cutShortWithRoom | text "the last 5 years · 3 kinds of folders · 72 documents read · "  # a row's second line
+filing-settings | cutShortWithRoom | text "also files already there · sure of one folder, or of one of "  # a row's second line
+filing-review | cutShortWithRoom | text "24 documents from Northwind are there."  # the reason beside a folder
+filing-review | cutShortWithRoom | text "24 documents from Lighthouse Verzekeringen are there."  # the reason beside a folder
+filing-review | cutShortWithRoom | text "Treewise does not know – these stay where they are"  # a group's heading

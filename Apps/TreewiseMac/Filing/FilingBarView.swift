@@ -30,12 +30,7 @@ final class FilingBarView: AccentBar {
         self.browser = browser
         model = FilingService.shared.bar(for: browser)
         super.init()
-        line.setAccessibilityIdentifier("filingBarText")
-        reason.font = .preferredFont(forTextStyle: .caption1)
-        reason.textColor = .secondaryLabelColor
-        reason.lineBreakMode = .byTruncatingTail
-        reason.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        reason.setAccessibilityIdentifier("filingBarReason")
+        let text = makeText()
         spinner.style = .spinning
         spinner.controlSize = .small
         spinner.isDisplayedWhenStopped = false
@@ -51,12 +46,6 @@ final class FilingBarView: AccentBar {
             button.setContentCompressionResistancePriority(.required, for: .horizontal)
             button.setAccessibilityIdentifier(id)
         }
-        let text = NSStackView(views: [line, reason])
-        text.orientation = .vertical
-        text.alignment = .leading
-        text.spacing = Self.textSpacing
-        // The reason keeps its room when there is none, so the bar is as high in every case.
-        text.detachesHiddenViews = false
         let spacer = NSView()
         spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
         setViews([spinner, text, spacer, settings, file, review, other, close], in: .leading)
@@ -67,6 +56,27 @@ final class FilingBarView: AccentBar {
         ])
         setAccessibilityIdentifier("filingBar")
         Observing.follow(self) { $0.update() }
+    }
+
+    /// The sentence with the reason below it, both always at their full height.
+    private func makeText() -> NSStackView {
+        line.setAccessibilityIdentifier("filingBarText")
+        reason.font = .preferredFont(forTextStyle: .caption1)
+        reason.textColor = .secondaryLabelColor
+        reason.lineBreakMode = .byTruncatingTail
+        reason.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        reason.setAccessibilityIdentifier("filingBarReason")
+        // The pane holds the bar to its least height, harder than a label holds its own.
+        for label in [line, reason] {
+            label.setContentCompressionResistancePriority(.required, for: .vertical)
+        }
+        let text = NSStackView(views: [line, reason])
+        text.orientation = .vertical
+        text.alignment = .leading
+        text.spacing = Self.textSpacing
+        // The reason keeps its room when there is none, so the bar is as high in every case.
+        text.detachesHiddenViews = false
+        return text
     }
 
     /// Follows the files selected in the pane, and the proposals ready for them.

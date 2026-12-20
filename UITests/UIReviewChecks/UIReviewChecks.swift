@@ -53,6 +53,10 @@ enum UIReviewChecks {
     /// The margin a Settings pane keeps on either side, as `SettingsForm.margin`.
     static let settingsMargin: CGFloat = 20
 
+    /// The least height a line of text needs, in the smallest font the apps use; a lower frame
+    /// shows only part of the letters.
+    static let lowestLine: CGFloat = 10
+
     /// The elements that show something of their own, which are checked one by one.
     static let leafTypes: Set<XCUIElement.ElementType> = [
         .staticText, .button, .checkBox, .radioButton, .textField, .secureTextField,
@@ -163,7 +167,7 @@ enum UIReviewChecks {
             let snapshot = leaf.snapshot
             guard snapshot.elementType == .staticText || snapshot.elementType == .textField,
                 let words = snapshot.value as? String, !words.isEmpty,
-                snapshot.frame.width < tolerance * 2 || snapshot.frame.height < tolerance * 2
+                snapshot.frame.width < tolerance * 2 || snapshot.frame.height < lowestLine
             else { return nil }
             return finding("collapsed", snapshot, "\(snapshot.frame) for \"\(words)\"")
         }
