@@ -8,7 +8,10 @@ import TreewiseUI
 @MainActor
 enum FilingReviewSheet {
     /// Shows `files` on `window`.
-    static func present(_ files: FilingReviewModel, browser: BrowserState, on window: NSWindow) {
+    ///
+    /// The sheet changes a copy, so Cancel leaves what the bar shows as it was.
+    static func present(_ shown: FilingReviewModel, browser: BrowserState, on window: NSWindow) {
+        let files = shown.copy()
         let sheet = FilingReviewController(model: files)
         let sheetWindow = NSWindow(contentViewController: sheet)
         sheet.finish = { [weak window, weak sheetWindow] isFiled in

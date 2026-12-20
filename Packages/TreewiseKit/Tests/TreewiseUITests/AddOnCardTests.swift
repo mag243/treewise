@@ -111,4 +111,21 @@ import TreewiseUI
     func tonesTheBadgeByTheLicence(licence: ModuleLicenceState?, tone: AddOnCard.Tone) {
         #expect(AddOnCard(isOnSetting: true, licence: licence, isLastWorking: false).tone == tone)
     }
+
+    /// Only add-ons for names are on or off in a new folder (ADR 0188).
+    @Test func anAddOnForFilingHasASwitchAndNothingForNewFolders() {
+        let card = AddOnCard(
+            isOnSetting: true, licence: Self.licensed, isLastWorking: false, proposesNames: false)
+        #expect(card.showsSwitch)
+        #expect(card.canSwitch)
+        #expect(!card.offersNewFolders)
+    }
+
+    @Test func anAddOnForNamesOffersNewFoldersWhileThereIsAChoice() {
+        let one = AddOnCard(isOnSetting: true, licence: nil, isLastWorking: false)
+        #expect(one.offersNewFolders)
+        let only = AddOnCard(
+            isOnSetting: true, licence: nil, isLastWorking: true, isOnlyWorking: true)
+        #expect(!only.offersNewFolders)
+    }
 }

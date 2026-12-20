@@ -26,13 +26,19 @@ public struct AddOnCard: Equatable, Sendable {
     /// switch that cannot move.
     public let showsSwitch: Bool
 
+    /// Whether the card offers On in new folders: for an add-on for names, where there is
+    /// something to choose and the add-on may work.
+    public let offersNewFolders: Bool
+
     /// The card of an add-on chosen on or off (`isOnSetting`), with its licence when it is
     /// paid, `isLastWorking` when it is the last add-on on that may work, and
     /// `isLastInNewFolders` when it is the last add-on on in new folders, and
-    /// `isOnlyWorking` when no other add-on may work.
+    /// `isOnlyWorking` when no other add-on may work. One that does not propose names is
+    /// neither on nor off in a new folder (ADR 0188).
     public init(
         isOnSetting: Bool, licence: ModuleLicenceState?, isLastWorking: Bool,
-        isLastInNewFolders: Bool = false, isOnlyWorking: Bool = false
+        isLastInNewFolders: Bool = false, isOnlyWorking: Bool = false,
+        proposesNames: Bool = true
     ) {
         let isLocked = licence.map { !$0.mayWork } ?? false
         isOn = isOnSetting && !isLocked
@@ -40,6 +46,7 @@ public struct AddOnCard: Equatable, Sendable {
         newFoldersCanSwitch = isOn && !isLastInNewFolders
         hasChoices = !isOnlyWorking
         showsSwitch = hasChoices && !isLocked
+        offersNewFolders = proposesNames && hasChoices && (canSwitch || isOn)
         tone =
             switch licence {
             case nil: .free

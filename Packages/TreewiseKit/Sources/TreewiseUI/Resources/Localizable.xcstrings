@@ -4185,28 +4185,6 @@
         }
       }
     },
-    "Treewise knows the folder of %lld of the %lld selected files." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treewise kennt den Ordner von %1$lld der %2$lld ausgewählten Dateien."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Treewise knows where %1$lld of the %2$lld selected files belong."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treewise weet de map van %1$lld van de %2$lld geselecteerde bestanden."
-          }
-        }
-      }
-    },
     "Type the text for the folders’ names." : {
       "localizations" : {
         "de" : {
@@ -4963,6 +4941,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’ begint met een punt, dus Finder zou de map verbergen."
+          }
+        }
+      }
+    },
+    "File %lld of the %lld selected files in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld der %2$lld ausgewählten Dateien in %3$@ ablegen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berg %1$lld van de %2$lld geselecteerde bestanden op in %3$@"
+          }
+        }
+      }
+    },
+    "File %lld of the %lld selected files in %lld folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld der %2$lld ausgewählten Dateien in %3$lld Ordnern ablegen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berg %1$lld van de %2$lld geselecteerde bestanden op in %3$lld mappen"
+          }
+        }
+      }
+    },
+    "Treewise is not sure where these %lld files belong." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise ist nicht sicher, wohin diese %lld Dateien gehören."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise weet niet zeker waar deze %lld bestanden horen."
+          }
+        }
+      }
+    },
+    "These %lld files are where they belong." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese %lld Dateien sind dort, wohin sie gehören."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze %lld bestanden staan waar ze horen."
           }
         }
       }

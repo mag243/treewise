@@ -118,10 +118,27 @@ public enum FilingText {
             return StrongNames.text(
                 String(localized: "File \(files) files in \(folder)", bundle: .module))
         }
+        if review.entries.allSatisfy(\.proposal.isInPlace) {
+            return AttributedString(
+                localized: "These \(files) files are where they belong.", bundle: .module)
+        }
         let placed = review.entries.count { $0.destination != nil }
-        return AttributedString(
-            localized: "Treewise knows the folder of \(placed) of the \(files) selected files.",
-            bundle: .module)
+        // In one folder it is named, as "in 1 folders" reads badly and says less.
+        if placed > 0, review.folders.count == 1 {
+            let folder = StrongNames.mark(shortPath(review.folders[0]))
+            return StrongNames.text(
+                String(
+                    localized: "File \(placed) of the \(files) selected files in \(folder)",
+                    bundle: .module))
+        }
+        return placed > 0
+            ? AttributedString(
+                localized:
+                    "File \(placed) of the \(files) selected files in \(review.folders.count) folders",
+                bundle: .module)
+            : AttributedString(
+                localized: "Treewise is not sure where these \(files) files belong.",
+                bundle: .module)
     }
 
     /// The line below several files: the folders, and what has none yet.

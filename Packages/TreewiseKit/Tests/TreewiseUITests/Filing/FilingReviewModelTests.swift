@@ -78,6 +78,17 @@ import TreewiseModuleInterface
         #expect(review.onlyFolder != nil)
     }
 
+    @Test func aCopyChangesWithoutChangingWhatItWasMadeFrom() async {
+        let shown = await review(
+            proposal("a.pdf", .ofOne, ["Salary"]), proposal("b.pdf", .ofNone, []))
+        let copy = shown.copy()
+        #expect(copy.entries == shown.entries)
+        copy.setIncluded(false, for: copy.entries[0].id)
+        await copy.choose(destination("Tax"), for: [copy.entries[1].id])
+        #expect(copy.moves.map(\.name) == ["Tax b.pdf"])
+        #expect(shown.moves.map(\.name) == ["Salary a.pdf"])
+    }
+
     @Test func aFileWhereItBelongsStaysThere() async {
         let review = await review(
             proposal("a.pdf", .ofOne, ["Salary"], in: "/Docs/2025/Salary"))

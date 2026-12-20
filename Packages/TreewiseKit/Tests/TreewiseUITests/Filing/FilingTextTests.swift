@@ -91,6 +91,21 @@ import TreewiseModuleInterface
             ], nameThere: { item, _ in item.name })
         #expect(
             FilingText.detail(several: mixed).hasPrefix("Tax · Salary · 1 belong"))
+        #expect(
+            String(FilingText.line(several: mixed).characters)
+                == "File 2 of the 4 selected files in 2 folders")
+        let oneFolder = FilingReviewModel(
+            [proposal("a", .ofOne, ["Tax"]), proposal("d", .ofNone, [])],
+            nameThere: { item, _ in item.name })
+        #expect(
+            String(FilingText.line(several: oneFolder).characters)
+                == "File 1 of the 2 selected files in Docs › Tax")
+        let none = FilingReviewModel(
+            [proposal("c", .ofNone, []), proposal("d", .ofNone, [])],
+            nameThere: { item, _ in item.name })
+        #expect(
+            String(FilingText.line(several: none).characters)
+                == "Treewise is not sure where these 2 files belong.")
         let same = FilingReviewModel(
             [proposal("a", .ofOne, ["Tax"]), proposal("b", .ofOne, ["Tax"])],
             nameThere: { item, _ in item.name })

@@ -124,7 +124,10 @@ final class FilingBarView: AccentBar {
                 FilingText.line(oneOf: proposal.several),
                 orShort: FilingText.shortLine(oneOf: proposal.several))
             line.toolTip = proposal.several.map(FilingText.path).joined(separator: "\n")
-            reason.stringValue = String(localized: "Treewise is not sure which of these.")
+            reason.stringValue =
+                proposal.several.count == FilingSureness.severalPlaces
+                ? String(localized: "Treewise is not sure which of the three.")
+                : String(localized: "Treewise is not sure which of these.")
             offerOther(String(localized: "Choose Folder"), isMenu: true)
         } else if FilingService.shared.keeper.learned.isEmpty {
             line.show(

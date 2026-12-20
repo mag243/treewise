@@ -7292,24 +7292,6 @@
             "value" : "%lld Dateien werden gelesen …"
           }
         },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Reading %lld file…"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Reading %lld files…"
-                }
-              }
-            }
-          }
-        },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9174,38 +9156,6 @@
         }
       }
     },
-    "Stop Learning" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht mehr lernen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stop met leren"
-          }
-        }
-      }
-    },
-    "Stop learning from “%@”?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht mehr aus „%@“ lernen?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stoppen met leren van ‘%@’?"
-          }
-        }
-      }
-    },
     "Stopped: a name could not be given, and the rest stayed as it was." : {
       "localizations" : {
         "de" : {
@@ -10872,22 +10822,6 @@
         }
       }
     },
-    "What Treewise learned from this folder is removed, on your other devices too. The folder and its documents stay as they are." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Was Treewise aus diesem Ordner gelernt hat, wird entfernt, auch auf deinen anderen Geräten. Der Ordner und seine Dokumente bleiben, wie sie sind."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wat Treewise van deze map leerde wordt verwijderd, ook op je andere apparaten. De map en de documenten blijven zoals ze zijn."
-          }
-        }
-      }
-    },
     "What Treewise learned from “%@”" : {
       "localizations" : {
         "de" : {
@@ -11710,6 +11644,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’ begint met een punt, dus Finder zou de map verbergen."
+          }
+        }
+      }
+    },
+    "Treewise is not sure which of the three." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise ist nicht sicher, welcher der drei."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise weet niet zeker welke van de drie."
           }
         }
       }

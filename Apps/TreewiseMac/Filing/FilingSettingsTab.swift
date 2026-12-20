@@ -34,7 +34,7 @@ final class FilingSettingsTab: NSViewController {
 
     override func loadView() {
         learned.onAdd = { [weak self] in self?.addLearned() }
-        learned.onRemove = { [weak self] in self?.askToForget() }
+        learned.onRemove = { [weak self] in self?.forget() }
         learned.onOpen = { [weak self] in self?.changeSelectedLearned() }
         learned.onSelect = { [weak self] in self?.enableButtons() }
         watched.onAdd = { [weak self] in self?.addWatched() }
@@ -136,22 +136,10 @@ final class FilingSettingsTab: NSViewController {
         }
     }
 
-    /// Removing a folder removes what was kept of it at once, so it asks first.
-    private func askToForget() {
-        guard let window = view.window, let folder = selectedLearned?.folder else { return }
-        let name = (folder.path as NSString).lastPathComponent
-        let alert = NSAlert()
-        alert.messageText = String(localized: "Stop learning from “\(name)”?")
-        alert.informativeText = String(
-            localized:
-                "What Treewise learned from this folder is removed, on your other devices too. The folder and its documents stay as they are."
-        )
-        alert.addButton(withTitle: String(localized: "Stop Learning")).hasDestructiveAction = true
-        alert.addButton(withTitle: String(localized: "Cancel"))
-        alert.beginSheetModal(for: window) { [keeper] response in
-            guard response == .alertFirstButtonReturn else { return }
-            Task { await keeper.forget(folder.id) }
-        }
+    /// Removes what was kept of the folder too, at once (ADR 0187).
+    private func forget() {
+        guard let id = selectedLearned?.id else { return }
+        Task { [keeper] in await keeper.forget(id) }
     }
 
     // MARK: - The folders Treewise watches

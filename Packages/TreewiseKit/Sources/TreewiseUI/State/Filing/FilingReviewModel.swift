@@ -59,6 +59,13 @@ public final class FilingReviewModel {
         self.nameThere = nameThere
     }
 
+    /// A review of the same files as they are now, to change without changing this one.
+    public func copy() -> FilingReviewModel {
+        let copy = FilingReviewModel([], nameThere: nameThere)
+        copy.entries = entries
+        return copy
+    }
+
     /// Names every file that has a folder.
     public func start() async {
         for entry in entries { await rename(entry.id) }

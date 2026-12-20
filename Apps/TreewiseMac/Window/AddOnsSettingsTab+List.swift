@@ -88,7 +88,8 @@ extension AddOnsSettingsTab {
         return AddOnCard(
             isOnSetting: settings.addOns.isOn(id), licence: states[id],
             isLastWorking: working == [id], isLastInNewFolders: inNewFolders == [id],
-            isOnlyWorking: allNames.filter { states[$0.id]?.mayWork ?? true }.map(\.id) == [id])
+            isOnlyWorking: allNames.filter { states[$0.id]?.mayWork ?? true }.map(\.id) == [id],
+            proposesNames: module.proposesNames)
     }
 
     /// The card of the add-on in `row`, open when it is the one selected.
@@ -111,6 +112,8 @@ extension AddOnsSettingsTab {
                         id, on: $0, catalog: catalog, defaultID: defaultID)
                 },
                 startTrial: { [weak self] in self?.startTrial(of: id) }))
+        // Only the order of the add-ons for names counts.
+        guard module.proposesNames else { return view }
         view.setAccessibilityCustomActions([
             NSAccessibilityCustomAction(name: String(localized: "Move Up")) { [weak self] in
                 self?.move(id, to: row - 1)

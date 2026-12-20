@@ -212,9 +212,9 @@ final class AddOnCardView: NSView {
 
     /// On in new folders with its switch; for the last add-on on there, which stays on
     /// (ADR 0070), the words Always on in new folders in its place (ADR 0092); nil for an
-    /// add-on that may not work, and for the only one that may.
+    /// add-on that may not work, for the only one that may, and for one not for names.
     private func newFoldersRow(isOn isOnInNewFolders: Bool) -> NSView? {
-        guard card.hasChoices, card.canSwitch || card.isOn else { return nil }
+        guard card.offersNewFolders else { return nil }
         if card.isOn, !card.newFoldersCanSwitch {
             let always = Self.caption(String(localized: "Always on in new folders"))
             always.toolTip = String(localized: "At least one add-on stays on in new folders")
