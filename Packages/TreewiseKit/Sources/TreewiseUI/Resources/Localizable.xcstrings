@@ -17,6 +17,64 @@
         }
       }
     },
+    "%@ and %@ read alike: %lld documents were taken for the other." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ und %2$@ ähneln sich: %3$lld Dokument wurde dem anderen zugeordnet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ und %2$@ ähneln sich: %3$lld Dokumente wurden dem anderen zugeordnet."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ and %2$@ read alike: %3$lld document was taken for the other."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ and %2$@ read alike: %3$lld documents were taken for the other."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ en %2$@ lijken op elkaar: %3$lld document werd voor de andere aangezien."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ en %2$@ lijken op elkaar: %3$lld documenten werden voor de andere aangezien."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%@ are filled in by %@, which is off." : {
       "localizations" : {
         "de" : {
@@ -93,6 +151,38 @@
         }
       }
     },
+    "%@ is left out: its documents look like copies." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist ausgelassen: Die Dokumente sehen wie Kopien aus."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is weggelaten: de documenten lijken kopieën."
+          }
+        }
+      }
+    },
+    "%@ is where it belongs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist dort, wo es hingehört."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ staat waar het hoort."
+          }
+        }
+      }
+    },
     "%@ local only" : {
       "localizations" : {
         "de" : {
@@ -105,6 +195,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ alleen lokaal"
+          }
+        }
+      }
+    },
+    "%@ to %@ now; next year %@ to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt %1$@ bis %2$@; nächstes Jahr %3$@ bis %4$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ to %2$@ now; next year %3$@ to %4$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu %1$@ tot en met %2$@; volgend jaar %3$@ tot en met %4$@."
           }
         }
       }
@@ -142,6 +254,104 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, %2$@ beschikbaar"
+          }
+        }
+      }
+    },
+    "%lld belong in one of a few folders." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gehört in einen von mehreren Ordnern."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld gehören in einen von mehreren Ordnern."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld belongs in one of a few folders."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld belong in one of a few folders."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hoort in een van enkele mappen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld horen in een van enkele mappen."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld can be filed" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kann abgelegt werden"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld können abgelegt werden"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kan worden opgeborgen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kunnen worden opgeborgen"
+                }
+              }
+            }
           }
         }
       }
@@ -264,6 +474,586 @@
         }
       }
     },
+    "%lld documents are only in the cloud and are not read." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokument ist nur in der Cloud und wird nicht gelesen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente sind nur in der Cloud und werden nicht gelesen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document is only in the cloud and is not read."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents are only in the cloud and are not read."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document staat alleen in de cloud en wordt niet gelezen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documenten staan alleen in de cloud en worden niet gelezen."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents from %@ are there." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dort liegt %1$lld Dokument von %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dort liegen %1$lld Dokumente von %2$@."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld document from %2$@ is there."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld documents from %2$@ are there."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Er staat %1$lld document van %2$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Er staan %1$lld documenten van %2$@."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents of %@ to %@ read." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Dokument von %2$@ bis %3$@ gelesen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Dokumente von %2$@ bis %3$@ gelesen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld document of %2$@ to %3$@ read."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld documents of %2$@ to %3$@ read."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld document van %2$@ tot en met %3$@ gelezen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld documenten van %2$@ tot en met %3$@ gelezen."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents of earlier years are not read." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokument früherer Jahre wird nicht gelesen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente früherer Jahre werden nicht gelesen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document of earlier years is not read."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents of earlier years are not read."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document van eerdere jaren wordt niet gelezen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documenten van eerdere jaren worden niet gelezen."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents read" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokument gelesen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente gelesen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document read"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents read"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document gelezen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documenten gelezen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents read." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokument gelesen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente gelesen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document read."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents read."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document gelezen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documenten gelezen."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld documents say nothing Treewise can read." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokument enthält nichts, was Treewise lesen kann."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dokumente enthalten nichts, was Treewise lesen kann."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document says nothing Treewise can read."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documents say nothing Treewise can read."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld document bevat niets dat Treewise kan lezen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld documenten bevatten niets dat Treewise kan lezen."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld files are of a type Treewise does not learn from." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datei ist von einer Art, aus der Treewise nicht lernt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dateien sind von einer Art, aus der Treewise nicht lernt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file is of a type Treewise does not learn from."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files are of a type Treewise does not learn from."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bestand is van een soort waar Treewise niet van leert."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bestanden zijn van een soort waar Treewise niet van leert."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld folders could not be opened." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner konnte nicht geöffnet werden."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner konnten nicht geöffnet werden."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder could not be opened."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders could not be opened."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld map kon niet worden geopend."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mappen konden niet worden geopend."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld folders left out" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner ausgelassen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner ausgelassen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder left out"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders left out"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld map weggelaten"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mappen weggelaten"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld items" : {
       "comment" : "Status bar: how many items the folder shows",
       "localizations" : {
@@ -323,6 +1113,64 @@
         }
       }
     },
+    "%lld kinds of folders" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Art von Ordnern"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Arten von Ordnern"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kind of folder"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld kinds of folders"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld soort map"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld soorten mappen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld of %@ selected" : {
       "comment" : "Status bar while items are selected: the selected count, then the item count, e.g. 8 items",
       "localizations" : {
@@ -336,6 +1184,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld van %2$@ geselecteerd"
+          }
+        }
+      }
+    },
+    "%lld of %lld right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld richtig"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld right"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld van %2$lld goed"
           }
         }
       }
@@ -810,6 +1680,54 @@
         }
       }
     },
+    "As one of three" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als einer von dreien"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als een van drie"
+          }
+        }
+      }
+    },
+    "Belongs in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehört in %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoort in %@"
+          }
+        }
+      }
+    },
+    "Belongs in one of %lld folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehört in einen von %lld Ordnern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoort in een van %lld mappen"
+          }
+        }
+      }
+    },
     "Command" : {
       "localizations" : {
         "de" : {
@@ -1215,6 +2133,22 @@
         }
       }
     },
+    "Each gets its name by the pattern there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede bekommt ihren Namen nach dem Muster dort."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk krijgt een naam volgens het patroon daar."
+          }
+        }
+      }
+    },
     "Every < needs its >" : {
       "localizations" : {
         "de" : {
@@ -1333,6 +2267,44 @@
         }
       }
     },
+    "File" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ablegen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opbergen"
+          }
+        }
+      }
+    },
+    "File %lld files in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld Dateien in %2$@ ablegen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "File %1$lld files in %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berg %1$lld bestanden op in %2$@"
+          }
+        }
+      }
+    },
     "File Name Patterns" : {
       "localizations" : {
         "de" : {
@@ -1345,6 +2317,82 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bestandsnaampatronen"
+          }
+        }
+      }
+    },
+    "File in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@ ablegen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berg op in %@"
+          }
+        }
+      }
+    },
+    "File in %@ (new folder)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@ (neuer Ordner) ablegen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berg op in %@ (nieuwe map)"
+          }
+        }
+      }
+    },
+    "File in %@ (new folder) as %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %1$@ (neuer Ordner) ablegen als %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "File in %1$@ (new folder) as %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berg op in %1$@ (nieuwe map) als %2$@"
+          }
+        }
+      }
+    },
+    "File in %@ as %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %1$@ ablegen als %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "File in %1$@ as %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berg op in %1$@ als %2$@"
           }
         }
       }
@@ -1475,6 +2523,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genegeerd"
+          }
+        }
+      }
+    },
+    "In %lld of %lld folders Treewise proposes by itself; tried on these documents it names the right folder and year for %lld in 100." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei %1$lld von %2$lld Ordnern macht Treewise von selbst Vorschläge; an diesen Dokumenten erprobt nennt es bei %3$lld von 100 den richtigen Ordner und das richtige Jahr."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "In %1$lld of %2$lld folders Treewise proposes by itself; tried on these documents it names the right folder and year for %3$lld in 100."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %1$lld van %2$lld mappen doet Treewise uit zichzelf een voorstel; geprobeerd op deze documenten noemt het voor %3$lld van de 100 de juiste map en het juiste jaar."
           }
         }
       }
@@ -2038,6 +3108,22 @@
         }
       }
     },
+    "Only when asked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur auf Nachfrage"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen op verzoek"
+          }
+        }
+      }
+    },
     "Optional parts cannot nest" : {
       "localizations" : {
         "de" : {
@@ -2174,6 +3260,160 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plaats in de lijst"
+          }
+        }
+      }
+    },
+    "Proposes by itself" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt von selbst vor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelt uit zichzelf voor"
+          }
+        }
+      }
+    },
+    "Reading %lld files…" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datei wird gelesen …"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dateien werden gelesen …"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reading %lld file…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reading %lld files…"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bestand lezen…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld bestanden lezen…"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Reading… %lld of %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird gelesen … %1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Reading… %1$lld of %2$lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lezen… %1$lld van %2$lld"
+          }
+        }
+      }
+    },
+    "Reads like %lld documents there." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ähnelt %lld Dokument dort."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ähnelt %lld Dokumenten dort."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reads like %lld document there."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reads like %lld documents there."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lijkt op %lld document daar."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Lijkt op %lld documenten daar."
+                }
+              }
+            }
           }
         }
       }
@@ -2323,6 +3563,22 @@
         }
       }
     },
+    "Review…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekijk…"
+          }
+        }
+      }
+    },
     "Save Template" : {
       "localizations" : {
         "de" : {
@@ -2451,6 +3707,38 @@
         }
       }
     },
+    "Smart Filing did not answer. Try again later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Intelligente Ablage hat nicht geantwortet. Versuche es später noch einmal."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slim opbergen gaf geen antwoord. Probeer het later opnieuw."
+          }
+        }
+      }
+    },
+    "Smart Filing needs a licence, or its trial has ended." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Intelligente Ablage braucht eine Lizenz, oder die Testzeit ist abgelaufen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slim opbergen heeft een licentie nodig, of de proeftijd is voorbij."
+          }
+        }
+      }
+    },
     "Text" : {
       "localizations" : {
         "de" : {
@@ -2495,6 +3783,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het bestand is geen sjabloon, of is gemaakt met een nieuwere Treewise."
+          }
+        }
+      }
+    },
+    "The folder cannot be read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner kann nicht gelesen werden."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De map kan niet worden gelezen."
           }
         }
       }
@@ -2759,6 +4063,22 @@
         }
       }
     },
+    "Too few documents to learn from: %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu wenige Dokumente zum Lernen: %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Te weinig documenten om van te leren: %@."
+          }
+        }
+      }
+    },
     "Treewise" : {
       "localizations" : {
         "de" : {
@@ -2775,6 +4095,96 @@
         }
       }
     },
+    "Treewise does not know where %@ belongs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise weiß nicht, wohin %@ gehört."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise weet niet waar %@ hoort."
+          }
+        }
+      }
+    },
+    "Treewise does not know where %lld belong." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Treewise weiß nicht, wohin %lld gehört."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Treewise weiß nicht, wohin %lld gehören."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Treewise does not know where %lld belongs."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Treewise does not know where %lld belong."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Treewise weet niet waar %lld hoort."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Treewise weet niet waar %lld horen."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Treewise is not sure where %@ belongs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise ist nicht sicher, wohin %@ gehört."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise weet niet zeker waar %@ hoort."
+          }
+        }
+      }
+    },
     "Type the text for the folders’ names." : {
       "localizations" : {
         "de" : {
@@ -2787,6 +4197,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Typ de tekst voor de namen van de mappen."
+          }
+        }
+      }
+    },
+    "Waiting to be read" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet darauf, gelesen zu werden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wacht om gelezen te worden"
           }
         }
       }
@@ -2991,6 +4417,38 @@
         }
       }
     },
+    "all years" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alle Jahre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alle jaren"
+          }
+        }
+      }
+    },
+    "also files already there" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auch schon vorhandene Dateien"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ook bestanden die er al staan"
+          }
+        }
+      }
+    },
     "changed by you" : {
       "localizations" : {
         "de" : {
@@ -3003,6 +4461,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "gewijzigd door jou"
+          }
+        }
+      }
+    },
+    "new files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "neue Dateien"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nieuwe bestanden"
           }
         }
       }
@@ -3051,6 +4525,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "nog geen patroon: een patroon heeft minstens %lld namen nodig"
+          }
+        }
+      }
+    },
+    "pointed at on %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "angegeben auf %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aangewezen op %@"
           }
         }
       }
@@ -3125,6 +4615,38 @@
         }
       }
     },
+    "sure of one folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sicher bei einem Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zeker van één map"
+          }
+        }
+      }
+    },
+    "sure of one folder, or of one of three" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sicher bei einem Ordner oder bei einem von dreien"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zeker van één map, of van een van drie"
+          }
+        }
+      }
+    },
     "tax return" : {
       "localizations" : {
         "de" : {
@@ -3137,6 +4659,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "belastingaangifte"
+          }
+        }
+      }
+    },
+    "the last %lld years" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die letzten %lld Jahre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de laatste %lld jaar"
           }
         }
       }
@@ -3403,6 +4941,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’ begint met een punt, dus Finder zou de map verbergen."
+          }
+        }
+      }
+    },
+    "Treewise knows the folder of %lld of the %lld selected files." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise kennt den Ordner von %1$lld der %2$lld ausgewählten Dateien."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Treewise knows where %1$lld of the %2$lld selected files belong."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise weet de map van %1$lld van de %2$lld geselecteerde bestanden."
           }
         }
       }

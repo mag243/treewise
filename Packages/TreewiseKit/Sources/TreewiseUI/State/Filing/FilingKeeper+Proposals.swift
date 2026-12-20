@@ -6,6 +6,14 @@ import TreewiseModuleInterface
 /// The proposals: unasked in the watched folders, and for any file the user asks about
 /// (ADR 0185, ADR 0186).
 extension FilingKeeper {
+    /// Whether the user can ask where these items belong: files, while filing works.
+    public func canAsk(about items: [FileItem]) -> Bool {
+        isWorking && !items.isEmpty
+            && items.allSatisfy {
+                $0.kind == .file && $0.isMovable && !$0.id.isInsideArchive
+            }
+    }
+
     /// Where `item` belongs, as the user asked: at any sureness, and with no folder where
     /// Treewise does not know.
     ///
@@ -83,6 +91,14 @@ extension FilingKeeper {
         WatchedFolder(path: folder.rawValue, since: dependencies.now())
     }
 
+    /// How many files already in a folder Treewise would propose for, for the sheet to watch it.
+    public func documentsThere(in folder: FileItem.ID) async -> Int {
+        let items = (try? await dependencies.fileSystem.contents(of: folder)) ?? []
+        return items.count {
+            !$0.isHidden && $0.kind == .file && trees?.reads($0.name) == true
+        }
+    }
+
     /// Stops watching a folder.
     public func stopWatching(_ id: UUID) async {
         await dependencies.watched.remove(id)
@@ -104,6 +120,12 @@ extension FilingKeeper {
     /// How many proposals are ready in a folder, for the sidebar.
     public func readyCount(in folder: FileItem.ID) -> Int {
         proposals.values.count { $0.item.parentID == folder }
+    }
+
+    /// How many proposals are ready in each folder that has any.
+    public var readyCounts: [FileItem.ID: Int] {
+        Dictionary(grouping: proposals.values.compactMap(\.item.parentID)) { $0 }
+            .mapValues(\.count)
     }
 
     private func reloadWatched() async {

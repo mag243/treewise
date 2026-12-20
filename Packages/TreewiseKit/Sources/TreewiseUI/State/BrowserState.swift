@@ -61,6 +61,9 @@ public final class BrowserState {
     /// Whether the rename `renameRequest` asks for opens the proposals at once, as Rename
     /// with Suggestions does (ADR 0066); the list sets it back when it starts.
     public var renameSuggests = false
+    /// Whether the bar above the focused pane's list is asked where the selection belongs
+    /// (ADR 0185); the pane sets it back when its bar starts.
+    public var asksWhereToFile = false
 
     /// The settings the window follows, such as showing hidden items.
     public let settings: BrowserSettings

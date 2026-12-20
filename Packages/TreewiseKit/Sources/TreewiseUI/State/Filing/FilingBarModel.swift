@@ -42,14 +42,6 @@ public final class FilingBarModel {
         self.nameThere = nameThere
     }
 
-    /// Whether the user can ask where these items belong: files, with Smart Filing at work.
-    public func canAsk(about items: [FileItem]) -> Bool {
-        keeper.isWorking && !items.isEmpty
-            && items.allSatisfy {
-                $0.kind == .file && $0.isMovable && !$0.id.isInsideArchive
-            }
-    }
-
     /// Follows the selection, and the proposals that became ready for it.
     public func follow(_ items: [FileItem]) {
         if items != selection {
@@ -57,7 +49,7 @@ public final class FilingBarModel {
             isAsked = false
         }
         guard !isAsked else { return }
-        guard canAsk(about: items) else { return hide() }
+        guard keeper.canAsk(about: items) else { return hide() }
         let ready = items.compactMap { keeper.proposals[$0.id] }
         guard !ready.isEmpty else { return hide() }
         // Files selected along with one that has a proposal show as not known.
@@ -71,7 +63,7 @@ public final class FilingBarModel {
 
     /// Finds out where the selected files belong, as the user asked.
     public func ask(about items: [FileItem]) {
-        guard canAsk(about: items) else { return }
+        guard keeper.canAsk(about: items) else { return }
         selection = items
         isAsked = true
         proposals = []
@@ -152,6 +144,7 @@ public final class FilingBarModel {
     }
 
     private func hide() {
+        guard shown != nil || review != nil || working != nil else { return }
         working?.cancel()
         working = nil
         (shown, review, proposals, isAsked) = (nil, nil, [], false)

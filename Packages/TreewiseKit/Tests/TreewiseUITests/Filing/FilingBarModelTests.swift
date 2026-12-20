@@ -102,12 +102,12 @@ import TreewiseTestSupport
 
     @Test func aFolderOrAFilterOfNothingCannotBeAsked() async throws {
         let folder = try await harness.item("In")
-        #expect(!bar.canAsk(about: [folder]))
-        #expect(!bar.canAsk(about: []))
-        #expect(bar.canAsk(about: try await items("new.txt")))
+        #expect(!harness.keeper.canAsk(about: [folder]))
+        #expect(!harness.keeper.canAsk(about: []))
+        #expect(harness.keeper.canAsk(about: try await items("new.txt")))
         harness.isOn = false
         await harness.keeper.refresh()
-        #expect(!bar.canAsk(about: try await items("new.txt")))
+        #expect(!harness.keeper.canAsk(about: try await items("new.txt")))
     }
 
     @Test func aProblemIsSaid() async throws {

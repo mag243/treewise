@@ -37,7 +37,7 @@ extension FilingKeeper {
     /// Reads a folder when its turn comes.
     public func readAgain(_ id: String) {
         guard learned.contains(where: { $0.id == id }) else { return }
-        if !queue.contains(id) { queue.append(id) }
+        enqueue(id)
         startLearning()
     }
 
@@ -49,31 +49,36 @@ extension FilingKeeper {
         await findMovedFolders(writer)
         let folders = await dependencies.folders.foldersForFiling()
         await dependencies.store.removeAll(except: Set(folders.map(\.id)))
-        var list: [Learned] = []
-        for folder in folders {
-            if var known = learned.first(where: { $0.id == folder.id }) {
-                var readsAgain = known.folder != folder
-                if case .failed = known.status {
-                    // Its drive may be back, where nothing could be followed before.
-                    following.removeValue(forKey: FilingFolderKey(known.folder))?.cancel()
-                    known.status = .waiting
-                    readsAgain = true
-                }
-                known.folder = folder
-                list.append(known)
-                if readsAgain, !queue.contains(folder.id) { queue.append(folder.id) }
-            } else {
-                var new = Learned(folder: folder)
-                new.knowledge = await dependencies.store.knowledge(
-                    ofFolder: folder.id, by: writer)
-                list.append(new)
-                if !queue.contains(folder.id) { queue.append(folder.id) }
-            }
+        var kept: [String: FilingKnowledge] = [:]
+        for folder in folders where !learned.contains(where: { $0.id == folder.id }) {
+            kept[folder.id] = await dependencies.store.knowledge(ofFolder: folder.id, by: writer)
         }
-        learned = list
-        queue.removeAll { id in !list.contains { $0.id == id } }
+        // From here on nothing waits, so nothing read meanwhile is put back.
+        guard self.addOn == addOn else { return }
+        learned = folders.map { folder in
+            guard var known = learned.first(where: { $0.id == folder.id }) else {
+                var new = Learned(folder: folder)
+                new.knowledge = kept[folder.id]
+                enqueue(folder.id)
+                return new
+            }
+            if case .failed = known.status {
+                // Its drive may be back, where nothing could be followed before.
+                following.removeValue(forKey: FilingFolderKey(known.folder))?.cancel()
+                known.status = .waiting
+                enqueue(folder.id)
+            }
+            if known.folder != folder { enqueue(folder.id) }
+            known.folder = folder
+            return known
+        }
+        queue.removeAll { id in !learned.contains { $0.id == id } }
         follow()
         startLearning()
+    }
+
+    private func enqueue(_ id: String) {
+        if !queue.contains(id) { queue.append(id) }
     }
 
     /// Finds folders that were renamed or moved while Treewise did not look: the bookmark

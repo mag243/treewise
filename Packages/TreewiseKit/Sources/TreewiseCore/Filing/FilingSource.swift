@@ -10,6 +10,9 @@ public struct FilingSource: Hashable, Sendable, Codable {
     /// The folders left out with all that is in them, by their path below this one, each year
     /// in it as `FilingYear.mark`.
     public var leftOut: Set<[String]> = []
+    /// The folders whose documents were found to be copies, for the sheet and the report to say
+    /// so, whether they are left out or ticked all the same.
+    public var copies: Set<[String]> = []
     /// The folders of copies the user ticked all the same, so they are not left out again.
     public var keptIn: Set<[String]> = []
     /// The names of folders left out wherever they are, with `*` for any characters.
@@ -36,6 +39,7 @@ public struct FilingSource: Hashable, Sendable, Codable {
 
     /// Leaves out the folders of copies found, but those the user ticked.
     public mutating func found(copies: [[String]]) {
+        self.copies.formUnion(copies)
         leftOut.formUnion(Set(copies).subtracting(keptIn))
     }
 }
