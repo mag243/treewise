@@ -4,9 +4,17 @@ import Foundation
 public struct FilingRecord: Hashable, Sendable, Codable {
     /// The add-on's own writing.
     public let data: Data
+    /// Whether the document says anything; a scan without text does not, and teaches by its
+    /// name alone.
+    public let saysSomething: Bool
+    /// Whether the text in the document's pictures would tell more, as a sender's logo:
+    /// reading it takes far longer than its text, so it is asked for only then (ADR 0163).
+    public let wantsPictureText: Bool
 
     /// Wraps what an add-on wrote.
-    public init(data: Data) {
+    public init(data: Data, saysSomething: Bool = true, wantsPictureText: Bool = false) {
         self.data = data
+        self.saysSomething = saysSomething
+        self.wantsPictureText = wantsPictureText
     }
 }

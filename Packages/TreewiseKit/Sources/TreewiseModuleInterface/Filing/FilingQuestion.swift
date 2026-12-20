@@ -4,12 +4,15 @@ public struct FilingQuestion: Hashable, Sendable, Codable {
     public struct Learned: Hashable, Sendable, Codable {
         /// Treewise's id for the folder, which the places below it carry.
         public let id: String
+        /// The folder's name.
+        public let folderName: String
         /// What was learned.
         public let memory: FilingMemory
 
         /// Creates it.
-        public init(id: String, memory: FilingMemory) {
+        public init(id: String, folderName: String, memory: FilingMemory) {
             self.id = id
+            self.folderName = folderName
             self.memory = memory
         }
     }

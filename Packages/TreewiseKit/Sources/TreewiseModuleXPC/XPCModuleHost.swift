@@ -13,6 +13,9 @@
         public static let defaultTimeout = Duration.seconds(60)
         /// The largest answer accepted. Values are short, so more is a fault.
         public static let maximumResponseBytes = 1_000_000
+        /// The largest answer accepted to a lesson, which holds all an add-on for filing
+        /// learned from a folder: some 400 bytes for a document, so room for 40,000.
+        public static let maximumMemoryBytes = 16_000_000
         /// The most sets of values taken from one answer.
         public static let maximumValueSets = 50
 
@@ -94,8 +97,10 @@
             return try decode([ModuleLicenceState].self, from: data).first
         }
 
-        func decode<Value: Decodable>(_ type: Value.Type, from data: Data) throws -> Value {
-            guard data.count <= Self.maximumResponseBytes,
+        func decode<Value: Decodable>(
+            _ type: Value.Type, from data: Data, atMost limit: Int = maximumResponseBytes
+        ) throws -> Value {
+            guard data.count <= limit,
                 let value = try? ModuleWire.decode(type, from: data)
             else { throw NameModuleHostError.invalidResponse }
             return value

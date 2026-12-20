@@ -91,11 +91,26 @@
             }
         }
 
+        /// A folder of a few thousand documents is more than any other answer may hold.
+        @Test func bringsTheMemoryOfALargeFolderBack() async throws {
+            try await withHost { host in
+                let large = Data(count: XPCModuleHost.maximumResponseBytes + 1)
+                let learned = try await host.filingLearned(
+                    moduleID: "filing",
+                    lesson: FilingLesson(
+                        memory: FilingMemory(data: large), folderName: "House", added: [],
+                        licence: Self.licensed))
+                #expect(learned?.memory.data.count == large.count)
+            }
+        }
+
         @Test func bringsAdviceBack() async throws {
             try await withHost { host in
                 let question = FilingQuestion(
                     name: "Paper", record: FilingRecord(data: Data()),
-                    learned: [.init(id: "a", memory: FilingMemory(data: Data([1, 2])))],
+                    learned: [
+                        .init(id: "a", folderName: "A", memory: FilingMemory(data: Data([1, 2])))
+                    ],
                     licence: Self.licensed)
                 let advice = try await host.filingAdvice(moduleID: "filing", question: question)
                 #expect(advice?.sureness == .ofOneOfThree)

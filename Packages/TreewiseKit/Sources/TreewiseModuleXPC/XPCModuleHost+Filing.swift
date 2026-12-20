@@ -23,7 +23,9 @@
             let data = try await ask { service, reply in
                 service.filingLearned(moduleID: moduleID, lesson: encoded, reply: reply)
             }
-            return try decode([FilingLearned].self, from: data).first
+            return try decode(
+                [FilingLearned].self, from: data, atMost: Self.maximumMemoryBytes
+            ).first
         }
 
         /// Asks where a document belongs.
