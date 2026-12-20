@@ -4,7 +4,8 @@ import Foundation
 public struct FilingSelection: Hashable, Sendable {
     /// A folder to tick: one line for a folder every year has.
     public struct Line: Hashable, Sendable {
-        /// The folder below the one pointed at, its year as `FilingYear.mark`.
+        /// The folder below the one pointed at, its year and its month, quarter or half
+        /// marked (ADR 0190).
         public let folder: [String]
         /// How many documents are in it in the years read, not counting those in the folders
         /// in it.
@@ -40,7 +41,7 @@ public struct FilingSelection: Hashable, Sendable {
         var documents: [[String]: Int] = [:]
         var earlier = 0
         for (folder, files) in byFolder {
-            let marked = FilingYear.place(of: folder).folders
+            let marked = scope.marked(folder)
             if scope.reads(folder) || FilingScope.leaves(out: marked, in: source) {
                 if anyFolder.reads(folder) { documents[marked, default: 0] += files.count }
             } else {

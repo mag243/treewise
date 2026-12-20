@@ -1,18 +1,28 @@
 import Foundation
 
 /// Which folders below one the user pointed at are read (ADR 0186): those not left out, and
-/// of those of a year the last years, counted from the newest that is not left out.
-public struct FilingScope: Hashable, Sendable {
+/// of those of a year the last years, counted from the newest that is not left out. A folder
+/// is left out by its path with its year and its month, quarter or half marked (ADR 0190).
+public struct FilingScope: Sendable {
     private let source: FilingSource
+    private let periods: FilingPeriods
     private let newestYear: Int?
 
     /// The scope of `source` in a tree that has `folders`, each by its path below the folder
     /// pointed at.
     public init(_ source: FilingSource, folders: some Sequence<[String]>) {
+        let folders = Array(folders)
         self.source = source
+        let periods = FilingPeriods(folders)
+        self.periods = periods
         newestYear =
-            folders.map(FilingYear.place).filter { !Self.leaves(out: $0.folders, in: source) }
+            folders.map(periods.place).filter { !Self.leaves(out: $0.folders, in: source) }
             .compactMap(\.year).max()
+    }
+
+    /// The folder's path with its year and its month, quarter or half marked.
+    public func marked(_ folder: [String]) -> [String] {
+        periods.place(of: folder).folders
     }
 
     /// The years read, nil where no folder has a year or all are read.
@@ -23,7 +33,7 @@ public struct FilingScope: Hashable, Sendable {
 
     /// Whether the files directly in the folder at this path are read.
     public func reads(_ folder: [String]) -> Bool {
-        let place = FilingYear.place(of: folder)
+        let place = periods.place(of: folder)
         guard !Self.leaves(out: place.folders, in: source) else { return false }
         guard let year = place.year, let years = source.years, let newestYear else { return true }
         return year > newestYear - years

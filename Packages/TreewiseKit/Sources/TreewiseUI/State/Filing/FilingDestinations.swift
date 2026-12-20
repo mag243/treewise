@@ -41,14 +41,34 @@ struct FilingDestinations {
             destinations: destinations, sender: advice.sender)
     }
 
-    /// The place's folder in `year`, or nil when it is missing and no template has it.
+    /// Whether the folder at `path` below `root` is there.
+    private func isFolder(_ path: some Collection<String>, in root: FileItem.ID) async -> Bool {
+        let id = FileItem.ID(([root.rawValue] + path).joined(separator: "/"))
+        return (try? await fileSystem.item(at: id))?.acceptsItems ?? false
+    }
+
+    /// Whether the folder at `path` is missing from its month, quarter or half on, the folder
+    /// that one is in being there: the run of its siblings shows how it is written (ADR 0190).
+    private func isNewPeriod(of place: FilingPlace, at path: [String], in root: FileItem.ID)
+        async -> Bool
+    {
+        guard let index = place.folders.firstIndex(where: FilingPeriods.isPeriodMarked) else {
+            return false
+        }
+        return await isFolder(path[..<index], in: root)
+    }
+
+    /// The place's folder in `year`, or nil when it is missing and no template has it, nor
+    /// a run of months.
     private func destination(_ place: FilingPlace, in year: Int?) async -> FilingDestination? {
         guard let root = roots[place.id] else { return nil }
         let path = place.folders(in: year)
-        guard !path.contains(where: { $0.contains(FilingPlace.yearMark) }) else { return nil }
-        let id = FileItem.ID(([root.rawValue] + path).joined(separator: "/"))
-        let isThere = (try? await fileSystem.item(at: id))?.acceptsItems ?? false
-        guard isThere || FilingTemplateRule.has(path, of: year, in: templates) else { return nil }
+        guard !path.contains(where: FilingPeriods.isMarked) else { return nil }
+        let isThere = await isFolder(path, in: root)
+        let mayBeMade =
+            FilingTemplateRule.has(path, of: year, in: templates)
+            ? true : await isNewPeriod(of: place, at: path, in: root)
+        guard isThere || mayBeMade else { return nil }
         return FilingDestination(
             root: root, path: path, isNew: !isThere, year: year, share: place.share,
             documents: place.documents, documentsOfSender: place.documentsOfSender)

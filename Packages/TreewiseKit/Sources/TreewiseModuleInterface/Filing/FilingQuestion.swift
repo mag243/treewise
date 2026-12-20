@@ -1,3 +1,5 @@
+import Foundation
+
 /// A document Treewise asks the place of (ADR 0189).
 public struct FilingQuestion: Hashable, Sendable, Codable {
     /// What was learned from one folder the user pointed at.
@@ -23,16 +25,20 @@ public struct FilingQuestion: Hashable, Sendable, Codable {
     public let record: FilingRecord
     /// What was learned from each folder the user pointed at.
     public let learned: [Learned]
+    /// When the file was made, for the month of a document that gives no date (ADR 0190).
+    public let created: Date?
     /// The keys and the trial's dates (ADR 0071).
     public let licence: LicenceContext
 
     /// Creates a question.
     public init(
-        name: String, record: FilingRecord, learned: [Learned], licence: LicenceContext
+        name: String, record: FilingRecord, learned: [Learned], created: Date? = nil,
+        licence: LicenceContext
     ) {
         self.name = name
         self.record = record
         self.learned = learned
+        self.created = created
         self.licence = licence
     }
 }

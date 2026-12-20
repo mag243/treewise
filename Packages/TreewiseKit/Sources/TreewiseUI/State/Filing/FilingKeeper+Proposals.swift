@@ -41,7 +41,7 @@ extension FilingKeeper {
                 .init(
                     id: folder.id, folderName: (folder.path as NSString).lastPathComponent,
                     memory: memory)
-            }, licence: licence)
+            }, created: item.created, licence: licence)
         let advice: FilingAdvice?
         do {
             advice = try await dependencies.host.filingAdvice(

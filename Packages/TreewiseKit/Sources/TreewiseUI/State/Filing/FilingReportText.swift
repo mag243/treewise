@@ -17,11 +17,12 @@ public enum FilingReportText {
     private static let outOf = 100.0
     private static let separator = " · "
 
-    /// A folder below the one pointed at, its year as the mark; the folder itself by its name.
+    /// A folder below the one pointed at, its year and its month as marks; the folder itself
+    /// by its name.
     public static func name(_ folders: [String], below root: String) -> String {
         folders.isEmpty
             ? (root as NSString).lastPathComponent
-            : folders.joined(separator: FilingText.divider)
+            : folders.map(FilingPeriods.shown).joined(separator: FilingText.divider)
     }
 
     // MARK: - In Settings

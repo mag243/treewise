@@ -66,7 +66,10 @@ private final class FilingSourceController: NSViewController, NSTextFieldDelegat
             FilingAboutWindow.shared.show()
         }
         let hint = SettingsList.note(
-            String(localized: "A folder in every year is one line, with {year} for the year."),
+            String(
+                localized:
+                    "A folder in every year or month is one line, with {year} for the year and {month} for the month."
+            ),
             width: Self.innerWidth)
         let buttons = SheetLayout.buttonRow(
             leading: [spinner],

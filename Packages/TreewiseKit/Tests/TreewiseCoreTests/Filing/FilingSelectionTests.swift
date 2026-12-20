@@ -34,6 +34,27 @@ import TreewiseCore
         #expect(lines.allSatisfy { $0.isRead && !$0.isLeftOutAbove })
     }
 
+    /// The months of every year are one line too (ADR 0190).
+    @Test func aFolderOfEveryMonthIsOneLine() {
+        let months = [["2025", "01"], ["2025", "02"], ["2026", "03"]]
+        let tree = FilingTree(
+            folders: [[], ["2025"], ["2026"]] + months,
+            files: months.enumerated().flatMap { Self.files(2, in: $1, from: UInt64($0 * 10)) })
+        let lines = FilingSelection(of: tree, by: FilingSource()).lines
+        #expect(lines.map(\.folder) == [["{year}", "{month:MM}"]])
+        #expect(lines.map(\.documents) == [6])
+    }
+
+    @Test func aMonthLeftOutIsLeftOutInEveryMonth() {
+        let months = [["2025", "01"], ["2025", "02"], ["2026", "03"]]
+        let tree = FilingTree(
+            folders: [[], ["2025"], ["2026"]] + months,
+            files: months.enumerated().flatMap { Self.files(2, in: $1, from: UInt64($0 * 10)) })
+        var source = FilingSource()
+        source.leftOut = [["{year}", "{month:MM}"]]
+        #expect(FilingSelection(of: tree, by: source).files.isEmpty)
+    }
+
     @Test func countsWhatIsReadAndWhatIsOfEarlierYears() {
         let selection = FilingSelection(of: Self.tree, by: FilingSource())
         #expect(selection.files.count == 10)

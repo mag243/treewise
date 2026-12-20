@@ -978,18 +978,18 @@
         }
       }
     },
-    "A folder in every year is one line, with {year} for the year." : {
+    "A folder in every year or month is one line, with {year} for the year and {month} for the month." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Ordner, den es in jedem Jahr gibt, ist eine Zeile, mit {year} für das Jahr."
+            "value" : "Ein Ordner, den es in jedem Jahr oder Monat gibt, ist eine Zeile, mit {year} für das Jahr und {month} für den Monat."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Een map die in elk jaar voorkomt is één regel, met {year} voor het jaar."
+            "value" : "Een map die in elk jaar of elke maand voorkomt is één regel, met {year} voor het jaar en {month} voor de maand."
           }
         }
       }

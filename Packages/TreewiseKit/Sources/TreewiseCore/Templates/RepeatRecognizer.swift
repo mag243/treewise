@@ -14,12 +14,12 @@ enum RepeatRecognizer {
         "MM MMMM", "MM - MMMM", "MM-MMMM", "MM_MMMM", "MM. MMMM", "MM MMM", "MMMM", "MMM",
     ]
     /// A month written only as its number, which needs no language.
-    private static let monthNumber = "{month:MM}"
+    static let monthNumber = "{month:MM}"
     /// The other repeats, after their letter as ADR 0067 reads a quarter and a half.
-    private static let markedRepeats = ["Q{quarter}", "H{half}"]
+    static let markedRepeats = ["Q{quarter}", "H{half}"]
 
     /// Every repeat a name is compared with.
-    private static let candidates: [(field: String, count: Int)] = {
+    static let candidates: [(field: String, count: Int)] = {
         var fields = monthFormats.flatMap { format in
             MonthNames.Language.allCases.map { "{month:\(format)@\($0.rawValue)}" }
         }
@@ -96,8 +96,10 @@ enum RepeatRecognizer {
     }
 
     /// Where `written` stands in `name`, not as part of a longer number.
-    private static func standingAlone(_ written: String, in name: String) -> Range<String.Index>? {
-        guard let range = name.range(of: written) else { return nil }
+    static func standingAlone(
+        _ written: String, in name: String, options: String.CompareOptions = []
+    ) -> Range<String.Index>? {
+        guard let range = name.range(of: written, options: options) else { return nil }
         let before =
             range.lowerBound == name.startIndex ? nil : name[name.index(before: range.lowerBound)]
         let after = range.upperBound == name.endIndex ? nil : name[range.upperBound]
