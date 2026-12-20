@@ -1,0 +1,39 @@
+/// What changed below a folder the user pointed at since it was last read (ADR 0189): a file
+/// is read once, and one renamed or put in another folder is only given its new place.
+public struct FilingChanges: Hashable, Sendable {
+    /// The files to read, new or changed, by their numbers.
+    public let toRead: [Int: FilingFile]
+    /// The files with a new name or folder, by their numbers.
+    public let moved: [Int: FilingFile]
+    /// The numbers of the files that are gone.
+    public let removed: [Int]
+
+    /// Whether nothing changed.
+    public var isEmpty: Bool { toRead.isEmpty && moved.isEmpty && removed.isEmpty }
+
+    /// What there is to do to go by the files `found` now in place of those `known` by number. A new file gets a
+    /// number above all known ones.
+    public init(from known: [Int: FilingFile], to found: [FilingFile]) {
+        var numbers: [FilingFile.Key: Int] = [:]
+        for (number, file) in known { numbers[file.key] = number }
+        var next = (known.keys.max() ?? 0) + 1
+        var toRead: [Int: FilingFile] = [:]
+        var moved: [Int: FilingFile] = [:]
+        var seen: Set<FilingFile.Key> = []
+        for file in found where seen.insert(file.key).inserted {
+            guard let number = numbers[file.key], let before = known[number] else {
+                toRead[next] = file
+                next += 1
+                continue
+            }
+            if !file.hasContents(of: before) {
+                toRead[number] = file
+            } else if file != before {
+                moved[number] = file
+            }
+        }
+        self.toRead = toRead
+        self.moved = moved
+        removed = known.filter { !seen.contains($0.value.key) }.keys.sorted()
+    }
+}

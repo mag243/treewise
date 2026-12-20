@@ -6,7 +6,8 @@ public struct FiledDocument: Hashable, Sendable, Codable {
     public let name: String
     /// The folders it is in, from the folder pointed at down; empty in that folder itself.
     public let folders: [String]
-    /// What it says, nil for one that says nothing, as a scan without text.
+    /// What it says. Nil for a document the add-on was given before and that only has a new
+    /// name or folder: what it says is known already.
     public let record: FilingRecord?
 
     /// Describes a document in its folder.

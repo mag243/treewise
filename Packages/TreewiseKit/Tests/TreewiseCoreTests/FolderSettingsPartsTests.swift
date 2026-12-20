@@ -17,6 +17,10 @@ import TreewiseCore
         settings.namesKeptApart = [["tax", "taxes"]]
         settings.madeFrom = ["t1", "t2"]
         settings.leavesOutUnfilledFields = true
+        settings.filing = FilingSource(years: 3, device: "Studio")
+        settings.filing?.leftOut = [["{year}", "Accountant"], ["Old"]]
+        settings.filing?.keptIn = [["{year}", "Copies"]]
+        settings.filing?.leftOutNames = ["*backup*", "Old"]
         settings.declinedRepairs = [SpellingRepair.declineKey(name: "a b.pdf", repaired: "a c.pdf")]
         return settings
     }
@@ -29,6 +33,36 @@ import TreewiseCore
         let parts = Self.full.syncParts
         #expect(parts["module/dates"] != nil)
         #expect(!parts.keys.contains { $0.hasPrefix("templates") || $0.hasPrefix("savedPattern") })
+    }
+
+    @Test func aFolderNotPointedAtHasNoPartsOfFiling() {
+        var settings = Self.full
+        settings.filing = nil
+        #expect(!settings.syncParts.keys.contains { $0.hasPrefix("filing") })
+        #expect(FolderSettings(syncParts: settings.syncParts) == settings)
+    }
+
+    @Test func allYearsReadsBackAsAllYears() {
+        var settings = Self.full
+        settings.filing?.years = nil
+        #expect(FolderSettings(syncParts: settings.syncParts) == settings)
+    }
+
+    @Test func twoDevicesLeavingOutDifferentFoldersKeepBoth() {
+        var mac = Self.full
+        mac.filing?.setReads(["Mac"], false)
+        var other = Self.full
+        other.filing?.setReads(["Other"], false)
+        let merged = mac.syncParts.merging(other.syncParts) { first, _ in first }
+        let leftOut = FolderSettings(syncParts: merged)?.filing?.leftOut
+        #expect(leftOut?.isSuperset(of: [["Mac"], ["Other"], ["Old"]]) == true)
+    }
+
+    /// A folder left out on one device and taken off the list on another is off the list.
+    @Test func whatIsLeftOutDoesNotPointAtAFolder() {
+        var parts = Self.full.syncParts
+        parts["filing"] = nil
+        #expect(FolderSettings(syncParts: parts)?.filing == nil)
     }
 
     @Test func eachSkippedFileIsAPartOfItsOwn() {

@@ -12,6 +12,26 @@ import TreewiseUI
         id: "replacing", contentTypes: ["public.item"], neededContent: [.text], fields: [],
         defaultTemplate: "{text}", replaces: [AddOnDescription.defaultModuleID])
 
+    /// An add-on for filing is none for names: not on, not off, without a card among them
+    /// and never the last that works (ADR 0189).
+    @Test func anAddOnForFilingIsNoneForNames() async {
+        let filing = AddOnDescription(
+            id: "filing",
+            kind: .filing(
+                FilingCapabilities(
+                    contentTypes: [], neededContent: [.text, .pictureText], contentPages: 3,
+                    version: 1)))
+        let all = [filing, Self.free]
+        let preferences = AddOnPreferences()
+        let split = AddOnsInUse.split(all, mayWork: { _ in true }, preferences: preferences)
+        #expect(split.on.map(\.id) == [Self.free.id])
+        #expect(split.off.isEmpty)
+        let cards = AddOnsInUse.cards(all, mayWork: { _ in true }, preferences: preferences)
+        #expect(cards.map(\.id) == [Self.free.id])
+        let working = AddOnsInUse.working(all, mayWork: { _ in true }, preferences: preferences)
+        #expect(working == [Self.free.id])
+    }
+
     @Test func anAddOnThatMayWorkTakesTheReplacedOnesPlace() {
         let split = AddOnsInUse.split(
             [Self.free, Self.replacing], mayWork: { _ in true }, preferences: AddOnPreferences())

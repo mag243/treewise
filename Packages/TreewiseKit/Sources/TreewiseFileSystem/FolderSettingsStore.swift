@@ -142,15 +142,24 @@ public actor FolderSettingsStore: FolderSettingsStoring {
         persist()
     }
 
-    /// Removes the settings of every folder. The ids on the folders stay and mean nothing
-    /// without their records (ADR 0072).
+    /// Removes the settings of every folder but that Treewise learns from it, which has a
+    /// screen of its own (ADR 0188). The ids on the folders stay and mean nothing without
+    /// their records (ADR 0072).
     public func clearAll() {
         loadIfNeeded()
-        let cleared = (records ?? [:]).values.map { ($0.path, $0.settings) }
-        records = [:]
+        let cleared = records ?? [:]
+        records = cleared.compactMapValues { record in
+            guard let filing = record.settings.filing else { return nil }
+            var kept = record
+            kept.settings = FolderSettings(enabledModules: [], templates: [:])
+            kept.settings.filing = filing
+            return kept
+        }
         persist()
-        for (path, before) in cleared {
-            notices?.tell(.changed(path: path, before: before, after: nil))
+        for (id, record) in cleared {
+            notices?.tell(
+                .changed(
+                    path: record.path, before: record.settings, after: records?[id]?.settings))
         }
     }
 
@@ -206,8 +215,11 @@ public actor FolderSettingsStore: FolderSettingsStoring {
         guard let record = records?[id] else { return nil }
         let new = UUID().uuidString
         guard Self.write(new, toFolderAt: path) else { return nil }
+        // What is in the copy would count twice in what Treewise learns (ADR 0189).
+        var settings = record.settings
+        settings.filing = nil
         records?[new] = Record(
-            path: path, isOnFolder: true, settings: record.settings, lastSeen: now())
+            path: path, isOnFolder: true, settings: settings, lastSeen: now())
         persist()
         return new
     }

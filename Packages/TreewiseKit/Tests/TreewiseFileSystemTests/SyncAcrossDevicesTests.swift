@@ -22,6 +22,25 @@ import TreewiseTestSupport
         #expect(await ipad.folders.settings(forFolderAt: folder) == SyncTestPair.settings("dates"))
     }
 
+    /// Which folders Treewise learns from is the user's choice for the folder, not for one
+    /// Mac (ADR 0187).
+    @Test func aFolderPointedAtOnOneDeviceIsPointedAtOnTheOther() async throws {
+        let pair = try SyncTestPair.make()
+        let (mac, ipad, drive) = (pair.mac, pair.ipad, pair.drive)
+        let folder = try drive.makeFolder("Administration").path
+        _ = await mac.session.start(drives: [drive.url], patterns: nil)
+        _ = await ipad.session.start(drives: [drive.url], patterns: nil)
+        var settings = FolderSettings(enabledModules: [], templates: [:])
+        settings.filing = FilingSource(years: 3, device: "Studio")
+        settings.filing?.setReads(["{year}", "Accountant"], false)
+
+        await mac.folders.save(settings, forFolderAt: folder)
+        await mac.session.settle()
+        await ipad.session.refresh()
+
+        #expect(await ipad.folders.settings(forFolderAt: folder) == settings)
+    }
+
     @Test func aTemplateMadeOnOneDeviceIsThereOnTheOther() async throws {
         let pair = try SyncTestPair.make()
         let (mac, ipad, drive) = (pair.mac, pair.ipad, pair.drive)

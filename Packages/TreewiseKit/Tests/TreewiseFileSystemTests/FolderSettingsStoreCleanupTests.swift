@@ -97,6 +97,20 @@ import TreewiseTestSupport
         #expect(await restarted.settings(forFolderAt: first) == nil)
     }
 
+    /// Clearing is of the settings for names; which folders Treewise learns from has a
+    /// screen of its own (ADR 0188).
+    @Test func clearingLeavesTheFoldersTreewiseLearnsFrom() async throws {
+        let path = try root.makeFolder("A").path
+        var pointedAt = settings
+        pointedAt.filing = FilingSource(years: 2)
+        await store.save(pointedAt, forFolderAt: path)
+        await store.clearAll()
+        let left = await store.settings(forFolderAt: path)
+        #expect(left?.filing == FilingSource(years: 2))
+        #expect(left?.isReviewed == false)
+        #expect(left?.templates.isEmpty == true)
+    }
+
     @Test func aClearedFolderGetsNewSettingsWhenSaved() async throws {
         let path = try root.makeFolder("A").path
         await store.save(settings, forFolderAt: path)

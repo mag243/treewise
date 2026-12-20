@@ -68,6 +68,9 @@ public struct FolderSettings: Hashable, Sendable, Codable {
     /// the add-on that reads contents is off, with the text joining them; off by default, so
     /// the overview first shows the gaps and says why (ADR 0159).
     public var leavesOutUnfilledFields = false
+    /// What of this folder Treewise learns from for filing, nil for a folder the user did
+    /// not point at (ADR 0186).
+    public var filing: FilingSource?
 
     /// Notes that this folder was made from, or corrected through, the template `id`.
     public mutating func remember(madeFrom id: String) {
@@ -88,8 +91,8 @@ public struct FolderSettings: Hashable, Sendable, Codable {
             + [one, other].map(ConflictResolver.comparisonKey).sorted()
     }
 
-    /// Takes what `other` says of templates (ADR 0094, ADR 0097, ADR 0102), which changes
-    /// outside the review, keeping the rest of these settings.
+    /// Takes what `other` says of templates (ADR 0094, ADR 0097, ADR 0102) and of filing
+    /// (ADR 0186), which changes outside the review, keeping the rest of these settings.
     public mutating func keepTemplates(of other: FolderSettings) {
         newFolders = other.newFolders
         templateBarClosed = other.templateBarClosed
@@ -97,6 +100,7 @@ public struct FolderSettings: Hashable, Sendable, Codable {
         offersNoMissingFolders = other.offersNoMissingFolders
         namesKeptApart = other.namesKeptApart
         madeFrom = other.madeFrom
+        filing = other.filing
     }
 
     /// Whether the folder was ever reviewed: then a module is on, which a folder kept only
@@ -163,7 +167,7 @@ public struct FolderSettings: Hashable, Sendable, Codable {
     private enum CodingKeys: String, CodingKey {
         case enabledModules, templates, alwaysSkipped, moduleOrder, savedPatternLinks
         case newFolders, templateBarClosed, missingFoldersClosed, offersNoMissingFolders
-        case namesKeptApart, madeFrom, leavesOutUnfilledFields, declinedRepairs
+        case namesKeptApart, madeFrom, leavesOutUnfilledFields, declinedRepairs, filing
     }
 
     /// Reads settings; those stored before a field existed get its default.
@@ -192,6 +196,7 @@ public struct FolderSettings: Hashable, Sendable, Codable {
             try container.decodeIfPresent(Bool.self, forKey: .leavesOutUnfilledFields) ?? false
         declinedRepairs =
             try container.decodeIfPresent(Set<String>.self, forKey: .declinedRepairs) ?? []
+        filing = try container.decodeIfPresent(FilingSource.self, forKey: .filing)
         // Settings kept under an add-on's former id belong to its current one (ADR 0140).
         AddOnIDs.convert { handOver(from: $0, to: $1) }
     }

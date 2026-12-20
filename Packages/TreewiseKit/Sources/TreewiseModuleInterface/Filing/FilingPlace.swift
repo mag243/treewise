@@ -1,7 +1,9 @@
+import TreewiseCore
+
 /// A folder a document may belong in, below one the user pointed at.
 public struct FilingPlace: Hashable, Sendable, Codable {
     /// What stands for the year in a folder's name.
-    public static let yearMark = "{year}"
+    public static let yearMark = FilingYear.mark
 
     /// The id of the folder pointed at.
     public let id: String
@@ -35,7 +37,6 @@ public struct FilingPlace: Hashable, Sendable, Codable {
 
     /// The folders with `year` in place of the mark.
     public func folders(in year: Int?) -> [String] {
-        guard let year else { return folders }
-        return folders.map { $0.replacing(Self.yearMark, with: String(year)) }
+        FilingYear.folders(folders, in: year)
     }
 }

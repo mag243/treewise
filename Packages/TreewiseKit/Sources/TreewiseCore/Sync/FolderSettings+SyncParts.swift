@@ -40,6 +40,7 @@ extension FolderSettings {
             parts[Part.module + module] = try? JSONValue(
                 encoding: ModulePart(template: templates[module], link: savedPatternLinks[module]))
         }
+        parts.merge(filing?.syncParts ?? [:]) { _, filing in filing }
         for name in alwaysSkipped { parts[Part.alwaysSkipped + name] = .bool(true) }
         for key in declinedRepairs { parts[Part.declinedRepairs + key] = .bool(true) }
         for place in missingFoldersClosed {
@@ -64,6 +65,7 @@ extension FolderSettings {
         offersNoMissingFolders = parts[Part.offersNoMissingFolders] == .bool(true)
         leavesOutUnfilledFields = parts[Part.leavesOutUnfilledFields] == .bool(true)
         madeFrom = parts[Part.madeFrom]?.decoded(as: [String].self) ?? []
+        filing = FilingSource(syncParts: parts)
         for (part, value) in parts {
             if let module = part.after(Part.module), let unit = value.decoded(as: ModulePart.self) {
                 templates[module] = unit.template
@@ -87,11 +89,11 @@ extension FolderSettings {
     }
 
     /// A list of names as one part's name: its JSON.
-    private static func member(_ names: [String]) -> String {
+    static func member(_ names: [String]) -> String {
         (try? JSONEncoder().encode(names)).flatMap { String(data: $0, encoding: .utf8) } ?? ""
     }
 
-    private static func names(_ member: String) -> [String]? {
+    static func names(_ member: String) -> [String]? {
         try? JSONDecoder().decode([String].self, from: Data(member.utf8))
     }
 }

@@ -255,3 +255,20 @@ extension NameReviewModelTests {
         #expect(model.modules.first?.isClearlyRecognized == true)
     }
 }
+
+/// An add-on that finds where files belong proposes no names (ADR 0189).
+extension NameReviewModelTests {
+    @Test func neverAsksAnAddOnForFilingForNames() async {
+        _ = addFile("scan.pdf")
+        let filing = AddOnDescription(
+            id: "filing",
+            kind: .filing(
+                FilingCapabilities(
+                    contentTypes: ["com.adobe.pdf"], neededContent: [.text, .pictureText],
+                    contentPages: 3, version: 1)))
+        let host = host(modules: [filing, Self.freeDescription])
+        let model = await model(host)
+        #expect(model.modules.map(\.id) == [Self.free])
+        #expect(host.contentRequests.isEmpty)
+    }
+}

@@ -33,6 +33,18 @@ import TreewiseUI
         await ContentsNotice.due(host: host, licence: .none, settings: settings)
     }
 
+    /// Filing says what it reads where a folder is pointed at (ADR 0187), and warms no
+    /// model by being there.
+    @Test func isNotDueForAnAddOnForFiling() async {
+        let filing = AddOnDescription(
+            id: "filing",
+            kind: .filing(
+                FilingCapabilities(
+                    contentTypes: [], neededContent: [.text, .pictureText], contentPages: 3,
+                    version: 1)))
+        #expect(await due(host([Self.free, filing])) == nil)
+    }
+
     @Test func isDueForAnAddOnThatReadsContentsAndMayWork() async {
         let notice = await due(host([Self.free, Self.reader]))
         #expect(notice?.addOn.id == Self.reader.id)

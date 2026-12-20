@@ -96,6 +96,17 @@ import TreewiseTestSupport
         #expect(await store.settings(forFolderAt: path) == nil)
     }
 
+    @Test func aCopyOfAFolderTreewiseLearnsFromIsNotLearnedFrom() async throws {
+        let path = try root.makeFolder("A").path
+        var pointedAt = settings
+        pointedAt.filing = FilingSource()
+        await store.save(pointedAt, forFolderAt: path)
+        let copy = root.url("Copy").path
+        try FileManager.default.copyItem(atPath: path, toPath: copy)
+        #expect(await store.settings(forFolderAt: copy) == settings)
+        #expect(await store.settings(forFolderAt: path) == pointedAt)
+    }
+
     @Test func givesACopyItsOwnSettings() async throws {
         let path = try root.makeFolder("A").path
         await store.save(settings, forFolderAt: path)
