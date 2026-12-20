@@ -33,7 +33,7 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
     private(set) var eject: (([FileItem]) -> Void)?
     /// Whether a folder's row marks it as a git repository's top folder (ADR 0149).
     /// How many files of each watched folder can be filed (ADR 0188).
-    var filingCounts: [FileItem.ID: Int] = [:]
+    var smartFilingCounts: [FileItem.ID: Int] = [:]
     private(set) var marksRepository: (FileItem.ID) -> Bool = { _ in false }
     var showsGitStatus = false
     private(set) var drop: DropAction?
@@ -87,7 +87,7 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
             follow(view.pathToReveal)
         }
         updateGit(with: view)
-        showFilingCounts(view.filingCounts)
+        showSmartFilingCounts(view.smartFilingCounts)
         if showsHiddenFiles != view.showsHiddenFiles {
             showsHiddenFiles = view.showsHiddenFiles
             reloadFolders()
@@ -177,7 +177,7 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
             (cell as? SidebarCell)?.eject = nil
             (cell as? SidebarCell)?.marksRepository = false
             (cell as? SidebarCell)?.gitState = nil
-            (cell as? SidebarCell)?.filingCount = 0
+            (cell as? SidebarCell)?.smartFilingCount = 0
             return cell
         case .item(let folder):
             let cell = reusedCell(Self.cellIdentifier, in: outlineView, withIcon: true)
@@ -190,7 +190,7 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
                 folder.isEjectable ? { [weak self] in self?.eject?([folder]) } : nil
             (cell as? SidebarCell)?.marksRepository = marksRepository(folder.id)
             (cell as? SidebarCell)?.gitState = gitState(folder.id)
-            (cell as? SidebarCell)?.filingCount = filingCounts[folder.id] ?? 0
+            (cell as? SidebarCell)?.smartFilingCount = smartFilingCounts[folder.id] ?? 0
             return cell
         }
     }

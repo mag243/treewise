@@ -31,7 +31,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
     var downloads: [FileItem.ID: Double] = [:]
     private var gitStates: [FileItem.ID: GitItemState] = [:]
     /// How sure Treewise is of the folder of each file with a proposal (ADR 0188).
-    var filing: [FileItem.ID: FilingSureness] = [:]
+    var filing: [FileItem.ID: SmartFilingSureness] = [:]
     /// Set while the table is brought in line with the state, so its own
     /// notifications are not sent back as user actions.
     private var isApplyingState = false
@@ -92,7 +92,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
             gitStates = view.gitStates
             if !itemsChanged { showGitStates(in: table) }
         }
-        showFiling(view.filing, in: table)
+        showSmartFiling(view.filing, in: table)
         if table.rowHeight != view.rowHeight { table.rowHeight = view.rowHeight }
         columnsGiveWay = view.columnsGiveWay
         showColumns(view.columns, sortedBy: view.sort, in: table)
@@ -171,7 +171,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
             (cell as? FileNameCell)?.showCloudStatus(
                 isOnlyOnline: item.isOnlyOnline, download: downloads[item.id])
             (cell as? FileNameCell)?.showGitState(gitStates[item.id])
-            showFiling(of: item, in: cell as? FileNameCell)
+            showSmartFiling(of: item, in: cell as? FileNameCell)
         }
         return cell
     }
@@ -276,7 +276,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
                 icon.widthAnchor.constraint(equalToConstant: ListMetrics.iconSize.width),
                 icon.heightAnchor.constraint(equalToConstant: ListMetrics.iconSize.height),
             ]
-            (cell as? FileNameCell)?.placeFilingMark(between: icon, and: text)
+            (cell as? FileNameCell)?.placeSmartFilingMark(between: icon, and: text)
         } else {
             constraints.append(
                 text.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: cellPadding))

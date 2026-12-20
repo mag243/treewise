@@ -12,7 +12,7 @@ final class FileNameCell: NSTableCellView {
 
     private let cloudStatus = CloudStatusView()
     private let gitBadge = GitBadgeView()
-    private let filingMark = FilingMarkView()
+    private let smartFilingMark = SmartFilingMarkView()
     private var iconToName: NSLayoutConstraint?
     private var nameToEnd: NSLayoutConstraint?
     private var nameToStatus: NSLayoutConstraint?
@@ -35,29 +35,29 @@ final class FileNameCell: NSTableCellView {
 
     /// Marks a file Treewise has a proposal for (ADR 0188). With `keepsRoom` the name
     /// leaves room for a mark, also where there is none.
-    func showFiling(_ sureness: FilingSureness?, keepsRoom: Bool) {
-        filingMark.sureness = sureness
-        filingMark.isHidden = sureness == nil
-        let room = keepsRoom ? FilingMarkView.side + ListMetrics.iconSpacing : 0
+    func showSmartFiling(_ sureness: SmartFilingSureness?, keepsRoom: Bool) {
+        smartFilingMark.sureness = sureness
+        smartFilingMark.isHidden = sureness == nil
+        let room = keepsRoom ? SmartFilingMarkView.side + ListMetrics.iconSpacing : 0
         iconToName?.constant = ListMetrics.iconSpacing + room
     }
 
     override var backgroundStyle: NSView.BackgroundStyle {
-        didSet { filingMark.isEmphasized = backgroundStyle == .emphasized }
+        didSet { smartFilingMark.isEmphasized = backgroundStyle == .emphasized }
     }
 
     /// Lays out the name after the icon, with the filing mark between them.
-    func placeFilingMark(between icon: NSImageView, and name: NSTextField) {
-        filingMark.isHidden = true
-        filingMark.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(filingMark)
+    func placeSmartFilingMark(between icon: NSImageView, and name: NSTextField) {
+        smartFilingMark.isHidden = true
+        smartFilingMark.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(smartFilingMark)
         iconToName = name.leadingAnchor.constraint(
             equalTo: icon.trailingAnchor, constant: ListMetrics.iconSpacing)
         iconToName?.isActive = true
         NSLayoutConstraint.activate([
-            filingMark.leadingAnchor.constraint(
+            smartFilingMark.leadingAnchor.constraint(
                 equalTo: icon.trailingAnchor, constant: ListMetrics.iconSpacing),
-            filingMark.centerYAnchor.constraint(equalTo: centerYAnchor),
+            smartFilingMark.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
     }
 

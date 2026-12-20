@@ -36,11 +36,14 @@ public protocol AddOnHosting: Sendable {
         -> ModuleLicenceState?
     /// Asks an add-on for filing what a file's contents say; nil while its licence does not
     /// let it work (ADR 0189).
-    func filingRecord(moduleID: String, request: ContentRequest) async throws -> FilingRecord?
+    func smartFilingRecord(moduleID: String, request: ContentRequest) async throws
+        -> SmartFilingRecord?
     /// Asks an add-on for filing to learn from the documents of a folder.
-    func filingLearned(moduleID: String, lesson: FilingLesson) async throws -> FilingLearned?
+    func smartFilingLearned(moduleID: String, lesson: SmartFilingLesson) async throws
+        -> SmartFilingLearned?
     /// Asks an add-on for filing where a document belongs.
-    func filingAdvice(moduleID: String, question: FilingQuestion) async throws -> FilingAdvice?
+    func smartFilingAdvice(moduleID: String, question: SmartFilingQuestion) async throws
+        -> SmartFilingAdvice?
 }
 
 extension AddOnHosting {

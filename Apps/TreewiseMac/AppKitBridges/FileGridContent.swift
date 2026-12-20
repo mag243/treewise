@@ -22,7 +22,7 @@ struct FileGridContent {
     /// The items' states in their git repository, the unchanged left out (ADR 0149).
     var gitStates: [FileItem.ID: GitItemState] = [:]
     /// How sure Treewise is of the folder of each file with a proposal (ADR 0188).
-    var filing: [FileItem.ID: FilingSureness] = [:]
+    var filing: [FileItem.ID: SmartFilingSureness] = [:]
     /// Whether names show their extension (ADR 0023).
     var showsExtensions: Bool
     var actions: FileTableActions

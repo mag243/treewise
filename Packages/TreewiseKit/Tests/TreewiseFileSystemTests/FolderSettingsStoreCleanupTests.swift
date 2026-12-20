@@ -102,11 +102,11 @@ import TreewiseTestSupport
     @Test func clearingLeavesTheFoldersTreewiseLearnsFrom() async throws {
         let path = try root.makeFolder("A").path
         var pointedAt = settings
-        pointedAt.filing = FilingSource(years: 2)
+        pointedAt.filing = SmartFilingSource(years: 2)
         await store.save(pointedAt, forFolderAt: path)
         await store.clearAll()
         let left = await store.settings(forFolderAt: path)
-        #expect(left?.filing == FilingSource(years: 2))
+        #expect(left?.filing == SmartFilingSource(years: 2))
         #expect(left?.isReviewed == false)
         #expect(left?.templates.isEmpty == true)
     }

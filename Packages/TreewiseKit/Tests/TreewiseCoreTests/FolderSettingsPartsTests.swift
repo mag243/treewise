@@ -17,7 +17,7 @@ import TreewiseCore
         settings.namesKeptApart = [["tax", "taxes"]]
         settings.madeFrom = ["t1", "t2"]
         settings.leavesOutUnfilledFields = true
-        settings.filing = FilingSource(years: 3, device: "Studio")
+        settings.filing = SmartFilingSource(years: 3, device: "Studio")
         settings.filing?.leftOut = [["{year}", "Accountant"], ["Old"]]
         settings.filing?.keptIn = [["{year}", "Copies"]]
         settings.filing?.leftOutNames = ["*backup*", "Old"]
@@ -35,10 +35,10 @@ import TreewiseCore
         #expect(!parts.keys.contains { $0.hasPrefix("templates") || $0.hasPrefix("savedPattern") })
     }
 
-    @Test func aFolderNotPointedAtHasNoPartsOfFiling() {
+    @Test func aFolderNotPointedAtHasNoPartsOfSmartFiling() {
         var settings = Self.full
         settings.filing = nil
-        #expect(!settings.syncParts.keys.contains { $0.hasPrefix("filing") })
+        #expect(!settings.syncParts.keys.contains { $0.hasPrefix("smartFiling") })
         #expect(FolderSettings(syncParts: settings.syncParts) == settings)
     }
 
@@ -61,7 +61,7 @@ import TreewiseCore
     /// A folder left out on one device and taken off the list on another is off the list.
     @Test func whatIsLeftOutDoesNotPointAtAFolder() {
         var parts = Self.full.syncParts
-        parts["filing"] = nil
+        parts["smartFiling"] = nil
         #expect(FolderSettings(syncParts: parts)?.filing == nil)
     }
 

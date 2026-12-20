@@ -70,7 +70,7 @@ public struct FolderSettings: Hashable, Sendable, Codable {
     public var leavesOutUnfilledFields = false
     /// What of this folder Treewise learns from for filing, nil for a folder the user did
     /// not point at (ADR 0186).
-    public var filing: FilingSource?
+    public var filing: SmartFilingSource?
 
     /// Notes that this folder was made from, or corrected through, the template `id`.
     public mutating func remember(madeFrom id: String) {
@@ -196,7 +196,7 @@ public struct FolderSettings: Hashable, Sendable, Codable {
             try container.decodeIfPresent(Bool.self, forKey: .leavesOutUnfilledFields) ?? false
         declinedRepairs =
             try container.decodeIfPresent(Set<String>.self, forKey: .declinedRepairs) ?? []
-        filing = try container.decodeIfPresent(FilingSource.self, forKey: .filing)
+        filing = try container.decodeIfPresent(SmartFilingSource.self, forKey: .filing)
         // Settings kept under an add-on's former id belong to its current one (ADR 0140).
         AddOnIDs.convert { handOver(from: $0, to: $1) }
     }

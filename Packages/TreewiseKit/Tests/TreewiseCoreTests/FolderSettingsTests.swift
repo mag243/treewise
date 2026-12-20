@@ -124,7 +124,7 @@ import TreewiseCore
         var settings = FolderSettings(enabledModules: [], templates: [:])
         settings.missingFoldersClosed = [["Tax", "Appeals"]]
         settings.offersNoMissingFolders = true
-        settings.filing = FilingSource(years: nil, device: "Studio")
+        settings.filing = SmartFilingSource(years: nil, device: "Studio")
         settings.filing?.setReads(["Old"], false)
         settings.namesKeptApart = [FolderSettings.keptApart("Huis", "Huur", at: ["Wonen"])]
         let data = try JSONEncoder().encode(settings)
@@ -138,7 +138,7 @@ import TreewiseCore
         stored.missingFoldersClosed = [["Tax"]]
         stored.offersNoMissingFolders = true
         stored.namesKeptApart = [["huis", "huur"]]
-        stored.filing = FilingSource(years: 2)
+        stored.filing = SmartFilingSource(years: 2)
         var reviewed = FolderSettings.new(defaultModuleID: "free")
         reviewed.keepTemplates(of: stored)
         #expect(reviewed.newFolders == .none)
@@ -146,7 +146,7 @@ import TreewiseCore
         #expect(reviewed.missingFoldersClosed == [["Tax"]])
         #expect(reviewed.offersNoMissingFolders)
         #expect(reviewed.namesKeptApart == [["huis", "huur"]])
-        #expect(reviewed.filing == FilingSource(years: 2))
+        #expect(reviewed.filing == SmartFilingSource(years: 2))
         #expect(reviewed.enabledModules == ["free"])
     }
 

@@ -67,11 +67,11 @@ import TreewiseModuleInterface
         }
     }
 
-    @Test func asksAnAddOnForNamesNothingOfFiling() async {
+    @Test func asksAnAddOnForNamesNothingOfSmartFiling() async {
         await #expect(throws: NameModuleHostError.moduleFailed) {
-            try await host.filingLearned(
+            try await host.smartFilingLearned(
                 moduleID: "echo",
-                lesson: FilingLesson(memory: nil, folderName: "A", added: [], licence: .none))
+                lesson: SmartFilingLesson(memory: nil, folderName: "A", added: [], licence: .none))
         }
     }
 }

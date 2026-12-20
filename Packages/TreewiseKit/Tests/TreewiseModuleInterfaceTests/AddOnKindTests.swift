@@ -10,9 +10,9 @@ import TreewiseModuleInterface
         fields: [NameTemplate.Field(name: "text", kind: .text)], defaultTemplate: "{text}")
 
     private static let filing = AddOnDescription(
-        id: "filing",
+        id: "smartFiling",
         kind: .filing(
-            FilingCapabilities(
+            SmartFilingCapabilities(
                 contentTypes: ["com.adobe.pdf"], neededContent: [.text], contentPages: 3,
                 version: 1)))
 
@@ -29,7 +29,7 @@ import TreewiseModuleInterface
         }
     }
 
-    @Test func anAddOnForFilingHasNothingForNames() {
+    @Test func anAddOnForSmartFilingHasNothingForNames() {
         #expect(!Self.filing.proposesNames)
         #expect(Self.filing.names == .none)
         #expect(Self.filing.filing?.contentPages == 3)

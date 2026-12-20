@@ -41,11 +41,11 @@ final class SidebarCell: NSTableCellView {
     }
 
     /// How many files of the row's folder can be filed; 0 shows nothing (ADR 0188).
-    var filingCount = 0 {
+    var smartFilingCount = 0 {
         didSet {
-            count.isHidden = filingCount == 0
-            count.stringValue = filingCount.formatted()
-            let text = FilingText.ready(filingCount)
+            count.isHidden = smartFilingCount == 0
+            count.stringValue = smartFilingCount.formatted()
+            let text = SmartFilingText.ready(smartFilingCount)
             count.toolTip = text
             count.setAccessibilityLabel(text)
             placeName()
@@ -107,7 +107,7 @@ final class SidebarCell: NSTableCellView {
     }
 
     private func placeName() {
-        let hasAccessory = eject != nil || marksRepository || filingCount > 0
+        let hasAccessory = eject != nil || marksRepository || smartFilingCount > 0
         // Deactivated first, so the two never hold at once.
         beforeEject?.isActive = false
         beforeEdge?.isActive = false
@@ -130,7 +130,7 @@ final class SidebarCell: NSTableCellView {
             ofSize: NSFont.smallSystemFontSize, weight: .regular)
         count.textColor = .secondaryLabelColor
         count.isHidden = true
-        count.setAccessibilityIdentifier("filingCount")
+        count.setAccessibilityIdentifier("smartFilingCount")
         // A long name gives way to the count, not the count to the name.
         count.setContentCompressionResistancePriority(.required, for: .horizontal)
         accessories.setClippingResistancePriority(.required, for: .horizontal)

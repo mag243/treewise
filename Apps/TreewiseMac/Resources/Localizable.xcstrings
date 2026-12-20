@@ -4003,38 +4003,6 @@
         }
       }
     },
-    "Filing" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ablage"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Opbergen"
-          }
-        }
-      }
-    },
-    "Filing Settings…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Einstellungen für Ablage …"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instellingen voor opbergen…"
-          }
-        }
-      }
-    },
     "Fill in the gap to approve" : {
       "localizations" : {
         "de" : {
@@ -9053,6 +9021,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Klein"
+          }
+        }
+      }
+    },
+    "Smart Filing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intelligente Ablage"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slim opbergen"
+          }
+        }
+      }
+    },
+    "Smart Filing Settings…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen für Intelligente Ablage …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instellingen voor Slim opbergen…"
           }
         }
       }

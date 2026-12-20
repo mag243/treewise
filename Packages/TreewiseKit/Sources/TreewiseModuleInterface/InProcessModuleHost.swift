@@ -54,26 +54,26 @@ public struct InProcessModuleHost: AddOnHosting {
         return module.licenceState(licence: licence)
     }
 
-    public func filingRecord(moduleID: String, request: ContentRequest) async throws
-        -> FilingRecord?
+    public func smartFilingRecord(moduleID: String, request: ContentRequest) async throws
+        -> SmartFilingRecord?
     {
-        try await filingModule(moduleID).record(for: request)
+        try await smartFilingModule(moduleID).record(for: request)
     }
 
-    public func filingLearned(moduleID: String, lesson: FilingLesson) async throws
-        -> FilingLearned?
+    public func smartFilingLearned(moduleID: String, lesson: SmartFilingLesson) async throws
+        -> SmartFilingLearned?
     {
-        try await filingModule(moduleID).learn(lesson)
+        try await smartFilingModule(moduleID).learn(lesson)
     }
 
-    public func filingAdvice(moduleID: String, question: FilingQuestion) async throws
-        -> FilingAdvice?
+    public func smartFilingAdvice(moduleID: String, question: SmartFilingQuestion) async throws
+        -> SmartFilingAdvice?
     {
-        try await filingModule(moduleID).advice(on: question)?.limited
+        try await smartFilingModule(moduleID).advice(on: question)?.limited
     }
 
-    private func filingModule(_ id: String) throws -> any FilingModule {
-        guard let module = modules.first(where: { $0.id == id }) as? any FilingModule else {
+    private func smartFilingModule(_ id: String) throws -> any SmartFilingModule {
+        guard let module = modules.first(where: { $0.id == id }) as? any SmartFilingModule else {
             throw NameModuleHostError.moduleFailed
         }
         return module

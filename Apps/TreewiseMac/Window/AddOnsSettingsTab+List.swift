@@ -58,13 +58,13 @@ extension AddOnsSettingsTab {
         return SettingsList.subheading(title).fittingSize.height + Self.headingSpacing + height
     }
 
-    /// Names over the add-ons that propose names and Filing over the one that finds where
+    /// Names over the add-ons that propose names and Smart Filing over the one that finds where
     /// files belong, when the list holds both; nil for a card that starts neither.
     func heading(for row: Int) -> String? {
         let names = shown.filter(\.proposesNames).count
         guard names > 0, names < shown.count else { return nil }
         if row == 0 { return String(localized: "Names") }
-        return row == names ? String(localized: "Filing") : nil
+        return row == names ? String(localized: "Smart Filing") : nil
     }
 
     /// Whether the card in `row` is taken at `point`, in the table's coordinates: on its

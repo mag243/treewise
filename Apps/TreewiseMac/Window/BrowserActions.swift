@@ -51,7 +51,7 @@ struct BrowserActions {
     }
     /// Whether Treewise can find out where the selected files belong
     /// (ADR 0185).
-    var canFile: Bool { FilingService.shared.keeper.canAsk(about: browser.selectedItems) }
+    var canFile: Bool { SmartFilingService.shared.keeper.canAsk(about: browser.selectedItems) }
     func file() { browser.asksWhereToFile = true }
     var canExtract: Bool { browser.canExtractSelection }
     var canCompress: Bool { browser.canCompressSelection }

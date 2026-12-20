@@ -65,7 +65,7 @@ extension FolderSettings {
         offersNoMissingFolders = parts[Part.offersNoMissingFolders] == .bool(true)
         leavesOutUnfilledFields = parts[Part.leavesOutUnfilledFields] == .bool(true)
         madeFrom = parts[Part.madeFrom]?.decoded(as: [String].self) ?? []
-        filing = FilingSource(syncParts: parts)
+        filing = SmartFilingSource(syncParts: parts)
         for (part, value) in parts {
             if let module = part.after(Part.module), let unit = value.decoded(as: ModulePart.self) {
                 templates[module] = unit.template

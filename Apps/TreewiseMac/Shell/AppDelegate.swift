@@ -43,7 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             SyncWatcher.start()
             CommandChecks.start()
             RecognitionWarming.start()
-            FilingService.shared.start()
+            SmartFilingService.shared.start()
         }
     }
 

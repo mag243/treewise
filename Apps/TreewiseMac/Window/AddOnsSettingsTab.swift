@@ -229,7 +229,7 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
             allNames = all.filter(\.proposesNames)
             filing = all.filter { $0.filing != nil }
             // A trial started or a key entered here may have filing work.
-            FilingService.shared.refresh()
+            SmartFilingService.shared.refresh()
             enterKey.isHidden = found.isEmpty
             cachedFiles = await AppServices.contentValues?.fileCount
             update()

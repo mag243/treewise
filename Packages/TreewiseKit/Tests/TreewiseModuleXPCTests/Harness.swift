@@ -186,7 +186,7 @@
         private let signal = RequestSignal()
         private var connections: [NSXPCConnection] = []
 
-        init(modules: [StubModule], filing: [any FilingModule] = []) {
+        init(modules: [StubModule], filing: [any SmartFilingModule] = []) {
             let signal = signal
             let namers: [any AddOnModule] = modules.map { module in
                 var module = module

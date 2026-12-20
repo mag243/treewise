@@ -99,7 +99,7 @@ import TreewiseTestSupport
     @Test func aCopyOfAFolderTreewiseLearnsFromIsNotLearnedFrom() async throws {
         let path = try root.makeFolder("A").path
         var pointedAt = settings
-        pointedAt.filing = FilingSource()
+        pointedAt.filing = SmartFilingSource()
         await store.save(pointedAt, forFolderAt: path)
         let copy = root.url("Copy").path
         try FileManager.default.copyItem(atPath: path, toPath: copy)

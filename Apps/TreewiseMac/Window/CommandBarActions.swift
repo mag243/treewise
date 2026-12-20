@@ -43,7 +43,7 @@ final class CommandBarActions: NSStackView {
         // Extract shows for an archive, File only while Smart Filing works (ADR 0188).
         let shows: [(Action, Bool)] = [
             (.extract, browser.canExtractSelection),
-            (.file, FilingService.shared.keeper.isWorking),
+            (.file, SmartFilingService.shared.keeper.isWorking),
         ]
         var changed = false
         for (action, isShown) in shows {
@@ -66,7 +66,7 @@ final class CommandBarActions: NSStackView {
         case .paste: browser.canAddItems && (browser.clipboard != nil || pasteboardHasFiles)
         case .rename: browser.canRenameSelection
         case .extract: browser.canExtractSelection
-        case .file: FilingService.shared.keeper.canAsk(about: browser.selectedItems)
+        case .file: SmartFilingService.shared.keeper.canAsk(about: browser.selectedItems)
         case .share: !browser.selectedItems.isEmpty
         case .trash: browser.canTrashSelection
         case .terminal: TerminalOpener.isAvailable && browser.terminalFolder != nil
@@ -108,7 +108,7 @@ private enum Action: CaseIterable {
         case .copy: String(localized: "Copy")
         case .paste: String(localized: "Paste")
         case .rename: String(localized: "Rename")
-        case .file: FilingText.file
+        case .file: SmartFilingText.file
         case .extract: String(localized: "Extract All…")
         case .share: String(localized: "Share")
         case .trash: String(localized: "Move to Trash")
@@ -122,7 +122,7 @@ private enum Action: CaseIterable {
         case .copy: "doc.on.doc"
         case .paste: "doc.on.clipboard"
         case .rename: "pencil"
-        case .file: FilingService.symbol
+        case .file: SmartFilingService.symbol
         case .extract: "arrow.up.bin"
         case .share: "square.and.arrow.up"
         case .trash: "trash"

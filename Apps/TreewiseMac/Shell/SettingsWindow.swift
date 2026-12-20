@@ -2,7 +2,7 @@ import AppKit
 
 /// The Settings window (⌘,), as Mac apps have it (ADR 0081): a tab view in the
 /// window's toolbar with General, Other Apps (ADR 0177), Names (ADR 0057), Templates
-/// (ADR 0091, ADR 0099), Filing while Smart Filing works (ADR 0188), Commands (ADR 0155)
+/// (ADR 0091, ADR 0099), Smart Filing while Smart Filing works (ADR 0188), Commands (ADR 0155)
 /// and Add-ons (ADR 0070),
 /// laid out as Mac apps lay out settings. It opens on General each time, and
 /// changes apply at once.
@@ -18,7 +18,7 @@ enum SettingsWindow {
     private static var controller: NSWindowController?
     /// The identifiers of the tabs that other parts of Treewise open.
     private static let templatesTab = "templates"
-    private static let filingTab = "filing"
+    private static let smartFilingTab = "smartFiling"
     private static let commandsTab = "commands"
 
     /// Shows the window, made the first time.
@@ -37,9 +37,9 @@ enum SettingsWindow {
         show(commandsTab)
     }
 
-    /// Shows the window at Filing, as the filing bar does (ADR 0188).
-    static func showFiling() {
-        show(filingTab)
+    /// Shows the window at Smart Filing, as the filing bar does (ADR 0188).
+    static func showSmartFiling() {
+        show(smartFilingTab)
     }
 
     private static func show(_ tab: String) {
@@ -54,16 +54,17 @@ enum SettingsWindow {
         tabs.tabViewItems.firstIndex { $0.identifier as? String == tab }
     }
 
-    /// Puts the Filing tab after Templates while Smart Filing is on and may work, and takes
+    /// Puts the Smart Filing tab after Templates while Smart Filing is on and may work, and takes
     /// it away while not, so the free app shows nothing of it (ADR 0188).
-    private static func showFilingTab(in tabs: NSTabViewController) {
-        let keeper = FilingService.shared.keeper
-        let shown = index(of: filingTab, in: tabs)
+    private static func showSmartFilingTab(in tabs: NSTabViewController) {
+        let keeper = SmartFilingService.shared.keeper
+        let shown = index(of: smartFilingTab, in: tabs)
         if keeper.isWorking, shown == nil, let templates = index(of: templatesTab, in: tabs) {
             tabs.insertTabViewItem(
                 pane(
-                    FilingSettingsTab(keeper: keeper), "Filing", FilingService.symbol,
-                    id: filingTab), at: templates + 1)
+                    SmartFilingSettingsTab(keeper: keeper), "Smart Filing",
+                    SmartFilingService.symbol,
+                    id: smartFilingTab), at: templates + 1)
         } else if !keeper.isWorking, let shown {
             if tabs.selectedTabViewItemIndex == shown { tabs.selectedTabViewItemIndex = 0 }
             tabs.removeTabViewItem(tabs.tabViewItems[shown])
@@ -102,7 +103,7 @@ enum SettingsWindow {
                 AddOnsSettingsTab(
                     settings: settings, licences: LaunchOptions.licenceKeeper(for: settings)),
                 "Add-ons", "puzzlepiece.extension"))
-        Observing.follow(tabs) { showFilingTab(in: $0) }
+        Observing.follow(tabs) { showSmartFilingTab(in: $0) }
         let window = NSWindow(contentViewController: tabs)
         window.identifier = identifier
         window.styleMask = [.titled, .closable]

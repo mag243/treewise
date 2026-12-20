@@ -21,7 +21,7 @@ final class PaneController: NSViewController {
     }
     private let caption = PaneCaption()
     private lazy var templateBar = TemplateBarView(browser: browser)
-    private lazy var filingBar = FilingBarView(browser: browser)
+    private lazy var smartFilingBar = SmartFilingBarView(browser: browser)
     private let list = FileTableCoordinator()
     private let grid = FileGridCoordinator()
     private lazy var listView = list.makeScrollView()
@@ -51,7 +51,7 @@ final class PaneController: NSViewController {
         message.alignment = .center
         message.isSelectable = false
         let rows = NSStackView(views: [
-            caption, templateBar, filingBar, folderArea, Self.separator(), statusBar,
+            caption, templateBar, smartFilingBar, folderArea, Self.separator(), statusBar,
         ])
         rows.orientation = .vertical
         rows.spacing = 0
@@ -64,7 +64,7 @@ final class PaneController: NSViewController {
         }
         folderArea.setContentHuggingPriority(.defaultLow, for: .vertical)
         // Above any other wish for height in the half, so a bar never stretches by chance.
-        for bar in [templateBar, filingBar, statusBar] as [NSStackView] {
+        for bar in [templateBar, smartFilingBar, statusBar] as [NSStackView] {
             bar.setHuggingPriority(Self.barHugging, for: .vertical)
         }
         view = rows
@@ -199,25 +199,26 @@ final class PaneController: NSViewController {
             itemCount: items.count, selectedCount: content.selection.count,
             selectedSize: selected.compactMap(\.size).reduce(0, +),
             availableCapacity: content.availableCapacity, locale: .autoupdatingCurrent)
-        let ready = content.folder.map { FilingService.shared.keeper.readyCount(in: $0.id) } ?? 0
-        return ready > 0 ? line + " · " + FilingText.ready(ready) : line
+        let ready =
+            content.folder.map { SmartFilingService.shared.keeper.readyCount(in: $0.id) } ?? 0
+        return ready > 0 ? line + " · " + SmartFilingText.ready(ready) : line
     }
 
-    // MARK: - Filing
+    // MARK: - Smart Filing
 
     /// How sure Treewise is of the folder of each file here with a proposal (ADR 0188).
-    private func filing(in folder: FileItem) -> [FileItem.ID: FilingSureness] {
-        FilingService.shared.keeper.proposals
+    private func filing(in folder: FileItem) -> [FileItem.ID: SmartFilingSureness] {
+        SmartFilingService.shared.keeper.proposals
             .filter { $0.value.item.parentID == folder.id }.mapValues(\.sureness)
     }
 
     /// Has the filing bar speak of the files selected, and find out where they belong when
     /// the user asked (ADR 0185).
     private func follow(selected: [FileItem], isFocused: Bool) {
-        filingBar.follow(selected)
+        smartFilingBar.follow(selected)
         guard isFocused, browser.asksWhereToFile else { return }
         browser.asksWhereToFile = false
-        filingBar.model.ask(about: selected)
+        smartFilingBar.model.ask(about: selected)
     }
 
     // MARK: - Downloads

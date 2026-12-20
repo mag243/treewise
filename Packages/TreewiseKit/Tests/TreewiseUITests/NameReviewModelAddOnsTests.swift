@@ -258,12 +258,12 @@ extension NameReviewModelTests {
 
 /// An add-on that finds where files belong proposes no names (ADR 0189).
 extension NameReviewModelTests {
-    @Test func neverAsksAnAddOnForFilingForNames() async {
+    @Test func neverAsksAnAddOnForSmartFilingForNames() async {
         _ = addFile("scan.pdf")
         let filing = AddOnDescription(
-            id: "filing",
+            id: "smartFiling",
             kind: .filing(
-                FilingCapabilities(
+                SmartFilingCapabilities(
                     contentTypes: ["com.adobe.pdf"], neededContent: [.text, .pictureText],
                     contentPages: 3, version: 1)))
         let host = host(modules: [filing, Self.freeDescription])

@@ -1,0 +1,167 @@
+import AppKit
+import TreewiseCore
+import TreewiseModuleInterface
+import TreewiseUI
+
+/// Settings' Smart Filing tab (ADR 0188): the folders Treewise learns from and those it watches,
+/// each list with + and − below it as the other lists in Settings have, and More About This.
+/// The tab is there only while Smart Filing is on and may work.
+@MainActor
+final class SmartFilingSettingsTab: NSViewController {
+    private static let listHeight: CGFloat = 130
+    private static let groupSpacing: CGFloat = 20
+
+    private let keeper: SmartFilingKeeper
+    private let learned = SmartFilingFolderList(
+        identifier: "smartFilingLearned", add: String(localized: "Add Folder to Learn From"))
+    private let watched = SmartFilingFolderList(
+        identifier: "smartFilingWatched", add: String(localized: "Add Folder to Watch"))
+    private lazy var report = SettingsForm.button("Report…") { [weak self] in self?.showReport() }
+    private lazy var changeLearned = SettingsForm.button("Change Folders…") { [weak self] in
+        self?.changeSelectedLearned()
+    }
+    private lazy var changeWatched = SettingsForm.button("Change…") { [weak self] in
+        self?.changeSelectedWatched()
+    }
+
+    init(keeper: SmartFilingKeeper) {
+        self.keeper = keeper
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    override func loadView() {
+        learned.onAdd = { [weak self] in self?.addLearned() }
+        learned.onRemove = { [weak self] in self?.forget() }
+        learned.onOpen = { [weak self] in self?.changeSelectedLearned() }
+        learned.onSelect = { [weak self] in self?.enableButtons() }
+        watched.onAdd = { [weak self] in self?.addWatched() }
+        watched.onRemove = { [weak self] in self?.stopWatching() }
+        watched.onOpen = { [weak self] in self?.changeSelectedWatched() }
+        watched.onSelect = { [weak self] in self?.enableButtons() }
+        let more = LinkButton(String(localized: "More About This…")) {
+            SmartFilingAboutWindow.shared.show()
+        }
+        let stack = NSStackView(views: [
+            learned.section(
+                String(localized: "Folders Treewise Learns From"), height: Self.listHeight,
+                buttons: [report, changeLearned],
+                note: String(
+                    localized:
+                        "Treewise proposes these folders and those below them. To learn what belongs where, it reads the names there and the most recent documents of each folder, on this Mac, and keeps what it found, not their text. Nothing is sent anywhere."
+                )),
+            watched.section(
+                String(localized: "Folders Treewise Watches"), height: Self.listHeight,
+                buttons: [changeWatched],
+                note: String(
+                    localized:
+                        "A new PDF, .txt or .md file in a watched folder is read, and when Treewise is sure where it belongs, a guess is ready there. Nothing is moved until you file it."
+                )),
+            more,
+        ])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = Self.groupSpacing
+        view = SettingsList.pane(stack)
+        Observing.follow(self) { $0.update() }
+        SettingsList.fit(self)
+    }
+
+    private func update() {
+        let device = keeper.newSource.device ?? ""
+        learned.show(
+            keeper.learned.map { learned in
+                let isProblem = if case .failed = learned.status { true } else { false }
+                return SmartFilingFolderList.Row(
+                    id: learned.id, path: learned.folder.path,
+                    detail: SmartFilingReportText.line(of: learned, on: device),
+                    isProblem: isProblem)
+            })
+        watched.show(
+            keeper.watched.map {
+                .init(
+                    id: $0.id.uuidString, path: $0.path, detail: SmartFilingReportText.line(of: $0),
+                    isProblem: false)
+            })
+        enableButtons()
+    }
+
+    private func enableButtons() {
+        report.isEnabled = selectedLearned?.knowledge?.report != nil
+        changeLearned.isEnabled = selectedLearned != nil
+        changeWatched.isEnabled = selectedWatched != nil
+    }
+
+    private var selectedLearned: SmartFilingKeeper.Learned? {
+        keeper.learned.first { $0.id == learned.selection }
+    }
+
+    private var selectedWatched: WatchedFolder? {
+        keeper.watched.first { $0.id.uuidString == watched.selection }
+    }
+
+    // MARK: - The folders Treewise learns from
+
+    private func addLearned() {
+        guard let window = view.window else { return }
+        SmartFilingService.chooseFolder(on: window) { [weak self] folder in
+            guard let self else { return }
+            // One that is on the list already shows as it is.
+            let known = keeper.learned.first { $0.folder.path == folder.rawValue }
+            present(
+                SmartFilingSourceModel(
+                    folder: folder, source: known?.folder.source ?? keeper.newSource,
+                    isNew: known == nil))
+        }
+    }
+
+    private func changeSelectedLearned() {
+        guard let folder = selectedLearned?.folder else { return }
+        present(
+            SmartFilingSourceModel(
+                folder: FileItem.ID(folder.path), source: folder.source, isNew: false))
+    }
+
+    private func present(_ model: SmartFilingSourceModel) {
+        guard let window = view.window else { return }
+        SmartFilingSourceSheet.present(model, keeper: keeper, on: window)
+    }
+
+    private func showReport() {
+        guard let window = view.window, let id = selectedLearned?.id else { return }
+        SmartFilingReportSheet.present(of: id, keeper: keeper, on: window) { [weak self] in
+            self?.changeSelectedLearned()
+        }
+    }
+
+    /// Removes what was kept of the folder too, at once (ADR 0187).
+    private func forget() {
+        guard let id = selectedLearned?.id else { return }
+        Task { [keeper] in await keeper.forget(id) }
+    }
+
+    // MARK: - The folders Treewise watches
+
+    private func addWatched() {
+        guard let window = view.window else { return }
+        SmartFilingService.chooseFolder(on: window) { [weak self] folder in
+            guard let self, let window = view.window else { return }
+            let known = keeper.watched.first { $0.path == folder.rawValue }
+            SmartFilingWatchSheet.present(
+                known ?? keeper.newWatchedFolder(at: folder), isNew: known == nil,
+                keeper: keeper, on: window)
+        }
+    }
+
+    private func changeSelectedWatched() {
+        guard let window = view.window, let folder = selectedWatched else { return }
+        SmartFilingWatchSheet.present(folder, isNew: false, keeper: keeper, on: window)
+    }
+
+    private func stopWatching() {
+        guard let folder = selectedWatched else { return }
+        Task { await keeper.stopWatching(folder.id) }
+    }
+}

@@ -24,7 +24,7 @@ final class FileGridItem: NSCollectionViewItem {
     private let plate = NSView()
     private let cloud = CloudStatusView()
     private let gitBadge = GitBadgeView()
-    private let filingMark = FilingMarkView()
+    private let smartFilingMark = SmartFilingMarkView()
 
     /// Whether the tile's pane is the active pane of the window.
     var isActivePane = true {
@@ -51,7 +51,7 @@ final class FileGridItem: NSCollectionViewItem {
         plate.wantsLayer = true
         plate.layer?.cornerRadius = Self.plateRadius
         let tile = NSView()
-        for subview in [plate, icon, name, cloud, filingMark] {
+        for subview in [plate, icon, name, cloud, smartFilingMark] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             tile.addSubview(subview)
         }
@@ -84,9 +84,9 @@ final class FileGridItem: NSCollectionViewItem {
     }
 
     /// Marks a file Treewise has a proposal for, at the top of its icon (ADR 0188).
-    func showFiling(_ sureness: FilingSureness?) {
-        filingMark.sureness = sureness
-        filingMark.isHidden = sureness == nil
+    func showSmartFiling(_ sureness: SmartFilingSureness?) {
+        smartFilingMark.sureness = sureness
+        smartFilingMark.isHidden = sureness == nil
     }
 
     /// Shows a thumbnail made later, when the tile still shows its item.
@@ -116,8 +116,8 @@ final class FileGridItem: NSCollectionViewItem {
             plate.bottomAnchor.constraint(equalTo: icon.bottomAnchor, constant: Self.padding),
             plate.leadingAnchor.constraint(equalTo: icon.leadingAnchor, constant: -Self.padding),
             plate.trailingAnchor.constraint(equalTo: icon.trailingAnchor, constant: Self.padding),
-            filingMark.leadingAnchor.constraint(equalTo: plate.leadingAnchor),
-            filingMark.topAnchor.constraint(equalTo: plate.topAnchor),
+            smartFilingMark.leadingAnchor.constraint(equalTo: plate.leadingAnchor),
+            smartFilingMark.topAnchor.constraint(equalTo: plate.topAnchor),
             cloud.trailingAnchor.constraint(equalTo: plate.trailingAnchor),
             cloud.bottomAnchor.constraint(equalTo: plate.bottomAnchor),
             name.topAnchor.constraint(equalTo: plate.bottomAnchor, constant: Self.spacing),

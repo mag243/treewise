@@ -26,17 +26,17 @@
 
         /// Replies with an encoded list of at most one record of a file's contents, or nil
         /// when the module failed or is not known (ADR 0189).
-        func filingRecord(
+        func smartFilingRecord(
             moduleID: String, request: Data, reply: @escaping @Sendable (Data?) -> Void)
 
         /// Replies with an encoded list of at most one answer to a lesson, or nil when the
         /// module failed or is not known (ADR 0189).
-        func filingLearned(
+        func smartFilingLearned(
             moduleID: String, lesson: Data, reply: @escaping @Sendable (Data?) -> Void)
 
         /// Replies with an encoded list of at most one advice, or nil when the module failed
         /// or is not known (ADR 0189).
-        func filingAdvice(
+        func smartFilingAdvice(
             moduleID: String, question: Data, reply: @escaping @Sendable (Data?) -> Void)
     }
 

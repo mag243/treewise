@@ -113,7 +113,7 @@ import TreewiseUI
     }
 
     /// Only add-ons for names are on or off in a new folder (ADR 0188).
-    @Test func anAddOnForFilingHasASwitchAndNothingForNewFolders() {
+    @Test func anAddOnForSmartFilingHasASwitchAndNothingForNewFolders() {
         let card = AddOnCard(
             isOnSetting: true, licence: Self.licensed, isLastWorking: false, proposesNames: false)
         #expect(card.showsSwitch)
