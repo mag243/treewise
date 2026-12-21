@@ -106,6 +106,44 @@ import TreewiseTestSupport
         #expect(!FileManager.default.fileExists(atPath: root.url("Papers/2029").path))
     }
 
+    /// Only the year before gives a pattern: with that year missing, the file keeps its name.
+    @Test func withoutTheYearBeforeTheFileKeepsItsName() async throws {
+        let destination = SmartFilingDestination(
+            root: id("Papers"), path: ["2030", "Salary"], isNew: true, year: 2030, share: 1,
+            documents: Self.perYear, documentsOfSender: 0, isMadeByTemplate: true)
+        let filed = try await filed(in: destination, by: await browser())
+        #expect(filed == "Payslip March.txt")
+    }
+
+    /// Filed into the folder it makes, a file leaves the template's pattern there, and the
+    /// next file is named on in it, by a pattern no name there shows.
+    @Test func theFolderFilingMadeNamesTheNextFileByItsTemplate() async throws {
+        try root.makeFile("Inbox/Payslip April.txt", contents: "Salary")
+        let names = FolderNameSettings(
+            enabledModules: [AddOnDescription.defaultModuleID], moduleOrder: [],
+            patterns: [AddOnDescription.defaultModuleID: "Loon {seq}"])
+        let store = FolderSettingsStore(directory: root.url("private"))
+        let browser = await browser()
+        let catalog = Set(try await host.availableModules().map(\.id))
+        let first = try await LocalFileSystem().item(at: id("Inbox/Payslip March.txt"))
+        let new = destination(names: names)
+        let firstName = await browser.nameWhenFiled(first, in: new, host: host, store: store)
+        let move = SmartFilingMove(
+            item: first, root: new.root, path: new.path,
+            name: ProposedName.diskName(fromShown: firstName), nameSettings: names)
+        _ = await browser.file(
+            [move], resolver: ScriptedResolver(), undoManager: nil, giving: store,
+            catalog: catalog)
+        let made = SmartFilingDestination(
+            root: id("Papers"), path: ["2029", "Salary"], isNew: false, year: 2029, share: 1,
+            documents: 1, documentsOfSender: 0)
+        let second = try await LocalFileSystem().item(at: id("Inbox/Payslip April.txt"))
+        let secondName = await browser.nameWhenFiled(second, in: made, host: host, store: store)
+        #expect(firstName.hasPrefix("Loon "))
+        #expect(secondName.hasPrefix("Loon "))
+        #expect(secondName != firstName)
+    }
+
     /// A month's folder no template makes keeps the file's own name.
     @Test func aNewFolderNoTemplateMakesKeepsTheOwnName() async throws {
         let month = SmartFilingDestination(
