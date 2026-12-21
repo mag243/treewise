@@ -54,6 +54,19 @@ import TreewiseUI
         #expect(warmings.total == 1)
     }
 
+    /// Smart Filing reads a sender's logo too, while it learns (ADR 0189).
+    @Test func warmsWhenAnAddOnForFilingThatReadsLogosIsOn() async {
+        let filing = AddOnDescription(
+            id: "filing",
+            kind: .filing(
+                SmartFilingCapabilities(
+                    contentTypes: ["com.adobe.pdf"], neededContent: [.text, .pictureText],
+                    contentPages: 3, version: 1)))
+        await warmUp().warmIfDue(
+            host: Self.host([filing]), licence: .none, preferences: AddOnPreferences())
+        #expect(warmings.total == 1)
+    }
+
     @Test func warmsNothingForAnAddOnThatReadsNoLogos() async {
         await warmUp().warmIfDue(
             host: Self.host([Self.textReader]), licence: .none, preferences: AddOnPreferences())
