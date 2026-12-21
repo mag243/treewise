@@ -7,8 +7,9 @@ import TreewiseCore
 @MainActor
 @Observable
 public final class SmartFilingReviewModel {
-    /// Gives the name a file gets in a folder.
-    public typealias NameThere = @MainActor (FileItem, SmartFilingDestination) async -> String
+    /// Gives the names files get in a folder when they are filed there together.
+    public typealias NameThere =
+        @MainActor ([FileItem], SmartFilingDestination) async -> [FileItem.ID: String]
 
     /// One file in the review.
     public struct Entry: Identifiable, Hashable, Sendable {
@@ -144,7 +145,7 @@ public final class SmartFilingReviewModel {
         guard let entry = entries.first(where: { $0.id == id }), !entry.isNameTyped,
             let destination = entry.destination
         else { return }
-        let name = await nameThere(entry.item, destination)
+        guard let name = await nameThere([entry.item], destination)[id] else { return }
         update(id) {
             // The user may have chosen another folder or typed a name meanwhile.
             guard $0.destination == destination, !$0.isNameTyped else { return }

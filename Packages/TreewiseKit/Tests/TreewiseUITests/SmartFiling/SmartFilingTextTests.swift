@@ -87,7 +87,11 @@ import TreewiseModuleInterface
     }
 
     private func review(_ proposals: [SmartFilingProposal]) -> SmartFilingReviewModel {
-        SmartFilingReviewModel(proposals, nameThere: { item, _ in item.name })
+        SmartFilingReviewModel(
+            proposals,
+            nameThere: { items, _ in
+                Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0.name) })
+            })
     }
 
     /// The first line says what happens, the second for how many of the selection (owner,

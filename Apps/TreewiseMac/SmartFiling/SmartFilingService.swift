@@ -65,10 +65,10 @@ final class SmartFilingService {
 
     /// A bar on the proposals, for a pane of `browser`.
     func bar(for browser: BrowserState) -> SmartFilingBarModel {
-        SmartFilingBarModel(keeper: keeper) { [weak browser] item, destination in
-            guard let browser else { return item.name }
+        SmartFilingBarModel(keeper: keeper) { [weak browser] items, destination in
+            guard let browser else { return [:] }
             return await browser.nameWhenFiled(
-                item, in: destination, host: AppServices.moduleHost,
+                items, in: destination, host: AppServices.moduleHost,
                 store: AppServices.folderSettings)
         }
     }

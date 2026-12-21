@@ -14,26 +14,43 @@ extension BrowserState {
         _ item: FileItem, in destination: SmartFilingDestination, host: any AddOnHosting,
         store: any FolderSettingsStoring
     ) async -> String {
-        let own = ProposedName.shownName(fromDisk: item.name)
-        guard let review = await review(of: item, in: destination, host: host, store: store)
-        else { return own }
-        await review.start()
-        await review.waitUntilRead()
-        return review.nameByPattern(of: item.id) ?? own
+        let names = await nameWhenFiled([item], in: destination, host: host, store: store)
+        return names[item.id] ?? ProposedName.shownName(fromDisk: item.name)
     }
 
-    /// A review of `item` in `destination`, as the folder is or as it will be when a template
+    /// The names `items` get in `destination` when they are filed there together, each as
+    /// `nameWhenFiled(_:in:host:store:)` gives it.
+    public func nameWhenFiled(
+        _ items: [FileItem], in destination: SmartFilingDestination, host: any AddOnHosting,
+        store: any FolderSettingsStoring
+    ) async -> [FileItem.ID: String] {
+        var names: [FileItem.ID: String] = [:]
+        for item in items {
+            let own = ProposedName.shownName(fromDisk: item.name)
+            guard let review = await review(of: [item], in: destination, host: host, store: store)
+            else {
+                names[item.id] = own
+                continue
+            }
+            await review.start()
+            await review.waitUntilRead()
+            names[item.id] = review.nameByPattern(of: item.id) ?? own
+        }
+        return names
+    }
+
+    /// A review of `items` in `destination`, as the folder is or as it will be when a template
     /// makes it, with the template's name settings and without writing any; nil where the
     /// folder is missing and no template makes it.
     private func review(
-        of item: FileItem, in destination: SmartFilingDestination, host: any AddOnHosting,
+        of items: [FileItem], in destination: SmartFilingDestination, host: any AddOnHosting,
         store: any FolderSettingsStoring
     ) async -> NameReviewModel? {
         guard destination.isNew else {
             guard let folder = try? await fileSystem.item(at: destination.folder) else {
                 return nil
             }
-            return await makeNameReview(of: [item], in: folder, host: host, store: store)
+            return await makeNameReview(of: items, in: folder, host: host, store: store)
         }
         guard destination.isMadeByTemplate,
             let root = try? await fileSystem.item(at: destination.root)
@@ -46,7 +63,7 @@ extension BrowserState {
                 ([root.id.rawValue] + destination.path.dropLast()).joined(separator: "/")),
             volume: root.volume)
         return await makeNameReview(
-            of: [item], in: folder, isToBeMade: true, host: host,
+            of: items, in: folder, isToBeMade: true, host: host,
             store: FolderSettingsToBeGiven(
                 store: store, folder: destination.folder,
                 given: destination.nameSettings?.folderSettings(catalog: catalog)))

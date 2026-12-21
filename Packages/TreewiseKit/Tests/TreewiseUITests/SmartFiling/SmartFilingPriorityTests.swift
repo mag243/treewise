@@ -34,7 +34,9 @@ import TreewiseTestSupport
         await harness.learnFromDocs()
         harness.readPriorities.clear()
         harness.host.filing.clearPriorities()
-        let bar = SmartFilingBarModel(keeper: harness.keeper) { item, _ in item.name }
+        let bar = SmartFilingBarModel(keeper: harness.keeper) { items, _ in
+            Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0.name) })
+        }
         bar.ask(about: [try await harness.item("In/new.txt")])
         await bar.settle()
         #expect(harness.readPriorities.all == [.userInitiated])
