@@ -31,7 +31,9 @@ public struct SmartFilingTreeReader: SmartFilingTreeReading {
             tree.folders.append(next.path)
             for item in items where !item.isHidden {
                 if item.kind == .folder {
-                    waiting.append((item.id, next.path + [item.name]))
+                    let path = next.path + [item.name]
+                    waiting.append((item.id, path))
+                    if let key = Self.key(of: item) { tree.folderKeys[path] = key }
                 } else if item.kind == .file {
                     add(item, in: next.path, to: &tree)
                 }
@@ -51,6 +53,15 @@ public struct SmartFilingTreeReader: SmartFilingTreeReading {
         if item.isOnlyOnline { tree.onlyOnline.insert(file.key) }
     }
 
+    /// An item's volume and file identifier, nil for one that is gone or has none.
+    private static func key(of item: FileItem) -> SmartFilingFile.Key? {
+        let url = URL(fileURLWithPath: item.id.rawValue)
+        guard
+            let number = try? url.resourceValues(forKeys: [.fileIdentifierKey]).fileIdentifier
+        else { return nil }
+        return SmartFilingFile.Key(volume: item.volume.rawValue, file: number)
+    }
+
     /// Whether a file of this name is a document filing reads by itself.
     public func reads(_ name: String) -> Bool {
         UTType(filenameExtension: (name as NSString).pathExtension).map(contentTypes.contains)
@@ -59,12 +70,9 @@ public struct SmartFilingTreeReader: SmartFilingTreeReading {
 
     /// A file as filing keeps track of it, nil for one that is gone or has no identity.
     public static func file(_ item: FileItem, in path: [String]) -> SmartFilingFile? {
-        let url = URL(fileURLWithPath: item.id.rawValue)
-        guard
-            let number = try? url.resourceValues(forKeys: [.fileIdentifierKey]).fileIdentifier
-        else { return nil }
+        guard let key = key(of: item) else { return nil }
         return SmartFilingFile(
-            key: SmartFilingFile.Key(volume: item.volume.rawValue, file: number), folders: path,
+            key: key, folders: path,
             name: item.name, size: item.size ?? 0, modified: item.modified ?? .distantPast)
     }
 }

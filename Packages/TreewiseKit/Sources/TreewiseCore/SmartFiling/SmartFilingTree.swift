@@ -11,6 +11,9 @@ public struct SmartFilingTree: Hashable, Sendable {
     public var unreadable: [[String]]
     /// Per folder how many files of other types are in it, by extension in lower case.
     public var otherTypes: [[String]: [String: Int]]
+    /// The folders' file identifiers, by their paths, so one renamed is known again
+    /// (ADR 0189).
+    public var folderKeys: [[String]: SmartFilingFile.Key] = [:]
 
     /// Describes a tree.
     public init(

@@ -155,28 +155,41 @@ extension SmartFilingKeeper {
             }
             // Smart Filing was turned off meanwhile; what was learned stays for when it is on.
             guard !Task.isCancelled else { return }
-            guard let index = learned.firstIndex(where: { $0.id == id }) else {
+            guard learned.contains(where: { $0.id == id }) else {
                 // It was taken off the list while it was read.
                 return await dependencies.store.remove(folder: id)
             }
+            await keep(knowledge.followedSource, of: folder)
+            guard let index = learned.firstIndex(where: { $0.id == id }) else { return }
             learned[index].knowledge = knowledge
             learned[index].tree = tree
             learned[index].status = .ready
             learned[index].kept = await dependencies.store.kept(ofFolder: id)
             await leaveOutCopies(in: knowledge, of: learned[index].folder)
         } catch let problem as SmartFilingProblem {
-            guard let index = learned.firstIndex(where: { $0.id == id }) else { return }
-            learned[index].status = .failed(problem)
-            if problem == .tooMuch {
-                // A folder kept before keeps what it had; a new one has nothing kept.
-                let kept = await dependencies.store.kept(ofFolder: id)
-                guard let index = learned.firstIndex(where: { $0.id == id }) else { return }
-                learned[index].kept = kept
-                if kept == 0 { learned[index].knowledge = nil }
-            }
+            await note(problem, for: id)
         } catch {
             return
         }
+    }
+
+    private func note(_ problem: SmartFilingProblem, for id: String) async {
+        guard let index = learned.firstIndex(where: { $0.id == id }) else { return }
+        learned[index].status = .failed(problem)
+        guard problem == .tooMuch else { return }
+        // A folder kept before keeps what it had; a new one has nothing kept.
+        let kept = await dependencies.store.kept(ofFolder: id)
+        guard let index = learned.firstIndex(where: { $0.id == id }) else { return }
+        learned[index].kept = kept
+        if kept == 0 { learned[index].knowledge = nil }
+    }
+
+    /// Keeps the user's choice with a folder left out written by its new name, so it follows
+    /// on every Mac (ADR 0189).
+    private func keep(_ followed: SmartFilingSource?, of folder: SmartFilingFolder) async {
+        guard let followed else { return }
+        await dependencies.folders.setSmartFiling(followed, forFolderAt: folder.path)
+        await loadFolders()
     }
 
     /// A folder of copies is left out until the user ticks it (ADR 0186); the folder is then

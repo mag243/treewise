@@ -38,20 +38,17 @@ public struct SmartFilingLearner: Sendable {
         _ folder: SmartFilingFolder, licence: LicenceContext,
         progress: @escaping @Sendable (_ done: Int, _ total: Int) -> Void = { _, _ in }
     ) async throws -> (knowledge: SmartFilingKnowledge, tree: SmartFilingTree) {
-        let tree: SmartFilingTree
-        do {
-            tree = try await trees.tree(below: FileItem.ID(folder.path))
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch {
-            throw SmartFilingProblem.folderUnreadable
-        }
+        let tree = try await tree(of: folder)
         let before = await store.knowledge(ofFolder: folder.id, by: addOn)
         var knowledge = before ?? SmartFilingKnowledge(addOn: addOn)
+        let source = Self.follow(folder.source, in: tree, into: &knowledge)
         let changes = SmartFilingChanges(
-            from: knowledge.files, to: SmartFilingSelection(of: tree, by: folder.source).files,
+            from: knowledge.files, to: SmartFilingSelection(of: tree, by: source).files,
             onlyOnline: tree.onlyOnline, unreadable: tree.unreadable)
-        guard !changes.isEmpty || !knowledge.isComplete else { return (knowledge, tree) }
+        guard !changes.isEmpty || !knowledge.isComplete else {
+            if knowledge != before { try await keep(knowledge, of: folder, before: before) }
+            return (knowledge, tree)
+        }
 
         knowledge.bookmark = try? URL(fileURLWithPath: folder.path).bookmarkData()
         let toRead = changes.toRead.sorted { $0.key < $1.key }
@@ -76,6 +73,29 @@ public struct SmartFilingLearner: Sendable {
             progress(toRead.count - rest.count, toRead.count)
         } while !rest.isEmpty
         return (knowledge, tree)
+    }
+
+    private func tree(of folder: SmartFilingFolder) async throws -> SmartFilingTree {
+        do {
+            return try await trees.tree(below: FileItem.ID(folder.path))
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw SmartFilingProblem.folderUnreadable
+        }
+    }
+
+    /// The user's choice with the folders left out that were renamed by their new names,
+    /// which `knowledge` notes (ADR 0189).
+    private static func follow(
+        _ source: SmartFilingSource, in tree: SmartFilingTree,
+        into knowledge: inout SmartFilingKnowledge
+    ) -> SmartFilingSource {
+        let followed = SmartFilingLeftOutRenames.follow(
+            source, in: tree, known: knowledge.leftOutFolders ?? [:])
+        knowledge.leftOutFolders = followed.known
+        knowledge.followedSource = followed.source == source ? nil : followed.source
+        return followed.source
     }
 
     /// Keeps what was learned so far.

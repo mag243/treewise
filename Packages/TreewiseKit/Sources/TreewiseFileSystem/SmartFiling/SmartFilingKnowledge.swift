@@ -36,6 +36,12 @@ public struct SmartFilingKnowledge: Hashable, Sendable, Codable {
     /// Where the folder was, as a bookmark that finds it after it was moved or renamed while
     /// Treewise did not look (ADR 0189).
     public var bookmark: Data?
+    /// The folders left out, by their file identifiers, so one renamed stays left out
+    /// (ADR 0189); nil before they were looked at.
+    public var leftOutFolders: SmartFilingLeftOutRenames.Known?
+    /// The user's choice with a folder left out written by its new name, for the app to keep
+    /// as the folder's; nil where nothing left out was renamed.
+    public var followedSource: SmartFilingSource?
 
     /// Creates knowledge of a folder not read yet.
     public init(addOn: SmartFilingAddOn) {
