@@ -52,6 +52,35 @@ import TreewiseTestSupport
             await eventually { items.allSatisfy { browser.focusedNames.contains($0.name) } })
     }
 
+    /// A folder filing makes gets the name settings the template gives it (ADR 0189); one
+    /// with settings of its own keeps them.
+    @Test func aFolderFilingMakesGetsItsTemplatesNameSettings() async throws {
+        _ = try await makeFolder()
+        let browser = await makeBrowser(fileSystem: fileSystem)
+        let store = MemoryFolderSettings()
+        let own = FolderSettings(enabledModules: [description.id], templates: [:])
+        await store.save(own, forFolderAt: "documents/Salary")
+        let names = FolderNameSettings(
+            enabledModules: [description.id], moduleOrder: [],
+            patterns: [description.id: "Payslip {text}"])
+        let moves = [
+            SmartFilingMove(
+                item: try await fileSystem.item(at: "doc1"), root: "documents",
+                path: ["2029", "Salary"], name: "doc1", nameSettings: names),
+            SmartFilingMove(
+                item: try await fileSystem.item(at: "doc2"), root: "documents",
+                path: ["Salary"], name: "doc2", nameSettings: names),
+        ]
+        let result = await browser.file(
+            moves, resolver: ScriptedResolver(), undoManager: nil, giving: store,
+            catalog: [description.id])
+        let made = try #require(result?.items.first?.parentID)
+        #expect(
+            await store.settings(forFolderAt: made.rawValue)
+                == names.folderSettings(catalog: [description.id]))
+        #expect(await store.settings(forFolderAt: "documents/Salary") == own)
+    }
+
     @Test func nothingFiledLeavesNothingToUndo() async throws {
         let browser = await makeBrowser(fileSystem: fileSystem)
         let undoManager = UndoManager()

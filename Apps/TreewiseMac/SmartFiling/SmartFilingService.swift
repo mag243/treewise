@@ -76,7 +76,9 @@ final class SmartFilingService {
     /// Moves files to their folders, with one Undo, and asks where a name is taken.
     func file(_ moves: [SmartFilingMove], in browser: BrowserState) async {
         let result = await browser.file(
-            moves, resolver: AlertConflictResolver.make(), undoManager: SharedUndo.manager)
+            moves, resolver: AlertConflictResolver.make(), undoManager: SharedUndo.manager,
+            giving: AppServices.folderSettings,
+            catalog: Set(FolderTemplatesService.addOnNames.keys))
         // The proposals of files that are gone go with them, without waiting for the disk.
         if result != nil { refresh() }
     }

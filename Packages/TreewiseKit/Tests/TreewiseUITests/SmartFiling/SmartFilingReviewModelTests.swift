@@ -60,6 +60,19 @@ import TreewiseModuleInterface
         #expect(review.entries.map(\.name) == ["Tax a.pdf", "Tax b.pdf"])
     }
 
+    /// A folder still to be made takes its template's name settings along to filing (ADR 0189).
+    @Test func aMoveToAFolderToBeMadeCarriesItsNameSettings() async throws {
+        let names = FolderNameSettings(enabledModules: ["p"], moduleOrder: [], patterns: [:])
+        let review = await review(proposal("a.pdf", .ofOne, ["Salary"]))
+        var new = SmartFilingDestination(
+            root: "/Docs", path: ["2026", "Salary"], isNew: true, year: 2026, share: 1,
+            documents: 1, documentsOfSender: 0)
+        new.isMadeByTemplate = true
+        new.nameSettings = names
+        await review.choose(new, for: review.entries.map(\.id))
+        #expect(review.moves.first?.nameSettings == names)
+    }
+
     @Test func aTypedNameStaysWithAnotherFolder() async throws {
         let review = await review(proposal("a.pdf", .ofOne, ["Salary"]))
         let id = try #require(review.entries.first?.id)

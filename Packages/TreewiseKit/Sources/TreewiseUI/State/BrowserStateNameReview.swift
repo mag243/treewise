@@ -72,7 +72,7 @@ extension BrowserState {
 
     func makeNameReview(
         of selection: [FileItem], examples: [FileItem] = [], in folder: FileItem,
-        host: any AddOnHosting, store: any FolderSettingsStoring
+        isToBeMade: Bool = false, host: any AddOnHosting, store: any FolderSettingsStoring
     ) async -> NameReviewModel? {
         guard let operations else { return nil }
         let builder = NameRequestBuilder()
@@ -80,7 +80,7 @@ extension BrowserState {
         let settings = settings
         return NameReviewModel(
             folder: folder, scope: selection.isEmpty ? .wholeFolder : .selection,
-            selection: selection, examples: examples,
+            selection: selection, examples: examples, isToBeMade: isToBeMade,
             dependencies: .init(
                 operations: operations, host: host, store: store,
                 defaultPattern: settings.defaultNamePattern,

@@ -7,31 +7,65 @@ import TreewiseModuleInterface
 extension BrowserState {
     /// The name `item` gets in `destination`, as a person reads it: the one Suggest Names
     /// proposes by the pattern of that folder, or the name it has where the folder shows no
-    /// pattern, the name would have a gap or hold personal data, or is not there yet.
+    /// pattern, or the name would have a gap or hold personal data. A folder a template makes
+    /// is asked as it will be once made, with the file in it (ADR 0189); one no template
+    /// makes leaves the file its name.
     public func nameWhenFiled(
         _ item: FileItem, in destination: SmartFilingDestination, host: any AddOnHosting,
         store: any FolderSettingsStoring
     ) async -> String {
         let own = ProposedName.shownName(fromDisk: item.name)
-        guard !destination.isNew,
-            let folder = try? await fileSystem.item(at: destination.folder),
-            let review = await makeNameReview(of: [item], in: folder, host: host, store: store)
+        guard let review = await review(of: item, in: destination, host: host, store: store)
         else { return own }
         await review.start()
         await review.waitUntilRead()
         return review.nameByPattern(of: item.id) ?? own
     }
 
+    /// A review of `item` in `destination`, as the folder is or as it will be when a template
+    /// makes it, with the template's name settings and without writing any; nil where the
+    /// folder is missing and no template makes it.
+    private func review(
+        of item: FileItem, in destination: SmartFilingDestination, host: any AddOnHosting,
+        store: any FolderSettingsStoring
+    ) async -> NameReviewModel? {
+        guard destination.isNew else {
+            guard let folder = try? await fileSystem.item(at: destination.folder) else {
+                return nil
+            }
+            return await makeNameReview(of: [item], in: folder, host: host, store: store)
+        }
+        guard destination.isMadeByTemplate,
+            let root = try? await fileSystem.item(at: destination.root)
+        else { return nil }
+        let catalog = Set(((try? await host.availableModules()) ?? []).map(\.id))
+        let folder = FileItem(
+            id: destination.folder,
+            name: destination.path.last ?? root.name, kind: .folder,
+            parentID: FileItem.ID(
+                ([root.id.rawValue] + destination.path.dropLast()).joined(separator: "/")),
+            volume: root.volume)
+        return await makeNameReview(
+            of: [item], in: folder, isToBeMade: true, host: host,
+            store: FolderSettingsToBeGiven(
+                store: store, folder: destination.folder,
+                given: destination.nameSettings?.folderSettings(catalog: catalog)))
+    }
+
     /// Moves files to their folders under their names, as one step for Undo. What was filed
-    /// before a failure stays filed, and Undo takes it back.
+    /// before a failure stays filed, and Undo takes it back. A folder made for a move gets the
+    /// name settings the move carries for it, with the add-ons of `catalog`, in `store`,
+    /// unless it has its own (ADR 0101, ADR 0189).
     @discardableResult
     public func file(
-        _ moves: [SmartFilingMove], resolver: any ConflictResolving, undoManager: UndoManager?
+        _ moves: [SmartFilingMove], resolver: any ConflictResolving, undoManager: UndoManager?,
+        giving store: (any FolderSettingsStoring)? = nil, catalog: Set<String> = []
     ) async -> OperationResult? {
         let moves = moves.filter { $0.item.isMovable && !$0.item.id.isInsideArchive }
         guard !moves.isEmpty else { return nil }
         let control = TransferControl()
         var problem: FileSystemError?
+        var made: [FileItem.ID: FolderNameSettings] = [:]
         let result = await runInTurn(control: control, progress: nil) {
             await self.perform(
                 name: Self.actionName("File"), undoManager: undoManager,
@@ -41,16 +75,33 @@ extension BrowserState {
                     moves, resolver: resolver, progress: self.reporter(), control: control)
                 if let failure = outcome.failure, outcome.result.changedNothing { throw failure }
                 problem = outcome.failure
+                made = outcome.made
                 return outcome.result
             }
         }
         if let problem { failure = problem }
+        if let store { await give(made, catalog: catalog, in: store) }
         guard let result else { return nil }
         clipboard = clipboard?.removing(Set(moves.map(\.item.id)))
         // A stopped run has fewer results, filed in the order they were given.
         await relocateFavorites(
             zip(moves, result.items).map { ($0.item.id, $1.id) })
         return result
+    }
+}
+
+extension BrowserState {
+    /// Gives each folder in `made` its name settings, unless it has its own.
+    fileprivate func give(
+        _ made: [FileItem.ID: FolderNameSettings], catalog: Set<String>,
+        in store: any FolderSettingsStoring
+    ) async {
+        for (folder, names) in made {
+            guard let given = names.folderSettings(catalog: catalog),
+                await store.settings(forFolderAt: folder.rawValue) == nil
+            else { continue }
+            await store.save(given, forFolderAt: folder.rawValue)
+        }
     }
 }
 

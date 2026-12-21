@@ -18,6 +18,10 @@ public struct SmartFilingDestination: Hashable, Sendable {
     public let documents: Int
     /// How many of those are from the document's sender.
     public let documentsOfSender: Int
+    /// Whether a folder template makes the folder, where it is new (ADR 0185).
+    public var isMadeByTemplate = false
+    /// The name settings the template gives the folder it makes, if any (ADR 0101, ADR 0189).
+    public var nameSettings: FolderNameSettings?
 
     /// The folder's identity, whether it is there or not.
     public var folder: FileItem.ID {

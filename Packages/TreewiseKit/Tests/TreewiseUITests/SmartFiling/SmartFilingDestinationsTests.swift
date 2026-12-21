@@ -63,6 +63,21 @@ import TreewiseTestSupport
             .ofOne, [place("Salary", year: 2027)], templates: [template])
         #expect(proposal.only?.isNew == true)
         #expect(proposal.only?.path == ["2027", "Salary"])
+        #expect(proposal.only?.isMadeByTemplate == true)
+    }
+
+    /// A folder a template makes comes with the name settings it gives it (ADR 0189).
+    @Test func aMissingFolderComesWithItsTemplatesNameSettings() async throws {
+        let names = FolderNameSettings(
+            enabledModules: ["patterns"], moduleOrder: [], patterns: ["patterns": "Scan {seq}"])
+        let template = FolderTemplate(
+            id: "t", name: "Year",
+            root: FolderTree(name: "{year}", folders: [FolderTree(name: "Salary", names: names)]))
+        let new = try await proposal(.ofOne, [place("Salary", year: 2027)], templates: [template])
+        #expect(new.only?.nameSettings == names)
+        let there = try await proposal(.ofOne, [place("Salary")], templates: [template])
+        #expect(there.only?.nameSettings == nil)
+        #expect(there.only?.isMadeByTemplate == false)
     }
 
     @Test func oneOfThreeThatLostOneIsSureOfNone() async throws {

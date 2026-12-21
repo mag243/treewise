@@ -228,4 +228,9 @@ extension NameReviewModel {
         return try await dependencies.host.contentFindings(moduleID: moduleID, request: request)
             .wellFormed
     }
+
+    /// The folder's items as they are now; none for a folder still to be made (ADR 0189).
+    func folderContents() async throws -> [FileItem] {
+        isToBeMade ? [] : try await dependencies.operations.contents(of: folder.id)
+    }
 }

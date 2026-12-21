@@ -26,6 +26,28 @@ import TreewiseCore
         #expect(SmartFilingTemplateRule.has(path, of: 2027, in: templates) == isThere)
     }
 
+    @Test func theFolderATemplateMakesKeepsItsNameSettings() {
+        let names = FolderNameSettings(
+            enabledModules: ["patterns"], moduleOrder: [], patterns: ["patterns": "Scan {seq}"])
+        let templates = [
+            FolderTemplate(
+                id: "plain", name: "Plain",
+                root: FolderTree(name: "{year}", folders: [FolderTree(name: "Other")])),
+            FolderTemplate(
+                id: "scans", name: "Scans",
+                root: FolderTree(
+                    name: "{year}", folders: [FolderTree(name: "Scans", names: names)])),
+            FolderTemplate(
+                id: "later", name: "Later",
+                root: FolderTree(name: "{year}", folders: [FolderTree(name: "Scans")])),
+        ]
+        let folder = SmartFilingTemplateRule.folder(
+            ["Home", "2027", "scans"], of: 2027, in: templates)
+        #expect(folder?.names == names)
+        #expect(
+            SmartFilingTemplateRule.folder(["2027", "Letters"], of: 2027, in: templates) == nil)
+    }
+
     @Test func withoutAYearOrATemplateNoFolderIsMade() {
         #expect(!SmartFilingTemplateRule.has(["Salary"], of: nil, in: templates))
         #expect(!SmartFilingTemplateRule.has(["2027", "Salary"], of: 2027, in: []))

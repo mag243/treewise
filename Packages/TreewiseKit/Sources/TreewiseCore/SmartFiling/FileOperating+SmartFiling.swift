@@ -9,13 +9,20 @@ public struct SmartFilingMove: Hashable, Sendable {
     public let path: [String]
     /// The name the file gets.
     public let name: String
+    /// The name settings a template gives the folder at `path`, for when filing makes it
+    /// (ADR 0189).
+    public let nameSettings: FolderNameSettings?
 
     /// Creates it.
-    public init(item: FileItem, root: FileItem.ID, path: [String], name: String) {
+    public init(
+        item: FileItem, root: FileItem.ID, path: [String], name: String,
+        nameSettings: FolderNameSettings? = nil
+    ) {
         self.item = item
         self.root = root
         self.path = path
         self.name = name
+        self.nameSettings = nameSettings
     }
 }
 
@@ -25,6 +32,8 @@ public struct SmartFilingOutcome: Sendable {
     public let result: OperationResult
     /// Why a file could not be filed, which ended the run; those before it stay filed.
     public let failure: FileSystemError?
+    /// The folders filing made that a template gives name settings, with those settings.
+    public var made: [FileItem.ID: FolderNameSettings] = [:]
 }
 
 extension FileOperating {
@@ -51,6 +60,7 @@ private struct SmartFilingRunner {
 
     private var filed: [FileItem] = []
     private var undo: [UndoRecord] = []
+    private var made: [FileItem.ID: FolderNameSettings] = [:]
 
     init(
         operations: any FileOperating, resolver: any ConflictResolving,
@@ -86,7 +96,8 @@ private struct SmartFilingRunner {
         }
         // A file that is gone makes no folder.
         let item = try await operations.item(at: move.item.id)
-        let folder = try await folder(at: move.path, below: move.root)
+        let (folder, isMade) = try await folder(at: move.path, below: move.root)
+        if isMade, let settings = move.nameSettings { made[folder] = settings }
         guard let name = try await name(for: move, item, in: folder) else { return false }
         let landed = try await operations.move(
             item, into: folder, as: name, onFile: report, control: control)
@@ -96,9 +107,9 @@ private struct SmartFilingRunner {
         return true
     }
 
-    /// The folder at `path`, made where it is missing.
+    /// The folder at `path`, made where it is missing, and whether it was made.
     private mutating func folder(at path: [String], below root: FileItem.ID) async throws
-        -> FileItem.ID
+        -> (FileItem.ID, isMade: Bool)
     {
         var folder = root
         var isNew = false
@@ -121,7 +132,7 @@ private struct SmartFilingRunner {
                 folder = made.id
             }
         }
-        return folder
+        return (folder, isNew)
     }
 
     /// The name `item` gets in `folder`; nil when the user stopped.
@@ -163,6 +174,6 @@ private struct SmartFilingRunner {
         SmartFilingOutcome(
             result: OperationResult(
                 items: filed, undo: .sequence(undo.reversed()), stopped: stopped),
-            failure: failure)
+            failure: failure, made: made)
     }
 }

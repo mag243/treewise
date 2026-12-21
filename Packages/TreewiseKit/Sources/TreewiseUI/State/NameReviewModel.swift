@@ -123,16 +123,20 @@ public final class NameReviewModel {
     @ObservationIgnored private let selection: [FileItem]
     /// The files whose names are the examples of the pattern wanted (ADR 0175).
     @ObservationIgnored let examples: [FileItem]
+    /// Whether the folder is still to be made: then it holds only the selection (ADR 0189).
+    @ObservationIgnored let isToBeMade: Bool
 
     /// Creates a review. Call `start()` to fill it.
     public init(
         folder: FileItem, scope: NameReviewRules.Scope, selection: [FileItem],
-        examples: [FileItem] = [], dependencies: NameReviewDependencies
+        examples: [FileItem] = [], isToBeMade: Bool = false,
+        dependencies: NameReviewDependencies
     ) {
         self.folder = folder
         self.scope = scope
         self.selection = selection
         self.examples = examples.filter { !$0.isContainer }
+        self.isToBeMade = isToBeMade
         self.dependencies = dependencies
     }
 
@@ -150,7 +154,7 @@ public final class NameReviewModel {
     public func start() async {
         startProblem = nil
         do {
-            let contents = try await dependencies.operations.contents(of: folder.id)
+            let contents = try await folderContents()
             // A file named for a folder it is about to go to counts as one of that folder's,
             // as it does once it is there (owner, 2026-12-21).
             folderItems =

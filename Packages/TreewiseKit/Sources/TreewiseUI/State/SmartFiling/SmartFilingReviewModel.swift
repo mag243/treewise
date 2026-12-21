@@ -104,7 +104,8 @@ public final class SmartFilingReviewModel {
             entry.destination.map {
                 SmartFilingMove(
                     item: entry.item, root: $0.root, path: $0.path,
-                    name: ProposedName.diskName(fromShown: entry.name))
+                    name: ProposedName.diskName(fromShown: entry.name),
+                    nameSettings: $0.nameSettings)
             }
         }
     }

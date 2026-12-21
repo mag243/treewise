@@ -67,12 +67,12 @@ struct SmartFilingDestinations {
         let path = place.folders(in: year)
         guard !path.contains(where: SmartFilingPeriods.isMarked) else { return nil }
         let isThere = await isFolder(path, in: root)
-        let mayBeMade =
-            SmartFilingTemplateRule.has(path, of: year, in: templates)
-            ? true : await isNewPeriod(of: place, at: path, in: root)
+        let made = isThere ? nil : SmartFilingTemplateRule.folder(path, of: year, in: templates)
+        let mayBeMade = made != nil ? true : await isNewPeriod(of: place, at: path, in: root)
         guard isThere || mayBeMade else { return nil }
         return SmartFilingDestination(
             root: root, path: path, isNew: !isThere, year: year, share: place.share,
-            documents: place.documents, documentsOfSender: place.documentsOfSender)
+            documents: place.documents, documentsOfSender: place.documentsOfSender,
+            isMadeByTemplate: made != nil, nameSettings: made?.names)
     }
 }
