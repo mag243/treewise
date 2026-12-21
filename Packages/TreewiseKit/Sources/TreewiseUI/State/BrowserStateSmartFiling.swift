@@ -19,8 +19,9 @@ extension BrowserState {
     }
 
     /// The names `items` get in `destination` when they are filed there together: those
-    /// Suggest Names gives them together there, so a series goes on from file to file and no
-    /// two get the same name (ADR 0188); else, each its own.
+    /// Suggest Names gives them together there, so a series goes on from file to file in the
+    /// order of their names (ADR 0064, ADR 0188); else, each its own. Two files whose
+    /// documents give one name both get it, and the review marks the later one.
     public func nameWhenFiled(
         _ items: [FileItem], in destination: SmartFilingDestination, host: any AddOnHosting,
         store: any FolderSettingsStoring

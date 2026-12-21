@@ -134,7 +134,8 @@ extension NameReviewModel {
 
     /// Makes an item's proposals from a module's answer and its template; `given` are the
     /// names of the files before it in the list, which a series counts on from (ADR 0064).
-    func refreshProposals(of item: FileItem, from moduleID: String, after given: [String] = []) {
+    func refreshProposals(of item: FileItem, from moduleID: String, after given: [String]? = nil) {
+        let given = given ?? givenBefore[item.id] ?? []
         guard let module = modules.first(where: { $0.id == moduleID }), module.isOn,
             let template = namingTemplate(of: module),
             plans[item.id]?.modulesToAsk.contains(moduleID) == true,
@@ -178,7 +179,10 @@ extension NameReviewModel {
             return
         }
         conflicts = Dictionary(found.map { ($0.item, $0.kind) }) { first, _ in first }
-        for id in firstOfEachName(renames) { conflicts[id] = nil }
+        for rename in firstOfEachName(renames) {
+            conflicts[rename.item] =
+                isTaken(rename.to, besides: renames) ? .nameTaken(rename.to) : nil
+        }
     }
 
     /// Stores the review's settings as the folder's, keeping what the stored ones say of

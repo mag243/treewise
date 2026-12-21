@@ -89,7 +89,8 @@ public final class SmartFilingReviewModel {
         let unknown = open.filter { $0.proposal.several.isEmpty }
         return (several.isEmpty ? [] : [.several(several)])
             + folders.map { folder in
-                .folder(folder, entries.filter { $0.destination?.folder == folder.folder })
+                .folder(
+                    folder, Self.byName(entries.filter { $0.destination?.folder == folder.folder }))
             }
             + (unknown.isEmpty ? [] : [.unknown(unknown)])
     }
@@ -103,9 +104,11 @@ public final class SmartFilingReviewModel {
     /// The files that are filed now.
     public var filed: [Entry] { entries.filter(\.isFiled) }
 
-    /// The one folder all files go to, for the bar to file them at once.
+    /// The one folder all files go to, for the bar to file them at once; nil while a file
+    /// waits for another name, which the review shows.
     public var onlyFolder: SmartFilingDestination? {
-        entries.allSatisfy { $0.destination != nil } && folders.count == 1 ? folders[0] : nil
+        entries.allSatisfy { $0.destination != nil && !$0.clashes } && folders.count == 1
+            ? folders[0] : nil
     }
 
     /// What filing has to do.
@@ -181,12 +184,20 @@ public final class SmartFilingReviewModel {
         markClashes()
     }
 
-    /// Marks each file that goes to a folder under a name a file before it goes there
+    /// The files in the order of their names, as Suggest Names takes them, so a series
+    /// counts on down the list.
+    private static func byName(_ entries: [Entry]) -> [Entry] {
+        entries.sorted {
+            $0.item.name.localizedStandardCompare($1.item.name) == .orderedAscending
+        }
+    }
+
+    /// Marks each file that goes to a folder under a name a file above it goes there
     /// under; the first keeps it (ADR 0064). A file left out takes no name.
     private func markClashes() {
         var taken: Set<[String]> = []
-        for index in entries.indices {
-            let entry = entries[index]
+        for entry in Self.byName(entries) {
+            guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { continue }
             let key = entry.destination.map {
                 [
                     $0.folder.rawValue,

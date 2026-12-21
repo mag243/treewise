@@ -9,7 +9,7 @@ import TreewiseTestSupport
 /// Never one name for two files: a series goes on through the list, and a later file whose
 /// values give a name an earlier one got keeps its own (owner, 2026-12-21, ADR 0064).
 extension NameReviewModelTests {
-    @Test func aLaterFileWhoseValuesGiveTheSameNameKeepsItsOwn() async {
+    @Test func onlyALaterFileWhoseValuesGiveTheSameNameSaysSo() async {
         let first = addFile("a.txt")
         let second = addFile("b.txt")
         let model = await model(host())
@@ -40,5 +40,30 @@ extension NameReviewModelTests {
         #expect(model.session?.entry(second.id)?.currentName == "Doc 7.txt")
         await model.alwaysSkip(first.id)
         #expect(model.session?.entry(second.id)?.currentName == "Doc 6.txt")
+    }
+
+    /// The first of two files that want a name the folder has hears that the folder has it.
+    @Test func theFirstOfTwoStillHearsTheFolderHasTheName() async {
+        let first = addFile("a.txt")
+        let second = addFile("b.txt")
+        _ = addFile("Doc New.txt")
+        let model = await model(host(), scope: .selection, selection: [first, second])
+        #expect(model.conflicts[first.id] == .nameTaken("Doc New.txt"))
+        #expect(model.conflicts[second.id] != nil)
+    }
+
+    /// An approval stays where the name it was given for stays.
+    @Test func anApprovedNumberStaysApprovedWhenALaterFileLeaves() async {
+        _ = addFile("Doc 5.txt")
+        let first = addFile("a.txt")
+        let second = addFile("b.txt")
+        let third = addFile("c.txt")
+        let model = await model(host())
+        await model.setTemplate(Self.free, to: "Doc {seq}")
+        #expect(model.approve(second.id) == nil)
+        await model.alwaysSkip(third.id)
+        #expect(model.session?.entry(first.id)?.currentName == "Doc 6.txt")
+        #expect(model.session?.entry(second.id)?.currentName == "Doc 7.txt")
+        #expect(model.session?.entry(second.id)?.state == .approved)
     }
 }

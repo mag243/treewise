@@ -7,7 +7,8 @@ extension NameReviewModel {
     /// Has every file whose name continues a series count on from the names of the files
     /// before it in the list, as if those were in the folder already. A file is made again
     /// only where its name is one an earlier file has, or where it counted on before, so a
-    /// list without a series is left as it is.
+    /// list without a series is left as it is; files whose names differ in another field,
+    /// as the sender, keep their numbers.
     func numberSeriesOn() {
         let byID = Dictionary(items.map { ($0.id, $0) }) { first, _ in first }
         var given: [String] = []
@@ -15,14 +16,10 @@ extension NameReviewModel {
         for entry in rows {
             let isGiven = entry.currentName.map { givenKeys.contains(Self.key($0)) } ?? false
             if let item = byID[entry.id], let moduleID = seriesModule(of: entry),
-                isGiven || numberedOn.contains(entry.id)
+                isGiven || givenBefore[entry.id] != nil
             {
                 refreshProposals(of: item, from: moduleID, after: given)
-                if given.isEmpty {
-                    numberedOn.remove(entry.id)
-                } else {
-                    numberedOn.insert(entry.id)
-                }
+                givenBefore[entry.id] = given.isEmpty ? nil : given
             }
             guard let name = session?.entry(entry.id)?.currentName else { continue }
             given.append(ProposedName.diskName(fromShown: name))
@@ -30,11 +27,19 @@ extension NameReviewModel {
         }
     }
 
-    /// The first of the renames that want each name, which keeps it without a word.
-    func firstOfEachName(_ renames: [BatchRename]) -> [FileItem.ID] {
+    /// The first of the renames that want each name, which has it without a word of the
+    /// others: only what the folder has stands in its way.
+    func firstOfEachName(_ renames: [BatchRename]) -> [BatchRename] {
         var seen: Set<String> = []
-        return renames.filter { seen.insert(Self.key($0.to)).inserted }.map(\.item)
-            .filter { conflicts[$0] == .duplicateInBatch }
+        return renames.filter { seen.insert(Self.key($0.to)).inserted }
+            .filter { conflicts[$0.item] == .duplicateInBatch }
+    }
+
+    /// Whether an item that stays in the folder has `name`, which no rename gives up.
+    func isTaken(_ name: String, besides renames: [BatchRename]) -> Bool {
+        let key = Self.key(name)
+        return folderItems.contains { Self.key($0.name) == key }
+            && !renames.contains { Self.key($0.from) == key }
     }
 
     /// The module whose pattern continues a series and made the name the entry shows.

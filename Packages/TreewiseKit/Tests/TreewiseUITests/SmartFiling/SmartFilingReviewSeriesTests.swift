@@ -76,8 +76,11 @@ import TreewiseModuleInterface
         #expect(review.entries.map(\.name) == ["Invoice.pdf", "Invoice.pdf"])
         #expect(review.entries.map(\.clashes) == [false, true])
         #expect(review.moves.map(\.item.name) == ["a.pdf"])
+        // The bar files nothing at once, so the review shows which name to change.
+        #expect(review.onlyFolder == nil)
         review.setName("Invoice 2.pdf", of: review.entries[1].id)
         #expect(review.moves.map(\.item.name) == ["a.pdf", "b.pdf"])
+        #expect(review.onlyFolder != nil)
     }
 
     @Test func aFileLeftOutLeavesItsNameToTheNext() async {

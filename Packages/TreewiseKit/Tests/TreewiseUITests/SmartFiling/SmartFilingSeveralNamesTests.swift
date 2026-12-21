@@ -9,7 +9,7 @@ import TreewiseTestSupport
 @testable import TreewiseUI
 
 /// Several files filed into one folder get the names Suggest Names gives them together there,
-/// never the same name twice (owner, 2026-12-21, ADR 0188).
+/// counting on in the order of their names, never the same name twice (owner, 2026-12-21, ADR 0188).
 @MainActor
 @Suite struct SmartFilingSeveralNamesTests {
     /// 2027 holds a full year, 2028 half of one, so 2028's series goes on.
@@ -86,12 +86,12 @@ import TreewiseTestSupport
     @Test func severalFilesGetTheNamesSuggestNamesGivesThemTogether() async throws {
         let browser = await browser()
         let filed = try await filed(in: ["2028", "Salary"], by: browser)
-        #expect(Set(filed.values) == ["Scan 6.txt", "Scan 7.txt"])
+        #expect(filed == ["Payslip April.txt": "Scan 6.txt", "Payslip March.txt": "Scan 7.txt"])
         #expect(filed == (try await suggested(by: browser)))
     }
 
     @Test func severalFilesInAFolderToBeMadeStartTheSeriesTogether() async throws {
         let filed = try await filed(in: ["2029", "Salary"], isNew: true, by: await browser())
-        #expect(Set(filed.values) == ["Scan 0.txt", "Scan 1.txt"])
+        #expect(filed == ["Payslip April.txt": "Scan 0.txt", "Payslip March.txt": "Scan 1.txt"])
     }
 }

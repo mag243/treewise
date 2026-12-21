@@ -96,9 +96,9 @@ public final class NameReviewModel {
     /// The folder's names as a pattern's series read them, by the pattern's text
     /// (`seriesNames(for:)`).
     @ObservationIgnored var seriesNamesByPattern: [String: FolderNames] = [:]
-    /// The items whose series counts on from the names of the files before them
-    /// (`numberSeriesOn()`).
-    @ObservationIgnored var numberedOn: Set<FileItem.ID> = []
+    /// The names of the files before an item that its series counted on from, by item
+    /// (`numberSeriesOn()`), so its proposals are made again the same way.
+    @ObservationIgnored var givenBefore: [FileItem.ID: [String]] = [:]
     /// The items under review.
     var items: [FileItem] = []
     /// Each item's facts, without contents.
