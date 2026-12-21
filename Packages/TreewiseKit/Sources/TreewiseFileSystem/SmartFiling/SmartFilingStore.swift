@@ -77,14 +77,17 @@ public actor SmartFilingStore {
 
     /// Keeps what is known of the folder with this id, in place of what was.
     ///
-    /// - Throws: `SmartFilingProblem.tooMuch` where all that is kept would pass the limit,
-    ///   which keeps nothing new; another error when it cannot be written, as on a full disk.
+    /// - Throws: `SmartFilingProblem.tooMuch` where the folder grows and all that is kept
+    ///   would pass the limit, which keeps nothing new; a folder that does not grow may be
+    ///   kept again past a lower limit, which removes nothing (ADR 0192). Another error when
+    ///   it cannot be written, as on a full disk.
     public func keep(_ knowledge: SmartFilingKnowledge, forFolder id: String) throws {
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .binary
         let data = try encoder.encode(knowledge)
         let file = file(of: id)
-        guard keptInAll() - size(of: file) + data.count <= limit else {
+        let before = size(of: file)
+        guard data.count <= before || keptInAll() - before + data.count <= limit else {
             throw SmartFilingProblem.tooMuch
         }
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

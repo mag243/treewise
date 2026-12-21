@@ -75,6 +75,18 @@ import TreewiseTestSupport
         #expect(await store.knowledge(ofFolder: "A", by: addOn) != nil)
     }
 
+    /// A limit below what is kept removes nothing: a folder kept already may be kept again
+    /// as long as it does not grow (ADR 0192).
+    @Test func aFolderKeptAgainNoLargerPassesALowerLimit() async throws {
+        try await store.keep(knowledge(), forFolder: "A")
+        await store.setLimit(1)
+        try await store.keep(knowledge(), forFolder: "A")
+        await #expect(throws: SmartFilingProblem.tooMuch) {
+            try await store.keep(knowledge("many more words than before"), forFolder: "A")
+        }
+        #expect(await store.knowledge(ofFolder: "A", by: addOn) == knowledge())
+    }
+
     /// A folder kept again counts only once, at its new size.
     @Test func keepingAFolderAgainCountsItOnce() async throws {
         try await store.keep(knowledge(), forFolder: "A")

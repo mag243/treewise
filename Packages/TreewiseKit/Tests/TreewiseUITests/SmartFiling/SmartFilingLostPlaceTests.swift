@@ -60,6 +60,16 @@ import TreewiseTestSupport
         #expect(bar.shown != nil, "The bar still speaks of the file the user asked about")
     }
 
+    /// Only what a bar shows is asked again: the files selected before are let go.
+    @Test func anAnswerGoesWhenItsFileIsNoLongerSelected() async throws {
+        let item = try await harness.item("In/new.txt")
+        bar.ask(about: [item])
+        await bar.settle()
+        #expect(harness.keeper.answers[item.id] != nil)
+        bar.follow([])
+        #expect(harness.keeper.answers[item.id] == nil)
+    }
+
     @Test func aChangeThatTakesNoFolderAsksNothing() async throws {
         bar.ask(about: [try await harness.item("In/new.txt")])
         await bar.settle()

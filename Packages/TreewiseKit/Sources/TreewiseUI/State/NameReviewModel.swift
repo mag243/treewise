@@ -150,7 +150,11 @@ public final class NameReviewModel {
     public func start() async {
         startProblem = nil
         do {
-            folderItems = try await dependencies.operations.contents(of: folder.id)
+            let contents = try await dependencies.operations.contents(of: folder.id)
+            // A file named for a folder it is about to go to counts as one of that folder's,
+            // as it does once it is there (owner, 2026-12-21).
+            folderItems =
+                contents + selection.filter { item in !contents.contains { $0.id == item.id } }
         } catch {
             Self.logger.error("The folder could not be read: \(String(describing: error))")
             folderItems = []

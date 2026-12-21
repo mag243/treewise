@@ -167,7 +167,13 @@ extension SmartFilingKeeper {
         } catch let problem as SmartFilingProblem {
             guard let index = learned.firstIndex(where: { $0.id == id }) else { return }
             learned[index].status = .failed(problem)
-            if problem == .tooMuch { (learned[index].knowledge, learned[index].kept) = (nil, 0) }
+            if problem == .tooMuch {
+                // A folder kept before keeps what it had; a new one has nothing kept.
+                let kept = await dependencies.store.kept(ofFolder: id)
+                guard let index = learned.firstIndex(where: { $0.id == id }) else { return }
+                learned[index].kept = kept
+                if kept == 0 { learned[index].knowledge = nil }
+            }
         } catch {
             return
         }

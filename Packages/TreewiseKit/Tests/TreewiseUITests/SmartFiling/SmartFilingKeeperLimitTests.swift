@@ -56,4 +56,21 @@ import TreewiseTestSupport
         #expect(keeper.learned.first?.status == .ready)
         #expect(keeper.limit == SmartFilingStore.usualLimit)
     }
+
+    /// A limit chosen below what is kept removes nothing, also when a folder is read again
+    /// (ADR 0192).
+    @Test func aLowerLimitKeepsWhatWasLearnedWhenTheFolderIsReadAgain() async throws {
+        try harness.root.makeFile("Docs/2025/Salary/a.txt", contents: "Salary")
+        await harness.learnFromDocs()
+        let kept = harness.keeper.learned[0].kept
+        #expect(kept > 0)
+        await harness.keeper.setLimit(1)
+        try harness.root.makeFile("Docs/2025/Tax/b.txt", contents: "Tax")
+        let lessons = harness.host.filing.lessons.count
+        harness.changes.report(below: harness.docs.rawValue)
+        await harness.wait { harness.host.filing.lessons.count > lessons }
+        #expect(harness.keeper.learned[0].knowledge != nil)
+        #expect(harness.keeper.learned[0].kept >= kept)
+        #expect(await harness.store.kept(ofFolder: harness.keeper.learned[0].id) >= kept)
+    }
 }

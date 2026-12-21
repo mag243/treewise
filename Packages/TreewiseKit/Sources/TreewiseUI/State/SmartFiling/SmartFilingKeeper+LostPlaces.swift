@@ -4,8 +4,13 @@ import TreewiseCore
 /// Proposals whose folder went, as one removed, renamed or moved: they are asked again at
 /// once, not when the folder learned from is read again (owner, 2026-12-21).
 extension SmartFilingKeeper {
-    /// The most answers kept for the files the user asked about.
-    static let answersKept = 200
+    /// The most answers kept for the files the user asked about: those the bars show.
+    static let answersKept = 50
+
+    /// Lets go of what was told of these files, which no bar shows any more.
+    public func forgetAnswers(for ids: [FileItem.ID]) {
+        for id in ids { answers[id] = nil }
+    }
 
     /// Looks whether a folder a proposal or an answer names is gone, after a change below a
     /// folder learned from.

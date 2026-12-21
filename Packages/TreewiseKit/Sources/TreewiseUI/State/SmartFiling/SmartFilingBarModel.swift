@@ -45,6 +45,8 @@ public final class SmartFilingBarModel {
     /// Follows the selection, and the proposals that became ready for it.
     public func follow(_ items: [FileItem]) {
         if items != selection {
+            // What was told of the files selected before is asked again no more.
+            keeper.forgetAnswers(for: selection.map(\.id))
             selection = items
             isAsked = false
         }

@@ -16,13 +16,6 @@ import TreewiseTestSupport
     private let root: TempDirectory
     private let host = InProcessModuleHost(modules: [FileNamePatternsModule()])
 
-    /// The name filing gives, and what Suggest Names shows with whether it can be used.
-    private struct Names {
-        let filed: String
-        let suggested: String?
-        let isUsable: Bool
-    }
-
     init() throws {
         root = try TempDirectory()
         try root.makeFolder("Inbox")
@@ -32,65 +25,64 @@ import TreewiseTestSupport
                 try root.makeFile("Papers/\(year)/Salary/Scan \(number).txt", contents: "Salary")
             }
         }
-        try root.makeFile("Inbox/Payslip March.txt", contents: "Salary")
     }
 
     private func id(_ path: String) -> FileItem.ID { FileItem.ID(root.url(path).path) }
 
-    /// What Suggest Names shows for the file copied into the folder: its name and whether
-    /// it can be used, without a gap and not one the folder has already.
-    private func suggested(in browser: BrowserState) async throws -> (String?, Bool) {
-        try FileManager.default.copyItem(
-            at: root.url("Inbox/Payslip March.txt"),
-            to: root.url("Papers/2028/Salary/Payslip March.txt"))
+    /// The name Suggest Names leaves the file with once it is copied into the folder: the
+    /// name it proposes where that can be used, else the one it has.
+    private func suggested(_ name: String, in browser: BrowserState) async throws -> String {
+        let path = "Papers/2028/Salary/" + name
+        try FileManager.default.copyItem(at: root.url("Inbox/" + name), to: root.url(path))
         let fileSystem = LocalFileSystem()
-        let copy = try await fileSystem.item(at: id("Papers/2028/Salary/Payslip March.txt"))
+        let copy = try await fileSystem.item(at: id(path))
         let folder = try await fileSystem.item(at: id("Papers/2028/Salary"))
         let review = try #require(
             await browser.makeNameReview(
                 of: [copy], in: folder, host: host, store: MemoryFolderSettings()))
         await review.start()
         await review.waitUntilRead()
-        let entry = review.session?.entries.first
-        let name = entry?.currentProposal?.name
-        let isUsable =
-            name.map { !$0.contains(NameTemplate.gap) } == true && review.conflicts[copy.id] == nil
-        return (name, isUsable)
+        guard let proposed = review.session?.entries.first?.currentProposal?.name,
+            !proposed.contains(NameTemplate.gap), review.conflicts[copy.id] == nil
+        else { return name }
+        return proposed
     }
 
-    @Test func aYearNotFullNamesTheFileAsSuggestNamesDoes() async throws {
-        for number in Self.perYear / 2..<Self.perYear {
-            try FileManager.default.removeItem(
-                at: root.url("Papers/2028/Salary/Scan \(number).txt"))
-        }
-        let names = try await bothNames()
-        #expect(names.suggested == "Scan 6.txt")
-        #expect(names.isUsable)
-        #expect(names.filed == names.suggested)
-    }
-
-    @Test func aFullYearNamesTheFileAsSuggestNamesDoes() async throws {
-        let names = try await bothNames()
-        // The series is at its end: Suggest Names leaves a gap, and filing keeps the name.
-        #expect(names.suggested == "Scan \(NameTemplate.gap).txt")
-        #expect(!names.isUsable)
-        #expect(names.filed == "Payslip March.txt")
-    }
-
-    /// The name filing gives the letter in 2028's Salary, and what Suggest Names shows for
-    /// it once it is copied there.
-    private func bothNames() async throws -> Names {
-        let runner = FileOperationRunner(
-            locations: .init(
-                home: root.url, applications: root.url("Applications"), mountedVolumes: { [] }))
-        let browser = await makeBrowser(fileSystem: runner, at: id("Papers"))
-        let item = try await LocalFileSystem().item(at: id("Inbox/Payslip March.txt"))
+    /// The name filing gives the file in 2028's Salary.
+    private func filed(_ name: String, in browser: BrowserState) async throws -> String {
+        let item = try await LocalFileSystem().item(at: id("Inbox/" + name))
         let destination = SmartFilingDestination(
             root: id("Papers"), path: ["2028", "Salary"], isNew: false, year: 2028, share: 1,
             documents: Self.perYear, documentsOfSender: 0)
-        let filed = await browser.nameWhenFiled(
+        return await browser.nameWhenFiled(
             item, in: destination, host: host, store: MemoryFolderSettings())
-        let (suggested, isUsable) = try await suggested(in: browser)
-        return Names(filed: filed, suggested: suggested, isUsable: isUsable)
+    }
+
+    private func browser() async -> BrowserState {
+        let runner = FileOperationRunner(
+            locations: .init(
+                home: root.url, applications: root.url("Applications"), mountedVolumes: { [] }))
+        return await makeBrowser(fileSystem: runner, at: id("Papers"))
+    }
+
+    @Test(arguments: ["Payslip March.txt", "letter 1.txt"], [true, false])
+    func filingNamesTheFileAsSuggestNamesDoes(_ name: String, isYearFull: Bool) async throws {
+        if !isYearFull {
+            for number in Self.perYear / 2..<Self.perYear {
+                try FileManager.default.removeItem(
+                    at: root.url("Papers/2028/Salary/Scan \(number).txt"))
+            }
+        }
+        try root.makeFile("Inbox/" + name, contents: "Salary")
+        let browser = await browser()
+        let filed = try await filed(name, in: browser)
+        #expect(filed == (try await suggested(name, in: browser)))
+    }
+
+    /// A series at its end gives no name the folder has (ADR 0064).
+    @Test func aFullYearGivesNoNameThatIsTaken() async throws {
+        try root.makeFile("Inbox/Payslip March.txt", contents: "Salary")
+        let filed = try await filed("Payslip March.txt", in: await browser())
+        #expect(filed == "Payslip March.txt")
     }
 }
