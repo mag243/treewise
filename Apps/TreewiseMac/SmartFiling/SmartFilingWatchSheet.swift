@@ -64,7 +64,7 @@ private final class SmartFilingWatchController: NSViewController {
                     "Treewise reads each new PDF, .txt and .md file here to see where it belongs. Nothing is moved until you file it."
             ), width: Self.innerWidth)
         let more = LinkButton(String(localized: "More About This…")) {
-            SmartFilingAboutWindow.shared.show()
+            SmartFilingService.showMoreAbout()
         }
         there.state = folder.includesFilesThere ? .on : .off
         let stack = SheetLayout.column(
@@ -87,7 +87,7 @@ private final class SmartFilingWatchController: NSViewController {
         one.state = .on
         one.isEnabled = false
         let three = ClosureCheckbox(
-            title: String(localized: "Also when sure it is one of three folders")
+            title: String(localized: "Also to choose from a few folders")
         ) { [weak self] in self?.folder.proposesOneOfThree = $0 }
         three.state = folder.proposesOneOfThree ? .on : .off
         return [
@@ -95,7 +95,7 @@ private final class SmartFilingWatchController: NSViewController {
                 one,
                 String(localized: "Right at least 95 times in 100, by what your folders showed.")),
             noted(
-                three, String(localized: "With a lighter mark; you choose which of the three.")),
+                three, String(localized: "With a lighter mark; you choose the folder.")),
         ]
     }
 

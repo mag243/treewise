@@ -25,7 +25,7 @@ enum SmartFilingMenu {
                 .sectionHeader(
                     title: several.isEmpty
                         ? String(localized: "Other folders it might belong in")
-                        : String(localized: "It belongs in one of these")))
+                        : String(localized: "Choose one of these folders")))
             for destination in others {
                 let item = ClosureMenuItem(SmartFilingText.path(destination)) {
                     choose(destination)

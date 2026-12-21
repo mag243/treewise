@@ -6,6 +6,9 @@ import AppKit
 final class SmartFilingLabel: NSTextField {
     private var whole = NSAttributedString()
     private var short: NSAttributedString?
+    /// Told whether the short text shows, each time that changes.
+    var onShortChange: ((Bool) -> Void)?
+    private var showsShort = false
     /// The room AppKit keeps at both ends of a label's text.
     private static let edges: CGFloat = 4
 
@@ -27,6 +30,7 @@ final class SmartFilingLabel: NSTextField {
         whole = Self.styled(text)
         self.short = short.map { Self.styled($0) }
         attributedStringValue = whole
+        showsShort = false
         invalidateIntrinsicContentSize()
         needsLayout = true
     }
@@ -42,8 +46,13 @@ final class SmartFilingLabel: NSTextField {
     override func layout() {
         super.layout()
         guard let short else { return }
-        let fitting = whole.size().width + Self.edges <= bounds.width + 1 ? whole : short
+        let isShort = whole.size().width + Self.edges > bounds.width + 1
+        let fitting = isShort ? short : whole
         if attributedStringValue != fitting { attributedStringValue = fitting }
+        if isShort != showsShort {
+            showsShort = isShort
+            onShortChange?(isShort)
+        }
     }
 
     /// `text` in the system font, its strong parts in bold.

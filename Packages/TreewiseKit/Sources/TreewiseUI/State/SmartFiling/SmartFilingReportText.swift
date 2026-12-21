@@ -62,7 +62,7 @@ public enum SmartFilingReportText {
                 ? String(localized: "also files already there", bundle: .module)
                 : String(localized: "new files", bundle: .module),
             watched.proposesOneOfThree
-                ? String(localized: "sure of one folder, or of one of three", bundle: .module)
+                ? String(localized: "sure of one folder, or to choose from", bundle: .module)
                 : String(localized: "sure of one folder", bundle: .module),
         ].joined(separator: separator)
     }
@@ -192,7 +192,7 @@ public enum SmartFilingReportText {
     public static func sureness(_ folder: SmartFilingReport.Folder) -> String {
         switch folder.sureness {
         case .ofOne: String(localized: "Proposes by itself", bundle: .module)
-        case .ofOneOfThree: String(localized: "As one of three", bundle: .module)
+        case .ofOneOfThree: String(localized: "To choose from", bundle: .module)
         case .ofNone: String(localized: "Only when asked", bundle: .module)
         }
     }

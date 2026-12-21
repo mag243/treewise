@@ -103,7 +103,7 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
         symbol.contentTintColor = .secondaryLabelColor
         symbol.widthAnchor.constraint(equalToConstant: Self.symbolSize).isActive = true
         let include = remark.copies.map { copies in
-            LinkButton(String(localized: "Include…")) { [weak self] in
+            LinkButton(String(localized: "Include")) { [weak self] in
                 self?.finish(.include(copies))
             }
         }

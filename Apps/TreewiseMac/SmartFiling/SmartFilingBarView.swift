@@ -92,6 +92,8 @@ final class SmartFilingBarView: AccentBar {
         isHidden = shown == nil
         for button in [file, review, other, settings] as [NSButton] { button.isHidden = true }
         line.toolTip = nil
+        line.onShortChange = nil
+        reason.isHidden = false
         close.toolTip = nil
         switch shown {
         case .reading(let count):
@@ -137,10 +139,9 @@ final class SmartFilingBarView: AccentBar {
                 SmartFilingText.line(oneOf: proposal.several),
                 orShort: SmartFilingText.shortLine(oneOf: proposal.several))
             line.toolTip = proposal.several.map(SmartFilingText.path).joined(separator: "\n")
-            reason.stringValue =
-                proposal.several.count == SmartFilingSureness.severalPlaces
-                ? String(localized: "Treewise is not sure which of the three.")
-                : String(localized: "Treewise is not sure which of these.")
+            reason.stringValue = String(localized: "Choose one of these folders.")
+            // The short line says the same, so the second goes while it shows.
+            line.onShortChange = { [weak reason] isShort in reason?.isHidden = isShort }
             offerOther(String(localized: "Choose Folder"), isMenu: true)
         } else if SmartFilingService.shared.keeper.learned.isEmpty {
             line.show(

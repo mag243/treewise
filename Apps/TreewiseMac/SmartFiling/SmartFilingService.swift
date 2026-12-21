@@ -10,6 +10,15 @@ final class SmartFilingService {
     static let shared = SmartFilingService()
     /// The symbol of the File command.
     nonisolated static let symbol = "tray.and.arrow.down"
+    /// What Smart Filing reads and keeps, on the website's privacy page: one text for the app
+    /// and the site (ADR 0187).
+    nonisolated static let moreAbout = URL(
+        string: "https://treewise.m-domain.me/privacy.html#smart-filing")
+
+    /// Opens what Smart Filing reads and keeps in the browser.
+    static func showMoreAbout() {
+        if let moreAbout { NSWorkspace.shared.open(moreAbout) }
+    }
 
     /// The proposals, the folders learned from and those watched.
     let keeper: SmartFilingKeeper

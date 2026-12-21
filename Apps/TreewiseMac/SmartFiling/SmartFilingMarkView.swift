@@ -16,7 +16,7 @@ final class SmartFilingMarkView: NSView {
             let text: String? =
                 switch sureness {
                 case .ofOne: String(localized: "Treewise knows where this file belongs")
-                case .ofOneOfThree: String(localized: "This file belongs in one of three folders")
+                case .ofOneOfThree: String(localized: "Choose a folder for this file")
                 case .ofNone, nil: nil
                 }
             toolTip = text

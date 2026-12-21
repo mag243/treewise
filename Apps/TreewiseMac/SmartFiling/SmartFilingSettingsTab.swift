@@ -42,7 +42,7 @@ final class SmartFilingSettingsTab: NSViewController {
         watched.onOpen = { [weak self] in self?.changeSelectedWatched() }
         watched.onSelect = { [weak self] in self?.enableButtons() }
         let more = LinkButton(String(localized: "More About This…")) {
-            SmartFilingAboutWindow.shared.show()
+            SmartFilingService.showMoreAbout()
         }
         let stack = NSStackView(views: [
             learned.section(

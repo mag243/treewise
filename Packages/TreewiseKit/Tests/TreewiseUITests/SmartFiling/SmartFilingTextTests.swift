@@ -76,44 +76,56 @@ import TreewiseModuleInterface
         #expect(String(line.characters) == "File in Docs › A")
     }
 
-    @Test func severalFilesSayWhatHasNoFolderYet() {
-        func proposal(_ name: String, _ sureness: SmartFilingSureness, _ folders: [String])
-            -> SmartFilingProposal
-        {
-            SmartFilingProposal(
-                item: FileItem(
-                    id: FileItem.ID("/In/\(name)"), name: name, kind: .file, parentID: "/In",
-                    volume: "v"),
-                sureness: sureness, destinations: folders.map { destination([$0]) }, sender: nil)
-        }
-        let mixed = SmartFilingReviewModel(
-            [
-                proposal("a", .ofOne, ["Tax"]), proposal("b", .ofOne, ["Salary"]),
-                proposal("c", .ofOneOfThree, ["Tax", "Salary"]), proposal("d", .ofNone, []),
-            ], nameThere: { item, _ in item.name })
+    private func proposal(_ name: String, _ sureness: SmartFilingSureness, _ folders: [String])
+        -> SmartFilingProposal
+    {
+        SmartFilingProposal(
+            item: FileItem(
+                id: FileItem.ID("/In/\(name)"), name: name, kind: .file, parentID: "/In",
+                volume: "v"),
+            sureness: sureness, destinations: folders.map { destination([$0]) }, sender: nil)
+    }
+
+    private func review(_ proposals: [SmartFilingProposal]) -> SmartFilingReviewModel {
+        SmartFilingReviewModel(proposals, nameThere: { item, _ in item.name })
+    }
+
+    /// The first line says what happens, the second for how many of the selection (owner,
+    /// 2026-12-21).
+    @Test func aSelectionSaysWhatIsFiledAndForHowMany() {
+        let mixed = review([
+            proposal("a", .ofOne, ["Tax"]), proposal("b", .ofOne, ["Salary"]),
+            proposal("c", .ofOneOfThree, ["Tax", "Salary"]), proposal("d", .ofNone, []),
+        ])
+        #expect(String(SmartFilingText.line(several: mixed).characters) == "File in 2 folders")
+        #expect(SmartFilingText.detail(several: mixed) == "for 2 of the 4 files")
+        let oneFolder = review([proposal("a", .ofOne, ["Tax"]), proposal("d", .ofNone, [])])
         #expect(
-            SmartFilingText.detail(several: mixed).hasPrefix("Tax · Salary · 1 belong"))
+            String(SmartFilingText.line(several: oneFolder).characters) == "File in Docs › Tax")
+        #expect(SmartFilingText.detail(several: oneFolder) == "for 1 of the 2 files")
+    }
+
+    /// Where every selected file is filed, the second line goes.
+    @Test func aSelectionFiledWholeHasNoCount() {
+        let both = review([proposal("a", .ofOne, ["Tax"]), proposal("b", .ofOne, ["Salary"])])
+        #expect(String(SmartFilingText.line(several: both).characters) == "File in 2 folders")
+        #expect(SmartFilingText.detail(several: both).isEmpty)
+        let same = review([proposal("a", .ofOne, ["Tax"]), proposal("b", .ofOne, ["Tax"])])
         #expect(
-            String(SmartFilingText.line(several: mixed).characters)
-                == "File 2 of the 4 selected files in 2 folders")
-        let oneFolder = SmartFilingReviewModel(
-            [proposal("a", .ofOne, ["Tax"]), proposal("d", .ofNone, [])],
-            nameThere: { item, _ in item.name })
-        #expect(
-            String(SmartFilingText.line(several: oneFolder).characters)
-                == "File 1 of the 2 selected files in Docs › Tax")
-        #expect(
-            SmartFilingText.detail(several: oneFolder) == "Treewise does not know where 1 belongs")
-        let none = SmartFilingReviewModel(
-            [proposal("c", .ofNone, []), proposal("d", .ofNone, [])],
-            nameThere: { item, _ in item.name })
+            String(SmartFilingText.line(several: same).characters) == "File 2 files in Docs › Tax")
+    }
+
+    @Test func aSelectionWithoutFoldersSaysSo() {
+        let none = review([proposal("c", .ofNone, []), proposal("d", .ofNone, [])])
         #expect(
             String(SmartFilingText.line(several: none).characters)
                 == "Treewise is not sure where these 2 files belong.")
-        let same = SmartFilingReviewModel(
-            [proposal("a", .ofOne, ["Tax"]), proposal("b", .ofOne, ["Tax"])],
-            nameThere: { item, _ in item.name })
-        #expect(
-            String(SmartFilingText.line(several: same).characters) == "File 2 files in Docs › Tax")
+        #expect(SmartFilingText.detail(several: none).isEmpty)
+    }
+
+    /// Where the folders' names do not fit, the bar says what to do and names no number.
+    @Test func aFewFoldersThatDoNotFitAreToChooseFrom() {
+        let short = SmartFilingText.shortLine(oneOf: [destination(["Tax"]), destination(["A"])])
+        #expect(String(short.characters) == "Choose one of these folders")
     }
 }

@@ -85,10 +85,9 @@ public enum SmartFilingText {
         return StrongNames.text(String(localized: "Belongs in \(names)", bundle: .module))
     }
 
-    /// The same where the names do not fit.
+    /// The same where the names do not fit: what to do, the names being in the menu.
     public static func shortLine(oneOf destinations: [SmartFilingDestination]) -> AttributedString {
-        AttributedString(
-            localized: "Belongs in one of \(destinations.count) folders", bundle: .module)
+        AttributedString(localized: "Choose one of these folders", bundle: .module)
     }
 
     /// One file Treewise does not know the folder of, or has only weak guesses for.
@@ -109,7 +108,7 @@ public enum SmartFilingText {
             String(localized: "\(name) is where it belongs.", bundle: .module))
     }
 
-    /// Several files: to one folder, or how many to how many folders.
+    /// Several files: what is filed, to one folder or to how many folders.
     @MainActor
     public static func line(several review: SmartFilingReviewModel) -> AttributedString {
         let files = review.entries.count
@@ -122,48 +121,36 @@ public enum SmartFilingText {
             return AttributedString(
                 localized: "These \(files) files are where they belong.", bundle: .module)
         }
-        let placed = review.entries.count { $0.destination != nil }
-        // In one folder it is named, as "in 1 folders" reads badly and says less.
-        if placed > 0, review.folders.count == 1 {
-            let folder = StrongNames.mark(shortPath(review.folders[0]))
-            return StrongNames.text(
-                String(
-                    localized: "File \(placed) of the \(files) selected files in \(folder)",
-                    bundle: .module))
-        }
-        return placed > 0
-            ? AttributedString(
-                localized:
-                    "File \(placed) of the \(files) selected files in \(review.folders.count) folders",
-                bundle: .module)
-            : AttributedString(
+        guard placed(in: review) > 0 else {
+            return AttributedString(
                 localized: "Treewise is not sure where these \(files) files belong.",
                 bundle: .module)
+        }
+        // In one folder it is named, as "in 1 folders" reads badly and says less.
+        if review.folders.count == 1 {
+            let folder = StrongNames.mark(shortPath(review.folders[0]))
+            return StrongNames.text(String(localized: "File in \(folder)", bundle: .module))
+        }
+        return AttributedString(
+            localized: "File in \(review.folders.count) folders", bundle: .module)
     }
 
-    /// The line below several files: the folders, where the line above names none, and what
-    /// has none yet.
+    /// The line below several files: for how many of them the line above holds, where it is
+    /// not all; the others are seen in the review.
     @MainActor
     public static func detail(several review: SmartFilingReviewModel) -> String {
         guard review.onlyFolder == nil else {
             return String(localized: "Each gets its name by the pattern there.", bundle: .module)
         }
-        let open = review.entries.filter { $0.destination == nil && !$0.proposal.isInPlace }
-        let several = open.count { !$0.proposal.several.isEmpty }
-        let unknown = open.count - several
-        var parts =
-            review.folders.count < 2
-            ? [] : [briefNames(review.folders).joined(separator: " · ")]
-        if several > 0 {
-            parts.append(
-                String(localized: "\(several) belong in one of a few folders", bundle: .module))
-        }
-        if unknown > 0 {
-            parts.append(
-                String(
-                    localized: "Treewise does not know where \(unknown) belong", bundle: .module))
-        }
-        return parts.joined(separator: " · ")
+        let files = review.entries.count
+        let placed = placed(in: review)
+        guard placed > 0, placed < files else { return "" }
+        return String(localized: "for \(placed) of the \(files) files", bundle: .module)
+    }
+
+    @MainActor
+    private static func placed(in review: SmartFilingReviewModel) -> Int {
+        review.entries.count { $0.destination != nil }
     }
 
     /// What the bar says while files are read.

@@ -59,7 +59,7 @@ extension SmartFilingReviewRow {
         switch self {
         case .severalHead:
             return Self.head(
-                String(localized: "One of three folders – choose a folder to file these"))
+                String(localized: "Choose a folder for these files"))
         case .unknownHead:
             return Self.head(
                 String(localized: "Treewise does not know – these stay where they are"))

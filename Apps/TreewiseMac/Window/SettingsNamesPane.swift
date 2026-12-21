@@ -81,6 +81,11 @@ final class SettingsNamesPane: NSViewController {
             localized:
                 "Each folder starts again with the add-ons that are on in new folders, and its pattern is recognized again. Saved patterns stay."
         )
+        // Smart Filing has a tab of its own, which this leaves alone (ADR 0188).
+        if SmartFilingService.shared.keeper.isWorking {
+            alert.informativeText +=
+                " " + String(localized: "The folders Treewise learns from stay.")
+        }
         let clear = alert.addButton(withTitle: String(localized: "Clear Folder Settings"))
         clear.hasDestructiveAction = true
         alert.addButton(withTitle: String(localized: "Cancel"))

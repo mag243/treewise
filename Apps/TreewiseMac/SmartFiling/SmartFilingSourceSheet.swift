@@ -66,7 +66,7 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
                     "Treewise reads the documents in the folders ticked here to learn what belongs where. Of each document it keeps the words it uses, not its text, and only on the Mac that read it. Your other Macs with Smart Filing learn from this folder too."
             ), width: Self.innerWidth)
         let more = LinkButton(String(localized: "More About This…")) {
-            SmartFilingAboutWindow.shared.show()
+            SmartFilingService.showMoreAbout()
         }
         let hint = SettingsList.note(
             String(
