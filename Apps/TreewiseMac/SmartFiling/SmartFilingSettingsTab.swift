@@ -23,6 +23,13 @@ final class SmartFilingSettingsTab: NSViewController {
     private lazy var changeWatched = SettingsForm.button("Change…") { [weak self] in
         self?.changeSelectedWatched()
     }
+    private lazy var room = SmartFilingRoomRow(keeper: keeper) { [weak self] in
+        self?.isLargestFirst = true
+        self?.update()
+    }
+    /// Whether the folders Treewise learns from show the one that keeps most first, after
+    /// Make Room… (ADR 0192).
+    private var isLargestFirst = false
 
     init(keeper: SmartFilingKeeper) {
         self.keeper = keeper
@@ -52,6 +59,7 @@ final class SmartFilingSettingsTab: NSViewController {
                     localized:
                         "Treewise proposes these folders and those below them. To learn what belongs where, it reads the names there and the most recent documents of each folder, on this Mac, and keeps what it found, not their text. Nothing is sent anywhere."
                 )),
+            room.view,
             watched.section(
                 String(localized: "Folders Treewise Watches"), height: Self.listHeight,
                 buttons: [changeWatched],
@@ -71,8 +79,10 @@ final class SmartFilingSettingsTab: NSViewController {
 
     private func update() {
         let device = keeper.newSource.device ?? ""
+        let folders =
+            isLargestFirst ? keeper.learned.sorted { $0.kept > $1.kept } : keeper.learned
         learned.show(
-            keeper.learned.map { learned in
+            folders.map { learned in
                 let isProblem = if case .failed = learned.status { true } else { false }
                 return SmartFilingFolderList.Row(
                     id: learned.id, path: learned.folder.path,
@@ -85,6 +95,7 @@ final class SmartFilingSettingsTab: NSViewController {
                     id: $0.id.uuidString, path: $0.path, detail: SmartFilingReportText.line(of: $0),
                     isProblem: false)
             })
+        room.update()
         enableButtons()
     }
 

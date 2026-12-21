@@ -31,7 +31,25 @@ extension SmartFilingKeeper {
         guard let folder = learned.first(where: { $0.id == id })?.folder else { return }
         await dependencies.folders.setSmartFiling(nil, forFolderAt: folder.path)
         await loadFolders()
+        readWhatDidNotFit()
         look()
+    }
+
+    /// Chooses how much may be kept of all folders on this Mac (ADR 0192). Nothing kept goes
+    /// for a lower limit; with a higher one, the folders that did not fit are read.
+    public func setLimit(_ bytes: Int) async {
+        await dependencies.store.setLimit(bytes)
+        limit = bytes
+        readWhatDidNotFit()
+    }
+
+    /// Reads again the folders that passed the limit, as there may be room now.
+    private func readWhatDidNotFit() {
+        for index in learned.indices where learned[index].status == .failed(.tooMuch) {
+            learned[index].status = .waiting
+            enqueue(learned[index].id)
+        }
+        startLearning()
     }
 
     /// Reads a folder when its turn comes.
@@ -53,16 +71,25 @@ extension SmartFilingKeeper {
         for folder in folders where !learned.contains(where: { $0.id == folder.id }) {
             kept[folder.id] = await dependencies.store.knowledge(ofFolder: folder.id, by: writer)
         }
+        var sizes: [String: Int] = [:]
+        for folder in folders {
+            sizes[folder.id] = await dependencies.store.kept(ofFolder: folder.id)
+        }
+        let limit = await dependencies.store.limit
         // From here on nothing waits, so nothing read meanwhile is put back.
         guard self.addOn == addOn else { return }
+        self.limit = limit
         learned = folders.map { folder in
             guard var known = learned.first(where: { $0.id == folder.id }) else {
                 var new = Learned(folder: folder)
                 new.knowledge = kept[folder.id]
+                new.kept = sizes[folder.id] ?? 0
                 enqueue(folder.id)
                 return new
             }
-            if case .failed = known.status {
+            known.kept = sizes[folder.id] ?? 0
+            // One past the limit is read again when there is room, not at every look.
+            if case .failed(let problem) = known.status, problem != .tooMuch {
                 // Its drive may be back, where nothing could be followed before.
                 following.removeValue(forKey: SmartFilingFolderKey(known.folder))?.cancel()
                 known.status = .waiting
@@ -133,10 +160,12 @@ extension SmartFilingKeeper {
             learned[index].knowledge = knowledge
             learned[index].tree = tree
             learned[index].status = .ready
+            learned[index].kept = await dependencies.store.kept(ofFolder: id)
             await leaveOutCopies(in: knowledge, of: learned[index].folder)
         } catch let problem as SmartFilingProblem {
             guard let index = learned.firstIndex(where: { $0.id == id }) else { return }
             learned[index].status = .failed(problem)
+            if problem == .tooMuch { (learned[index].knowledge, learned[index].kept) = (nil, 0) }
         } catch {
             return
         }

@@ -183,6 +183,22 @@
         }
       }
     },
+    "%@ kept" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gespeichert"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bewaard"
+          }
+        }
+      }
+    },
     "%@ local only" : {
       "localizations" : {
         "de" : {
@@ -4053,6 +4069,22 @@
         }
       }
     },
+    "Treewise cannot keep more. Read fewer years, or leave a folder out." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise kann nicht mehr speichern. Lies weniger Jahre oder lass einen Ordner weg."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise kan niet meer bewaren. Lees minder jaren of laat een map weg."
+          }
+        }
+      }
+    },
     "Treewise does not know where %@ belongs." : {
       "localizations" : {
         "de" : {
@@ -4081,6 +4113,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treewise weet niet zeker waar %@ hoort."
+          }
+        }
+      }
+    },
+    "Treewise keeps %@ of at most" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise speichert %@ von höchstens"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise bewaart %@ van hoogstens"
           }
         }
       }

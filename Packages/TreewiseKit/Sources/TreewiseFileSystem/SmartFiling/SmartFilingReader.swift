@@ -10,6 +10,8 @@ public enum SmartFilingProblem: Error, Hashable, Sendable {
     case unreachable
     /// The folder could not be read.
     case folderUnreadable
+    /// What would be kept passes the limit on what Smart Filing keeps (ADR 0192).
+    case tooMuch
 }
 
 /// Asks an add-on for filing what one file says, with the contents the add-on needs and

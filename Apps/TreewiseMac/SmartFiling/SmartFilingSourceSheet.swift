@@ -1,5 +1,6 @@
 import AppKit
 import TreewiseCore
+import TreewiseFileSystem
 import TreewiseUI
 
 /// The sheet where the user points at a folder to learn from, which is the leave to read it
@@ -9,7 +10,8 @@ enum SmartFilingSourceSheet {
     static func present(
         _ model: SmartFilingSourceModel, keeper: SmartFilingKeeper, on window: NSWindow
     ) {
-        let sheet = SmartFilingSourceController(model: model)
+        let sheet = SmartFilingSourceController(
+            model: model, isFull: model.isNew && keeper.keptInAll >= keeper.limit)
         let sheetWindow = NSWindow(contentViewController: sheet)
         let loading = Task { await model.load(from: keeper) }
         sheet.finish = { [weak window, weak sheetWindow] learns in
@@ -32,6 +34,9 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
     private static var innerWidth: CGFloat { width - 2 * SheetLayout.margin }
 
     private let model: SmartFilingSourceModel
+    /// Whether Smart Filing keeps as much as it may already, so a new folder is not read
+    /// (ADR 0192).
+    private let isFull: Bool
     /// Called with whether to learn from the folder.
     var finish: (Bool) -> Void = { _ in }
 
@@ -46,8 +51,9 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
     ) { [model] in model.setYears(SmartFilingSourceModel.yearChoices[$0]) }
     private lazy var read = ClosureButton(title: "") { [weak self] in self?.finish(true) }
 
-    init(model: SmartFilingSourceModel) {
+    init(model: SmartFilingSourceModel, isFull: Bool) {
         self.model = model
+        self.isFull = isFull
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -137,6 +143,9 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         read.isEnabled = model.isNew ? model.canLearn : selection != nil
         if model.isUnreadable {
             yearsNote.stringValue = String(localized: "The folder cannot be read.")
+            yearsNote.textColor = Tint.problem
+        } else if isFull {
+            yearsNote.stringValue = SmartFilingText.text(for: .tooMuch)
             yearsNote.textColor = Tint.problem
         } else if let selection {
             let online =

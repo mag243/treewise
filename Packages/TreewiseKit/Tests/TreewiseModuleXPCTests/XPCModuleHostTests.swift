@@ -256,7 +256,7 @@
             ])
             defer { withExtendedLifetime(harness) {} }
             let host = harness.host()
-            await #expect(throws: NameModuleHostError.invalidResponse) {
+            await #expect(throws: NameModuleHostError.tooLarge) {
                 try await host.fieldValues(moduleID: "m", request: request)
             }
         }

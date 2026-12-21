@@ -11,6 +11,7 @@ public final class ScriptedSmartFiling: Sendable {
         var requests: [ContentRequest] = []
         var lessons: [SmartFilingLesson] = []
         var questions: [SmartFilingQuestion] = []
+        var lessonError: NameModuleHostError?
     }
 
     private let state = Mutex(State())
@@ -24,6 +25,11 @@ public final class ScriptedSmartFiling: Sendable {
     public func setLearned(_ answer: @escaping @Sendable (SmartFilingLesson) -> SmartFilingLearned?)
     {
         state.withLock { $0.learned = answer }
+    }
+
+    /// Has every lesson fail with `error`, or none for nil.
+    public func setLessonError(_ error: NameModuleHostError?) {
+        state.withLock { $0.lessonError = error }
     }
 
     /// Scripts where documents belong.
@@ -46,11 +52,13 @@ public final class ScriptedSmartFiling: Sendable {
         }(request)
     }
 
-    func learn(_ lesson: SmartFilingLesson) -> SmartFilingLearned? {
-        state.withLock { state -> @Sendable (SmartFilingLesson) -> SmartFilingLearned? in
+    func learn(_ lesson: SmartFilingLesson) throws -> SmartFilingLearned? {
+        let (answer, error) = state.withLock { state in
             state.lessons.append(lesson)
-            return state.learned
-        }(lesson)
+            return (state.learned, state.lessonError)
+        }
+        if let error { throw error }
+        return answer(lesson)
     }
 
     func advice(on question: SmartFilingQuestion) -> SmartFilingAdvice? {
@@ -73,7 +81,7 @@ extension ScriptedModuleHost {
     public func smartFilingLearned(moduleID: String, lesson: SmartFilingLesson) async throws
         -> SmartFilingLearned?
     {
-        filing.learn(lesson)
+        try filing.learn(lesson)
     }
 
     /// Records the question and gives the scripted advice.

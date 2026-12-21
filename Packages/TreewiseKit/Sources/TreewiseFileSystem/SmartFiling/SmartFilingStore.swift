@@ -10,12 +10,54 @@ import os
 public actor SmartFilingStore {
     private static let logger = Logger(subsystem: LogSubsystem.name, category: "SmartFilingStore")
     private static let pathExtension = "plist"
+    /// The file that holds the limit the user chose, beside the folders' files.
+    private static let limitFile = "Limit.txt"
+    /// The limits the user may choose, in bytes (ADR 0192).
+    public static let limits = [50_000_000, 100_000_000, 250_000_000, 500_000_000]
+    /// The limit until the user chooses another.
+    public static let usualLimit = 100_000_000
 
     private let directory: URL
+    private var chosenLimit: Int?
 
     /// Creates a store that keeps its files in `directory`, made when the first is kept.
     public init(directory: URL) {
         self.directory = directory
+    }
+
+    /// How much may be kept of all folders together, on this Mac (ADR 0192).
+    public var limit: Int {
+        if let chosenLimit { return chosenLimit }
+        let url = directory.appendingPathComponent(Self.limitFile)
+        let read = (try? String(contentsOf: url, encoding: .utf8))
+            .flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+        chosenLimit = read ?? Self.usualLimit
+        return chosenLimit ?? Self.usualLimit
+    }
+
+    /// Chooses the limit. Nothing kept goes for a limit below it; what is kept next is
+    /// refused while all of it is over.
+    public func setLimit(_ bytes: Int) {
+        chosenLimit = bytes
+        do {
+            try FileManager.default.createDirectory(
+                at: directory, withIntermediateDirectories: true)
+            try String(bytes).write(
+                to: directory.appendingPathComponent(Self.limitFile), atomically: true,
+                encoding: .utf8)
+        } catch {
+            Self.logger.error("Limit not kept: \(error.localizedDescription)")
+        }
+    }
+
+    /// How many bytes are kept of the folder with this id; 0 for none.
+    public func kept(ofFolder id: String) -> Int {
+        size(of: file(of: id))
+    }
+
+    /// How many bytes are kept of all folders.
+    public func keptInAll() -> Int {
+        keptFiles().reduce(0) { $0 + size(of: $1) }
     }
 
     /// What is known of the folder with this id, nil for nothing, or for what another add-on
@@ -35,12 +77,18 @@ public actor SmartFilingStore {
 
     /// Keeps what is known of the folder with this id, in place of what was.
     ///
-    /// - Throws: when it cannot be written, as on a full disk.
+    /// - Throws: `SmartFilingProblem.tooMuch` where all that is kept would pass the limit,
+    ///   which keeps nothing new; another error when it cannot be written, as on a full disk.
     public func keep(_ knowledge: SmartFilingKnowledge, forFolder id: String) throws {
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .binary
-        try encoder.encode(knowledge).write(to: file(of: id), options: .atomic)
+        let data = try encoder.encode(knowledge)
+        let file = file(of: id)
+        guard keptInAll() - size(of: file) + data.count <= limit else {
+            throw SmartFilingProblem.tooMuch
+        }
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        try data.write(to: file, options: .atomic)
     }
 
     /// Removes all that is known of a folder: its file goes for good, not to the Trash, which
@@ -53,13 +101,21 @@ public actor SmartFilingStore {
     /// Removes what is known of every folder but those with these ids.
     public func removeAll(except ids: Set<String>) {
         let kept = Set(ids.map { file(of: $0).lastPathComponent })
+        for file in keptFiles() where !kept.contains(file.lastPathComponent) {
+            delete(file)
+        }
+    }
+
+    /// The files of the folders.
+    private func keptFiles() -> [URL] {
         let files =
             (try? FileManager.default.contentsOfDirectory(
                 at: directory, includingPropertiesForKeys: nil)) ?? []
-        for file in files
-        where file.pathExtension == Self.pathExtension && !kept.contains(file.lastPathComponent) {
-            delete(file)
-        }
+        return files.filter { $0.pathExtension == Self.pathExtension }
+    }
+
+    private func size(of file: URL) -> Int {
+        (try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
     }
 
     private func delete(_ file: URL) {

@@ -63,6 +63,44 @@ import TreewiseTestSupport
         #expect(files.count == 1)
     }
 
+    /// What is kept has a limit, on all folders together (ADR 0192).
+    @Test func keepingPastTheLimitIsRefusedAndKeepsNothing() async throws {
+        try await store.keep(knowledge(), forFolder: "A")
+        let one = await store.kept(ofFolder: "A")
+        await store.setLimit(one + one / 2)
+        await #expect(throws: SmartFilingProblem.tooMuch) {
+            try await store.keep(knowledge(), forFolder: "B")
+        }
+        #expect(await store.knowledge(ofFolder: "B", by: addOn) == nil)
+        #expect(await store.knowledge(ofFolder: "A", by: addOn) != nil)
+    }
+
+    /// A folder kept again counts only once, at its new size.
+    @Test func keepingAFolderAgainCountsItOnce() async throws {
+        try await store.keep(knowledge(), forFolder: "A")
+        let one = await store.kept(ofFolder: "A")
+        await store.setLimit(one + one / 2)
+        try await store.keep(knowledge("other words"), forFolder: "A")
+        #expect(await store.keptInAll() == store.kept(ofFolder: "A"))
+    }
+
+    @Test func tellsWhatIsKeptPerFolderAndInAll() async throws {
+        try await store.keep(knowledge(), forFolder: "A")
+        try await store.keep(knowledge(), forFolder: "B")
+        let one = await store.kept(ofFolder: "A")
+        #expect(one > 0)
+        #expect(await store.kept(ofFolder: "C") == 0)
+        #expect(await store.keptInAll() == 2 * one)
+    }
+
+    /// The limit is 100 MB until the user chooses another, and stays after a restart.
+    @Test func theLimitIsAHundredMegabytesAndIsKept() async throws {
+        #expect(await store.limit == 100_000_000)
+        await store.setLimit(250_000_000)
+        let restarted = SmartFilingStore(directory: root.url("Smart Filing"))
+        #expect(await restarted.limit == 250_000_000)
+    }
+
     @Test func aDamagedFileIsAsNone() async throws {
         try await store.keep(knowledge(), forFolder: "A")
         let folder = root.url("Smart Filing")

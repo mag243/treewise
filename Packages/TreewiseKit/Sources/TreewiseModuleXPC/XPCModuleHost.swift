@@ -100,9 +100,10 @@
         func decode<Value: Decodable>(
             _ type: Value.Type, from data: Data, atMost limit: Int = maximumResponseBytes
         ) throws -> Value {
-            guard data.count <= limit,
-                let value = try? ModuleWire.decode(type, from: data)
-            else { throw NameModuleHostError.invalidResponse }
+            guard data.count <= limit else { throw NameModuleHostError.tooLarge }
+            guard let value = try? ModuleWire.decode(type, from: data) else {
+                throw NameModuleHostError.invalidResponse
+            }
             return value
         }
 

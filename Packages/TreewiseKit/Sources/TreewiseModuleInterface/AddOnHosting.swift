@@ -10,8 +10,10 @@ public enum NameModuleHostError: Error, Hashable, Sendable {
     case timedOut
     /// The module failed, or is not known.
     case moduleFailed
-    /// The answer was too large or could not be read.
+    /// The answer could not be read.
     case invalidResponse
+    /// The answer was larger than an answer of its kind may be.
+    case tooLarge
 }
 
 /// Where the app reaches its modules, wherever they run (ADR 0057).

@@ -36,6 +36,8 @@ public final class SmartFilingKeeper {
         public internal(set) var knowledge: SmartFilingKnowledge?
         /// What was below it when it was last read.
         public internal(set) var tree: SmartFilingTree?
+        /// How many bytes are kept of it (ADR 0192).
+        public internal(set) var kept = 0
 
         public var id: String { folder.id }
     }
@@ -46,6 +48,10 @@ public final class SmartFilingKeeper {
     public internal(set) var learned: [Learned] = []
     /// The folders it watches.
     public internal(set) var watched: [WatchedFolder] = []
+    /// How many bytes may be kept of all folders on this Mac (ADR 0192).
+    public internal(set) var limit = SmartFilingStore.usualLimit
+    /// How many bytes are kept of all folders.
+    public var keptInAll: Int { learned.reduce(0) { $0 + $1.kept } }
     /// The proposals that are ready in the watched folders, by file.
     public internal(set) var proposals: [FileItem.ID: SmartFilingProposal] = [:]
 

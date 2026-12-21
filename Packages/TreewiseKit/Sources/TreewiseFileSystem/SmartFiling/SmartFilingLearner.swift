@@ -69,15 +69,25 @@ public struct SmartFilingLearner: Sendable {
                     records: records, moved: isFirst ? changes.moved : [:],
                     removed: isFirst ? changes.removed : [], isLast: rest.isEmpty),
                 of: folder, to: &knowledge, licence: licence)
-            do {
-                try await store.keep(knowledge, forFolder: folder.id)
-            } catch {
-                // What was learned still works until Treewise quits.
-                Self.logger.error("Knowledge not kept: \(error.localizedDescription)")
-            }
+            try await keep(knowledge, of: folder)
             progress(toRead.count - rest.count, toRead.count)
         } while !rest.isEmpty
         return (knowledge, tree)
+    }
+
+    /// Keeps what was learned so far. A folder past the limit is not kept at all, not a part
+    /// of it (ADR 0192).
+    private func keep(_ knowledge: SmartFilingKnowledge, of folder: SmartFilingFolder) async throws
+    {
+        do {
+            try await store.keep(knowledge, forFolder: folder.id)
+        } catch SmartFilingProblem.tooMuch {
+            await store.remove(folder: folder.id)
+            throw SmartFilingProblem.tooMuch
+        } catch {
+            // What was learned still works until Treewise quits.
+            Self.logger.error("Knowledge not kept: \(error.localizedDescription)")
+        }
     }
 
     /// A document that was read.
@@ -111,6 +121,9 @@ public struct SmartFilingLearner: Sendable {
                     removed: lesson.removed, isLast: lesson.isLast, licence: licence))
         } catch is CancellationError {
             throw CancellationError()
+        } catch NameModuleHostError.tooLarge {
+            await store.remove(folder: folder.id)
+            throw SmartFilingProblem.tooMuch
         } catch {
             Self.logger.error("A lesson failed: \(String(describing: error))")
             throw SmartFilingProblem.unreachable

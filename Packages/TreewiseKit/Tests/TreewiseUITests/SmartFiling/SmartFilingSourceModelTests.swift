@@ -103,4 +103,17 @@ import TreewiseModuleInterface
             SmartFilingReportText.line(of: folder, on: "Studio").hasSuffix("pointed at on Laptop"))
         #expect(!SmartFilingReportText.line(of: folder, on: "Laptop").contains("Laptop"))
     }
+
+    /// What is kept is said as Treewise's, not as the folder's size (ADR 0192).
+    @Test func aFolderSaysWhatIsKeptOfIt() {
+        var folder = learned { _ in }
+        folder.kept = 2_000_000
+        #expect(SmartFilingReportText.line(of: folder, on: "Laptop").contains("2 MB kept"))
+    }
+
+    @Test func theRoomSaysWhatIsKeptOfTheLimit() {
+        #expect(
+            SmartFilingReportText.room(kept: 38_000_000) == "Treewise keeps 38 MB of at most")
+        #expect(SmartFilingReportText.limit(100_000_000) == "100 MB")
+    }
 }

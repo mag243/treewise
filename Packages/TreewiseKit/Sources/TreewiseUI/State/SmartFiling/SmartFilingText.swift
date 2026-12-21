@@ -169,6 +169,10 @@ public enum SmartFilingText {
             String(localized: "Smart Filing did not answer. Try again later.", bundle: .module)
         case .folderUnreadable:
             String(localized: "The folder cannot be read.", bundle: .module)
+        case .tooMuch:
+            String(
+                localized: "Treewise cannot keep more. Read fewer years, or leave a folder out.",
+                bundle: .module)
         }
     }
 

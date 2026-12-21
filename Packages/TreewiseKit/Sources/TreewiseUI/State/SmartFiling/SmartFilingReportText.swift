@@ -52,7 +52,22 @@ public enum SmartFilingReportText {
         if let other = source.device, other != device {
             parts.append(String(localized: "pointed at on \(other)", bundle: .module))
         }
+        if learned.kept > 0 {
+            parts.append(String(localized: "\(size(learned.kept)) kept", bundle: .module))
+        }
         return parts.joined(separator: separator)
+    }
+
+    /// The words before the limit's menu below the folders (ADR 0192).
+    public static func room(kept: Int) -> String {
+        String(localized: "Treewise keeps \(size(kept)) of at most", bundle: .module)
+    }
+
+    /// A limit as its menu says it.
+    public static func limit(_ bytes: Int) -> String { size(bytes) }
+
+    private static func size(_ bytes: Int) -> String {
+        ItemSizeFormatter.bytes(Int64(bytes), locale: .current)
     }
 
     /// The line under a watched folder: which files count, and how sure Treewise must be.

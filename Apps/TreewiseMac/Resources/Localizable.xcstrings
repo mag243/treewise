@@ -5581,6 +5581,22 @@
         }
       }
     },
+    "Limit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grenze"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grens"
+          }
+        }
+      }
+    },
     "Locations" : {
       "comment" : "Sidebar section",
       "localizations" : {
@@ -5684,6 +5700,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maak standaard"
+          }
+        }
+      }
+    },
+    "Make Room…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platz schaffen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak ruimte vrij…"
           }
         }
       }
