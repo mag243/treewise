@@ -112,6 +112,8 @@ final class SmartFilingReviewController: NSViewController {
         rows = found
         if isSameList {
             table.reloadData(forRowIndexes: changed, columnIndexes: [0])
+            // A row that gains or loses its problem's line changes height.
+            table.noteHeightOfRows(withIndexesChanged: changed)
         } else {
             table.reloadData()
         }

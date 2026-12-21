@@ -54,6 +54,8 @@ extension SmartFilingReviewRow {
     private static let headInset: CGFloat = 10
     private static let spacing: CGFloat = 8
     private static let nameWidth: CGFloat = 220
+    /// How far a problem's line starts inside its name field, where the field's text starts.
+    private static let problemIndent: CGFloat = 4
 
     func makeView(for sheet: SmartFilingReviewController) -> NSView {
         switch self {
@@ -119,7 +121,35 @@ extension SmartFilingReviewRow {
         field.textColor = entry.hasInvalidName || entry.clashes ? Tint.problem : .labelColor
         field.toolTip = problem(of: entry)
         field.setAccessibilityLabel(String(localized: "New name of \(shown)"))
-        return row([include, name, arrow, field])
+        let line = row([include, name, arrow, field])
+        guard let problem = problem(of: entry) else { return line }
+        return withProblem(problem, below: line, under: field)
+    }
+
+    /// `line` with `problem` below its name field, in the colour of the name, so it reads
+    /// without the pointer on the field.
+    private static func withProblem(_ problem: String, below line: NSView, under field: NSView)
+        -> NSView
+    {
+        let text = NSTextField(wrappingLabelWithString: problem)
+        text.font = .preferredFont(forTextStyle: .caption1)
+        text.textColor = Tint.problem
+        text.setAccessibilityIdentifier("smartFilingReviewProblem")
+        let view = NSView()
+        for part in [line, text] {
+            part.translatesAutoresizingMaskIntoConstraints = false
+            view.addSubview(part)
+        }
+        NSLayoutConstraint.activate([
+            line.topAnchor.constraint(equalTo: view.topAnchor),
+            line.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            line.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            text.topAnchor.constraint(equalTo: line.bottomAnchor, constant: -inset / 2),
+            text.leadingAnchor.constraint(equalTo: field.leadingAnchor, constant: problemIndent),
+            text.trailingAnchor.constraint(equalTo: field.trailingAnchor),
+            text.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -inset / 2),
+        ])
+        return view
     }
 
     /// Why a name cannot be filed: it cannot be used, or a file above wants it too, the

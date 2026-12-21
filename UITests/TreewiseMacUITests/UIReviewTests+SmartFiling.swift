@@ -169,6 +169,9 @@ extension UIReviewTests {
         let payslips = window.sheets.textFields.matching(
             NSPredicate(format: "value BEGINSWITH 'Payslip'"))
         XCTAssertEqual(payslips.count, 2, "two letters get the one name of the folder's pattern")
+        XCTAssertTrue(
+            window.sheets.staticTexts["smartFilingReviewProblem"].exists,
+            "the later letter says why it waits, without the pointer on it")
         settleScreen()
         review(window, as: "smart-filing-review", appearance: appearance)
         press(window.sheets.buttons["Cancel"])
