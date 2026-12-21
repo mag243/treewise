@@ -96,6 +96,9 @@ public final class NameReviewModel {
     /// The folder's names as a pattern's series read them, by the pattern's text
     /// (`seriesNames(for:)`).
     @ObservationIgnored var seriesNamesByPattern: [String: FolderNames] = [:]
+    /// The items whose series counts on from the names of the files before them
+    /// (`numberSeriesOn()`).
+    @ObservationIgnored var numberedOn: Set<FileItem.ID> = []
     /// The items under review.
     var items: [FileItem] = []
     /// Each item's facts, without contents.
@@ -138,16 +141,6 @@ public final class NameReviewModel {
         self.examples = examples.filter { !$0.isContainer }
         self.isToBeMade = isToBeMade
         self.dependencies = dependencies
-    }
-
-    /// The rows that show.
-    public var rows: [NameProposalSession.Entry] {
-        (session?.entries ?? []).filter { plans[$0.id]?.isHidden != true || $0.edit != nil }
-    }
-
-    /// The rows behind the line under the list.
-    public var hiddenRows: [NameProposalSession.Entry] {
-        (session?.entries ?? []).filter { plans[$0.id]?.isHidden == true && $0.edit == nil }
     }
 
     /// Reads the folder and the modules, and starts asking for values.

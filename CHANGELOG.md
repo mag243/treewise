@@ -20,6 +20,7 @@ the smallest, is in the commits.
 - **The next period counts a misspelled name too:** after `Tax Ofice - Payroll 2025.10` comes `2025.11`.
 - **Suggest Names no longer offers every file a name in a series from many senders,** as `Contract - Invoice 43` beside invoices that each start with their own sender.
 - **Numbers that do not count on are no longer read as a series:** names that end in an invoice number, as `Acme Invoice 1234` and `Bolt Invoice 1301`, got a pattern that offered a new file "the next number". Such a number now stays part of the name.
+- **Suggest Names no longer offers two files the same number:** files of one series in a list count on, `Scan 6` and `Scan 7`, where both were offered `Scan 6`. Where the contents give two files the same name, only the later one says that another file wants it, so you know which one to change.
 - **A series that is complete no longer starts again at a name the folder has:** in a year's folder with `Scan 0` to `Scan 11`, Suggest Names offered `Scan 0` for one more file. The number is now left for you to fill in.
 
 ## [1.5.1] - 2026-12-18

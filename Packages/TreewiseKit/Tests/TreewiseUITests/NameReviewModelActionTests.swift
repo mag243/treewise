@@ -26,14 +26,6 @@ extension NameReviewModelTests {
         #expect(model.approve(item.id) != nil)
     }
 
-    @Test func twoFilesWithOneNameConflict() async {
-        let first = addFile("a.txt")
-        let second = addFile("b.txt")
-        let model = await model(host())
-        #expect(model.conflicts[first.id] == .duplicateInBatch)
-        #expect(model.conflicts[second.id] == .duplicateInBatch)
-    }
-
     @Test func appliesApprovedNames() async {
         let item = addFile("scan.txt")
         let model = await model(host())

@@ -26,4 +26,11 @@ import TreewiseCore
         #expect(proposals("Scan.pdf") == ["Invoice 09"])
         #expect(proposals("Invoice 08.pdf") == ["Invoice 08"])
     }
+
+    /// Names proposed for the files before it in a list count as names the folder has, so
+    /// a series goes on from file to file (ADR 0064).
+    @Test func namesGivenBeforeCountAsTheFolders() {
+        let names = FolderNames(["Invoice 07.pdf", "Scan.pdf"]).adding(["Invoice 08.pdf"])
+        #expect(names.stems(besides: "Scan.pdf") == ["Invoice 07", "Invoice 08"])
+    }
 }

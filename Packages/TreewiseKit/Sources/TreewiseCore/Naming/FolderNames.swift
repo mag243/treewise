@@ -46,6 +46,16 @@ public struct FolderNames: Hashable, Sendable {
         return FolderNames(names: names, stems: right, kindLanguage: kindLanguage)
     }
 
+    /// These names and `given`, the names proposed for the files before one in a list,
+    /// which count as names the folder has, so a series goes on from file to file
+    /// (ADR 0064).
+    public func adding(_ given: [String]) -> FolderNames {
+        guard !given.isEmpty else { return self }
+        return FolderNames(
+            names: names + given, stems: stems + given.map(ProposedName.stem(of:)),
+            kindLanguage: kindLanguage)
+    }
+
     /// The stems of every name but `name`: the names around a file.
     public func stems(besides name: String) -> [String] {
         zip(names, stems).compactMap { $0.0 == name ? nil : $0.1 }

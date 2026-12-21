@@ -1,0 +1,44 @@
+import Foundation
+import Testing
+import TreewiseCore
+import TreewiseModuleInterface
+import TreewiseTestSupport
+
+@testable import TreewiseUI
+
+/// Never one name for two files: a series goes on through the list, and a later file whose
+/// values give a name an earlier one got keeps its own (owner, 2026-12-21, ADR 0064).
+extension NameReviewModelTests {
+    @Test func aLaterFileWhoseValuesGiveTheSameNameKeepsItsOwn() async {
+        let first = addFile("a.txt")
+        let second = addFile("b.txt")
+        let model = await model(host())
+        #expect(model.conflicts[first.id] == nil)
+        #expect(model.conflicts[second.id] == .duplicateInBatch)
+        model.approveAll()
+        #expect(model.session?.entry(first.id)?.state == .approved)
+        #expect(model.session?.entry(second.id)?.state != .approved)
+    }
+
+    @Test func aSeriesGoesOnFromFileToFile() async {
+        _ = addFile("Doc 5.txt")
+        let first = addFile("a.txt")
+        let second = addFile("b.txt")
+        let model = await model(host(), scope: .selection, selection: [first, second])
+        await model.setTemplate(Self.free, to: "Doc {seq}")
+        #expect(model.session?.entry(first.id)?.currentName == "Doc 6.txt")
+        #expect(model.session?.entry(second.id)?.currentName == "Doc 7.txt")
+        #expect(model.conflicts.isEmpty)
+    }
+
+    @Test func aSeriesClosesUpWhenAnEarlierFileLeavesIt() async {
+        _ = addFile("Doc 5.txt")
+        let first = addFile("a.txt")
+        let second = addFile("b.txt")
+        let model = await model(host())
+        await model.setTemplate(Self.free, to: "Doc {seq}")
+        #expect(model.session?.entry(second.id)?.currentName == "Doc 7.txt")
+        await model.alwaysSkip(first.id)
+        #expect(model.session?.entry(second.id)?.currentName == "Doc 6.txt")
+    }
+}
