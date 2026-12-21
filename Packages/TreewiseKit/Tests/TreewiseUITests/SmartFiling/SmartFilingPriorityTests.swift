@@ -25,25 +25,29 @@ import TreewiseTestSupport
         await keeper.refresh()
         await keeper.learn(from: harness.docs, keeper.newSource)
         _ = await eventuallyOnDisk { keeper.learned.first?.status == .ready }
-        let priorities = harness.readPriorities.all
-        #expect(!priorities.isEmpty)
+        let priorities = harness.readPriorities.all + harness.host.filing.priorities
+        #expect(!harness.host.filing.lessons.isEmpty)
         #expect(priorities.allSatisfy { $0 == .utility }, "\(priorities)")
     }
 
     @Test func aFileAskedAboutIsReadAtAHighPriority() async throws {
         await harness.learnFromDocs()
         harness.readPriorities.clear()
+        harness.host.filing.clearPriorities()
         let bar = SmartFilingBarModel(keeper: harness.keeper) { item, _ in item.name }
         bar.ask(about: [try await harness.item("In/new.txt")])
         await bar.settle()
         #expect(harness.readPriorities.all == [.userInitiated])
+        #expect(!harness.host.filing.questions.isEmpty)
+        #expect(harness.host.filing.priorities.allSatisfy { $0 == .userInitiated })
     }
 
     @Test func aFileInAWatchedFolderIsReadAtAHighPriority() async {
         await harness.learnFromDocs()
         harness.readPriorities.clear()
+        harness.host.filing.clearPriorities()
         await harness.watchInbox()
-        let priorities = harness.readPriorities.all
+        let priorities = harness.readPriorities.all + harness.host.filing.priorities
         #expect(!priorities.isEmpty)
         #expect(priorities.allSatisfy { $0 == .userInitiated })
     }

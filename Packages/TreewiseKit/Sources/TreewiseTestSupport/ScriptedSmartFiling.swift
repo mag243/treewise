@@ -12,6 +12,7 @@ public final class ScriptedSmartFiling: Sendable {
         var lessons: [SmartFilingLesson] = []
         var questions: [SmartFilingQuestion] = []
         var lessonError: NameModuleHostError?
+        var priorities: [TaskPriority] = []
     }
 
     private let state = Mutex(State())
@@ -44,10 +45,16 @@ public final class ScriptedSmartFiling: Sendable {
     public var lessons: [SmartFilingLesson] { state.withLock { $0.lessons } }
     /// The documents it was asked the place of, in order.
     public var questions: [SmartFilingQuestion] { state.withLock { $0.questions } }
+    /// The priorities it was asked at, read, lesson and question alike, in order.
+    public var priorities: [TaskPriority] { state.withLock { $0.priorities } }
+
+    /// Forgets the priorities asked at so far.
+    public func clearPriorities() { state.withLock { $0.priorities = [] } }
 
     func record(for request: ContentRequest) -> SmartFilingRecord? {
         state.withLock { state -> @Sendable (ContentRequest) -> SmartFilingRecord? in
             state.requests.append(request)
+            state.priorities.append(Task.currentPriority)
             return state.record
         }(request)
     }
@@ -55,6 +62,7 @@ public final class ScriptedSmartFiling: Sendable {
     func learn(_ lesson: SmartFilingLesson) throws -> SmartFilingLearned? {
         let (answer, error) = state.withLock { state in
             state.lessons.append(lesson)
+            state.priorities.append(Task.currentPriority)
             return (state.learned, state.lessonError)
         }
         if let error { throw error }
@@ -64,6 +72,7 @@ public final class ScriptedSmartFiling: Sendable {
     func advice(on question: SmartFilingQuestion) -> SmartFilingAdvice? {
         state.withLock { state -> @Sendable (SmartFilingQuestion) -> SmartFilingAdvice? in
             state.questions.append(question)
+            state.priorities.append(Task.currentPriority)
             return state.advice
         }(question)
     }
