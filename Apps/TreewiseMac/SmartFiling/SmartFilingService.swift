@@ -66,8 +66,8 @@ final class SmartFilingService {
     /// A bar on the proposals, for a pane of `browser`.
     func bar(for browser: BrowserState) -> SmartFilingBarModel {
         SmartFilingBarModel(keeper: keeper) { [weak browser] items, destination in
-            guard let browser else { return [:] }
-            return await browser.nameWhenFiled(
+            guard let browser else { return SmartFilingNaming([:]) }
+            return await browser.namingWhenFiled(
                 items, in: destination, host: AppServices.moduleHost,
                 store: AppServices.folderSettings)
         }

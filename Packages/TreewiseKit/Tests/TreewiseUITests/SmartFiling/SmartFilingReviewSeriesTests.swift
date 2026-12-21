@@ -26,10 +26,11 @@ import TreewiseModuleInterface
     /// numbered in the order they come, the folder's name before the number.
     private func review(_ proposals: SmartFilingProposal...) async -> SmartFilingReviewModel {
         let review = SmartFilingReviewModel(proposals) { items, destination in
-            Dictionary(
-                uniqueKeysWithValues: items.enumerated().map {
-                    ($0.element.id, "\(destination.path.last ?? "") \($0.offset)")
-                })
+            SmartFilingNaming(
+                Dictionary(
+                    uniqueKeysWithValues: items.enumerated().map {
+                        ($0.element.id, "\(destination.path.last ?? "") \($0.offset)")
+                    }))
         }
         await review.start()
         return review
@@ -65,7 +66,8 @@ import TreewiseModuleInterface
     /// A review whose names all come out the same, as two invoices of one sender on one day.
     private func sameNames(_ proposals: SmartFilingProposal...) async -> SmartFilingReviewModel {
         let review = SmartFilingReviewModel(proposals) { items, _ in
-            Dictionary(uniqueKeysWithValues: items.map { ($0.id, "Invoice.pdf") })
+            SmartFilingNaming(
+                Dictionary(uniqueKeysWithValues: items.map { ($0.id, "Invoice.pdf") }))
         }
         await review.start()
         return review

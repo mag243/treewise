@@ -21,10 +21,11 @@ import TreewiseTestSupport
         try harness.root.makeFile("In/what.txt", contents: "unknown")
         await harness.learnFromDocs()
         bar = SmartFilingBarModel(keeper: harness.keeper) { items, destination in
-            Dictionary(
-                uniqueKeysWithValues: items.map {
-                    ($0.id, "\(destination.path.last ?? "") \($0.name)")
-                })
+            SmartFilingNaming(
+                Dictionary(
+                    uniqueKeysWithValues: items.map {
+                        ($0.id, "\(destination.path.last ?? "") \($0.name)")
+                    }))
         }
     }
 

@@ -26,10 +26,11 @@ import TreewiseModuleInterface
 
     private func review(_ proposals: SmartFilingProposal...) async -> SmartFilingReviewModel {
         let review = SmartFilingReviewModel(proposals) { items, destination in
-            Dictionary(
-                uniqueKeysWithValues: items.map {
-                    ($0.id, "\(destination.path.last ?? "") \($0.name)")
-                })
+            SmartFilingNaming(
+                Dictionary(
+                    uniqueKeysWithValues: items.map {
+                        ($0.id, "\(destination.path.last ?? "") \($0.name)")
+                    }))
         }
         await review.start()
         return review

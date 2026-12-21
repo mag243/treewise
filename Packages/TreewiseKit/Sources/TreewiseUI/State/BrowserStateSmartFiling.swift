@@ -26,17 +26,34 @@ extension BrowserState {
         _ items: [FileItem], in destination: SmartFilingDestination, host: any AddOnHosting,
         store: any FolderSettingsStoring
     ) async -> [FileItem.ID: String] {
+        await namingWhenFiled(items, in: destination, host: host, store: store).names
+            .mapValues(\.text)
+    }
+
+    /// The names of `nameWhenFiled`, with the folder's pattern and the parts of each name its
+    /// fields filled in, for the review to show them as Suggest Names does (ADR 0188).
+    public func namingWhenFiled(
+        _ items: [FileItem], in destination: SmartFilingDestination, host: any AddOnHosting,
+        store: any FolderSettingsStoring
+    ) async -> SmartFilingNaming {
         let own = Dictionary(
             items.map { ($0.id, ProposedName.shownName(fromDisk: $0.name)) },
             uniquingKeysWith: { first, _ in first })
         guard !items.isEmpty,
             let review = await review(of: items, in: destination, host: host, store: store)
-        else { return own }
+        else { return SmartFilingNaming(own) }
         await review.start()
         await review.waitUntilRead()
-        var names = own
-        for id in own.keys { names[id] = review.nameByPattern(of: id) ?? own[id] }
-        return names
+        var names = own.mapValues { SmartFilingNaming.Name($0) }
+        for id in own.keys {
+            guard let name = review.nameByPattern(of: id) else { continue }
+            let marks = review.fieldMarks(of: id).map {
+                SmartFilingNaming.Mark(
+                    range: NSRange($0.range, in: name), colorIndex: $0.colorIndex)
+            }
+            names[id] = SmartFilingNaming.Name(name, marks: marks)
+        }
+        return SmartFilingNaming(pattern: review.patternWhenFiled, names: names)
     }
 
     /// A review of `items` in `destination`, as the folder is or as it will be when a template
@@ -128,6 +145,13 @@ extension OperationResult {
 }
 
 extension NameReviewModel {
+    /// The pattern a file filed here is named by, as the user wrote it: that of the first
+    /// add-on on with a pattern of the folder's own; nil where the folder shows none.
+    var patternWhenFiled: String? {
+        modules.first { $0.isOn && $0.origin != .usersDefault && $0.template != nil }?
+            .templateText
+    }
+
     /// The name proposed for a file by the pattern of its folder, when it can be used as it
     /// is; nil where the folder shows no pattern or the file's own name already fits it.
     func nameByPattern(of id: FileItem.ID) -> String? {

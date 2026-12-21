@@ -79,6 +79,49 @@ import TreewiseTestSupport
         #expect(filed == (try await suggested(name, in: browser)))
     }
 
+    /// The pattern the folder's names are recognized by, and the number it gives marked in
+    /// the name, as Suggest Names shows them (ADR 0188).
+    @Test func filingGivesTheFoldersPatternAndTheNamesParts() async throws {
+        try halveTheYear()
+        try root.makeFile("Inbox/Payslip March.txt", contents: "Salary")
+        let item = try await LocalFileSystem().item(at: id("Inbox/Payslip March.txt"))
+        let naming = await (await browser()).namingWhenFiled(
+            [item], in: salary, host: host, store: MemoryFolderSettings())
+        let name = try #require(naming.names[item.id])
+        let pattern = try #require(naming.pattern)
+        #expect(pattern.contains("{"), "\(pattern)")
+        let marked = name.marks.map { (name.text as NSString).substring(with: $0.range) }
+        #expect(marked == ["6"], "\(name.text) \(marked)")
+    }
+
+    /// A folder whose names show no pattern shows none, and its names no parts.
+    @Test func aFolderWithoutAPatternGivesNone() async throws {
+        try root.makeFolder("Papers/2028/Empty")
+        try root.makeFile("Inbox/letter 1.txt", contents: "Salary")
+        let item = try await LocalFileSystem().item(at: id("Inbox/letter 1.txt"))
+        let empty = SmartFilingDestination(
+            root: id("Papers"), path: ["2028", "Empty"], isNew: false, year: 2028, share: 1,
+            documents: 0, documentsOfSender: 0)
+        let naming = await (await browser()).namingWhenFiled(
+            [item], in: empty, host: host, store: MemoryFolderSettings())
+        #expect(naming.pattern == nil)
+        #expect(naming.names[item.id] == SmartFilingNaming.Name("letter 1.txt"))
+    }
+
+    private var salary: SmartFilingDestination {
+        SmartFilingDestination(
+            root: id("Papers"), path: ["2028", "Salary"], isNew: false, year: 2028, share: 1,
+            documents: Self.perYear, documentsOfSender: 0)
+    }
+
+    /// Takes the second half of 2028's files away, so its series can go on.
+    private func halveTheYear() throws {
+        for number in Self.perYear / 2..<Self.perYear {
+            try FileManager.default.removeItem(
+                at: root.url("Papers/2028/Salary/Scan \(number).txt"))
+        }
+    }
+
     /// A series at its end gives no name the folder has (ADR 0064).
     @Test func aFullYearGivesNoNameThatIsTaken() async throws {
         try root.makeFile("Inbox/Payslip March.txt", contents: "Salary")

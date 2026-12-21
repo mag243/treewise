@@ -22,7 +22,7 @@ import TreewiseTestSupport
         try harness.root.makeFile("In/new.txt", contents: "Salary")
         await harness.learnFromDocs()
         bar = SmartFilingBarModel(keeper: harness.keeper) { items, _ in
-            Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0.name) })
+            SmartFilingNaming(Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0.name) }))
         }
     }
 

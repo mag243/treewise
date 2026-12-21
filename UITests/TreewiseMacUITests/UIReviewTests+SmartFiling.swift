@@ -172,6 +172,9 @@ extension UIReviewTests {
         XCTAssertTrue(
             window.sheets.staticTexts["smartFilingReviewProblem"].exists,
             "the later letter says why it waits, without the pointer on it")
+        XCTAssertTrue(
+            window.sheets.staticTexts["smartFilingReviewPattern"].exists,
+            "Salary's head shows the pattern its letters are named by")
         settleScreen()
         review(window, as: "smart-filing-review", appearance: appearance)
         press(window.sheets.buttons["Cancel"])

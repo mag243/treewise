@@ -9,7 +9,7 @@ import TreewiseCore
 public final class SmartFilingReviewModel {
     /// Gives the names files get in a folder when they are filed there together.
     public typealias NameThere =
-        @MainActor ([FileItem], SmartFilingDestination) async -> [FileItem.ID: String]
+        @MainActor ([FileItem], SmartFilingDestination) async -> SmartFilingNaming
 
     /// One file in the review.
     public struct Entry: Identifiable, Hashable, Sendable {
@@ -26,6 +26,9 @@ public final class SmartFilingReviewModel {
         /// Whether a file before it goes to the same folder under the same name, so it waits
         /// for another name (ADR 0064).
         public internal(set) var clashes = false
+        /// The parts of its name the fields of its folder's pattern filled in; none for a
+        /// name the user typed (ADR 0188).
+        public internal(set) var marks: [SmartFilingNaming.Mark] = []
 
         public var id: FileItem.ID { proposal.item.id }
         /// The file.
@@ -54,6 +57,8 @@ public final class SmartFilingReviewModel {
     public private(set) var entries: [Entry]
 
     @ObservationIgnored private let nameThere: NameThere
+    /// The pattern of each folder, by its latest naming.
+    private var patterns: [FileItem.ID: String] = [:]
     /// How often each folder's files were named, so only the latest naming of a folder is
     /// shown when files came and went meanwhile.
     @ObservationIgnored private var namings: [FileItem.ID: Int] = [:]
@@ -73,6 +78,7 @@ public final class SmartFilingReviewModel {
     public func copy() -> SmartFilingReviewModel {
         let copy = SmartFilingReviewModel([], nameThere: nameThere)
         copy.entries = entries
+        copy.patterns = patterns
         return copy
     }
 
@@ -99,6 +105,12 @@ public final class SmartFilingReviewModel {
     public var folders: [SmartFilingDestination] {
         var seen: Set<FileItem.ID> = []
         return entries.compactMap(\.destination).filter { seen.insert($0.folder).inserted }
+    }
+
+    /// The pattern `folder`'s files are named by, as the user wrote it; nil where it shows
+    /// none.
+    public func pattern(of folder: SmartFilingDestination) -> String? {
+        patterns[folder.folder]
     }
 
     /// The files that are filed now.
@@ -130,7 +142,12 @@ public final class SmartFilingReviewModel {
     {
         let ids = Set(ids)
         let left = entries.filter { ids.contains($0.id) }.compactMap(\.destination)
-        for id in ids { update(id) { $0.destination = destination } }
+        for id in ids {
+            update(id) {
+                $0.destination = destination
+                $0.marks = []
+            }
+        }
         var named: Set<FileItem.ID> = []
         for folder in [destination] + left where named.insert(folder.folder).inserted {
             await rename(in: folder)
@@ -141,6 +158,7 @@ public final class SmartFilingReviewModel {
     public func setName(_ name: String, of id: FileItem.ID) {
         update(id) {
             $0.name = FileName.onOneLine(name)
+            $0.marks = []
             $0.isNameTyped = true
         }
     }
@@ -149,6 +167,7 @@ public final class SmartFilingReviewModel {
     public func keepName(of id: FileItem.ID) {
         update(id) {
             $0.name = ProposedName.shownName(fromDisk: $0.item.name)
+            $0.marks = []
             $0.isNameTyped = true
         }
     }
@@ -168,12 +187,14 @@ public final class SmartFilingReviewModel {
         let names = await nameThere(group.map(\.item), folder)
         // Files may have come to the folder or gone meanwhile, and named it again.
         guard namings[folder.folder] == naming else { return }
+        patterns[folder.folder] = names.pattern
         for entry in group {
-            guard let name = names[entry.id] else { continue }
+            guard let name = names.names[entry.id] else { continue }
             update(entry.id) {
                 // The user may have chosen another folder or typed a name meanwhile.
                 guard $0.destination?.folder == folder.folder, !$0.isNameTyped else { return }
-                $0.name = name
+                $0.name = name.text
+                $0.marks = name.marks
             }
         }
     }

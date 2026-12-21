@@ -6,8 +6,8 @@ import TreewiseUI
 enum SmartFilingReviewRow: Equatable {
     /// Files that each belong in one of a few folders.
     case severalHead
-    /// A folder and the files that go there.
-    case folderHead(SmartFilingDestination, [SmartFilingReviewModel.Entry])
+    /// A folder, the files that go there, and the pattern they are named by.
+    case folderHead(SmartFilingDestination, [SmartFilingReviewModel.Entry], pattern: String?)
     /// Files that stay where they are.
     case unknownHead
     /// A file with a folder, its name there to be changed.
@@ -27,7 +27,7 @@ enum SmartFilingReviewRow: Equatable {
         switch self {
         case .severalHead: .severalHead
         case .unknownHead: .unknownHead
-        case .folderHead(let destination, _): .folder(destination.folder)
+        case .folderHead(let destination, _, _): .folder(destination.folder)
         case .file(let entry): .file(entry.id)
         case .open(let entry): .open(entry.id)
         }
@@ -39,7 +39,8 @@ enum SmartFilingReviewRow: Equatable {
             switch group {
             case .several(let entries): [.severalHead] + entries.map(Self.open)
             case .folder(let folder, let entries):
-                [.folderHead(folder, entries)] + entries.map(Self.file)
+                [.folderHead(folder, entries, pattern: model.pattern(of: folder))]
+                    + entries.map(Self.file)
             case .unknown(let entries): [.unknownHead] + entries.map(Self.open)
             }
         }
@@ -65,8 +66,8 @@ extension SmartFilingReviewRow {
         case .unknownHead:
             return Self.head(
                 String(localized: "Treewise does not know – these stay where they are"))
-        case .folderHead(let destination, let entries):
-            return Self.folderHead(destination, entries, for: sheet)
+        case .folderHead(let destination, let entries, let pattern):
+            return Self.folderHead(destination, entries, pattern: pattern, for: sheet)
         case .file(let entry): return Self.file(entry, for: sheet)
         case .open(let entry): return Self.open(entry, for: sheet)
         }
@@ -78,7 +79,7 @@ extension SmartFilingReviewRow {
 
     private static func folderHead(
         _ destination: SmartFilingDestination, _ entries: [SmartFilingReviewModel.Entry],
-        for sheet: SmartFilingReviewController
+        pattern: String?, for sheet: SmartFilingReviewController
     ) -> NSView {
         let path = NSTextField(labelWithString: SmartFilingText.path(destination))
         path.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
@@ -96,11 +97,18 @@ extension SmartFilingReviewRow {
         note.font = .preferredFont(forTextStyle: .caption1)
         note.textColor = .secondaryLabelColor
         note.setContentCompressionResistancePriority(.defaultLow - 1, for: .horizontal)
-        return row(
+        let head = row(
             [
                 path, note, spacer(),
                 other(String(localized: "Other"), for: entries, isMenu: true, sheet: sheet),
             ], top: headInset)
+        guard let pattern else { return head }
+        // Only read here: it is changed in Suggest Names or the folder's settings.
+        let shown = NSTextField(labelWithAttributedString: PatternText.coloured(pattern))
+        shown.lineBreakMode = .byTruncatingTail
+        shown.toolTip = pattern
+        shown.setAccessibilityIdentifier("smartFilingReviewPattern")
+        return stacked(shown, below: head, under: path)
     }
 
     private static func file(
@@ -116,25 +124,27 @@ extension SmartFilingReviewRow {
         let arrow = NSTextField(labelWithString: "→")
         arrow.textColor = .secondaryLabelColor
         arrow.setAccessibilityElement(false)
-        let field = SmartFilingNameField(entry.name) { model.setName($0, of: entry.id) }
+        let field = SmartFilingNameField(
+            entry.name, marks: entry.marks,
+            color: entry.hasInvalidName || entry.clashes ? Tint.problem : .labelColor
+        ) { model.setName($0, of: entry.id) }
         field.isEnabled = entry.isIncluded
-        field.textColor = entry.hasInvalidName || entry.clashes ? Tint.problem : .labelColor
         field.toolTip = problem(of: entry)
         field.setAccessibilityLabel(String(localized: "New name of \(shown)"))
         let line = row([include, name, arrow, field])
         guard let problem = problem(of: entry) else { return line }
-        return withProblem(problem, below: line, under: field)
-    }
-
-    /// `line` with `problem` below its name field, in the colour of the name, so it reads
-    /// without the pointer on the field.
-    private static func withProblem(_ problem: String, below line: NSView, under field: NSView)
-        -> NSView
-    {
+        // Below the name, in its colour, so it reads without the pointer on the field.
         let text = NSTextField(wrappingLabelWithString: problem)
         text.font = .preferredFont(forTextStyle: .caption1)
         text.textColor = Tint.problem
         text.setAccessibilityIdentifier("smartFilingReviewProblem")
+        return stacked(text, below: line, under: field, indent: problemIndent)
+    }
+
+    /// `line` with `text` below it, from where `above` starts to where it ends.
+    private static func stacked(
+        _ text: NSView, below line: NSView, under above: NSView, indent: CGFloat = 0
+    ) -> NSView {
         let view = NSView()
         for part in [line, text] {
             part.translatesAutoresizingMaskIntoConstraints = false
@@ -145,8 +155,9 @@ extension SmartFilingReviewRow {
             line.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             line.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             text.topAnchor.constraint(equalTo: line.bottomAnchor, constant: -inset / 2),
-            text.leadingAnchor.constraint(equalTo: field.leadingAnchor, constant: problemIndent),
-            text.trailingAnchor.constraint(equalTo: field.trailingAnchor),
+            text.leadingAnchor.constraint(equalTo: above.leadingAnchor, constant: indent),
+            text.trailingAnchor.constraint(
+                lessThanOrEqualTo: line.trailingAnchor, constant: -inset),
             text.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -inset / 2),
         ])
         return view
@@ -211,64 +222,4 @@ extension SmartFilingReviewRow {
             top: top, left: inset, bottom: inset / 2, right: inset)
         return row
     }
-}
-
-/// A file's new name, taken when the user leaves the field, so the list does not change
-/// while they type.
-@MainActor
-private final class SmartFilingNameField: NSTextField, NSTextFieldDelegate {
-    private let given: String
-    private let commit: @MainActor (String) -> Void
-
-    init(_ name: String, commit: @escaping @MainActor (String) -> Void) {
-        given = name
-        self.commit = commit
-        super.init(frame: .zero)
-        stringValue = name
-        isEditable = true
-        isBezeled = true
-        bezelStyle = .roundedBezel
-        usesSingleLineMode = true
-        cell?.isScrollable = true
-        delegate = self
-        setContentHuggingPriority(.defaultLow, for: .horizontal)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { nil }
-
-    func controlTextDidEndEditing(_ notification: Notification) {
-        if stringValue != given { commit(stringValue) }
-    }
-}
-
-/// A small button that opens a menu of folders, with AppKit's arrow, or asks for a folder,
-/// with an ellipsis.
-@MainActor
-final class SmartFilingChoiceButton: NSButton {
-    var run: @MainActor () -> Void = {}
-
-    init() {
-        super.init(frame: .zero)
-        bezelStyle = .push
-        controlSize = .small
-        symbolConfiguration = NSImage.SymbolConfiguration(scale: .small)
-        target = self
-        action = #selector(clicked)
-        setContentCompressionResistancePriority(.required, for: .horizontal)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) { nil }
-
-    func show(_ title: String, isMenu: Bool) {
-        self.title = isMenu ? title : title + "…"
-        image =
-            isMenu
-            ? NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil) : nil
-        imagePosition = isMenu ? .imageTrailing : .noImage
-        setAccessibilityLabel(self.title)
-    }
-
-    @objc private func clicked() { run() }
 }
