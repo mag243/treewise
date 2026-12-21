@@ -91,6 +91,12 @@ import TreewiseCore
         #expect(made.first == "Tax - Sales 2026.Q1")
     }
 
+    /// Without a year in the name, starting again would give a name the folder has.
+    @Test func aSeriesAtItsEndWithoutAYearLeavesAGap() throws {
+        let made = try names("Scan {seq:0-11}", siblings: (0...11).map { "Scan \($0)" })
+        #expect(made == ["Scan \(NameTemplate.gap)"])
+    }
+
     @Test func takesTheHighestPeriodNotTheLastName() throws {
         let made = try names(
             Self.tax, values: [:], siblings: ["Tax - Sales 2026.Q1", "Tax - Sales 2025.Q4"])

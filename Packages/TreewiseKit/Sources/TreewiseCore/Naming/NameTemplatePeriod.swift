@@ -17,7 +17,9 @@ extension NameTemplate {
     }
 
     /// The period after the highest in the names that fit `parts`. Without a sequence,
-    /// `{year}` is the year of the file's date; a series without names starts at 1.
+    /// `{year}` is the year of the file's date; a series without names starts at 1; one at
+    /// its end starts again, in the next year where the name has one, and leaves its number a
+    /// gap where that would give a name that is there already.
     static func nextPeriod(for parts: [Part], context: Context, fixed: [String: String]) -> Period {
         let fields = fields(in: parts)
         let hasYear = fields.contains { $0.kind == .year && $0.source == nil }
@@ -35,6 +37,11 @@ extension NameTemplate {
         }
         let following = series.number(after: last.seq)
         let seq = following ?? series.first
+        // Without a year in the name, a series that starts again where its first number is
+        // there already would give a name that is taken: the number is left a gap.
+        if following == nil, !hasYear, steps.contains(where: { $0.seq == seq }) {
+            return Period(year: nil, seq: nil)
+        }
         // After its last number a series starts again, in the next year.
         let year = following == nil ? last.year.map { $0 + 1 } : last.year
         // A width written in the pattern wins over that of the names there (ADR 0089).
