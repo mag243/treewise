@@ -57,6 +57,7 @@ extension UIReviewTests {
         review(window, as: "smart-filing-empty", appearance: appearance, isSettingsPane: true)
         learn(from: root.appendingPathComponent("Papers"), in: window, app, appearance)
         watch(root.appendingPathComponent("Inbox"), in: window, app, appearance)
+        pointInsideAndAbove(root, in: window, app, appearance)
         app.typeKey("w", modifierFlags: .command)
         reviewSmartFilingBars(in: app, appearance: appearance)
     }
@@ -89,6 +90,30 @@ extension UIReviewTests {
         review(window, as: "smart-filing-report", appearance: appearance)
         press(done)
         XCTAssertTrue(done.waitForNonExistence(timeout: Self.timeout), "the report closes")
+    }
+
+    /// Points at a folder inside the one learned from, which is refused, and at one above it,
+    /// which asks to replace it; Cancel leaves the list as it is.
+    @MainActor
+    private func pointInsideAndAbove(
+        _ root: URL, in window: XCUIElement, _ app: XCUIApplication, _ appearance: String?
+    ) {
+        press(window.buttons["Add Folder to Learn From"])
+        choose(root.appendingPathComponent("Papers/2028"), in: window, app)
+        let ok = window.sheets.buttons["OK"]
+        XCTAssertTrue(ok.waitForExistence(timeout: Self.timeout), "a folder inside is refused")
+        settleScreen()
+        review(window, as: "smart-filing-inside", appearance: appearance)
+        press(ok)
+        XCTAssertTrue(ok.waitForNonExistence(timeout: Self.timeout), "the message closes")
+        press(window.buttons["Add Folder to Learn From"])
+        choose(root, in: window, app)
+        let replace = window.sheets.buttons["Replace"]
+        XCTAssertTrue(replace.waitForExistence(timeout: Self.timeout), "one above asks first")
+        settleScreen()
+        review(window, as: "smart-filing-above", appearance: appearance)
+        press(window.sheets.buttons["Cancel"])
+        XCTAssertTrue(replace.waitForNonExistence(timeout: Self.timeout), "the question closes")
     }
 
     /// Has a folder watched, with the files already there.
