@@ -50,8 +50,7 @@ import TreewiseTestSupport
         #expect(await store.knowledge(ofFolder: "A", by: addOn) == nil)
         let files = try FileManager.default.contentsOfDirectory(
             at: root.url("Smart Filing"), includingPropertiesForKeys: nil)
-        let sizes = try files.map { try Data(contentsOf: $0).count }
-        #expect(sizes.filter { $0 > 0 }.count == 1)
+        #expect(files.count == 1, "the file goes, not only what was in it (owner, 2026-12-21)")
     }
 
     @Test func keepsOnlyTheFoldersPointedAt() async throws {
@@ -59,6 +58,9 @@ import TreewiseTestSupport
         await store.removeAll(except: ["B"])
         #expect(await store.knowledge(ofFolder: "A", by: addOn) == nil)
         #expect(await store.knowledge(ofFolder: "B", by: addOn) != nil)
+        let files = try FileManager.default.contentsOfDirectory(
+            at: root.url("Smart Filing"), includingPropertiesForKeys: nil)
+        #expect(files.count == 1)
     }
 
     @Test func aDamagedFileIsAsNone() async throws {

@@ -43,11 +43,11 @@ public actor SmartFilingStore {
         try encoder.encode(knowledge).write(to: file(of: id), options: .atomic)
     }
 
-    /// Removes all that is known of a folder: its file is emptied, as only a few places in
-    /// Treewise may remove a file for good (ADR 0004), and the Trash would keep what has to
-    /// go (ADR 0187).
+    /// Removes all that is known of a folder: its file goes for good, not to the Trash, which
+    /// would keep what has to go (ADR 0187). It is Treewise's own, derived from the folder,
+    /// which may be read again; ADR 0004 allows this store to remove it.
     public func remove(folder id: String) {
-        empty(file(of: id))
+        delete(file(of: id))
     }
 
     /// Removes what is known of every folder but those with these ids.
@@ -58,15 +58,14 @@ public actor SmartFilingStore {
                 at: directory, includingPropertiesForKeys: nil)) ?? []
         for file in files
         where file.pathExtension == Self.pathExtension && !kept.contains(file.lastPathComponent) {
-            empty(file)
+            delete(file)
         }
     }
 
-    private func empty(_ file: URL) {
-        guard let size = try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > 0
-        else { return }
+    private func delete(_ file: URL) {
+        guard FileManager.default.fileExists(atPath: file.path) else { return }
         do {
-            try Data().write(to: file)
+            try FileManager.default.removeItem(at: file)
         } catch {
             Self.logger.error("Knowledge not removed: \(error.localizedDescription)")
         }

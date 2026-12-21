@@ -119,6 +119,27 @@ import TreewiseTestSupport
         #expect(harness.host.filing.requests.count == 1, "nothing is read again")
     }
 
+    /// A folder pointed at that goes to the Trash and comes back with Undo keeps what was
+    /// learned of it: only taking it off the list forgets it (ADR 0187).
+    @Test func aFolderInTheTrashAndBackKeepsWhatWasLearned() async throws {
+        await harness.learnFromDocs()
+        let id = try #require(keeper.learned.first?.id)
+        try harness.root.makeFolder("Trash")
+        try FileManager.default.moveItem(
+            at: harness.root.url("Docs"), to: harness.root.url("Trash/Docs"))
+        await keeper.refresh()
+        await keeper.settle()
+        try FileManager.default.moveItem(
+            at: harness.root.url("Trash/Docs"), to: harness.root.url("Docs"))
+        await keeper.refresh()
+        await keeper.settle()
+        let kept = await harness.store.knowledge(
+            ofFolder: id, by: SmartFilingAddOn(id: SmartFilingKeeperHarness.addOnID, version: 1))
+        #expect(kept != nil)
+        #expect(keeper.learned.first?.status == .ready)
+        #expect(harness.host.filing.requests.count == 1, "nothing is read again")
+    }
+
     @Test func aDriveThatIsBackIsReadAgain() async throws {
         await harness.learnFromDocs()
         let id = try #require(keeper.learned.first?.id)
