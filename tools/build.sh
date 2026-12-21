@@ -70,9 +70,9 @@
 #   quick       check + test: the gate for a step that leaves the apps alone.
 #   verify      check + test + build: the gate for a change to an app. Leaves the
 #               screen alone (ADR 0028).
-#   ci          check + test + build + apptest + uireview + iosreview (ADR 0152): when the
-#               owner says the UI tests may take the screen, and before a release. The
-#               default.
+#   ci          check + test + build + official + apptest + uireview + previewreview +
+#               iosreview (ADR 0152, ADR 0191): when the owner says the UI tests may take
+#               the screen, and before a release. The default.
 #   all         ci + export.
 #   official    The official build (ADR 0057): the macOS app from the workspace in the
 #               private treewise-modules folder beside this one (TREEWISE_MODULES_DIR),
@@ -97,9 +97,13 @@
 #               with a screenshot of each in build/ui-review/index.html. Ends red on a
 #               finding not in tools/uireview/allowed.txt. Followed by categories, only
 #               those: settings, browser, templates, names, proposals, dialogs, git
-#               or smartFiling, the last on the preview build;
+#               or smartFiling, the last on the preview build, in build/ui-review-preview;
 #               or by one of their tests, as testNameRows, only that one; and by `all`,
 #               in light and in dark. On demand only; takes the screen.
+#   previewreview The UI review's walks on the preview build (ADR 0191), in
+#               build/ui-review-preview/index.html, when its catalog has an add-on the
+#               official build's has not; fails when those add-ons and the categories in
+#               UIREVIEW_PREVIEW_CATEGORIES do not go together. Takes the screen.
 #   sandboxtest The overview of proposed names from start to end on sandbox volumes made
 #               afresh (PLAN.md M7). Takes the screen, as ci does.
 #   benchmark   How long the add-ons take for a folder of 100 files (M7): the free
@@ -164,7 +168,7 @@ LOG_DIR="$BUILD_DIR/logs"
 REPORT_DIR="$BUILD_DIR/reports"
 EXPORT_OPTIONS="$TOOLS_DIR/ExportOptions-mac.plist"
 MAC_DESTINATION="platform=macOS,arch=$(uname -m)"
-COMMANDS=" check format test crossvolume benchmark probe coverage build apptest iostest iosuitest iosreview run package export appstorescreenshots appstoreartwork duo fixture sandbox icon publish screenshots demovideos reviewvideo sandboxtest uireview official run-official preview run-preview downloads quick verify ci all clean help "
+COMMANDS=" check format test crossvolume benchmark probe coverage build apptest iostest iosuitest iosreview run package export appstorescreenshots appstoreartwork duo fixture sandbox icon publish screenshots demovideos reviewvideo sandboxtest uireview previewreview official run-official preview run-preview downloads quick verify ci all clean help "
 # The UI tests that make the download page's screenshots, not run by apptest (ADR 0041).
 SCREENSHOT_TESTS="TreewiseMacUITests/ScreenshotTests"
 BENCHMARK_TESTS="TreewiseMacUITests/BenchmarkTests"
@@ -182,6 +186,10 @@ SANDBOX_TESTS="TreewiseMacUITests/SandboxVolumeTests"
 UIREVIEW_TESTS="TreewiseMacUITests/UIReviewTests"
 UIREVIEW_DIR="$BUILD_DIR/ui-review"
 UIREVIEW_CATEGORIES=" settings browser templates names proposals dialogs git smartFiling "
+# The categories whose walks run on the preview build, for the add-ons it has and an
+# official build has not; ci runs them while there are such add-ons (ADR 0191).
+UIREVIEW_PREVIEW_CATEGORIES=" smartFiling "
+UIREVIEW_PREVIEW_DIR="$BUILD_DIR/ui-review-preview"
 # The tests of a category beside its own walk, test<Category>.
 uireview_more_tests() {
   case "$1" in
@@ -685,32 +693,71 @@ cmd_uireview() {
   local of="${categories[*]}"
   step "UI review${of:+ of ${of// /, }}${variants:+ (light and dark)}"
   require_paid_module
-  # Smart Filing is in the preview build only; without its name its walk is skipped.
+  # An add-on of the preview build only is walked there; without its name its walk is skipped.
   local workspace="$OFFICIAL_WORKSPACE" derived="$OFFICIAL_DERIVED_DATA"
+  local dir="$UIREVIEW_DIR" name=UIReview
   local -x TEST_RUNNER_UIREVIEW_PREVIEW=""
-  if [[ " $of " == *" smartFiling "* || " $of " == *" testSmartFiling "* ]]; then
+  if ((${#categories[@]})) && uireview_on_preview "${categories[@]}"; then
     workspace="$PREVIEW_WORKSPACE" derived="$PREVIEW_DERIVED_DATA"
+    dir="$UIREVIEW_PREVIEW_DIR" name=UIReviewPreview
     TEST_RUNNER_UIREVIEW_PREVIEW=1
   fi
   input_source_select
-  local bundle; bundle="$(result_bundle UIReview)"
-  rm -rf "$UIREVIEW_DIR"
-  mkdir -p "$UIREVIEW_DIR"
+  local bundle; bundle="$(result_bundle "$name")"
+  rm -rf "$dir"
+  mkdir -p "$dir"
   # xcodebuild hands TEST_RUNNER_ variables to the tests without the prefix.
   local -x TEST_RUNNER_UIREVIEW_APPEARANCES=""
   [[ "$variants" == all ]] && TEST_RUNNER_UIREVIEW_APPEARANCES="light,dark"
   xcodebuild_logged uireview -workspace "$workspace" \
     -derivedDataPath "$derived" -scheme "$MAC_SCHEME" \
     -destination "$MAC_DESTINATION" -resultBundlePath "$bundle" "${only[@]}" test
-  local exported="$UIREVIEW_DIR/attachments"
+  local exported="$dir/attachments"
   xcrun xcresulttool export attachments --path "$bundle" --output-path "$exported" >/dev/null
   local rc=0
-  python3 -I "$TOOLS_DIR/uireview/report.py" "$exported" "$UIREVIEW_DIR" \
+  python3 -I "$TOOLS_DIR/uireview/report.py" "$exported" "$dir" \
     "$TOOLS_DIR/uireview/allowed.txt" || rc=$?
   rm -rf "$exported"
   uireview_layout_warnings || rc=$?
-  ((rc == 0)) || fail "The UI review found quirks: ${UIREVIEW_DIR#"$ROOT_DIR"/}/index.html"
-  ok "No quirks found: ${UIREVIEW_DIR#"$ROOT_DIR"/}/index.html"
+  ((rc == 0)) || fail "The UI review found quirks: ${dir#"$ROOT_DIR"/}/index.html"
+  ok "No quirks found: ${dir#"$ROOT_DIR"/}/index.html"
+}
+
+# Whether one of the categories or tests [@] runs on the preview build.
+uireview_on_preview() {
+  local word category
+  for word in "$@"; do
+    for category in $UIREVIEW_PREVIEW_CATEGORIES; do
+      [[ "$word" == "$category" || "$word" == "test${category^}" ]] && return 0
+    done
+  done
+  return 1
+}
+
+# The UI review's walks on the preview build, while it has an add-on the official build has
+# not (ADR 0191). Fails when those add-ons and the preview's categories do not go together,
+# so that no walk is left out unnoticed and a released add-on's walk moves to the official review.
+cmd_previewreview() {
+  step "Add-ons not released yet"
+  [[ -d "$PREVIEW_WORKSPACE" ]] \
+    || fail "No ${PREVIEW_WORKSPACE}: the private treewise-modules folder belongs beside treewise."
+  local official preview beyond categories
+  official="$(official_catalog)" || fail "The official catalog could not be asked for its modules."
+  preview="$(catalog_modules "$MODULES_DIR/Preview/TreewiseModuleCatalog" \
+    "$BUILD_DIR/preview/TreewiseModuleCatalog")" \
+    || fail "The preview's catalog could not be asked for its modules."
+  beyond="$(modules_beyond "$official" "$preview")"
+  read -ra categories <<<"$UIREVIEW_PREVIEW_CATEGORIES"
+  if [[ -z "$beyond" ]]; then
+    ((${#categories[@]} == 0)) || fail "The preview has no add-on the official build has not," \
+      "yet ${categories[*]} run on it: move their walks to the official review."
+    ok "The preview has no add-on the official build has not"
+    return
+  fi
+  ((${#categories[@]})) || fail "The preview has ${beyond//$'\n'/, } beyond the official build," \
+    "and no category of the UI review runs on it (UIREVIEW_PREVIEW_CATEGORIES)."
+  ok "The preview has ${beyond//$'\n'/, } beyond the official build"
+  cmd_uireview "${categories[@]}"
 }
 
 # Runs the overview's test from start to end on sandbox volumes made afresh.
@@ -1495,12 +1542,27 @@ require_paid_module() {
   [[ -d "$OFFICIAL_WORKSPACE" ]] \
     || fail "No ${OFFICIAL_WORKSPACE}: the private treewise-modules folder belongs beside treewise."
   local catalog
-  catalog="$(cd "$MODULES_DIR/Packages/TreewiseModuleCatalog" \
-    && swift run --quiet --disable-sandbox --scratch-path "$BUILD_DIR/official/TreewiseModuleCatalog" \
-      treewise-catalog)" \
-    || fail "The catalog could not be asked for its modules."
+  catalog="$(official_catalog)" || fail "The catalog could not be asked for its modules."
   grep -q " paid$" <<<"$catalog" || fail "The catalog lists no paid module: $catalog"
   ok "The catalog lists $(grep -c . <<<"$catalog") modules, a paid one among them"
+}
+
+# Prints the modules the catalog package in folder [1] lists, one `<id> free|paid` a line,
+# built in the scratch folder [2]: the official and the preview catalog have the same name,
+# so each needs its own.
+catalog_modules() {
+  (cd "$1" && swift run --quiet --disable-sandbox --scratch-path "$2" treewise-catalog)
+}
+
+# The modules the official build's catalog lists.
+official_catalog() {
+  catalog_modules "$MODULES_DIR/Packages/TreewiseModuleCatalog" \
+    "$BUILD_DIR/official/TreewiseModuleCatalog"
+}
+
+# Prints the ids of the modules that the catalog listing [2] has and the listing [1] has not.
+modules_beyond() {
+  comm -13 <(cut -d' ' -f1 <<<"$1" | sort) <(cut -d' ' -f1 <<<"$2" | sort)
 }
 
 cmd_downloads() {
@@ -1567,10 +1629,14 @@ run_command() {
     clean) timed clean cmd_clean ;;
     downloads) timed downloads cmd_downloads ;;
     official) timed official cmd_official ;;
+    previewreview) timed previewreview cmd_previewreview ;;
     preview) timed preview cmd_preview ;;
     quick) run_command check; run_command test ;;
     verify) run_command check; run_command test; run_command build ;;
-    ci) run_command verify; run_command apptest; run_command uireview; run_command iosreview ;;
+    ci)
+      run_command verify; run_command official; run_command apptest
+      run_command uireview; run_command previewreview; run_command iosreview
+      ;;
     all) run_command ci; run_command export ;;
     -h|--help|help) usage; exit 0 ;;
     *) usage; fail "Unknown command: $1" ;;

@@ -1,7 +1,8 @@
 import XCTest
 
-/// The UI review's walk through filing (ADR 0185, ADR 0188): `tools/build.sh uireview
-/// filing`, on the preview build, which has Smart Filing.
+/// The UI review's walk through Smart Filing (ADR 0185, ADR 0188): `tools/build.sh uireview
+/// smartFiling`, on the preview build, which has Smart Filing; a local `ci` runs it there
+/// (ADR 0191).
 extension UIReviewTests {
     /// How long learning from the invented folders may take: every document is read.
     private static let learningTimeout: TimeInterval = 60
