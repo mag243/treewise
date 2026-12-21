@@ -135,6 +135,7 @@ extension SmartFilingKeeper {
             guard let self, !Task.isCancelled else { return }
             learning = nil
             look()
+            askAgain()
         }
     }
 
@@ -202,19 +203,24 @@ extension SmartFilingKeeper {
             following[key] = nil
         }
         for key in keys where following[key] == nil {
-            following[key] = whenQuiet(below: key.path) { [weak self] in self?.readAgain(key.id) }
+            following[key] = whenQuiet(
+                below: key.path, each: { [weak self] in self?.checkPlaces() },
+                then: { [weak self] in self?.readAgain(key.id) })
         }
     }
 
-    /// Calls `act` after each time something changed below `path` and nothing did for the
-    /// quiet time.
-    func whenQuiet(below path: String, _ act: @escaping @MainActor () -> Void) -> Task<Void, Never>
-    {
+    /// Calls `each` at every change below `path`, and `act` once nothing changed there for
+    /// the quiet time.
+    func whenQuiet(
+        below path: String, each: @escaping @MainActor () -> Void = {},
+        then act: @escaping @MainActor () -> Void
+    ) -> Task<Void, Never> {
         let changes = dependencies.changes.changes(below: FileItem.ID(path))
         let quietTime = dependencies.quietTime
         return Task {
             var waiting: Task<Void, Never>?
             for await _ in changes {
+                each()
                 waiting?.cancel()
                 waiting = Task {
                     do {

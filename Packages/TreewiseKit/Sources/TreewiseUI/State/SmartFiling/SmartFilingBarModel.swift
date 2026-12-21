@@ -48,7 +48,7 @@ public final class SmartFilingBarModel {
             selection = items
             isAsked = false
         }
-        guard !isAsked else { return }
+        guard !isAsked else { return showAnswersAskedAgain() }
         guard keeper.canAsk(about: items) else { return hide() }
         let ready = items.compactMap { keeper.proposals[$0.id] }
         guard !ready.isEmpty else { return hide() }
@@ -107,6 +107,15 @@ public final class SmartFilingBarModel {
         guard let review, let entry = review.entries.first else { return }
         review.keepName(of: entry.id)
         showReview()
+    }
+
+    /// Shows the answers for the files asked about once the keeper asked again, as one whose
+    /// folder went (owner, 2026-12-21).
+    private func showAnswersAskedAgain() {
+        guard review != nil else { return }
+        let answers = selection.compactMap { keeper.answers[$0.id] }
+        guard answers.count == selection.count, answers != proposals else { return }
+        show(answers)
     }
 
     /// Waits until the bar shows what it found.

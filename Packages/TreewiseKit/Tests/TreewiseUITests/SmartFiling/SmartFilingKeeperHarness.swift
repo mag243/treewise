@@ -22,6 +22,8 @@ final class SmartFilingKeeperHarness {
     /// The priorities documents were read at, in order.
     let readPriorities = PriorityLog()
     var isOn = true
+    /// How long it is quiet below a folder before it is read again; set before the keeper is.
+    var quietTime: Duration = .zero
     private(set) lazy var keeper = makeKeeper()
 
     init() throws {
@@ -51,7 +53,7 @@ final class SmartFilingKeeperHarness {
                 host: host, isOn: { [weak self] _ in self?.isOn ?? false }, licence: { .none },
                 folders: folders, store: store, watched: watched, fileSystem: LocalFileSystem(),
                 changes: changes, templates: MemoryFolderTemplates(), deviceName: "Mac",
-                quietTime: .zero,
+                quietTime: quietTime,
                 readContents: { [readPriorities] item, kinds, pages in
                     readPriorities.add(Task.currentPriority)
                     return await SmartFilingReader.readingAway(item, kinds, pages)

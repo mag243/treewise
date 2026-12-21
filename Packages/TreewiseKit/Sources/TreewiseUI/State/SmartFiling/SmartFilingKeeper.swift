@@ -54,6 +54,9 @@ public final class SmartFilingKeeper {
     public var keptInAll: Int { learned.reduce(0) { $0 + $1.kept } }
     /// The proposals that are ready in the watched folders, by file.
     public internal(set) var proposals: [FileItem.ID: SmartFilingProposal] = [:]
+    /// What the user was told when asking where files belong, by file, so an answer whose
+    /// folder goes is asked again (owner, 2026-12-21).
+    public internal(set) var answers: [FileItem.ID: SmartFilingProposal] = [:]
 
     /// Whether filing has anything to show: there is an add-on for it, on and allowed to work.
     public var isWorking: Bool { addOn != nil }
@@ -72,6 +75,12 @@ public final class SmartFilingKeeper {
     @ObservationIgnored var records: [SmartFilingFile.Key: KnownRecord] = [:]
     @ObservationIgnored var looking: Task<Void, Never>?
     @ObservationIgnored var looksAgain = false
+    @ObservationIgnored var checking: Task<Void, Never>?
+    @ObservationIgnored var checksAgain = false
+    /// Whether the next check asks every answer again, not only those that lost a folder.
+    @ObservationIgnored var isAskingAll = false
+    /// How often the folders of the proposals were looked at, for tests to wait on.
+    @ObservationIgnored var placeChecks = 0
 
     /// What a file said, with the size and date it had then.
     struct KnownRecord {
@@ -105,17 +114,20 @@ public final class SmartFilingKeeper {
         learning = nil
         looking?.cancel()
         looking = nil
+        checking?.cancel()
+        checking = nil
         for task in following.values { task.cancel() }
         for task in watching.values { task.cancel() }
         (following, watching, queue) = ([:], [:], [])
-        (learned, watched, proposals, records) = ([], [], [:], [:])
+        (learned, watched, proposals, answers, records) = ([], [], [:], [:], [:])
     }
 
     /// Waits until nothing waits to be read or looked at.
     public func settle() async {
-        while learning != nil || looking != nil {
+        while learning != nil || looking != nil || checking != nil {
             await learning?.value
             await looking?.value
+            await checking?.value
         }
     }
 

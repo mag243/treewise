@@ -19,11 +19,19 @@ extension SmartFilingKeeper {
     ///
     /// - Throws: `SmartFilingProblem` when the add-on may not work or cannot be reached.
     public func proposal(for item: FileItem) async throws -> SmartFilingProposal {
-        if let ready = proposals[item.id], ready.item == item { return ready }
-        return try await advice(for: item)
+        let answer: SmartFilingProposal
+        if let ready = proposals[item.id], ready.item == item {
+            answer = ready
+        } else {
+            answer = try await advice(for: item)
+        }
+        // A bound, not an order: those asked about are the few files selected now.
+        if answers.count >= Self.answersKept { answers.removeAll() }
+        answers[item.id] = answer
+        return answer
     }
 
-    private func advice(for item: FileItem) async throws -> SmartFilingProposal {
+    func advice(for item: FileItem) async throws -> SmartFilingProposal {
         guard let reader, let addOn else { throw SmartFilingProblem.mayNotWork }
         let nothing = SmartFilingProposal(
             item: item, sureness: .ofNone, destinations: [], sender: nil)
@@ -141,7 +149,7 @@ extension SmartFilingKeeper {
             watching[path] = nil
         }
         for path in paths where watching[path] == nil {
-            watching[path] = whenQuiet(below: path) { [weak self] in self?.look() }
+            watching[path] = whenQuiet(below: path, then: { [weak self] in self?.look() })
         }
     }
 
