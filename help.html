@@ -263,6 +263,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
         <tr><th scope="row">Rename with Suggestions<span class="sub">one file</span></th><td>Its context menu; on the Mac also the File menu, or <kbd>⌥Esc</kbd> or <kbd>F5</kbd> while renaming</td><td class="out">The proposals beside the name</td></tr>
         <tr><th scope="row">Suggest Names<span class="sub">the selection</span></th><td>The context menu, or the File menu</td><td class="out">An overview, the old name above the new one, to approve or skip each</td></tr>
         <tr><th scope="row">Suggest Names for Whole Folder<span class="sub">the folder</span></th><td>The context menu of empty space, or the File menu</td><td class="out">The same, with names that already fit apart</td></tr>
+        <tr><th scope="row">Suggest Names by Example <span class="tag">Mac only</span><span class="sub">at least 3 files with the names you want</span></th><td>The File menu, or Suggest Names › By Example of Selection… in the context menu</td><td class="out">Names for the whole folder in the pattern of the files you selected</td></tr>
       </tbody>
     </table>
     </div>
@@ -308,6 +309,23 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
     </div>
     <p class="small">Type <code>{</code> in a pattern and a list shows the fields it can take, with today’s example; type on to narrow it, and press Return to take one. A field with formats, such as <code>{date}</code>, comes as it is, and the row below it, <code>{date:…}</code>, lists its formats. On the Mac.</p>
 
+    <h3>Fields from a document <span class="tag">Advanced File Name Patterns</span> <span class="tag">Mac only</span></h3>
+    <p class="small">The paid add-on reads the first pages of a PDF and gives these fields too; try it for 14 days from Settings › Add-ons. What it reads stays on your Mac (see <a href="privacy.html">Privacy</a>).</p>
+    <div class="wrap">
+    <table class="grid">
+      <thead><tr><th scope="col">Write</th><th scope="col">Gives</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><td><code>{sender}</code></td><td>Who sent it, from its text or its logo, spelled as the folder writes it</td><td class="out">Acme</td></tr>
+        <tr><td><code>{kind}</code></td><td>The kind of document: invoice, quote, tax document, letter or contract, in the folder’s language; <code>{kind:@nl}</code> in Dutch</td><td class="out">Invoice</td></tr>
+        <tr><td><code>{number}</code></td><td>The document’s own number, as an invoice’s</td><td class="out">2026-0113</td></tr>
+        <tr><td><code>{subject}</code></td><td>The subject of a letter</td><td class="out">Rent increase</td></tr>
+        <tr><td><code>{date:content}</code></td><td>The date the document gives; <code>{date}</code> takes it before the file’s date where a label names it, as “Invoice date”, and <code>{date:file}</code> never</td><td class="out">2026-03-14</td></tr>
+        <tr><td><code>{year:content}</code> <code>{quarter}</code> <code>{month}</code></td><td>The year, quarter or month the document is about, as a tax return for the fourth quarter</td><td class="out">2025 · 4</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small">Your own words for a label, a kind or a sender go in the Recognition list, beside the words Treewise knows in English, Dutch and German.</p>
+
     <h3>Date forms</h3>
     <div class="wrap">
     <table class="grid">
@@ -350,16 +368,19 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
         <tr><td><code>R {seq:5-}</code></td><td>From 5 on</td><td class="out">R 7</td><td>R 8</td></tr>
         <tr><td><code>R {year}.{seq:2,4,6,8}</code></td><td>Only these</td><td class="out">R 2026.4</td><td>R 2026.6</td></tr>
         <tr><td><code>Letter {seq:001-}</code></td><td>Always three digits</td><td class="out">Letter 9</td><td>Letter 010</td></tr>
+        <tr><td><code>Report {seq:+10}</code></td><td>10, 20, 30 and on</td><td class="out">Report 30</td><td>Report 40</td></tr>
+        <tr><td><code>R {seq:5+10}</code></td><td>5, 15, 25 and on</td><td class="out">R 25</td><td>R 35</td></tr>
       </tbody>
     </table>
     </div>
+    <p class="small">Treewise finds the step in the names themselves. Where a number is missing in between, or the step is two, it needs five names to be sure.</p>
   </section>
 
   <section id="templates">
     <h2 class="section"><svg class="folder" aria-hidden="true"><use href="#folder"/></svg>Folder templates</h2>
     <p class="lead">A template is a folder’s structure: its folders at every depth, without their files.</p>
     <ol class="steps3">
-      <li><b>Save</b><p>On a folder: Folder Structure › Save as Template…</p></li>
+      <li><b>Save</b><p>Select a folder: File › Save Folder Structure as Template…, or Folder Structure › Save as Template… in its context menu.</p></li>
       <li><b>Change</b><p>Settings › Templates: rename, add, move or delete folders, and put fields in names with Insert Field.</p></li>
       <li><b>Make</b><p>On the folder to hold them: Folder Structure › New Folders from Template. Only missing folders are made; Undo removes them.</p></li>
     </ol>
@@ -400,6 +421,20 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
     </div>
     <p class="small">A repeating folder gets a copy of everything inside it, and cannot sit inside another. On the Mac, saving a template turns a year in the names into <code>{year}</code> and twelve month folders into one Each Month by itself; on the iPad and iPhone, use Insert Field.</p>
 
+    <h3>A new year <span class="tag">Mac only</span></h3>
+    <div class="wrap">
+    <table class="grid">
+      <thead><tr><th scope="col">When</th><th scope="col">Treewise offers</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A year’s folder is empty</th><td>A bar with Create the Folders of 2026: the folders of the year before</td></tr>
+        <tr><th scope="row">A year lacks a folder the year before has</th><td>A bar to add it; Add Missing Folders from 2026… on the year’s folder does the same. Turn it off with Offer from the year before in Settings › Templates</td></tr>
+        <tr><th scope="row">You make a template’s folders inside a folder</th><td>With Offer for new folders in … ticked, every new folder there is offered the template</td></tr>
+        <tr><th scope="row">You rename a folder that every year has</th><td>A bar to rename it in the other years too, or Rename in All Years… on the folder</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small">A template keeps the name settings of its folders, their pattern and add-ons, so the folders it makes name their files as the folders it was saved from.</p>
+
     <h3>Sharing templates</h3>
     <div class="wrap">
     <table class="grid">
@@ -408,7 +443,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
         <tr><th scope="row">Export…</th><td>Saves the template as a file, such as <code>Household Year Folder Template.json</code></td></tr>
         <tr><th scope="row">Import…</th><td>Adds a template from such a file; if it is here already, choose Replace or Keep Both</td></tr>
         <tr><th scope="row">Copy Structure, Paste Structure…</th><td>Makes one folder’s structure in another, without a template</td></tr>
-        <tr><th scope="row">Sync</th><td>With “Sync settings through cloud drives” on in Settings › General, patterns, templates and folder settings reach your other Macs, iPad and iPhone through your cloud drive</td></tr>
+        <tr><th scope="row">Sync</th><td>With “Sync settings through cloud drives” on in Settings › General, patterns, templates with the name settings they keep, folder settings, your own commands and the Recognition list reach your other Macs, iPad and iPhone through your cloud drive</td></tr>
       </tbody>
     </table>
     </div>
