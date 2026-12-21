@@ -4069,6 +4069,22 @@
         }
       }
     },
+    "Treewise already learns from it, through “%@”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise lernt schon daraus, über „%@“."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise leert er al van, via ‘%@’."
+          }
+        }
+      }
+    },
     "Treewise cannot keep more. Read fewer years, or leave a folder out." : {
       "localizations" : {
         "de" : {
@@ -4786,6 +4802,28 @@
         }
       }
     },
+    "“%@” holds %lld folders Treewise learns from. Replace them with “%@”?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ enthält %2$lld Ordner, aus denen Treewise lernt. Durch „%3$@“ ersetzen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” holds %2$lld folders Treewise learns from. Replace them with “%3$@”?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’ bevat %2$lld mappen waar Treewise van leert. Wil je ze vervangen door ‘%3$@’?"
+          }
+        }
+      }
+    },
     "“%@” holds a field with a format it does not take." : {
       "localizations" : {
         "de" : {
@@ -4798,6 +4836,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’ bevat een veld met een opmaak die het niet aanneemt."
+          }
+        }
+      }
+    },
+    "“%@” holds “%@”, which Treewise learns from. Replace it with “%@”?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ enthält „%2$@“, aus dem Treewise lernt. Durch „%3$@“ ersetzen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” holds “%2$@”, which Treewise learns from. Replace it with “%3$@”?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’ bevat ‘%2$@’, waar Treewise van leert. Wil je die vervangen door ‘%3$@’?"
           }
         }
       }

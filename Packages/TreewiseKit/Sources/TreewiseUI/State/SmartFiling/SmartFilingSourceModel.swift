@@ -14,6 +14,8 @@ public final class SmartFilingSourceModel {
     public let folder: FileItem.ID
     /// Whether Treewise does not learn from it yet.
     public let isNew: Bool
+    /// The folders inside it Treewise learns from, which it takes the place of.
+    public let replacing: [String]
     /// What the user chose so far.
     public private(set) var source: SmartFilingSource
     /// What that selects; nil until the folders below were found.
@@ -24,10 +26,13 @@ public final class SmartFilingSourceModel {
     @ObservationIgnored private var tree: SmartFilingTree?
 
     /// Creates the sheet's model; `load(from:)` finds the folders.
-    public init(folder: FileItem.ID, source: SmartFilingSource, isNew: Bool) {
+    public init(
+        folder: FileItem.ID, source: SmartFilingSource, isNew: Bool, replacing: [String] = []
+    ) {
         self.folder = folder
         self.source = source
         self.isNew = isNew
+        self.replacing = replacing
     }
 
     /// Finds the folders below.

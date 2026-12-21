@@ -19,7 +19,9 @@ enum SmartFilingSourceSheet {
             loading.cancel()
             window.endSheet(sheetWindow)
             guard learns else { return }
-            Task { await keeper.learn(from: model.folder, model.source) }
+            Task {
+                await keeper.learn(from: model.folder, model.source, replacing: model.replacing)
+            }
         }
         window.beginSheet(sheetWindow)
     }

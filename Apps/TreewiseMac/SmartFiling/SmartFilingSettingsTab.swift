@@ -1,5 +1,6 @@
 import AppKit
 import TreewiseCore
+import TreewiseFileSystem
 import TreewiseModuleInterface
 import TreewiseUI
 
@@ -119,12 +120,42 @@ final class SmartFilingSettingsTab: NSViewController {
         guard let window = view.window else { return }
         SmartFilingService.chooseFolder(on: window) { [weak self] folder in
             guard let self else { return }
-            // One that is on the list already shows as it is.
-            let known = keeper.learned.first { $0.folder.path == folder.rawValue }
+            switch keeper.overlap(of: folder) {
+            case .inside(let outer)?: refuse(.inside(outer), on: window)
+            case .above(let inner)?: offerToReplace(inner, with: folder, on: window)
+            case nil:
+                // One that is on the list already shows as it is.
+                let known = keeper.learned.first { $0.folder.path == folder.rawValue }
+                present(
+                    SmartFilingSourceModel(
+                        folder: folder, source: known?.folder.source ?? keeper.newSource,
+                        isNew: known == nil))
+            }
+        }
+    }
+
+    /// A folder inside one learned from is read already (owner, 2026-12-21).
+    private func refuse(_ overlap: SmartFilingOverlap, on window: NSWindow) {
+        let alert = NSAlert()
+        alert.messageText = SmartFilingOverlapText.message(overlap)
+        alert.addButton(withTitle: String(localized: "OK"))
+        alert.beginSheetModal(for: window)
+    }
+
+    /// A folder above those learned from takes their place, so nothing counts twice.
+    private func offerToReplace(
+        _ inner: [SmartFilingFolder], with folder: FileItem.ID, on window: NSWindow
+    ) {
+        let alert = NSAlert()
+        alert.messageText = SmartFilingOverlapText.question(.above(inner), folder: folder)
+        alert.addButton(withTitle: String(localized: "Replace"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.beginSheetModal(for: window) { [weak self] response in
+            guard let self, response == .alertFirstButtonReturn else { return }
             present(
                 SmartFilingSourceModel(
-                    folder: folder, source: known?.folder.source ?? keeper.newSource,
-                    isNew: known == nil))
+                    folder: folder, source: keeper.newSource, isNew: true,
+                    replacing: inner.map(\.id)))
         }
     }
 
