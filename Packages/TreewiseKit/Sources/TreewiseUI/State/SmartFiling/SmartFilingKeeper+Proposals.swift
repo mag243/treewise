@@ -153,7 +153,8 @@ extension SmartFilingKeeper {
             looksAgain = true
             return
         }
-        looking = Task { [weak self] in
+        // A file that comes in is one the user waits for.
+        looking = Task(priority: .userInitiated) { [weak self] in
             repeat {
                 self?.looksAgain = false
                 await self?.lookOnce()

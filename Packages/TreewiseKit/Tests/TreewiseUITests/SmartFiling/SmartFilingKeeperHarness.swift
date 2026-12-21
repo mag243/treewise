@@ -19,6 +19,8 @@ final class SmartFilingKeeperHarness {
     let folders: FolderSettingsStore
     let store: SmartFilingStore
     let watched: WatchedFolderStore
+    /// The priorities documents were read at, in order.
+    let readPriorities = PriorityLog()
     var isOn = true
     private(set) lazy var keeper = makeKeeper()
 
@@ -49,7 +51,11 @@ final class SmartFilingKeeperHarness {
                 host: host, isOn: { [weak self] _ in self?.isOn ?? false }, licence: { .none },
                 folders: folders, store: store, watched: watched, fileSystem: LocalFileSystem(),
                 changes: changes, templates: MemoryFolderTemplates(), deviceName: "Mac",
-                quietTime: .zero))
+                quietTime: .zero,
+                readContents: { [readPriorities] item, kinds, pages in
+                    readPriorities.add(Task.currentPriority)
+                    return await SmartFilingReader.readingAway(item, kinds, pages)
+                }))
     }
 
     private func script() {
@@ -108,4 +114,16 @@ final class SmartFilingKeeperHarness {
         _ = await eventuallyOnDisk(condition)
         await keeper.settle()
     }
+}
+
+/// The priorities work ran at, in order.
+final class PriorityLog: Sendable {
+    private let priorities = Mutex<[TaskPriority]>([])
+
+    /// All so far.
+    var all: [TaskPriority] { priorities.withLock { $0 } }
+
+    func add(_ priority: TaskPriority) { priorities.withLock { $0.append(priority) } }
+
+    func clear() { priorities.withLock { $0 = [] } }
 }

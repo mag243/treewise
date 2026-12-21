@@ -70,7 +70,7 @@ public final class SmartFilingBarModel {
         review = nil
         shown = .reading(count: items.count)
         working?.cancel()
-        working = Task { [keeper] in
+        working = Task(priority: .userInitiated) { [keeper] in
             do {
                 var found: [SmartFilingProposal] = []
                 for item in items { found.append(try await keeper.proposal(for: item)) }
@@ -118,7 +118,7 @@ public final class SmartFilingBarModel {
         working?.cancel()
         // The bar of the files selected before must not stand above these.
         if review?.entries.map(\.id) != found.map(\.item.id) { shown = nil }
-        working = Task { await name(found) }
+        working = Task(priority: .userInitiated) { await name(found) }
     }
 
     /// Shows the proposals once the files have their names, so the bar does not change

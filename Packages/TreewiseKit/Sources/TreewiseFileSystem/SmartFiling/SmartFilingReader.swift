@@ -38,9 +38,10 @@ public struct SmartFilingReader: Sendable {
         self.readContents = readContents
     }
 
-    /// Reads contents away from the caller, as a PDF takes time.
+    /// Reads contents away from the caller, as a PDF takes time, at the caller's priority:
+    /// low while learning, high for a file the user waits for.
     public static let readingAway: ReadContents = { item, kinds, pages in
-        await Task.detached(priority: .utility) {
+        await Task.detached(priority: Task.currentPriority) {
             NameRequestBuilder().contentRequest(for: item, neededContent: kinds, pages: pages)
         }.value
     }
