@@ -1,0 +1,64 @@
+import Testing
+import TreewiseCore
+import TreewiseModuleInterface
+
+@testable import TreewiseUI
+
+/// The files of one folder are named together, so a series goes on from file to file
+/// (owner, 2026-12-21, ADR 0188).
+@MainActor
+@Suite struct SmartFilingReviewSeriesTests {
+    private func destination(_ name: String) -> SmartFilingDestination {
+        SmartFilingDestination(
+            root: "/Docs", path: ["2025", name], isNew: false, year: 2025, share: 1,
+            documents: 1, documentsOfSender: 0)
+    }
+
+    private func proposal(_ name: String, _ folder: String) -> SmartFilingProposal {
+        SmartFilingProposal(
+            item: FileItem(
+                id: FileItem.ID("/In/\(name)"), name: name, kind: .file,
+                parentID: FileItem.ID("/In"), volume: "v"),
+            sureness: .ofOne, destinations: [destination(folder)], sender: nil)
+    }
+
+    /// A review whose names go on as a series would: the files asked about together are
+    /// numbered in the order they come, the folder's name before the number.
+    private func review(_ proposals: SmartFilingProposal...) async -> SmartFilingReviewModel {
+        let review = SmartFilingReviewModel(proposals) { items, destination in
+            Dictionary(
+                uniqueKeysWithValues: items.enumerated().map {
+                    ($0.element.id, "\(destination.path.last ?? "") \($0.offset)")
+                })
+        }
+        await review.start()
+        return review
+    }
+
+    @Test func filesOfOneFolderGoOnFromFileToFile() async {
+        let review = await review(
+            proposal("a.pdf", "Salary"), proposal("b.pdf", "Tax"), proposal("c.pdf", "Salary"))
+        #expect(review.entries.map(\.name) == ["Salary 0", "Tax 0", "Salary 1"])
+    }
+
+    @Test func aFileGivenAnotherFolderHasBothFoldersNamedAgain() async throws {
+        let review = await review(
+            proposal("a.pdf", "Salary"), proposal("b.pdf", "Salary"), proposal("c.pdf", "Tax"))
+        await review.choose(destination("Tax"), for: [review.entries[0].id])
+        #expect(review.entries.map(\.name) == ["Tax 0", "Salary 0", "Tax 1"])
+    }
+
+    @Test func aTypedNameStaysOutOfTheSeries() async throws {
+        let review = await review(
+            proposal("a.pdf", "Salary"), proposal("b.pdf", "Salary"), proposal("c.pdf", "Tax"))
+        review.setName("Mine.pdf", of: review.entries[0].id)
+        await review.choose(destination("Salary"), for: [review.entries[2].id])
+        #expect(review.entries.map(\.name) == ["Mine.pdf", "Salary 0", "Salary 1"])
+    }
+
+    @Test func aFileLeftOutKeepsItsNumber() async throws {
+        let review = await review(proposal("a.pdf", "Salary"), proposal("b.pdf", "Salary"))
+        review.setIncluded(false, for: review.entries[0].id)
+        #expect(review.moves.map(\.name) == ["Salary 1"])
+    }
+}

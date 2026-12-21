@@ -49,6 +49,9 @@ public final class SmartFilingReviewModel {
     public private(set) var entries: [Entry]
 
     @ObservationIgnored private let nameThere: NameThere
+    /// How often each folder's files were named, so only the latest naming of a folder is
+    /// shown when files came and went meanwhile.
+    @ObservationIgnored private var namings: [FileItem.ID: Int] = [:]
 
     /// Creates a review of these proposals. Call `start()` to name the files.
     public init(_ proposals: [SmartFilingProposal], nameThere: @escaping NameThere) {
@@ -67,9 +70,9 @@ public final class SmartFilingReviewModel {
         return copy
     }
 
-    /// Names every file that has a folder.
+    /// Names every file that has a folder, the files of one folder together (ADR 0188).
     public func start() async {
-        for entry in entries { await rename(entry.id) }
+        for folder in folders { await rename(in: folder) }
     }
 
     /// The groups in the order they show: first where the user has to choose, then the
@@ -111,13 +114,18 @@ public final class SmartFilingReviewModel {
         }
     }
 
-    /// Sends files to another folder, and names them by the pattern there.
+    /// Sends files to another folder, and names them by the pattern there; the files of the
+    /// folders they left are named again, so their series has no gap.
     public func choose(_ destination: SmartFilingDestination, for ids: some Sequence<FileItem.ID>)
         async
     {
-        let ids = Array(ids)
+        let ids = Set(ids)
+        let left = entries.filter { ids.contains($0.id) }.compactMap(\.destination)
         for id in ids { update(id) { $0.destination = destination } }
-        for id in ids { await rename(id) }
+        var named: Set<FileItem.ID> = []
+        for folder in [destination] + left where named.insert(folder.folder).inserted {
+            await rename(in: folder)
+        }
     }
 
     /// Gives a file the name the user typed.
@@ -141,15 +149,23 @@ public final class SmartFilingReviewModel {
         update(id) { $0.isIncluded = isIncluded }
     }
 
-    private func rename(_ id: FileItem.ID) async {
-        guard let entry = entries.first(where: { $0.id == id }), !entry.isNameTyped,
-            let destination = entry.destination
-        else { return }
-        guard let name = await nameThere([entry.item], destination)[id] else { return }
-        update(id) {
-            // The user may have chosen another folder or typed a name meanwhile.
-            guard $0.destination == destination, !$0.isNameTyped else { return }
-            $0.name = name
+    /// Names the files going to `folder` together, in the order they show; a name typed or
+    /// kept stays out.
+    private func rename(in folder: SmartFilingDestination) async {
+        let group = entries.filter { $0.destination?.folder == folder.folder && !$0.isNameTyped }
+        guard !group.isEmpty else { return }
+        let naming = namings[folder.folder, default: 0] + 1
+        namings[folder.folder] = naming
+        let names = await nameThere(group.map(\.item), folder)
+        // Files may have come to the folder or gone meanwhile, and named it again.
+        guard namings[folder.folder] == naming else { return }
+        for entry in group {
+            guard let name = names[entry.id] else { continue }
+            update(entry.id) {
+                // The user may have chosen another folder or typed a name meanwhile.
+                guard $0.destination?.folder == folder.folder, !$0.isNameTyped else { return }
+                $0.name = name
+            }
         }
     }
 

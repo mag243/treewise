@@ -18,24 +18,23 @@ extension BrowserState {
         return names[item.id] ?? ProposedName.shownName(fromDisk: item.name)
     }
 
-    /// The names `items` get in `destination` when they are filed there together, each as
-    /// `nameWhenFiled(_:in:host:store:)` gives it.
+    /// The names `items` get in `destination` when they are filed there together: those
+    /// Suggest Names gives them together there, so a series goes on from file to file and no
+    /// two get the same name (ADR 0188); else, each its own.
     public func nameWhenFiled(
         _ items: [FileItem], in destination: SmartFilingDestination, host: any AddOnHosting,
         store: any FolderSettingsStoring
     ) async -> [FileItem.ID: String] {
-        var names: [FileItem.ID: String] = [:]
-        for item in items {
-            let own = ProposedName.shownName(fromDisk: item.name)
-            guard let review = await review(of: [item], in: destination, host: host, store: store)
-            else {
-                names[item.id] = own
-                continue
-            }
-            await review.start()
-            await review.waitUntilRead()
-            names[item.id] = review.nameByPattern(of: item.id) ?? own
-        }
+        let own = Dictionary(
+            items.map { ($0.id, ProposedName.shownName(fromDisk: $0.name)) },
+            uniquingKeysWith: { first, _ in first })
+        guard !items.isEmpty,
+            let review = await review(of: items, in: destination, host: host, store: store)
+        else { return own }
+        await review.start()
+        await review.waitUntilRead()
+        var names = own
+        for id in own.keys { names[id] = review.nameByPattern(of: id) ?? own[id] }
         return names
     }
 
