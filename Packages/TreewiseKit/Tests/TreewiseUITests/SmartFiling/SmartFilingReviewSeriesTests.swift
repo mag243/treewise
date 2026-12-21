@@ -61,4 +61,34 @@ import TreewiseModuleInterface
         review.setIncluded(false, for: review.entries[0].id)
         #expect(review.moves.map(\.name) == ["Salary 1"])
     }
+
+    /// A review whose names all come out the same, as two invoices of one sender on one day.
+    private func sameNames(_ proposals: SmartFilingProposal...) async -> SmartFilingReviewModel {
+        let review = SmartFilingReviewModel(proposals) { items, _ in
+            Dictionary(uniqueKeysWithValues: items.map { ($0.id, "Invoice.pdf") })
+        }
+        await review.start()
+        return review
+    }
+
+    @Test func aLaterFileWithTheSameNameWaitsForAnotherName() async {
+        let review = await sameNames(proposal("a.pdf", "Salary"), proposal("b.pdf", "Salary"))
+        #expect(review.entries.map(\.name) == ["Invoice.pdf", "Invoice.pdf"])
+        #expect(review.entries.map(\.clashes) == [false, true])
+        #expect(review.moves.map(\.item.name) == ["a.pdf"])
+        review.setName("Invoice 2.pdf", of: review.entries[1].id)
+        #expect(review.moves.map(\.item.name) == ["a.pdf", "b.pdf"])
+    }
+
+    @Test func aFileLeftOutLeavesItsNameToTheNext() async {
+        let review = await sameNames(proposal("a.pdf", "Salary"), proposal("b.pdf", "Salary"))
+        review.setIncluded(false, for: review.entries[0].id)
+        #expect(review.entries[1].clashes == false)
+        #expect(review.moves.map(\.item.name) == ["b.pdf"])
+    }
+
+    @Test func oneNameInTwoFoldersIsNoClash() async {
+        let review = await sameNames(proposal("a.pdf", "Salary"), proposal("b.pdf", "Tax"))
+        #expect(review.entries.map(\.clashes) == [false, false])
+    }
 }

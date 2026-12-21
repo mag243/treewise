@@ -23,6 +23,9 @@ public final class SmartFilingReviewModel {
         public internal(set) var isNameTyped = false
         /// Whether it is filed with the others; the user can leave a file out.
         public internal(set) var isIncluded = true
+        /// Whether a file before it goes to the same folder under the same name, so it waits
+        /// for another name (ADR 0064).
+        public internal(set) var clashes = false
 
         public var id: FileItem.ID { proposal.item.id }
         /// The file.
@@ -32,7 +35,9 @@ public final class SmartFilingReviewModel {
             !FileName.isValid(ProposedName.diskName(fromShown: name))
         }
         /// Whether it is filed now: it has a folder and a name, and is not left out.
-        public var isFiled: Bool { isIncluded && destination != nil && !hasInvalidName }
+        public var isFiled: Bool {
+            isIncluded && destination != nil && !hasInvalidName && !clashes
+        }
     }
 
     /// Files that show together.
@@ -61,6 +66,7 @@ public final class SmartFilingReviewModel {
                 name: ProposedName.shownName(fromDisk: $0.item.name))
         }
         self.nameThere = nameThere
+        markClashes()
     }
 
     /// A review of the same files as they are now, to change without changing this one.
@@ -172,6 +178,25 @@ public final class SmartFilingReviewModel {
     private func update(_ id: FileItem.ID, _ change: (inout Entry) -> Void) {
         guard let index = entries.firstIndex(where: { $0.id == id }) else { return }
         change(&entries[index])
+        markClashes()
+    }
+
+    /// Marks each file that goes to a folder under a name a file before it goes there
+    /// under; the first keeps it (ADR 0064). A file left out takes no name.
+    private func markClashes() {
+        var taken: Set<[String]> = []
+        for index in entries.indices {
+            let entry = entries[index]
+            let key = entry.destination.map {
+                [
+                    $0.folder.rawValue,
+                    ConflictResolver.comparisonKey(
+                        ProposedName.diskName(fromShown: entry.name)),
+                ]
+            }
+            let clashes = entry.isIncluded && key.map { !taken.insert($0).inserted } == true
+            if entries[index].clashes != clashes { entries[index].clashes = clashes }
+        }
     }
 }
 

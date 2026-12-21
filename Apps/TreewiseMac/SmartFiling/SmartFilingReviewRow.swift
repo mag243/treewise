@@ -116,11 +116,17 @@ extension SmartFilingReviewRow {
         arrow.setAccessibilityElement(false)
         let field = SmartFilingNameField(entry.name) { model.setName($0, of: entry.id) }
         field.isEnabled = entry.isIncluded
-        field.textColor = entry.hasInvalidName ? Tint.problem : .labelColor
-        field.toolTip =
-            entry.hasInvalidName ? String(localized: "This name cannot be used") : nil
+        field.textColor = entry.hasInvalidName || entry.clashes ? Tint.problem : .labelColor
+        field.toolTip = problem(of: entry)
         field.setAccessibilityLabel(String(localized: "New name of \(shown)"))
         return row([include, name, arrow, field])
+    }
+
+    /// Why a name cannot be filed: it cannot be used, or a file above wants it too, the
+    /// line Suggest Names shows for that (ADR 0064).
+    private static func problem(of entry: SmartFilingReviewModel.Entry) -> String? {
+        if entry.hasInvalidName { return String(localized: "This name cannot be used") }
+        return entry.clashes ? NameReviewText.text(for: .duplicateInBatch) : nil
     }
 
     private static func open(
