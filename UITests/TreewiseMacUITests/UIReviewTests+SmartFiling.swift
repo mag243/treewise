@@ -7,6 +7,9 @@ extension UIReviewTests {
     /// How long learning from the invented folders may take: every document is read.
     private static let learningTimeout: TimeInterval = 60
     private static let documentsPerFolder = 12
+    /// A pattern without a number, so two letters of one day get one name and clash.
+    private static let salaryPattern = "Payslip {date:yyyy-MM-dd}"
+    private static let salaryFolderID = "uireview-salary"
 
     /// A folder, who sends its documents, and the words they use.
     private struct Theme {
@@ -137,7 +140,8 @@ extension UIReviewTests {
         review(window, as: "smart-filing-settings", appearance: appearance, isSettingsPane: true)
     }
 
-    /// The bar for a file with a folder, one without, and several; the review of several.
+    /// The bar for a file with a folder, one without, and several; the review of several,
+    /// where a later letter wants the name an earlier one got.
     @MainActor
     private func reviewSmartFilingBars(in app: XCUIApplication, appearance: String?) {
         let window = app.windows.firstMatch
@@ -162,6 +166,9 @@ extension UIReviewTests {
         press(several)
         let files = window.sheets.buttons["smartFilingReviewFile"]
         XCTAssertTrue(files.waitForExistence(timeout: Self.timeout), "the review opens")
+        let payslips = window.sheets.textFields.matching(
+            NSPredicate(format: "value BEGINSWITH 'Payslip'"))
+        XCTAssertEqual(payslips.count, 2, "two letters get the one name of the folder's pattern")
         settleScreen()
         review(window, as: "smart-filing-review", appearance: appearance)
         press(window.sheets.buttons["Cancel"])
@@ -178,8 +185,8 @@ extension UIReviewTests {
         press(choose)
     }
 
-    /// Folders that are in order in two years, a folder of copies, and an inbox with two
-    /// letters that belong in them and one that does not.
+    /// Folders that are in order in two years, a folder of copies, and an inbox with three
+    /// letters that belong in them, two of which get one name, and one that does not.
     private func seedSmartFiling() throws {
         let root = try XCTUnwrap(root)
         func write(_ text: String, to path: String) throws {
@@ -201,8 +208,13 @@ extension UIReviewTests {
         }
         try write(Self.letter(0, 3, year: 2028), to: "Inbox/letter 1.txt")
         try write(Self.letter(1, 4, year: 2028), to: "Inbox/letter 2.txt")
+        try write(Self.letter(0, 3, year: 2028), to: "Inbox/letter 3.txt")
         try write(
             "Dear reader\nflour butter sugar oven apples cinnamon\n", to: "Inbox/recipe.txt")
+        try seedPattern(
+            Self.salaryPattern, module: "me.m-domain.treewise.file-name-patterns",
+            for: root.appendingPathComponent("Papers/2028/Salary"), id: Self.salaryFolderID,
+            root: root)
     }
 
     /// An invented document: its sender, its date and all but one of its folder's words.
