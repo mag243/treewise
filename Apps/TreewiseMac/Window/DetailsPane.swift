@@ -208,7 +208,7 @@ final class DetailsPane: NSView {
             origin.textColor = .secondaryLabelColor
             lines.insert(shown, at: 0)
         }
-        add(lines, under: String(localized: "Name pattern"), font: font)
+        add(lines, under: String(localized: "Name pattern"), font: font, width: width)
     }
 
     /// What Smart Filing does with the folder (ADR 0188).
@@ -216,14 +216,18 @@ final class DetailsPane: NSView {
         guard !smartFiling.isEmpty else { return }
         add(
             smartFiling.map { Self.value($0, font: font, width: width) },
-            under: String(localized: "Smart Filing"), font: font)
+            under: String(localized: "Smart Filing"), font: font, width: width)
     }
 
-    private func add(_ lines: [NSTextField], under label: String, font: NSFont) {
+    private func add(
+        _ lines: [NSTextField], under label: String, font: NSFont, width: CGFloat
+    ) {
         let value = NSStackView(views: lines)
         value.orientation = .vertical
         value.alignment = .leading
         value.spacing = Self.rowSpacing
+        // As wide as a value may be, so the columns stay where they are from folder to folder.
+        value.widthAnchor.constraint(equalToConstant: width).isActive = true
         rows.addRow(with: [Self.label(label, font: font), value])
     }
 

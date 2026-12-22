@@ -39,7 +39,7 @@ extension UIReviewTests {
         showGitColumn(in: window, app: app)
         settleScreen()
         review(window, as: "git-list", appearance: appearance)
-        pointAtMarks(in: window, app, pattern: pattern)
+        pointAtMarks(in: window, app)
         app.typeKey("1", modifierFlags: .command)
         settleScreen()
         XCTAssertTrue(
@@ -49,12 +49,15 @@ extension UIReviewTests {
         reviewHistory(in: app, appearance: appearance)
     }
 
-    /// The tooltip on an icon with both marks says what each means, wherever it is pointed at.
+    /// An icon with both marks has one tooltip. macOS gives a test no text of it: its words are
+    /// those of the marks' labels, which `IconMarksTests` checks.
     @MainActor
-    private func pointAtMarks(in window: XCUIElement, _ app: XCUIApplication, pattern: String) {
+    private func pointAtMarks(in window: XCUIElement, _ app: XCUIApplication) {
         window.tables.images["Git: conflict"].firstMatch.hover()
-        let tip = app.helpTags["Git: conflict\n\(pattern)"]
-        XCTAssertTrue(tip.waitForExistence(timeout: Self.timeout), "one tooltip names both marks")
+        XCTAssertTrue(
+            app.helpTags.firstMatch.waitForExistence(timeout: Self.timeout),
+            "an icon with marks has a tooltip")
+        XCTAssertEqual(app.helpTags.count, 1, "one tooltip for both marks")
         window.tables.staticTexts["Notes.md"].hover()
     }
 
