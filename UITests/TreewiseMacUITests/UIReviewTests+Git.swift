@@ -36,6 +36,8 @@ extension UIReviewTests {
                 place.images[pattern].firstMatch.waitForExistence(timeout: Self.timeout),
                 "a folder with a pattern has its mark in the list and in the sidebar")
         }
+        XCTAssertTrue(
+            window.tables.images["Git: ignored"].exists, "a dimmed icon says why, without a badge")
         showGitColumn(in: window, app: app)
         settleScreen()
         review(window, as: "git-list", appearance: appearance)

@@ -4,18 +4,19 @@ import TreewiseCore
 /// The mark at the bottom left of an item's icon that says its git state (ADR 0149): a full
 /// dot for modified, a ring for new, a diamond for a conflict, each in its colour, so it
 /// does not rest on colour alone. A ring of the list's background sets it off from any
-/// icon. An unchanged or ignored item shows none; an ignored one is dimmed instead.
+/// icon. An unchanged item shows none. Nor does an ignored one, which is dimmed instead; its
+/// badge draws nothing and is there for VoiceOver, which cannot see that.
 final class GitBadgeView: NSView {
     /// The width of the background's ring, as a share of the badge's side.
     private static let ringShare: CGFloat = 0.14
     /// The width of the new state's ring, as a share of the badge's side.
     private static let strokeShare: CGFloat = 0.2
 
-    /// The state shown; `nil` or ignored hides the badge.
+    /// The state shown; `nil` hides the badge.
     var state: GitItemState? {
         didSet {
             guard state != oldValue else { return }
-            isHidden = !Self.shows(state)
+            isHidden = state == nil
             needsDisplay = true
         }
     }
@@ -30,13 +31,8 @@ final class GitBadgeView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    /// Whether a state shows as a badge.
-    static func shows(_ state: GitItemState?) -> Bool {
-        state != nil && state != .ignored
-    }
-
     override func draw(_ dirtyRect: NSRect) {
-        guard let state, Self.shows(state) else { return }
+        guard let state, state != .ignored else { return }
         let side = min(bounds.width, bounds.height)
         let square = NSRect(
             x: bounds.midX - side / 2, y: bounds.midY - side / 2, width: side, height: side)

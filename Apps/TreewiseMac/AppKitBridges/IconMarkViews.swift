@@ -48,10 +48,6 @@ final class IconMarkViews {
         pattern.setAccessibilityLabel(marks.patternText(locale: locale))
         let text = marks.text(locale: locale)
         for view in [icon, git, pattern] as [NSView?] { view?.toolTip = text }
-        let isIgnored = marks.git == .ignored
-        icon?.alphaValue = isIgnored ? Self.ignoredAlpha : 1
-        // An ignored item has no badge to say so.
-        if isIgnored { icon?.setAccessibilityElement(true) }
-        icon?.setAccessibilityLabel(isIgnored ? marks.gitText(locale: locale) : nil)
+        icon?.alphaValue = marks.git == .ignored ? Self.ignoredAlpha : 1
     }
 }
