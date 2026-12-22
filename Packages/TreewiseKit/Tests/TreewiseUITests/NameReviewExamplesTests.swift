@@ -63,14 +63,15 @@ import TreewiseTestSupport
     }
 
     private func review(
-        _ host: ScriptedModuleHost, own: String? = nil, waitingUntilRead: Bool = true
+        _ host: ScriptedModuleHost, own: String? = nil, byExample: Bool = true,
+        waitingUntilRead: Bool = true
     ) async throws -> NameReviewModel {
         let folder = try await fileSystem.item(at: "Docs")
         await store.save(
             FolderSettings(enabledModules: ["names"], templates: own.map { ["names": $0] } ?? [:]),
             forFolderAt: "Docs")
         var examples: [FileItem] = []
-        for name in Self.examples {
+        for name in byExample ? Self.examples : [] {
             examples.append(try await fileSystem.item(at: FileItem.ID("Docs/\(name)")))
         }
         let model = NameReviewModel(
@@ -191,6 +192,19 @@ import TreewiseTestSupport
         #expect(!model.offersKeepingSettings)
         await model.waitUntilRead()
         #expect(model.modules.first?.templateText == Self.withSender)
+        #expect(model.offersKeepingSettings)
+    }
+
+    /// So may the folder's documents to the pattern recognized in the folder (ADR 0195).
+    @Test func offersNoKeepingOfTheFoldersPatternWhileDocumentsAreRead() async throws {
+        let host = hostThatReadsContents()
+        host.setDerivedTemplate("Scan {text}", for: "names")
+        let model = try await review(host, byExample: false, waitingUntilRead: false)
+        #expect(model.readingCount > 0)
+        #expect(model.modules.first?.origin == .derived)
+        #expect(!model.offersKeepingSettings)
+        await model.waitUntilRead()
+        #expect(model.modules.first?.origin == .derived)
         #expect(model.offersKeepingSettings)
     }
 

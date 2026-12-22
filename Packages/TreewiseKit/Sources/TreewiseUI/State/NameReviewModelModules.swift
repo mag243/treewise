@@ -197,13 +197,22 @@ extension NameReviewModel {
     }
 
     /// Whether the Rename button keeps the folder's settings instead: nothing is approved,
-    /// and the review changed them or an add-on's pattern comes from the examples
-    /// (ADR 0176).
+    /// and the review changed them, or an add-on's pattern comes from the examples
+    /// (ADR 0176) or is recognized in the folder and not kept yet (ADR 0195).
     public var offersKeepingSettings: Bool {
         guard outcome == nil, session?.approvedRenames.isEmpty != false else { return false }
-        // The examples' documents being read may still add to their pattern (ADR 0168).
-        return settings != keptSettings
-            || (!examplesAreUnread && modules.contains { $0.isOn && $0.origin == .examples })
+        return settings != keptSettings || modules.contains(where: hasAPatternToKeep)
+    }
+
+    /// Whether the module found a pattern the folder's settings do not hold. The documents
+    /// being read may still change it (ADR 0168).
+    private func hasAPatternToKeep(_ module: NameReviewModule) -> Bool {
+        guard module.isOn else { return false }
+        return switch module.origin {
+        case .examples: !examplesAreUnread
+        case .derived: readingCount == 0 && settings.templates[module.id] == nil
+        default: false
+        }
     }
 
     /// Makes the settings as the review shows them the folder's own; a pattern recognized

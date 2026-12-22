@@ -64,7 +64,7 @@ extension NameReviewModelTests {
     @Test func offersKeepingAChangedPatternWhileNothingIsApproved() async {
         let item = addFile("scan.txt")
         let model = await model(host())
-        #expect(!model.offersKeepingSettings, "a recognized pattern is not stored")
+        #expect(!model.offersKeepingSettings, "nothing is recognized or changed")
         await model.setTemplate(Self.free, to: "Mine {text}")
         #expect(model.offersKeepingSettings)
         #expect(model.approve(item.id) == nil)

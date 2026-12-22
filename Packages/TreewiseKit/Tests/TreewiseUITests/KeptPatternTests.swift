@@ -74,6 +74,29 @@ import TreewiseTestSupport
         #expect(await kept == nil)
     }
 
+    /// A folder whose names all fit keeps its pattern without a file renamed.
+    @Test func aRecognizedPatternIsOfferedToKeepUntilItIs() async throws {
+        let browser = await browser()
+        let review = try await review(of: ["Scan 0.txt"], in: browser)
+        let module = try #require(review.modules.first { $0.id == Self.patterns })
+        #expect(module.origin == .derived)
+        #expect(review.offersKeepingSettings)
+        await review.keepSettings()
+        #expect(await kept == module.templateText)
+        #expect(!review.offersKeepingSettings)
+        let again = try await self.review(of: ["Scan 0.txt"], in: browser)
+        #expect(!again.offersKeepingSettings)
+    }
+
+    @Test func renamingIsOfferedInsteadOnceANameIsApproved() async throws {
+        try root.makeFile("Papers/letter.txt", contents: "Scan")
+        let review = try await review(of: ["letter.txt"], in: await browser())
+        #expect(review.offersKeepingSettings)
+        let entry = try #require(review.session?.entries.first)
+        #expect(review.approve(entry.id) == nil)
+        #expect(!review.offersKeepingSettings)
+    }
+
     /// Files of another shape that come in later do not change the folder's pattern.
     @Test func aKeptPatternIsNotRecognizedAgain() async throws {
         try root.makeFile("Papers/letter.txt", contents: "Scan")
