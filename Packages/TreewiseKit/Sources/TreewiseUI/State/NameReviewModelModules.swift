@@ -207,13 +207,19 @@ extension NameReviewModel {
     }
 
     /// Makes the settings as the review shows them the folder's own; a pattern recognized
-    /// in the examples is kept as a typed one (ADR 0175).
+    /// in the examples is kept as a typed one (ADR 0175), and so is one recognized in the
+    /// folder, which is then not recognized again unless the user asks (ADR 0195).
     public func keepSettings() async {
-        for index in modules.indices where modules[index].isOn && modules[index].origin == .examples
-        {
-            settings.templates[modules[index].id] = modules[index].templateText
-            settings.unlinkSavedPattern(for: modules[index].id)
-            modules[index].origin = .user
+        for index in modules.indices where modules[index].isOn {
+            switch modules[index].origin {
+            case .examples:
+                settings.templates[modules[index].id] = modules[index].templateText
+                settings.unlinkSavedPattern(for: modules[index].id)
+                modules[index].origin = .user
+            case .derived where modules[index].template != nil:
+                settings.templates[modules[index].id] = modules[index].templateText
+            default: break
+            }
         }
         await saveSettings()
         keptSettings = settings

@@ -59,6 +59,8 @@ public final class SmartFilingReviewModel {
     @ObservationIgnored private let nameThere: NameThere
     /// The pattern of each folder, by its latest naming.
     private var patterns: [FileItem.ID: String] = [:]
+    /// Each folder's settings with the pattern recognized there, kept by filing by it.
+    private var settingsToKeep: [FileItem.ID: FolderSettings] = [:]
     /// How often each folder's files were named, so only the latest naming of a folder is
     /// shown when files came and went meanwhile.
     @ObservationIgnored private var namings: [FileItem.ID: Int] = [:]
@@ -79,6 +81,7 @@ public final class SmartFilingReviewModel {
         let copy = SmartFilingReviewModel([], nameThere: nameThere)
         copy.entries = entries
         copy.patterns = patterns
+        copy.settingsToKeep = settingsToKeep
         return copy
     }
 
@@ -130,7 +133,9 @@ public final class SmartFilingReviewModel {
                 SmartFilingMove(
                     item: entry.item, root: $0.root, path: $0.path,
                     name: ProposedName.diskName(fromShown: entry.name),
-                    nameSettings: $0.nameSettings)
+                    nameSettings: $0.nameSettings,
+                    // A name the user typed is not the pattern's (ADR 0195).
+                    settingsToKeep: entry.isNameTyped ? nil : settingsToKeep[$0.folder])
             }
         }
     }
@@ -188,6 +193,7 @@ public final class SmartFilingReviewModel {
         // Files may have come to the folder or gone meanwhile, and named it again.
         guard namings[folder.folder] == naming else { return }
         patterns[folder.folder] = names.pattern
+        settingsToKeep[folder.folder] = names.settingsToKeep
         for entry in group {
             guard let name = names.names[entry.id] else { continue }
             update(entry.id) {
