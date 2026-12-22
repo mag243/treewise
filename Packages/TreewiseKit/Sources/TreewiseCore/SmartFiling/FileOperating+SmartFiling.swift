@@ -61,6 +61,8 @@ private struct SmartFilingRunner {
     private var filed: [FileItem] = []
     private var undo: [UndoRecord] = []
     private var made: [FileItem.ID: FolderNameSettings] = [:]
+    /// The bytes of the files copied so far, and of all to copy.
+    private var bytes: (done: Int64, total: Int64) = (0, 0)
 
     init(
         operations: any FileOperating, resolver: any ConflictResolving,
@@ -73,12 +75,17 @@ private struct SmartFilingRunner {
     }
 
     mutating func run(_ moves: [SmartFilingMove]) async -> SmartFilingOutcome {
-        for move in moves {
+        let sizes = await bytesToCopy(moves)
+        bytes.total = sizes.reduce(0, +)
+        progress(OperationProgress(completedBytes: 0, totalBytes: bytes.total))
+        for (move, size) in zip(moves, sizes) {
             guard !Task.isCancelled, await control.untilResumed() else {
                 return outcome(stopped: true)
             }
             do {
                 guard try await file(move) else { return outcome(stopped: true) }
+                bytes.done += size
+                progress(OperationProgress(completedBytes: bytes.done, totalBytes: bytes.total))
             } catch FileSystemError.cancelled {
                 return outcome(stopped: true)
             } catch {
@@ -86,6 +93,18 @@ private struct SmartFilingRunner {
             }
         }
         return outcome()
+    }
+
+    /// The bytes each file will copy: none within a volume, where a move is a rename. One that
+    /// cannot be read counts none, and says why at its turn.
+    private func bytesToCopy(_ moves: [SmartFilingMove]) async -> [Int64] {
+        var sizes: [Int64] = []
+        for move in moves {
+            let volume = try? await operations.item(at: move.root).volume
+            let copies = volume != nil && volume != move.item.volume
+            sizes.append(copies ? (try? await operations.byteCount(of: move.item)) ?? 0 : 0)
+        }
+        return sizes
     }
 
     /// Files one file; false when the user stopped at its name.
@@ -160,11 +179,15 @@ private struct SmartFilingRunner {
         }
     }
 
-    /// Passes on a copy to another volume; a move within one takes no time to show.
+    /// Passes on a copy to another volume, on top of the files before it; a move within one
+    /// takes no time to show.
     private var report: FileCopyProgress {
-        let progress = progress
+        let (progress, bytes) = (progress, bytes)
         return { file, copied in
-            progress(OperationProgress(completedBytes: copied, totalBytes: 0, currentName: file))
+            progress(
+                OperationProgress(
+                    completedBytes: bytes.done + copied, totalBytes: bytes.total,
+                    currentName: file))
         }
     }
 
