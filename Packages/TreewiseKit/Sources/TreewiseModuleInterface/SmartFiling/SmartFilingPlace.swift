@@ -2,12 +2,9 @@ import TreewiseCore
 
 /// A folder a document may belong in, below one the user pointed at.
 public struct SmartFilingPlace: Hashable, Sendable, Codable {
-    /// What stands for the year in a folder's name.
-    public static let yearMark = SmartFilingYear.mark
-
     /// The id of the folder pointed at.
     public let id: String
-    /// The folders from there down, with `yearMark` in place of a year and a template's mark
+    /// The folders from there down, with `SmartFilingYear.mark` in place of a year and a template's mark
     /// in place of a month, a quarter or a half (ADR 0190); empty for the folder pointed at
     /// itself.
     public let folders: [String]

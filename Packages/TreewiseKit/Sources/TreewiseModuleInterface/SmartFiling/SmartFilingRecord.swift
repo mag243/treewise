@@ -11,6 +11,9 @@ public struct SmartFilingRecord: Hashable, Sendable, Codable {
     /// reading it takes far longer than its text, so it is asked for only then (ADR 0163).
     public let wantsPictureText: Bool
 
+    /// The record of a document that says nothing.
+    public static let silent = SmartFilingRecord(data: Data(), saysSomething: false)
+
     /// Wraps what an add-on wrote.
     public init(data: Data, saysSomething: Bool = true, wantsPictureText: Bool = false) {
         self.data = data

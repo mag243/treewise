@@ -55,11 +55,6 @@ public enum SmartFilingYear {
         folder.range(of: markPattern, options: .regularExpression) != nil
     }
 
-    /// The name with each year's mark as a space, for its words.
-    public static func withoutMarks(_ folder: String) -> String {
-        folder.replacingOccurrences(of: markPattern, with: " ", options: .regularExpression)
-    }
-
     /// The folder with each year in it as its distance from `year`.
     private static func marking(_ folder: String, from year: Int) -> String {
         replacing(pattern, in: folder) { match, text in

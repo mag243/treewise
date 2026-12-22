@@ -45,8 +45,4 @@ import TreewiseCore
     func knowsAFolderStillMarked(folder: String, isMarked: Bool) {
         #expect(SmartFilingYear.isMarked(folder) == isMarked)
     }
-
-    @Test func leavesTheMarksOutOfAName() {
-        #expect(SmartFilingYear.withoutMarks("Tax {year} (filed {year+1})") == "Tax   (filed  )")
-    }
 }

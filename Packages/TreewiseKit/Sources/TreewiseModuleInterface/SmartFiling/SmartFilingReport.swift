@@ -3,7 +3,7 @@
 public struct SmartFilingReport: Hashable, Sendable, Codable {
     /// One folder and how its documents were placed.
     public struct Folder: Hashable, Sendable, Codable {
-        /// The folders from the one pointed at down, with `SmartFilingPlace.yearMark` for a year.
+        /// The folders from the one pointed at down, with `SmartFilingYear.mark` for a year.
         public let folders: [String]
         /// How many documents are there.
         public let documents: Int

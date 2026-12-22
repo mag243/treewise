@@ -22,5 +22,5 @@ public struct SmartFilingPeriod: Hashable, Sendable {
     }
 
     /// The months of a year.
-    private static let months = 12
+    public static let months = 12
 }

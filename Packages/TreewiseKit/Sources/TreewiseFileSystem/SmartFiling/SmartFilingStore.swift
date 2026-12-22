@@ -31,8 +31,9 @@ public actor SmartFilingStore {
         let url = directory.appendingPathComponent(Self.limitFile)
         let read = (try? String(contentsOf: url, encoding: .utf8))
             .flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
-        chosenLimit = read ?? Self.usualLimit
-        return chosenLimit ?? Self.usualLimit
+        let limit = read ?? Self.usualLimit
+        chosenLimit = limit
+        return limit
     }
 
     /// Chooses the limit. Nothing kept goes for a limit below it; what is kept next is

@@ -23,7 +23,7 @@ import TreewiseCore
         (["2027", "Insurance"], false), (["Client", "Quotes"], false),
     ])
     func aYearsFolderIsProposedWhereATemplateHasIt(path: [String], isThere: Bool) {
-        #expect(SmartFilingTemplateRule.has(path, of: 2027, in: templates) == isThere)
+        #expect((SmartFilingTemplateRule.folder(path, of: 2027, in: templates) != nil) == isThere)
     }
 
     @Test func theFolderATemplateMakesKeepsItsNameSettings() {
@@ -49,7 +49,7 @@ import TreewiseCore
     }
 
     @Test func withoutAYearOrATemplateNoFolderIsMade() {
-        #expect(!SmartFilingTemplateRule.has(["Salary"], of: nil, in: templates))
-        #expect(!SmartFilingTemplateRule.has(["2027", "Salary"], of: 2027, in: []))
+        #expect(SmartFilingTemplateRule.folder(["Salary"], of: nil, in: templates) == nil)
+        #expect(SmartFilingTemplateRule.folder(["2027", "Salary"], of: 2027, in: []) == nil)
     }
 }

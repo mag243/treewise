@@ -53,10 +53,9 @@ public struct SmartFilingReader: Sendable {
     ///   `CancellationError`.
     public func record(of item: FileItem, licence: LicenceContext) async throws -> SmartFilingRecord
     {
-        let silent = SmartFilingRecord(data: Data(), saysSomething: false)
         // The pictures take far longer to read than the text, so they wait until asked for.
         let text = capabilities.neededContent.subtracting([.pictureText])
-        guard let record = try await ask(item, for: text, licence: licence) else { return silent }
+        guard let record = try await ask(item, for: text, licence: licence) else { return .silent }
         guard record.wantsPictureText, capabilities.neededContent.contains(.pictureText) else {
             return record
         }
