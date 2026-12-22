@@ -10,7 +10,8 @@ import TreewiseUI
 /// (ADR 0153).
 @MainActor
 final class DetailsPane: NSView {
-    static let width: CGFloat = 260
+    /// The width of what the pane shows, without a scroll bar beside it.
+    private static let width: CGFloat = 260
     private static let previewHeight: CGFloat = 200
     private static let iconSize: CGFloat = 96
     private static let padding: CGFloat = 12
@@ -26,16 +27,16 @@ final class DetailsPane: NSView {
     private var shownRows: [ItemDetails.Row] = []
     /// The templates the one folder selected was made from, once read.
     private var madeFrom: (folder: FileItem.ID, templates: [FolderTemplate])?
-    /// The name pattern of the one folder selected, once read.
-    private let patternReader: DetailsPatternReader
+    /// The one folder selected, looked at for a name pattern when it was.
+    private var folder: FileItem.ID?
+    /// The pattern kept for it.
+    private var pattern: String?
     /// What Smart Filing does with the one folder selected, a line each.
     private var smartFiling: [String] = []
 
     init(browser: BrowserState) {
         self.browser = browser
-        patternReader = DetailsPatternReader(browser: browser)
         super.init(frame: .zero)
-        patternReader.changed = { [weak self] in self?.showAgain() }
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
         setAccessibilityLabel(String(localized: "Details"))
@@ -51,13 +52,13 @@ final class DetailsPane: NSView {
         stack.edgeInsets = NSEdgeInsets(
             top: Self.padding, left: Self.padding, bottom: Self.padding, right: Self.padding)
         stack.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stack)
+        let scroll = TopScrollView(content: stack, width: Self.width)
+        addSubview(scroll)
         NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: Self.width),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
-            stack.topAnchor.constraint(equalTo: topAnchor),
-            stack.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor),
+            scroll.leadingAnchor.constraint(equalTo: leadingAnchor),
+            scroll.trailingAnchor.constraint(equalTo: trailingAnchor),
+            scroll.topAnchor.constraint(equalTo: topAnchor),
+            scroll.bottomAnchor.constraint(equalTo: bottomAnchor),
             title.widthAnchor.constraint(equalToConstant: Self.width - Self.padding * 2),
             history.widthAnchor.constraint(equalToConstant: Self.width - Self.padding * 2),
         ])
@@ -106,12 +107,7 @@ final class DetailsPane: NSView {
         title.stringValue = details.title
         let folder = selected.count == 1 && selected[0].kind == .folder ? selected[0].id : nil
         if madeFrom?.folder != folder { madeFrom = nil }
-        let patternWent = patternReader.follow(folder)
-        let before = smartFiling
-        smartFiling =
-            folder.map { SmartFilingRoleText.lines(SmartFilingService.shared.keeper.role(of: $0)) }
-            ?? []
-        show(details.rows, again: patternWent || smartFiling != before)
+        show(details.rows, again: follow(folder))
         if let folder, madeFrom == nil { readTemplates(of: folder) }
         showPreview(of: details.previewItem, selected: selected.first)
         history.show(browser.selectionHistorySubject)
@@ -144,12 +140,23 @@ final class DetailsPane: NSView {
             let selected = browser.selectedItems
             guard selected.count == 1, selected[0].id == folder else { return }
             madeFrom = (folder, templates)
-            showAgain()
+            show(shownRows, again: true)
         }
     }
 
-    /// Shows the rows again, with what was read of the folder since.
-    private func showAgain() { show(shownRows, again: true) }
+    /// Takes the pattern kept for `folder` and what Smart Filing does with it; true when either
+    /// is another than what shows.
+    private func follow(_ folder: FileItem.ID?) -> Bool {
+        let patterns = AppServices.folderPatterns
+        if let folder, folder != self.folder { patterns.look(at: [folder]) }
+        self.folder = folder
+        let before = (pattern, smartFiling)
+        pattern = folder.flatMap { patterns.patterns[$0] }
+        smartFiling =
+            folder.map { SmartFilingRoleText.lines(SmartFilingService.shared.keeper.role(of: $0)) }
+            ?? []
+        return before != (pattern, smartFiling)
+    }
 
     private func show(_ details: [ItemDetails.Row], again: Bool = false) {
         guard again || details != shownRows else { return }
@@ -196,19 +203,13 @@ final class DetailsPane: NSView {
         return value
     }
 
-    /// The folder's name pattern in its fields' colours with where it comes from, or why there
-    /// is none, in the words of Suggest Names (ADR 0195).
+    /// The pattern kept for the folder, in its fields' colours; nothing for a folder without one,
+    /// as what would be recognized there can depend on its documents (ADR 0195).
     private func addPatternRow(font: NSFont, width: CGFloat) {
-        guard let pattern = patternReader.pattern else { return }
-        let origin = Self.value(pattern.origin, font: font, width: width)
-        var lines = [origin]
-        if let text = pattern.text {
-            let shown = Self.value("", font: font, width: width)
-            shown.attributedStringValue = PatternText.coloured(text)
-            origin.textColor = .secondaryLabelColor
-            lines.insert(shown, at: 0)
-        }
-        add(lines, under: String(localized: "Name pattern"), font: font, width: width)
+        guard let pattern else { return }
+        let shown = Self.value("", font: font, width: width)
+        shown.attributedStringValue = PatternText.coloured(pattern)
+        add([shown], under: String(localized: "Name pattern"), font: font, width: width)
     }
 
     /// What Smart Filing does with the folder (ADR 0188).

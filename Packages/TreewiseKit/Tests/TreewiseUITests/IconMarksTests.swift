@@ -42,8 +42,7 @@ import TreewiseTestSupport
         await store.save(
             FolderSettings(enabledModules: ["a"], templates: ["a": "Payslip {date}"]),
             forFolderAt: folder.rawValue)
-        while patterns.revision == 0 { await Task.yield() }
-        await patterns.settle()
+        while patterns.patterns.isEmpty { await Task.yield() }
         #expect(patterns.patterns == [folder: "Payslip {date}"])
     }
 

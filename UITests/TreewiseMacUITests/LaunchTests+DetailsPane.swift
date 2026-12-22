@@ -27,5 +27,49 @@ extension LaunchTests {
         XCTAssertGreaterThanOrEqual(
             scroll.maxX, pane.minX - Self.edgeTolerance,
             "the list reaches the pane: \(scroll) beside \(pane)")
+        XCTAssertGreaterThanOrEqual(
+            pane.height, scroll.height - Self.edgeTolerance,
+            "the pane is as high as the list: \(pane) beside \(scroll)")
+    }
+
+    /// A path longer than the pane is high scrolls in it.
+    @MainActor
+    func testLongDetailsLeaveTheWindowItsHeight() throws {
+        let root = try XCTUnwrap(self.root)
+        let long = (1...6).map { "A folder with a name of many words, number \($0)" }
+        try FileManager.default.createDirectory(
+            at: root.appendingPathComponent("Deep/" + long.joined(separator: "/")),
+            withIntermediateDirectories: true)
+        let app = try launchApp()
+        let window = app.windows.firstMatch
+        XCTAssertTrue(
+            window.tables.staticTexts["Projects"].appeared(timeout: Self.launchTimeout))
+        app.typeKey("p", modifierFlags: [.command, .shift])
+        XCTAssertTrue(
+            window.groups["Details"].appeared(timeout: Self.launchTimeout), "the pane shows")
+        let height = window.frame.height
+        for folder in ["Deep"] + long {
+            let row = window.tables.staticTexts[folder]
+            XCTAssertTrue(row.appeared(timeout: Self.launchTimeout), "\(folder) is in the list")
+            row.click()
+            app.typeKey(.downArrow, modifierFlags: .command)
+        }
+        app.typeKey(.upArrow, modifierFlags: .command)
+        let last = window.tables.staticTexts[long[long.count - 1]]
+        XCTAssertTrue(last.appeared(timeout: Self.launchTimeout))
+        last.click()
+        XCTAssertTrue(
+            window.groups["Details"].staticTexts["Where"].appeared(timeout: Self.launchTimeout))
+        XCTAssertEqual(
+            window.frame.height, height, accuracy: Self.edgeTolerance,
+            "the window keeps its height")
+        // With scroll bars always shown, the bar stands beside the details, not on them.
+        let details = window.groups["Details"]
+        let bar = details.scrollBars.firstMatch
+        if bar.exists, bar.frame.width > 0 {
+            let title = details.staticTexts[long[long.count - 1]].frame
+            XCTAssertLessThanOrEqual(
+                title.maxX, bar.frame.minX, "the bar \(bar.frame) leaves \(title) free")
+        }
     }
 }

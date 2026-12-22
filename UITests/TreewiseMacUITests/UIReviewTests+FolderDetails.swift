@@ -12,15 +12,17 @@ extension UIReviewTests {
         goUp(to: "Papers", in: app)
         app.go(to: "Papers/2028", timeout: Self.timeout)
         reviewDetails(
-            of: "Salary", saying: "Treewise learns from this folder, through “Papers”",
-            in: window, appearance)
+            of: "Salary", saying: "Treewise learns from this folder", in: window, appearance)
         XCTAssertTrue(
-            window.groups["Details"].staticTexts["kept for this folder"].exists,
-            "the pattern of Salary is its own")
+            window.groups["Details"].staticTexts["Name pattern"].exists,
+            "Salary has a pattern of its own")
         goUp(to: "Accountant", in: app)
         reviewDetails(
             of: "Accountant", saying: "Left out of learning: its documents look like copies",
             in: window, appearance)
+        XCTAssertFalse(
+            window.groups["Details"].staticTexts["Name pattern"].exists,
+            "a pattern that is not kept is not said")
         goUp(to: "Inbox", in: app)
         reviewDetails(of: "Inbox", saying: "Treewise watches this folder", in: window, appearance)
         app.typeKey("p", modifierFlags: [.command, .shift])
@@ -33,11 +35,9 @@ extension UIReviewTests {
     ) {
         press(window.tables.staticTexts[folder])
         let details = window.groups["Details"]
-        for text in [role, "Name pattern"] {
-            XCTAssertTrue(
-                details.staticTexts[text].waitForExistence(timeout: Self.timeout),
-                "the details of \(folder) say: \(text)")
-        }
+        XCTAssertTrue(
+            details.staticTexts[role].waitForExistence(timeout: Self.timeout),
+            "the details of \(folder) say: \(role)")
         settleScreen()
         review(window, as: "smart-filing-details-\(slug(folder))", appearance: appearance)
     }

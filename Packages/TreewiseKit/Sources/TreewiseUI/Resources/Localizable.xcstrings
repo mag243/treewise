@@ -4309,22 +4309,6 @@
         }
       }
     },
-    "Treewise learns from this folder, through “%@”" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treewise lernt aus diesem Ordner, über „%@“"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treewise leert van deze map, via ‘%@’"
-          }
-        }
-      }
-    },
     "Treewise watches this folder" : {
       "localizations" : {
         "de" : {

@@ -6,10 +6,8 @@ import TreewiseFileSystem
 public struct SmartFilingRole: Hashable, Sendable {
     /// How Treewise learns from the folder, or that it does not.
     public enum Learning: Hashable, Sendable {
-        /// The user pointed at it.
-        case itself
-        /// It is below the folder at this path, which the user pointed at.
-        case through(String)
+        /// It is read: the user pointed at it, or at a folder above it.
+        case learnsFrom
         /// It is left out, itself or with one it is in; as its documents look like copies, or
         /// as the user chose.
         case leftOut(asCopies: Bool)
@@ -36,7 +34,7 @@ extension SmartFilingKeeper {
         let path = Self.components(folder)
         for learned in learned {
             let outer = Self.components(learned.folder.path)
-            if path == outer { return .itself }
+            if path == outer { return .learnsFrom }
             guard Self.isBelow(path, outer) else { continue }
             let below = Array(Self.names(folder).dropFirst(outer.count))
             let source = learned.folder.source
@@ -46,7 +44,7 @@ extension SmartFilingKeeper {
                 let copies = source.copies.intersection(source.leftOut)
                 return .leftOut(asCopies: copies.contains { marked.starts(with: $0) })
             }
-            return scope.reads(below) ? .through(learned.folder.path) : nil
+            return scope.reads(below) ? .learnsFrom : nil
         }
         return nil
     }
@@ -61,14 +59,8 @@ public enum SmartFilingRoleText {
             lines.append(String(localized: "Treewise watches this folder", bundle: .module))
         }
         switch role.learning {
-        case .itself:
+        case .learnsFrom:
             lines.append(String(localized: "Treewise learns from this folder", bundle: .module))
-        case .through(let path):
-            let outer = ProposedName.shownName(fromDisk: (path as NSString).lastPathComponent)
-            lines.append(
-                String(
-                    localized: "Treewise learns from this folder, through “\(outer)”",
-                    bundle: .module))
         case .leftOut(asCopies: true):
             lines.append(
                 String(

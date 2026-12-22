@@ -155,7 +155,17 @@ public final class NameReviewModel {
         let (descriptions, catalog) = await loadSettings()
         await dropStaleSavedPatternLinks(descriptions)
         keptSettings = settings
-        await makeModules(descriptions, catalog: catalog, visible: visible)
+        yearBefore = await readYearBefore(for: descriptions)
+        let (names, leftOut) = namesToRecognize(in: visible)
+        modules = []
+        // The folder's order of the add-ons (ADR 0065), or else the default order, with
+        // one new to the folder last.
+        let order = settings.ordered(catalog)
+        for description in descriptions.sorted(by: {
+            (order.firstIndex(of: $0.id) ?? 0) < (order.firstIndex(of: $1.id) ?? 0)
+        }) {
+            modules.append(await makeModule(description, names: names, leftOut: leftOut))
+        }
         for item in items {
             facts[item.id] = await dependencies.makeRequest(item, visible)
         }
@@ -168,31 +178,6 @@ public final class NameReviewModel {
         selectedID = rows.first?.id
         recognizedWithContents = []
         recognizeWithContents()
-    }
-
-    /// Reads the folder's names and its pattern in each module, and nothing more: no file is
-    /// opened, no name is proposed and nothing is stored.
-    func readPatterns() async {
-        await readFolder()
-        let (descriptions, catalog) = await loadSettings()
-        await makeModules(
-            descriptions, catalog: catalog, visible: folderItems.filter { !$0.isHidden })
-    }
-
-    /// Makes `modules` for this folder, in the folder's order of the add-ons (ADR 0065), or
-    /// else the default order, with one new to the folder last.
-    private func makeModules(
-        _ descriptions: [AddOnDescription], catalog: [String], visible: [FileItem]
-    ) async {
-        yearBefore = await readYearBefore(for: descriptions)
-        let (names, leftOut) = namesToRecognize(in: visible)
-        modules = []
-        let order = settings.ordered(catalog)
-        for description in descriptions.sorted(by: {
-            (order.firstIndex(of: $0.id) ?? 0) < (order.firstIndex(of: $1.id) ?? 0)
-        }) {
-            modules.append(await makeModule(description, names: names, leftOut: leftOut))
-        }
     }
 
     /// Waits until the modules have answered.

@@ -40,9 +40,9 @@ import TreewiseTestSupport
         #expect(lines("Docs") == ["Treewise learns from this folder"])
     }
 
-    @Test func aFolderBelowNamesTheOnePointedAt() async {
+    @Test func aFolderBelowTheOnePointedAtSaysTheSame() async {
         await harness.learnFromDocs()
-        #expect(lines("Docs/2025/Salary") == ["Treewise learns from this folder, through “Docs”"])
+        #expect(lines("Docs/2025/Salary") == ["Treewise learns from this folder"])
     }
 
     @Test func aFolderLeftOutSaysSoWithThoseInIt() async throws {

@@ -76,6 +76,8 @@ final class BrowserContentController: NSViewController {
         let detailsPane = DetailsPane(browser: browser)
         let line = Self.separator()
         line.widthAnchor.constraint(equalToConstant: 1).isActive = true
+        // A separator wishes to be a point high, and would hold the whole row to it.
+        line.setContentHuggingPriority(.init(1), for: .vertical)
         details.setViews([line, detailsPane], in: .leading)
         details.spacing = 0
         details.distribution = .fill
@@ -93,6 +95,8 @@ final class BrowserContentController: NSViewController {
         row.distribution = .fill
         row.alignment = .height
         row.setContentHuggingPriority(.defaultLow, for: .vertical)
+        // The details scroll, so nothing in them gives them a height.
+        details.heightAnchor.constraint(equalTo: row.heightAnchor).isActive = true
         return row
     }
 

@@ -10,8 +10,6 @@ import TreewiseFileSystem
 public final class FolderPatterns {
     /// The kept pattern of each folder looked at that has one.
     public private(set) var patterns: [FileItem.ID: String] = [:]
-    /// Changes each time folders' settings may have changed.
-    public private(set) var revision = 0
 
     @ObservationIgnored private let store: FolderSettingsStore
     @ObservationIgnored private var lookedAt: Set<FileItem.ID> = []
@@ -28,7 +26,6 @@ public final class FolderPatterns {
             if let self { look(at: lookedAt) }
             for await _ in saves {
                 guard let self else { return }
-                revision += 1
                 look(at: lookedAt)
             }
         }

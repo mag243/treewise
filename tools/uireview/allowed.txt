@@ -21,6 +21,11 @@ git-icons | overlap | image ""  # the badge belongs on the icon
 git-details | overlap | image ""  # the badge belongs on the icon
 # So does the mark of a folder's name pattern, at the icon's bottom right (ADR 0195).
 smart-filing-details-salary | overlap | image ""  # the mark belongs on the icon
+# The details pane scrolls what does not fit, and the review's folder has a long path.
+smart-filing-details-salary | outsideWindow | *  # scrolls
+smart-filing-details-accountant | outsideWindow | *  # scrolls
+smart-filing-details-inbox | outsideWindow | *  # scrolls
+git-details | outsideWindow | *  # scrolls
 # The diff is a text view as long as the change, scrolled in its own scroll view.
 git-history-part | outsideWindow | element 52 "historyDiff"  # scrolls
 # The Recognition list's source list draws its group headings in AppKit's smaller heading
