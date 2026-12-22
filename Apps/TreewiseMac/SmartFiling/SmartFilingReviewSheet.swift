@@ -107,15 +107,18 @@ final class SmartFilingReviewController: NSViewController {
         file.isEnabled = count > 0
         let found = SmartFilingReviewRow.rows(of: model)
         guard found != rows else { return }
-        // A row that only changed is made again in place, so the list keeps its position.
+        // A row that only changed is replaced alone, so the list keeps its position.
         let isSameList = found.map(\.identity) == rows.map(\.identity)
         let changed = IndexSet(
             isSameList ? found.indices.filter { found[$0] != rows[$0] } : [])
         rows = found
         if isSameList {
-            table.reloadData(forRowIndexes: changed, columnIndexes: [0])
-            // A row that gains or loses its problem's line changes height.
-            table.noteHeightOfRows(withIndexesChanged: changed)
+            // Not reloadData(forRowIndexes:): with automatic row heights AppKit gives a view
+            // it makes that way its smallest width, and leaves the row its old height.
+            table.beginUpdates()
+            table.removeRows(at: changed, withAnimation: [])
+            table.insertRows(at: changed, withAnimation: [])
+            table.endUpdates()
         } else {
             table.reloadData()
         }
