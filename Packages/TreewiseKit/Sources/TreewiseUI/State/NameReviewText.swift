@@ -53,21 +53,32 @@ public enum NameReviewText {
             }
         case .moduleDefault: String(localized: "add-on's default", bundle: .module)
         case .user: String(localized: "changed by you", bundle: .module)
-        case .notRecognized:
-            if module.hasTooFewNamesForAPattern {
-                String(
-                    localized:
-                        "no pattern yet: a pattern needs at least \(PatternFit.minimumFits) names")
-            } else {
-                String(localized: "no pattern recognized in this folder", bundle: .module)
-            }
+        case .notRecognized: withoutPattern(module)
         case .usersDefault:
-            String(localized: "your default, as files were selected", bundle: .module)
+            String(localized: "your default, as files were selected", bundle: .module) + "; "
+                + withoutPattern(module)
         case .examples:
             String(
                 localized: "recognized in the \(module.examplesGiven ?? 0) selected files",
                 bundle: .module)
         }
+    }
+
+    /// Why a folder has no pattern: too few names, besides those of the files being named,
+    /// or none recognized in them (ADR 0067, ADR 0194).
+    public static func withoutPattern(_ module: NameReviewModule) -> String {
+        guard module.hasTooFewNamesForAPattern else {
+            return String(localized: "no pattern recognized in this folder", bundle: .module)
+        }
+        guard module.namesLeftOut > 0 else {
+            return String(
+                localized:
+                    "no pattern yet: a pattern needs at least \(PatternFit.minimumFits) names")
+        }
+        return String(
+            localized:
+                "no pattern yet: only \(module.namesGiven) other names here, and a pattern needs at least \(PatternFit.minimumFits)",
+            bundle: .module)
     }
 
     /// Why a pattern cannot be used.

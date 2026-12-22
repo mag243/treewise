@@ -4515,6 +4515,22 @@
         }
       }
     },
+    "no pattern yet: only %lld other names here, and a pattern needs at least %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch kein Muster: hier nur %lld andere Namen, und ein Muster braucht mindestens %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nog geen patroon: hier maar %lld andere namen, en een patroon heeft er minstens %lld nodig"
+          }
+        }
+      }
+    },
     "pointed at on %@" : {
       "localizations" : {
         "de" : {

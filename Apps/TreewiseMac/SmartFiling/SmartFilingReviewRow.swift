@@ -6,8 +6,11 @@ import TreewiseUI
 enum SmartFilingReviewRow: Equatable {
     /// Files that each belong in one of a few folders.
     case severalHead
-    /// A folder, the files that go there, and the pattern they are named by.
-    case folderHead(SmartFilingDestination, [SmartFilingReviewModel.Entry], pattern: String?)
+    /// A folder, the files that go there, and the pattern they are named by, or why there is
+    /// none.
+    case folderHead(
+        SmartFilingDestination, [SmartFilingReviewModel.Entry], pattern: String?,
+        withoutPattern: String?)
     /// Files that stay where they are.
     case unknownHead
     /// A file with a folder, its name there to be changed.
@@ -27,7 +30,7 @@ enum SmartFilingReviewRow: Equatable {
         switch self {
         case .severalHead: .severalHead
         case .unknownHead: .unknownHead
-        case .folderHead(let destination, _, _): .folder(destination.folder)
+        case .folderHead(let destination, _, _, _): .folder(destination.folder)
         case .file(let entry): .file(entry.id)
         case .open(let entry): .open(entry.id)
         }
@@ -39,7 +42,11 @@ enum SmartFilingReviewRow: Equatable {
             switch group {
             case .several(let entries): [.severalHead] + entries.map(Self.open)
             case .folder(let folder, let entries):
-                [.folderHead(folder, entries, pattern: model.pattern(of: folder))]
+                [
+                    .folderHead(
+                        folder, entries, pattern: model.pattern(of: folder),
+                        withoutPattern: model.withoutPattern(of: folder))
+                ]
                     + entries.map(Self.file)
             case .unknown(let entries): [.unknownHead] + entries.map(Self.open)
             }
@@ -66,8 +73,9 @@ extension SmartFilingReviewRow {
         case .unknownHead:
             return Self.head(
                 String(localized: "Treewise does not know – these stay where they are"))
-        case .folderHead(let destination, let entries, let pattern):
-            return Self.folderHead(destination, entries, pattern: pattern, for: sheet)
+        case .folderHead(let destination, let entries, let pattern, let why):
+            return Self.folderHead(
+                destination, entries, pattern: pattern, withoutPattern: why, for: sheet)
         case .file(let entry): return Self.file(entry, for: sheet)
         case .open(let entry): return Self.open(entry, for: sheet)
         }
@@ -79,7 +87,7 @@ extension SmartFilingReviewRow {
 
     private static func folderHead(
         _ destination: SmartFilingDestination, _ entries: [SmartFilingReviewModel.Entry],
-        pattern: String?, for sheet: SmartFilingReviewController
+        pattern: String?, withoutPattern: String?, for sheet: SmartFilingReviewController
     ) -> NSView {
         let path = NSTextField(labelWithString: SmartFilingText.path(destination))
         path.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
@@ -102,7 +110,17 @@ extension SmartFilingReviewRow {
                 path, note, spacer(),
                 other(String(localized: "Other"), for: entries, isMenu: true, sheet: sheet),
             ], top: headInset)
-        guard let pattern else { return head }
+        guard let pattern else {
+            guard let withoutPattern else { return head }
+            // Why the names stay as they are, where the pattern would be (ADR 0194).
+            let why = NSTextField(labelWithString: withoutPattern)
+            why.font = .preferredFont(forTextStyle: .caption1)
+            why.textColor = .secondaryLabelColor
+            why.lineBreakMode = .byTruncatingTail
+            why.toolTip = withoutPattern
+            why.setAccessibilityIdentifier("smartFilingReviewNoPattern")
+            return stacked(why, below: head, under: path)
+        }
         // Only read here: it is changed in Suggest Names or the folder's settings.
         let shown = NSTextField(labelWithAttributedString: PatternText.coloured(pattern))
         shown.lineBreakMode = .byTruncatingTail

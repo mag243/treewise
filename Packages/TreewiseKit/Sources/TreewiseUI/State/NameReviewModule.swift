@@ -51,6 +51,9 @@ public struct NameReviewModule: Identifiable, Hashable, Sendable {
     /// How many names of the folder it was given to recognize a pattern in, those of the
     /// same folder a year before included.
     var namesGiven = 0
+    /// How many names of the folder were left out of recognizing, as those of the files
+    /// being named (ADR 0194).
+    var namesLeftOut = 0
     /// Whether its pattern was counted against the names of the same folder a year before,
     /// as the folder holds too few of its own (ADR 0090).
     public internal(set) var recognizedInYearBefore = false

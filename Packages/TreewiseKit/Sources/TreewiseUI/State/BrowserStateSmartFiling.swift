@@ -55,7 +55,8 @@ extension BrowserState {
         }
         return SmartFilingNaming(
             pattern: review.patternWhenFiled, names: names,
-            settingsToKeep: review.settingsToKeepWhenFiled)
+            settingsToKeep: review.settingsToKeepWhenFiled,
+            withoutPattern: review.withoutPatternWhenFiled)
     }
 
     /// A review of `items` in `destination`, as the folder is or as it will be when a template
@@ -175,6 +176,14 @@ extension NameReviewModel {
     var patternWhenFiled: String? {
         modules.first { $0.isOn && $0.origin != .usersDefault && $0.template != nil }?
             .templateText
+    }
+
+    /// Why the folder has no pattern to name a file filed here by; nil where it has one.
+    var withoutPatternWhenFiled: String? {
+        guard patternWhenFiled == nil, let module = modules.first(where: \.isOn) else {
+            return nil
+        }
+        return NameReviewText.withoutPattern(module)
     }
 
     /// The folder's settings with each pattern recognized in it, which filing by it keeps

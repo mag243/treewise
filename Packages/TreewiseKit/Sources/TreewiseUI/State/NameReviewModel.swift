@@ -93,6 +93,9 @@ public final class NameReviewModel {
     }
     /// The names of the folder's visible items, split once for all the proposals there.
     private(set) var folderNames = FolderNames([])
+    /// How many of the folder's names are of the files being named, which do not make its
+    /// pattern (ADR 0194).
+    private var namesLeftOut = 0
     /// The folder's names as a pattern's series read them, by the pattern's text
     /// (`seriesNames(for:)`).
     @ObservationIgnored var seriesNamesByPattern: [String: FolderNames] = [:]
@@ -170,6 +173,7 @@ public final class NameReviewModel {
         // the files being named, which get the folder's pattern (ADR 0194).
         let named = scope == .selection ? Set(selection.map(\.id)) : []
         let names = visible.filter { !$0.isContainer && !named.contains($0.id) }.map(\.name)
+        namesLeftOut = visible.count { named.contains($0.id) }
         modules = []
         // The folder's order of the add-ons (ADR 0065), or else the default order, with
         // one new to the folder last.
@@ -307,6 +311,7 @@ public final class NameReviewModel {
             recognized: derived ?? (isDefault ? nil : description.names.defaultTemplate))
         module.licence = licenceStates[description.id]
         module.namesGiven = names.count + (years?.namesYearBefore.count ?? 0)
+        module.namesLeftOut = namesLeftOut
         module.candidates = candidates(templates, for: description, names: names)
         if years != nil, names.count < PatternFit.minimumFits, let before = yearBefore,
             !before.years.namesYearBefore.isEmpty

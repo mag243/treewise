@@ -59,6 +59,8 @@ public final class SmartFilingReviewModel {
     @ObservationIgnored private let nameThere: NameThere
     /// The pattern of each folder, by its latest naming.
     private var patterns: [FileItem.ID: String] = [:]
+    /// Why each folder without a pattern has none.
+    private var withoutPatterns: [FileItem.ID: String] = [:]
     /// Each folder's settings with the pattern recognized there, kept by filing by it.
     private var settingsToKeep: [FileItem.ID: FolderSettings] = [:]
     /// How often each folder's files were named, so only the latest naming of a folder is
@@ -82,6 +84,7 @@ public final class SmartFilingReviewModel {
         copy.entries = entries
         copy.patterns = patterns
         copy.settingsToKeep = settingsToKeep
+        copy.withoutPatterns = withoutPatterns
         return copy
     }
 
@@ -114,6 +117,11 @@ public final class SmartFilingReviewModel {
     /// none.
     public func pattern(of folder: SmartFilingDestination) -> String? {
         patterns[folder.folder]
+    }
+
+    /// Why `folder` has no pattern its files are named by; nil where it has one (ADR 0194).
+    public func withoutPattern(of folder: SmartFilingDestination) -> String? {
+        withoutPatterns[folder.folder]
     }
 
     /// The files that are filed now.
@@ -194,6 +202,7 @@ public final class SmartFilingReviewModel {
         guard namings[folder.folder] == naming else { return }
         patterns[folder.folder] = names.pattern
         settingsToKeep[folder.folder] = names.settingsToKeep
+        withoutPatterns[folder.folder] = names.withoutPattern
         for entry in group {
             guard let name = names.names[entry.id] else { continue }
             update(entry.id) {

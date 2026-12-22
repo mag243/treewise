@@ -10,6 +10,7 @@ import TreewiseModuleInterface
 @MainActor
 @Suite struct SmartFilingPatternTests {
     private static let pattern = "Salary {counter}"
+    private static let why = "no pattern recognized in this folder"
     private static let mark = SmartFilingNaming.Mark(
         range: NSRange(location: 7, length: 1), colorIndex: 0)
 
@@ -32,7 +33,9 @@ import TreewiseModuleInterface
         let review = SmartFilingReviewModel(proposals) { items, destination in
             guard destination.path.last == "Salary" else {
                 return SmartFilingNaming(
-                    Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0.name) }))
+                    names: Dictionary(
+                        uniqueKeysWithValues: items.map { ($0.id, .init($0.name)) }),
+                    withoutPattern: Self.why)
             }
             return SmartFilingNaming(
                 pattern: Self.pattern,
@@ -53,6 +56,13 @@ import TreewiseModuleInterface
     @Test func aFolderWithoutAPatternShowsNone() async {
         let review = await review(proposal("a.pdf", "Tax"))
         #expect(review.pattern(of: destination("Tax")) == nil)
+    }
+
+    /// Where the pattern would be, the head says why there is none (ADR 0194).
+    @Test func aFolderWithoutAPatternSaysWhy() async {
+        let review = await review(proposal("a.pdf", "Tax"), proposal("b.pdf", "Salary"))
+        #expect(review.withoutPattern(of: destination("Tax")) == Self.why)
+        #expect(review.withoutPattern(of: destination("Salary")) == nil)
     }
 
     @Test func aNameShowsThePartsItsFieldsFilledIn() async {
