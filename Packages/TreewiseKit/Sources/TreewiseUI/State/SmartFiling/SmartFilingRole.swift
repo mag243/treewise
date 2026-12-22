@@ -38,7 +38,7 @@ extension SmartFilingKeeper {
             guard Self.isBelow(path, outer) else { continue }
             let below = Array(Self.names(folder).dropFirst(outer.count))
             let source = learned.folder.source
-            let scope = SmartFilingScope(source, folders: learned.tree?.folders ?? [below])
+            let scope = scopes[learned.id] ?? SmartFilingScope(source, folders: [below])
             let marked = scope.marked(below)
             if SmartFilingScope.leaves(out: marked, in: source) {
                 let copies = source.copies.intersection(source.leftOut)

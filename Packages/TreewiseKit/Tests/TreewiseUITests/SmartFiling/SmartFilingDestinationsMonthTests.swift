@@ -45,6 +45,17 @@ import TreewiseTestSupport
         #expect(try await destinations(year: 2027, month: 1).isEmpty)
     }
 
+    /// The answer comes from another process, whose faults are not to stop Treewise.
+    @Test(arguments: [0, 13, -1, Int.max])
+    func aMonthThatIsNoneIsNoPlace(_ month: Int) async throws {
+        #expect(try await destinations(year: 2025, month: month).isEmpty)
+    }
+
+    @Test(arguments: [Int.max, Int.min, 0])
+    func aYearThatIsNoneIsNoPlace(_ year: Int) async throws {
+        #expect(try await destinations(year: year, month: 1).isEmpty)
+    }
+
     @Test func aPlaceOfAMonthWithoutOneIsNone() async throws {
         #expect(try await destinations(year: 2025, month: nil).isEmpty)
     }

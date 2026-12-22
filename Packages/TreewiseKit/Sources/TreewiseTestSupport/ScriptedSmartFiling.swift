@@ -12,6 +12,7 @@ public final class ScriptedSmartFiling: Sendable {
         var lessons: [SmartFilingLesson] = []
         var questions: [SmartFilingQuestion] = []
         var lessonError: NameModuleHostError?
+        var adviceError: @Sendable (SmartFilingQuestion) -> NameModuleHostError? = { _ in nil }
         var priorities: [TaskPriority] = []
     }
 
@@ -37,6 +38,13 @@ public final class ScriptedSmartFiling: Sendable {
     public func setAdvice(_ answer: @escaping @Sendable (SmartFilingQuestion) -> SmartFilingAdvice?)
     {
         state.withLock { $0.advice = answer }
+    }
+
+    /// Has the question about some documents fail.
+    public func setAdviceError(
+        _ error: @escaping @Sendable (SmartFilingQuestion) -> NameModuleHostError?
+    ) {
+        state.withLock { $0.adviceError = error }
     }
 
     /// The documents it was asked to read, in order.
@@ -69,12 +77,14 @@ public final class ScriptedSmartFiling: Sendable {
         return answer(lesson)
     }
 
-    func advice(on question: SmartFilingQuestion) -> SmartFilingAdvice? {
-        state.withLock { state -> @Sendable (SmartFilingQuestion) -> SmartFilingAdvice? in
+    func advice(on question: SmartFilingQuestion) throws -> SmartFilingAdvice? {
+        let (answer, error) = state.withLock { state in
             state.questions.append(question)
             state.priorities.append(Task.currentPriority)
-            return state.advice
-        }(question)
+            return (state.advice, state.adviceError)
+        }
+        if let error = error(question) { throw error }
+        return answer(question)
     }
 }
 
@@ -97,6 +107,6 @@ extension ScriptedModuleHost {
     public func smartFilingAdvice(moduleID: String, question: SmartFilingQuestion) async throws
         -> SmartFilingAdvice?
     {
-        smartFiling.advice(on: question)
+        try smartFiling.advice(on: question)
     }
 }

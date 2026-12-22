@@ -100,6 +100,9 @@ extension SmartFilingKeeper {
             return known
         }
         queue.removeAll { id in !learned.contains { $0.id == id } }
+        scopes = scopes.filter { id, _ in learned.contains { $0.id == id } }
+        // One taken off the list is read no further; `learn(_:)` removes what was kept.
+        if let folderRead, !learned.contains(where: { $0.id == folderRead }) { reading?.cancel() }
         follow()
         startLearning()
     }
@@ -146,31 +149,51 @@ extension SmartFilingKeeper {
             reader: reader, store: dependencies.store, trees: trees,
             fileSystem: dependencies.fileSystem)
         folderRead = id
-        defer { folderRead = nil }
-        do {
-            let (knowledge, tree) = try await learner.learn(
-                folder, licence: dependencies.licence()
-            ) { [weak self] done, total in
-                Task { @MainActor in self?.note(.reading(done: done, of: total), for: id) }
-            }
-            // Smart Filing was turned off meanwhile; what was learned stays for when it is on.
-            guard !Task.isCancelled else { return }
-            guard learned.contains(where: { $0.id == id }) else {
-                // It was taken off the list while it was read.
-                return await dependencies.store.remove(folder: id)
-            }
-            await keep(knowledge.followedSource, of: folder)
-            guard let index = learned.firstIndex(where: { $0.id == id }) else { return }
-            learned[index].knowledge = knowledge
-            learned[index].tree = tree
-            learned[index].status = .ready
-            learned[index].kept = await dependencies.store.kept(ofFolder: id)
-            await leaveOutCopies(in: knowledge, of: learned[index].folder)
-        } catch let problem as SmartFilingProblem {
-            await note(problem, for: id)
-        } catch {
-            return
+        defer { (folderRead, reading) = (nil, nil) }
+        let licence = dependencies.licence()
+        let progress: @Sendable (Int, Int) -> Void = { [weak self] done, total in
+            Task { @MainActor in self?.note(.reading(done: done, of: total), for: id) }
         }
+        let reading = Task {
+            try await learner.learn(folder, licence: licence, progress: progress)
+        }
+        self.reading = reading
+        let result = await withTaskCancellationHandler {
+            await reading.result
+        } onCancel: {
+            reading.cancel()
+        }
+        // Smart Filing was turned off meanwhile; what was learned stays for when it is on.
+        guard !Task.isCancelled else { return }
+        guard learned.contains(where: { $0.id == id }) else {
+            // It was taken off the list while it was read, which leaves nothing of it.
+            return await dependencies.store.remove(folder: id)
+        }
+        switch result {
+        case .success(let (knowledge, tree)): await take(knowledge, tree, of: folder)
+        case .failure(let problem as SmartFilingProblem): await note(problem, for: id)
+        case .failure: break
+        }
+    }
+
+    /// Takes what was learned of a folder.
+    private func take(
+        _ knowledge: SmartFilingKnowledge, _ tree: SmartFilingTree, of folder: SmartFilingFolder
+    ) async {
+        let id = folder.id
+        // Finding the months of a large tree takes long, so it is done away from the screen.
+        let scope = await Task.detached {
+            SmartFilingScope(
+                knowledge.followedSource ?? folder.source, folders: tree.folders)
+        }.value
+        await keep(knowledge.followedSource, of: folder)
+        guard let index = learned.firstIndex(where: { $0.id == id }) else { return }
+        scopes[id] = scope
+        learned[index].knowledge = knowledge
+        learned[index].tree = tree
+        learned[index].status = .ready
+        learned[index].kept = await dependencies.store.kept(ofFolder: id)
+        await leaveOutCopies(in: knowledge, of: learned[index].folder)
     }
 
     private func note(_ problem: SmartFilingProblem, for id: String) async {
@@ -229,10 +252,11 @@ extension SmartFilingKeeper {
     }
 
     /// Calls `each` at every change below `path`, and `act` once nothing changed there for
-    /// the quiet time.
+    /// the quiet time; `ended` once `path` cannot be followed any more, unless it was cancelled.
     func whenQuiet(
         below path: String, each: @escaping @MainActor () -> Void = {},
-        then act: @escaping @MainActor () -> Void
+        then act: @escaping @MainActor () -> Void,
+        ended: @escaping @MainActor () -> Void = {}
     ) -> Task<Void, Never> {
         let changes = dependencies.changes.changes(below: FileItem.ID(path))
         let quietTime = dependencies.quietTime
@@ -251,6 +275,7 @@ extension SmartFilingKeeper {
                 }
             }
             waiting?.cancel()
+            if !Task.isCancelled { ended() }
         }
     }
 }

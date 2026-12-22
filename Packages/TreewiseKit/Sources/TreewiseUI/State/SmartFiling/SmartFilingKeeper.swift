@@ -66,6 +66,11 @@ public final class SmartFilingKeeper {
     @ObservationIgnored var queue: [String] = []
     /// The folder being read now.
     @ObservationIgnored var folderRead: String?
+    /// Reading that folder.
+    @ObservationIgnored var reading:
+        Task<(knowledge: SmartFilingKnowledge, tree: SmartFilingTree), any Error>?
+    /// Which folders below each folder learned from are read, by its id, as of when it was.
+    @ObservationIgnored var scopes: [String: SmartFilingScope] = [:]
     @ObservationIgnored var learning: Task<Void, Never>?
     /// Following changes below each folder learned from, by its id and path.
     @ObservationIgnored var following: [SmartFilingFolderKey: Task<Void, Never>] = [:]
@@ -118,6 +123,7 @@ public final class SmartFilingKeeper {
         for task in watching.values { task.cancel() }
         (following, watching, queue) = ([:], [:], [])
         (learned, watched, proposals, answers, records) = ([], [], [:], [:], [:])
+        scopes = [:]
     }
 
     /// Waits until nothing waits to be read or looked at.

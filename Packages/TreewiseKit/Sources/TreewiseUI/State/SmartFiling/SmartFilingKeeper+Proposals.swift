@@ -23,7 +23,11 @@ extension SmartFilingKeeper {
         if let ready = proposals[item.id], ready.item == item {
             answer = ready
         } else {
-            answer = try await advice(for: item)
+            do {
+                answer = try await advice(for: item)
+            } catch is NameModuleHostError {
+                throw SmartFilingProblem.unreachable
+            }
         }
         // A bound, not an order: those asked about are the few files selected now.
         if answers.count >= Self.answersKept { answers.removeAll() }
@@ -31,6 +35,10 @@ extension SmartFilingKeeper {
         return answer
     }
 
+    /// Where `item` belongs.
+    ///
+    /// - Throws: `SmartFilingProblem` where no file can be asked about, `NameModuleHostError`
+    ///   where the add-on failed on this one, and `CancellationError`.
     func advice(for item: FileItem) async throws -> SmartFilingProposal {
         guard let reader, let addOn else { throw SmartFilingProblem.mayNotWork }
         let nothing = SmartFilingProposal.unknown(item)
@@ -53,9 +61,7 @@ extension SmartFilingKeeper {
         do {
             advice = try await dependencies.host.smartFilingAdvice(
                 moduleID: addOn.id, question: question)
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch {
+        } catch NameModuleHostError.unavailable {
             throw SmartFilingProblem.unreachable
         }
         guard let advice else { throw SmartFilingProblem.mayNotWork }
@@ -122,6 +128,8 @@ extension SmartFilingKeeper {
         folder.dismissed.insert(key)
         await dependencies.watched.keep(folder)
         watched = await dependencies.watched.all()
+        // A look that ended meanwhile did not know of it yet.
+        proposals[item.id] = nil
     }
 
     /// How many proposals are ready in a folder, for the sidebar.
@@ -149,7 +157,11 @@ extension SmartFilingKeeper {
             watching[path] = nil
         }
         for path in paths where watching[path] == nil {
-            watching[path] = whenQuiet(below: path, then: { [weak self] in self?.look() })
+            // A folder that is not there cannot be followed; it is tried again at a refresh, as
+            // when a drive came back.
+            watching[path] = whenQuiet(
+                below: path, then: { [weak self] in self?.look() },
+                ended: { [weak self] in self?.watching[path] = nil })
         }
     }
 
@@ -187,14 +199,26 @@ extension SmartFilingKeeper {
                 do {
                     let proposal = try await advice(for: item)
                     if Self.isReady(proposal, in: folder) { found[item.id] = proposal }
+                } catch is NameModuleHostError {
+                    // This file alone; what was known of it stays.
+                    if let known = proposals[item.id], known.item == item { found[item.id] = known }
                 } catch {
                     return
                 }
             }
         }
         guard !Task.isCancelled else { return }
-        proposals = found
+        proposals = found.filter { isStillWatched($0.value.item) }
         records = records.filter { seen.contains($0.key) }
+    }
+
+    /// Whether a file is still one to propose for: a look takes a while, and the user may have
+    /// dismissed it meanwhile.
+    private func isStillWatched(_ item: FileItem) -> Bool {
+        guard let key = SmartFilingTreeReader.file(item, in: [])?.key else { return false }
+        return watched.contains {
+            $0.path == item.parentID?.rawValue && $0.watches(key, added: item.added)
+        }
     }
 
     /// Whether a proposal is made unasked: for a file that is not where it belongs already,

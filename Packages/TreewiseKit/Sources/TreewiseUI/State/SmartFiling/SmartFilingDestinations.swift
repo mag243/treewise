@@ -10,6 +10,9 @@ struct SmartFilingDestinations {
     let roots: [String: FileItem.ID]
     let templates: [FolderTemplate]
 
+    /// The years a folder can be of.
+    private static let years = 1...9_999
+
     /// The proposal for `item`. One that lost a place it was sure of is sure of none: the
     /// folder it left out may have been the one.
     func proposal(for item: FileItem, by advice: SmartFilingAdvice) async -> SmartFilingProposal {
@@ -63,7 +66,10 @@ struct SmartFilingDestinations {
     private func destination(_ place: SmartFilingPlace, in year: Int?) async
         -> SmartFilingDestination?
     {
-        guard let root = roots[place.id] else { return nil }
+        // An add-on's answer comes from another process, so its numbers are checked.
+        guard let root = roots[place.id], year.map(Self.years.contains) ?? true,
+            place.month.map((1...SmartFilingPeriod.months).contains) ?? true
+        else { return nil }
         let path = place.folders(in: year)
         guard !path.contains(where: SmartFilingPeriods.isMarked) else { return nil }
         let isThere = await isFolder(path, in: root)

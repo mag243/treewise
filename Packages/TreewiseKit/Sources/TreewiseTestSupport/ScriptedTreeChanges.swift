@@ -14,6 +14,12 @@ public final class ScriptedTreeChanges: FolderTreeWatching {
         }
     }
 
+    /// Ends following `path`, as for a folder that is not there.
+    public func end(below path: String) {
+        let ended = listeners.withLock { $0.removeValue(forKey: FileItem.ID(path)) } ?? []
+        for listener in ended { listener.finish() }
+    }
+
     /// Tells those that follow `path` that something changed below it.
     public func report(below path: String) {
         for listener in listeners.withLock({ $0[FileItem.ID(path)] ?? [] }) { listener.yield() }

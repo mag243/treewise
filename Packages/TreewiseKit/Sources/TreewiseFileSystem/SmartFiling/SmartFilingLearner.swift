@@ -217,6 +217,7 @@ public struct SmartFilingLearner: Sendable {
             for _ in 0..<ContentExtractor.documentsAtOnce { readNext(&group) }
             var read: [ReadDocument] = []
             while let one = try await group.next() {
+                try Task.checkCancellation()
                 if let one { read.append(one) }
                 readNext(&group)
             }

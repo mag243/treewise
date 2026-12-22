@@ -110,4 +110,49 @@ import TreewiseTestSupport
         await keeper.settle()
         #expect(keeper.proposals.isEmpty)
     }
+
+    @Test func aFileTheAddOnFailsOnLeavesTheOthersTheirProposals() async throws {
+        try root.makeFile("In/bad.txt", contents: "Tax")
+        try root.makeFile("In/new.txt", contents: "Salary")
+        harness.host.smartFiling.setAdviceError { question in
+            question.record.data == Data("Tax".utf8) ? .moduleFailed : nil
+        }
+        await harness.watchInbox()
+        #expect(proposedNames() == ["new.txt"])
+    }
+
+    @Test func aFileTheAddOnFailsOnOnceKeepsItsProposal() async throws {
+        try root.makeFile("In/new.txt", contents: "Salary")
+        await harness.watchInbox()
+        harness.host.smartFiling.setAdviceError { _ in .timedOut }
+        keeper.look()
+        await keeper.settle()
+        #expect(proposedNames() == ["new.txt"])
+    }
+
+    @Test func aFileDismissedDuringALookStaysDismissed() async throws {
+        try root.makeFile("In/new.txt", contents: "Salary")
+        await harness.watchInbox()
+        try root.makeFile("In/later.txt", contents: "Tax")
+        await harness.gate.close()
+        keeper.look()
+        await harness.gate.untilHolding()
+        await keeper.dismiss(try await harness.item("In/new.txt"))
+        await harness.gate.open()
+        await keeper.settle()
+        #expect(proposedNames() == ["later.txt"])
+    }
+
+    /// A folder on a drive that was not attached is followed again once the drive is back.
+    @Test func aWatchedFolderThatCameBackIsFollowed() async throws {
+        await harness.watchInbox()
+        harness.changes.end(below: harness.inbox.rawValue)
+        await harness.wait { keeper.watching.isEmpty }
+        await keeper.refresh()
+        await keeper.settle()
+        try root.makeFile("In/new.txt", contents: "Tax")
+        harness.changes.report(below: harness.inbox.rawValue)
+        await harness.wait { !keeper.proposals.isEmpty }
+        #expect(proposedNames() == ["new.txt"])
+    }
 }
