@@ -43,7 +43,7 @@ struct SmartFilingDestinations {
 
     /// Whether the folder at `path` below `root` is there.
     private func isFolder(_ path: some Collection<String>, in root: FileItem.ID) async -> Bool {
-        let id = FileItem.ID(([root.rawValue] + path).joined(separator: "/"))
+        let id = SmartFilingDestination.folder(path, under: root)
         return (try? await fileSystem.item(at: id))?.acceptsItems ?? false
     }
 

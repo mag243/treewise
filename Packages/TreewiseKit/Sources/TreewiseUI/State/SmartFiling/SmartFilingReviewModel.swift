@@ -19,15 +19,16 @@ public final class SmartFilingReviewModel {
         public internal(set) var destination: SmartFilingDestination?
         /// The name it gets there, as a person reads it.
         public internal(set) var name: String
-        /// Whether the user typed that name, so another folder leaves it as it is.
-        public internal(set) var isNameTyped = false
+        /// Whether the user chose that name, by typing it or keeping the file's own, so the
+        /// folder's pattern leaves it as it is.
+        public internal(set) var isNameChosen = false
         /// Whether it is filed with the others; the user can leave a file out.
         public internal(set) var isIncluded = true
         /// Whether a file before it goes to the same folder under the same name, so it waits
         /// for another name (ADR 0064).
         public internal(set) var clashes = false
         /// The parts of its name the fields of its folder's pattern filled in; none for a
-        /// name the user typed (ADR 0188).
+        /// name the user chose (ADR 0188).
         public internal(set) var marks: [SmartFilingNaming.Mark] = []
 
         public var id: FileItem.ID { proposal.item.id }
@@ -167,7 +168,7 @@ public final class SmartFilingReviewModel {
         update(id) {
             $0.name = FileName.onOneLine(name)
             $0.marks = []
-            $0.isNameTyped = true
+            $0.isNameChosen = true
         }
     }
 
@@ -176,7 +177,7 @@ public final class SmartFilingReviewModel {
         update(id) {
             $0.name = ProposedName.shownName(fromDisk: $0.item.name)
             $0.marks = []
-            $0.isNameTyped = true
+            $0.isNameChosen = true
         }
     }
 
@@ -188,7 +189,7 @@ public final class SmartFilingReviewModel {
     /// Names the files going to `folder` together, in the order they show; a name typed or
     /// kept stays out.
     private func rename(in folder: SmartFilingDestination) async {
-        let group = entries.filter { $0.destination?.folder == folder.folder && !$0.isNameTyped }
+        let group = entries.filter { $0.destination?.folder == folder.folder && !$0.isNameChosen }
         guard !group.isEmpty else { return }
         let naming = namings[folder.folder, default: 0] + 1
         namings[folder.folder] = naming
@@ -201,7 +202,7 @@ public final class SmartFilingReviewModel {
             guard let name = names.names[entry.id] else { continue }
             update(entry.id) {
                 // The user may have chosen another folder or typed a name meanwhile.
-                guard $0.destination?.folder == folder.folder, !$0.isNameTyped else { return }
+                guard $0.destination?.folder == folder.folder, !$0.isNameChosen else { return }
                 $0.name = name.text
                 $0.marks = name.marks
             }
@@ -229,11 +230,7 @@ public final class SmartFilingReviewModel {
         for entry in Self.byName(entries) {
             guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { continue }
             let key = entry.destination.map {
-                [
-                    $0.folder.rawValue,
-                    ConflictResolver.comparisonKey(
-                        ProposedName.diskName(fromShown: entry.name)),
-                ]
+                [$0.folder.rawValue, ProposedName.comparisonKey(ofShown: entry.name)]
             }
             let clashes = entry.isIncluded && key.map { !taken.insert($0).inserted } == true
             if entries[index].clashes != clashes { entries[index].clashes = clashes }

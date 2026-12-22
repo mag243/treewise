@@ -33,8 +33,7 @@ extension SmartFilingKeeper {
 
     func advice(for item: FileItem) async throws -> SmartFilingProposal {
         guard let reader, let addOn else { throw SmartFilingProblem.mayNotWork }
-        let nothing = SmartFilingProposal(
-            item: item, sureness: .ofNone, destinations: [], sender: nil)
+        let nothing = SmartFilingProposal.unknown(item)
         let licence = dependencies.licence()
         let record = try await record(of: item, by: reader, licence: licence)
         guard record.saysSomething else { return nothing }
@@ -136,7 +135,8 @@ extension SmartFilingKeeper {
             .mapValues(\.count)
     }
 
-    private func reloadWatched() async {
+    /// Watches the folders kept to watch, and looks in them.
+    func reloadWatched() async {
         watched = await dependencies.watched.all()
         startWatching()
         look()

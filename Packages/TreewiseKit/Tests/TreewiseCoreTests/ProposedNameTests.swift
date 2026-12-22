@@ -59,6 +59,12 @@ import TreewiseCore
         #expect(ProposedName.shownName(fromDisk: "JK:o:26049.pdf") == "JK/o/26049.pdf")
     }
 
+    @Test func comparesAShownNameAsTheDiskStoresIt() {
+        #expect(
+            ProposedName.comparisonKey(ofShown: "jk/O/26049.PDF")
+                == ConflictResolver.comparisonKey("JK:o:26049.pdf"))
+    }
+
     @Test(arguments: [
         ("a  b.pdf", "a b.pdf"), (" a.pdf", "a.pdf"), ("a .pdf", "a.pdf"),
         ("a   b  c.pdf", "a b c.pdf"),

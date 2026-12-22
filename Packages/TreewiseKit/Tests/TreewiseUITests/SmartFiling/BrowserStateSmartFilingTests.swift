@@ -99,8 +99,10 @@ import TreewiseTestSupport
         let item = try await fileSystem.item(at: "doc1")
         let host = host()
         host.setDerivedTemplate("Payslip {text}", for: description.id)
-        let name = await browser.nameWhenFiled(
-            item, in: folder, host: host, store: MemoryFolderSettings())
+        let name =
+            await browser.namingWhenFiled(
+                [item], in: folder, host: host, store: MemoryFolderSettings()
+            ).names[item.id]?.text ?? ""
         #expect(name.hasPrefix("Payslip New"))
     }
 
@@ -109,8 +111,10 @@ import TreewiseTestSupport
         let folder = try await makeFolder()
         let browser = await makeBrowser(fileSystem: fileSystem)
         let item = try await fileSystem.item(at: "doc1")
-        let name = await browser.nameWhenFiled(
-            item, in: folder, host: host(), store: MemoryFolderSettings())
+        let name =
+            await browser.namingWhenFiled(
+                [item], in: folder, host: host(), store: MemoryFolderSettings()
+            ).names[item.id]?.text ?? ""
         #expect(name == item.name)
     }
 
@@ -122,8 +126,10 @@ import TreewiseTestSupport
         let new = SmartFilingDestination(
             root: "documents", path: ["2027"], isNew: true, year: 2027, share: 1, documents: 0,
             documentsOfSender: 0)
-        let name = await browser.nameWhenFiled(
-            item, in: new, host: host, store: MemoryFolderSettings())
+        let name =
+            await browser.namingWhenFiled(
+                [item], in: new, host: host, store: MemoryFolderSettings()
+            ).names[item.id]?.text ?? ""
         #expect(name == item.name)
     }
 }

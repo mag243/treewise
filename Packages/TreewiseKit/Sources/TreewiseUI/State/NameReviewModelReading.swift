@@ -229,6 +229,31 @@ extension NameReviewModel {
             .wellFormed
     }
 
+    /// Reads the folder's items, those of the files being named among them: a file named
+    /// for a folder it is about to go to counts as one of that folder's, as it does once it
+    /// is there, for its name not to clash with theirs (ADR 0188).
+    func readFolder() async {
+        startProblem = nil
+        do {
+            let contents = try await folderContents()
+            folderItems =
+                contents + selection.filter { item in !contents.contains { $0.id == item.id } }
+        } catch {
+            Self.logger.error("The folder could not be read: \(String(describing: error))")
+            folderItems = []
+            startProblem = .folderUnreadable
+        }
+    }
+
+    /// The names of `visible` a pattern is recognized in, and how many were left out:
+    /// subfolders get no names proposed, so they do not count against a pattern; nor do the
+    /// files being named, which get the folder's pattern (ADR 0194).
+    func namesToRecognize(in visible: [FileItem]) -> (names: [String], leftOut: Int) {
+        let named = scope == .selection ? Set(selection.map(\.id)) : []
+        let names = visible.filter { !$0.isContainer && !named.contains($0.id) }.map(\.name)
+        return (names, visible.count { named.contains($0.id) })
+    }
+
     /// The folder's items as they are now; none for a folder still to be made (ADR 0189).
     func folderContents() async throws -> [FileItem] {
         isToBeMade ? [] : try await dependencies.operations.contents(of: folder.id)

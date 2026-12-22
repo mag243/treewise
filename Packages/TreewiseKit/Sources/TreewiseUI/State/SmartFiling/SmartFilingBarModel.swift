@@ -57,9 +57,7 @@ public final class SmartFilingBarModel {
         // Files selected along with one that has a proposal show as not known.
         show(
             items.map { item in
-                keeper.proposals[item.id]
-                    ?? SmartFilingProposal(
-                        item: item, sureness: .ofNone, destinations: [], sender: nil)
+                keeper.proposals[item.id] ?? .unknown(item)
             })
     }
 

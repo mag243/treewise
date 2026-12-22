@@ -54,8 +54,9 @@ import TreewiseTestSupport
         let destination = SmartFilingDestination(
             root: id("Papers"), path: ["2028", "Salary"], isNew: false, year: 2028, share: 1,
             documents: Self.perYear, documentsOfSender: 0)
-        return await browser.nameWhenFiled(
-            item, in: destination, host: host, store: MemoryFolderSettings())
+        return await browser.namingWhenFiled(
+            [item], in: destination, host: host, store: MemoryFolderSettings()
+        ).names[item.id]?.text ?? ""
     }
 
     private func browser() async -> BrowserState {

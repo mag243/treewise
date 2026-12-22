@@ -14,7 +14,10 @@ extension NameReviewModel {
         var given: [String] = []
         var givenKeys: Set<String> = []
         for entry in rows {
-            let isGiven = entry.currentName.map { givenKeys.contains(Self.key($0)) } ?? false
+            let isGiven =
+                entry.currentName.map {
+                    givenKeys.contains(ProposedName.comparisonKey(ofShown: $0))
+                } ?? false
             if let item = byID[entry.id], let moduleID = seriesModule(of: entry),
                 isGiven || givenBefore[entry.id] != nil
             {
@@ -23,7 +26,7 @@ extension NameReviewModel {
             }
             guard let name = session?.entry(entry.id)?.currentName else { continue }
             given.append(ProposedName.diskName(fromShown: name))
-            givenKeys.insert(Self.key(name))
+            givenKeys.insert(ProposedName.comparisonKey(ofShown: name))
         }
     }
 
@@ -31,15 +34,15 @@ extension NameReviewModel {
     /// others: only what the folder has stands in its way.
     func firstOfEachName(_ renames: [BatchRename]) -> [BatchRename] {
         var seen: Set<String> = []
-        return renames.filter { seen.insert(Self.key($0.to)).inserted }
+        return renames.filter { seen.insert(ProposedName.comparisonKey(ofShown: $0.to)).inserted }
             .filter { conflicts[$0.item] == .duplicateInBatch }
     }
 
     /// Whether an item that stays in the folder has `name`, which no rename gives up.
     func isTaken(_ name: String, besides renames: [BatchRename]) -> Bool {
-        let key = Self.key(name)
-        return folderItems.contains { Self.key($0.name) == key }
-            && !renames.contains { Self.key($0.from) == key }
+        let key = ProposedName.comparisonKey(ofShown: name)
+        return folderItems.contains { ProposedName.comparisonKey(ofShown: $0.name) == key }
+            && !renames.contains { ProposedName.comparisonKey(ofShown: $0.from) == key }
     }
 
     /// The module whose pattern continues a series and made the name the entry shows.
@@ -47,9 +50,5 @@ extension NameReviewModel {
         entry.currentProposal?.moduleIDs.first { id in
             modules.first { $0.id == id }.flatMap(namingTemplate(of:))?.continuesASeries == true
         }
-    }
-
-    private static func key(_ name: String) -> String {
-        ConflictResolver.comparisonKey(ProposedName.diskName(fromShown: name))
     }
 }

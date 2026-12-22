@@ -56,9 +56,10 @@ import TreewiseTestSupport
         let destination = SmartFilingDestination(
             root: id("Papers"), path: path, isNew: isNew, year: Int(path[0]), share: 1,
             documents: Self.inYear, documentsOfSender: 0, isMadeByTemplate: isNew)
-        let names = await browser.nameWhenFiled(
+        let naming = await browser.namingWhenFiled(
             items, in: destination, host: host, store: MemoryFolderSettings())
-        return Dictionary(uniqueKeysWithValues: items.map { ($0.name, names[$0.id] ?? "") })
+        return Dictionary(
+            uniqueKeysWithValues: items.map { ($0.name, naming.names[$0.id]?.text ?? "") })
     }
 
     /// The names Suggest Names gives the files together once they are copied into 2028's

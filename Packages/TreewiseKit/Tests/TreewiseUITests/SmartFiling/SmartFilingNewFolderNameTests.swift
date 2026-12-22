@@ -75,8 +75,9 @@ import TreewiseTestSupport
         async throws -> String
     {
         let item = try await LocalFileSystem().item(at: id("Inbox/Payslip March.txt"))
-        return await browser.nameWhenFiled(
-            item, in: destination, host: host, store: MemoryFolderSettings())
+        return await browser.namingWhenFiled(
+            [item], in: destination, host: host, store: MemoryFolderSettings()
+        ).names[item.id]?.text ?? ""
     }
 
     @Test(arguments: [true, false])
@@ -100,8 +101,8 @@ import TreewiseTestSupport
     @Test func askingAboutAFolderToBeMadeChangesNothing() async throws {
         let store = MemoryFolderSettings()
         let item = try await LocalFileSystem().item(at: id("Inbox/Payslip March.txt"))
-        _ = await (await browser()).nameWhenFiled(
-            item, in: destination(names: names), host: host, store: store)
+        _ = await (await browser()).namingWhenFiled(
+            [item], in: destination(names: names), host: host, store: store)
         #expect(await store.settings(forFolderAt: id("Papers/2029/Salary").rawValue) == nil)
         #expect(!FileManager.default.fileExists(atPath: root.url("Papers/2029").path))
     }
@@ -127,7 +128,9 @@ import TreewiseTestSupport
         let catalog = Set(try await host.availableModules().map(\.id))
         let first = try await LocalFileSystem().item(at: id("Inbox/Payslip March.txt"))
         let new = destination(names: names)
-        let firstName = await browser.nameWhenFiled(first, in: new, host: host, store: store)
+        let firstName =
+            await browser.namingWhenFiled([first], in: new, host: host, store: store)
+            .names[first.id]?.text ?? ""
         let move = SmartFilingMove(
             item: first, root: new.root, path: new.path,
             name: ProposedName.diskName(fromShown: firstName), nameSettings: names)
@@ -138,7 +141,9 @@ import TreewiseTestSupport
             root: id("Papers"), path: ["2029", "Salary"], isNew: false, year: 2029, share: 1,
             documents: 1, documentsOfSender: 0)
         let second = try await LocalFileSystem().item(at: id("Inbox/Payslip April.txt"))
-        let secondName = await browser.nameWhenFiled(second, in: made, host: host, store: store)
+        let secondName =
+            await browser.namingWhenFiled([second], in: made, host: host, store: store)
+            .names[second.id]?.text ?? ""
         #expect(firstName.hasPrefix("Loon "))
         #expect(secondName.hasPrefix("Loon "))
         #expect(secondName != firstName)

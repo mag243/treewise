@@ -5,33 +5,15 @@ import TreewiseModuleInterface
 /// Smart Filing from a window: the name a file gets in the folder proposed, and moving it there
 /// (ADR 0185).
 extension BrowserState {
-    /// The name `item` gets in `destination`, as a person reads it: the one Suggest Names
-    /// proposes by the pattern of that folder, or the name it has where the folder shows no
-    /// pattern, or the name would have a gap or hold personal data. A folder a template makes
-    /// is asked as it will be once made, with the file in it (ADR 0189); one no template
-    /// makes leaves the file its name.
-    public func nameWhenFiled(
-        _ item: FileItem, in destination: SmartFilingDestination, host: any AddOnHosting,
-        store: any FolderSettingsStoring
-    ) async -> String {
-        let names = await nameWhenFiled([item], in: destination, host: host, store: store)
-        return names[item.id] ?? ProposedName.shownName(fromDisk: item.name)
-    }
-
-    /// The names `items` get in `destination` when they are filed there together: those
-    /// Suggest Names gives them together there, so a series goes on from file to file in the
-    /// order of their names (ADR 0064, ADR 0188); else, each its own. Two files whose
+    /// The names `items` get in `destination` when they are filed there together, as a
+    /// person reads them, with the folder's pattern and the parts of each name its fields
+    /// filled in, for the review to show them as Suggest Names does (ADR 0188). The names are
+    /// those Suggest Names gives the files together there by the folder's pattern, so a series
+    /// goes on from file to file in the order of their names (ADR 0064); where the folder
+    /// shows no pattern, or a name would have a gap or hold personal data, a file keeps its
+    /// own. A folder a template makes is asked as it will be once made, with the files in it
+    /// (ADR 0189); one no template makes leaves the files their names. Two files whose
     /// documents give one name both get it, and the review marks the later one.
-    public func nameWhenFiled(
-        _ items: [FileItem], in destination: SmartFilingDestination, host: any AddOnHosting,
-        store: any FolderSettingsStoring
-    ) async -> [FileItem.ID: String] {
-        await namingWhenFiled(items, in: destination, host: host, store: store).names
-            .mapValues(\.text)
-    }
-
-    /// The names of `nameWhenFiled`, with the folder's pattern and the parts of each name its
-    /// fields filled in, for the review to show them as Suggest Names does (ADR 0188).
     public func namingWhenFiled(
         _ items: [FileItem], in destination: SmartFilingDestination, host: any AddOnHosting,
         store: any FolderSettingsStoring
@@ -78,8 +60,7 @@ extension BrowserState {
         let folder = FileItem(
             id: destination.folder,
             name: destination.path.last ?? root.name, kind: .folder,
-            parentID: FileItem.ID(
-                ([root.id.rawValue] + destination.path.dropLast()).joined(separator: "/")),
+            parentID: SmartFilingDestination.folder(destination.path.dropLast(), under: root.id),
             volume: root.volume)
         return await makeNameReview(
             of: items, in: folder, isToBeMade: true, host: host,

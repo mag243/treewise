@@ -24,7 +24,12 @@ public struct SmartFilingDestination: Hashable, Sendable {
     public var nameSettings: FolderNameSettings?
 
     /// The folder's identity, whether it is there or not.
-    public var folder: FileItem.ID {
+    public var folder: FileItem.ID { Self.folder(path, under: root) }
+
+    /// The identity of the folder at `path` below `root`, whether it is there or not.
+    public static func folder(_ path: some Collection<String>, under root: FileItem.ID)
+        -> FileItem.ID
+    {
         FileItem.ID(([root.rawValue] + path).joined(separator: "/"))
     }
 
@@ -45,6 +50,11 @@ public struct SmartFilingProposal: Hashable, Sendable {
     public let destinations: [SmartFilingDestination]
     /// Who sent the document, nil when it was not read.
     public let sender: String?
+
+    /// That Treewise does not know where `item` belongs.
+    static func unknown(_ item: FileItem) -> Self {
+        SmartFilingProposal(item: item, sureness: .ofNone, destinations: [], sender: nil)
+    }
     /// Whether the file already is in the folder proposed first.
     public var isInPlace: Bool {
         destinations.first.map { $0.folder == item.parentID } ?? false

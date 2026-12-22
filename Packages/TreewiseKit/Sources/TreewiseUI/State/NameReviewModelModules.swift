@@ -224,4 +224,69 @@ extension NameReviewModel {
         await saveSettings()
         keptSettings = settings
     }
+
+    /// The module of `description` for this folder, its pattern recognized in `names`, the
+    /// folder's names that are not of the files being named, `leftOut` of them.
+    func makeModule(_ description: AddOnDescription, names: [String], leftOut: Int) async
+        -> NameReviewModule
+    {
+        let years = years(for: description)
+        let templates =
+            (try? await dependencies.host.derivedTemplates(
+                moduleID: description.id, names: names, folderName: folder.name, years: years,
+                licence: licence)) ?? []
+        let derived = templates.first
+        // The default module imposes no pattern on a folder that shows none.
+        let isDefault = description.takesTheDefaultModulesPart
+        var module = NameReviewModule(
+            description: description, isOn: enabled.contains(description.id),
+            templateText: "", origin: .notRecognized,
+            recognized: derived ?? (isDefault ? nil : description.names.defaultTemplate))
+        module.licence = licenceStates[description.id]
+        module.namesGiven = names.count + (years?.namesYearBefore.count ?? 0)
+        module.namesLeftOut = leftOut
+        module.candidates = candidates(templates, for: description, names: names)
+        if years != nil, names.count < PatternFit.minimumFits, let before = yearBefore,
+            !before.years.namesYearBefore.isEmpty
+        {
+            module.candidates = candidates(
+                templates, for: description, names: before.years.namesYearBefore,
+                fixed: before.folderValues)
+            module.recognizedInYearBefore = derived != nil
+        }
+        if let own = settings.templates[description.id] {
+            module.templateText = own
+            module.origin = .user
+            module.template = Self.parse(own, for: description)
+        }
+        if module.template == nil { applyRecognized(to: &module) }
+        await recognizeInExamples(&module)
+        return module
+    }
+
+    /// Gives a module what it recognized, its default, or for selected files in a folder
+    /// without a pattern, the user's own default.
+    func applyRecognized(to module: inout NameReviewModule) {
+        module.templateProblem = nil
+        if let recognized = module.recognized {
+            module.templateText = recognized
+            module.template = Self.parse(recognized, for: module.description)
+            module.origin =
+                recognized == module.description.names.defaultTemplate ? .moduleDefault : .derived
+        } else if scope == .selection {
+            module.templateText = dependencies.defaultPattern
+            module.template = Self.parse(dependencies.defaultPattern, for: module.description)
+            module.origin = .usersDefault
+        } else {
+            module.templateText = ""
+            module.template = nil
+            module.origin = .notRecognized
+        }
+    }
+
+    static func parse(_ text: String, for description: AddOnDescription) -> NameTemplate? {
+        try? NameTemplate.parse(
+            text, fields: description.names.fields + NameTemplate.Field.suppliedByTreewise
+        ).get()
+    }
 }

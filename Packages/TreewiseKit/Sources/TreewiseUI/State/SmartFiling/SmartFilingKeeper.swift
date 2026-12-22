@@ -102,9 +102,7 @@ public final class SmartFilingKeeper {
         addOn = found
         guard found != nil else { return stop() }
         await loadFolders()
-        watched = await dependencies.watched.all()
-        startWatching()
-        look()
+        await reloadWatched()
     }
 
     /// Stops reading and watching, and has nothing to show. What was learned stays kept, for
@@ -132,18 +130,8 @@ public final class SmartFilingKeeper {
     }
 
     private func workingAddOn() async -> AddOnDescription? {
-        guard let all = try? await dependencies.host.availableModules(),
-            let found = all.first(where: { $0.filing != nil }),
-            dependencies.isOn(found.id)
-        else { return nil }
-        do {
-            let state = try await dependencies.host.licenceState(
-                moduleID: found.id, licence: dependencies.licence())
-            // An add-on without a state needs no licence.
-            return state?.mayWork ?? true ? found : nil
-        } catch {
-            return nil
-        }
+        await AddOnsInUse.filing(
+            from: dependencies.host, licence: dependencies.licence(), isOn: dependencies.isOn)
     }
 
     var reader: SmartFilingReader? {

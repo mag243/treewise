@@ -52,13 +52,32 @@ public enum AddOnsInUse {
         let all = (try? await host.availableModules()) ?? []
         var mayWork: [String: Bool] = [:]
         for module in all where !module.isFree {
-            do {
-                let state = try await host.licenceState(moduleID: module.id, licence: licence)
-                mayWork[module.id] = state?.mayWork ?? true
-            } catch {
-                mayWork[module.id] = false
-            }
+            mayWork[module.id] = await Self.mayWork(module.id, on: host, licence: licence)
         }
         return split(all, mayWork: { mayWork[$0] ?? true }, preferences: preferences)
+    }
+
+    /// The add-on for filing `host` runs, where it is on by `isOn` and may work with
+    /// `licence`; nil where there is none, or it is off or may not work (ADR 0185).
+    @MainActor static func filing(
+        from host: some AddOnHosting, licence: LicenceContext,
+        isOn: @MainActor (String) -> Bool
+    ) async -> AddOnDescription? {
+        guard let all = try? await host.availableModules(),
+            let found = all.first(where: { $0.filing != nil }), isOn(found.id)
+        else { return nil }
+        return await mayWork(found.id, on: host, licence: licence) ? found : nil
+    }
+
+    /// Whether the add-on `id` that `host` runs may work with `licence`: one without a
+    /// licence state needs none, and one whose licence cannot be checked may not (ADR 0071).
+    private static func mayWork(
+        _ id: String, on host: some AddOnHosting, licence: LicenceContext
+    ) async -> Bool {
+        do {
+            return try await host.licenceState(moduleID: id, licence: licence)?.mayWork ?? true
+        } catch {
+            return false
+        }
     }
 }

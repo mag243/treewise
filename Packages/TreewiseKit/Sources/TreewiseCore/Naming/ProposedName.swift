@@ -41,6 +41,12 @@ public enum ProposedName {
         name.replacingOccurrences(of: ":", with: "/")
     }
 
+    /// The form a name the user reads shares with the names on disk the file system treats
+    /// as the same, so a shown name can be compared with them.
+    public static func comparisonKey(ofShown name: String) -> String {
+        ConflictResolver.comparisonKey(diskName(fromShown: name))
+    }
+
     /// The name without double spaces or spaces around it, keeping its extension, or
     /// nil when it has none of those.
     public static func repairingSpaces(in name: String) -> String? {

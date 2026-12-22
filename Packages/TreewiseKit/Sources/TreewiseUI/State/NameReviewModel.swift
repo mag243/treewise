@@ -93,9 +93,6 @@ public final class NameReviewModel {
     }
     /// The names of the folder's visible items, split once for all the proposals there.
     private(set) var folderNames = FolderNames([])
-    /// How many of the folder's names are of the files being named, which do not make its
-    /// pattern (ADR 0194).
-    private var namesLeftOut = 0
     /// The folder's names as a pattern's series read them, by the pattern's text
     /// (`seriesNames(for:)`).
     @ObservationIgnored var seriesNamesByPattern: [String: FolderNames] = [:]
@@ -126,7 +123,8 @@ public final class NameReviewModel {
     var waitingForReadingSlot: [CheckedContinuation<Void, Never>] = []
 
     @ObservationIgnored let dependencies: NameReviewDependencies
-    @ObservationIgnored private let selection: [FileItem]
+    /// The files selected to be named, in a review of a selection.
+    @ObservationIgnored let selection: [FileItem]
     /// The files whose names are the examples of the pattern wanted (ADR 0175).
     @ObservationIgnored let examples: [FileItem]
     /// Whether the folder is still to be made: then it holds only the selection (ADR 0189).
@@ -148,18 +146,7 @@ public final class NameReviewModel {
 
     /// Reads the folder and the modules, and starts asking for values.
     public func start() async {
-        startProblem = nil
-        do {
-            let contents = try await folderContents()
-            // A file named for a folder it is about to go to counts as one of that folder's,
-            // as it does once it is there (owner, 2026-12-21).
-            folderItems =
-                contents + selection.filter { item in !contents.contains { $0.id == item.id } }
-        } catch {
-            Self.logger.error("The folder could not be read: \(String(describing: error))")
-            folderItems = []
-            startProblem = .folderUnreadable
-        }
+        await readFolder()
         let visible = folderItems.filter { !$0.isHidden }
         // A provider lists items in no particular order; the rows follow the names.
         items = (scope == .selection ? selection : visible.filter { !$0.isContainer }).sorted {
@@ -169,11 +156,7 @@ public final class NameReviewModel {
         await dropStaleSavedPatternLinks(descriptions)
         keptSettings = settings
         yearBefore = await readYearBefore(for: descriptions)
-        // Subfolders get no names proposed, so they do not count against a pattern; nor do
-        // the files being named, which get the folder's pattern (ADR 0194).
-        let named = scope == .selection ? Set(selection.map(\.id)) : []
-        let names = visible.filter { !$0.isContainer && !named.contains($0.id) }.map(\.name)
-        namesLeftOut = visible.count { named.contains($0.id) }
+        let (names, leftOut) = namesToRecognize(in: visible)
         modules = []
         // The folder's order of the add-ons (ADR 0065), or else the default order, with
         // one new to the folder last.
@@ -181,7 +164,7 @@ public final class NameReviewModel {
         for description in descriptions.sorted(by: {
             (order.firstIndex(of: $0.id) ?? 0) < (order.firstIndex(of: $1.id) ?? 0)
         }) {
-            modules.append(await makeModule(description, names: names))
+            modules.append(await makeModule(description, names: names, leftOut: leftOut))
         }
         for item in items {
             facts[item.id] = await dependencies.makeRequest(item, visible)
@@ -292,68 +275,5 @@ public final class NameReviewModel {
         }
         licenceStates = states
         uncheckedLicences = failed
-    }
-
-    private func makeModule(_ description: AddOnDescription, names: [String]) async
-        -> NameReviewModule
-    {
-        let years = years(for: description)
-        let templates =
-            (try? await dependencies.host.derivedTemplates(
-                moduleID: description.id, names: names, folderName: folder.name, years: years,
-                licence: licence)) ?? []
-        let derived = templates.first
-        // The default module imposes no pattern on a folder that shows none.
-        let isDefault = description.takesTheDefaultModulesPart
-        var module = NameReviewModule(
-            description: description, isOn: enabled.contains(description.id),
-            templateText: "", origin: .notRecognized,
-            recognized: derived ?? (isDefault ? nil : description.names.defaultTemplate))
-        module.licence = licenceStates[description.id]
-        module.namesGiven = names.count + (years?.namesYearBefore.count ?? 0)
-        module.namesLeftOut = namesLeftOut
-        module.candidates = candidates(templates, for: description, names: names)
-        if years != nil, names.count < PatternFit.minimumFits, let before = yearBefore,
-            !before.years.namesYearBefore.isEmpty
-        {
-            module.candidates = candidates(
-                templates, for: description, names: before.years.namesYearBefore,
-                fixed: before.folderValues)
-            module.recognizedInYearBefore = derived != nil
-        }
-        if let own = settings.templates[description.id] {
-            module.templateText = own
-            module.origin = .user
-            module.template = Self.parse(own, for: description)
-        }
-        if module.template == nil { applyRecognized(to: &module) }
-        await recognizeInExamples(&module)
-        return module
-    }
-
-    /// Gives a module what it recognized, its default, or for selected files in a folder
-    /// without a pattern, the user's own default.
-    func applyRecognized(to module: inout NameReviewModule) {
-        module.templateProblem = nil
-        if let recognized = module.recognized {
-            module.templateText = recognized
-            module.template = Self.parse(recognized, for: module.description)
-            module.origin =
-                recognized == module.description.names.defaultTemplate ? .moduleDefault : .derived
-        } else if scope == .selection {
-            module.templateText = dependencies.defaultPattern
-            module.template = Self.parse(dependencies.defaultPattern, for: module.description)
-            module.origin = .usersDefault
-        } else {
-            module.templateText = ""
-            module.template = nil
-            module.origin = .notRecognized
-        }
-    }
-
-    static func parse(_ text: String, for description: AddOnDescription) -> NameTemplate? {
-        try? NameTemplate.parse(
-            text, fields: description.names.fields + NameTemplate.Field.suppliedByTreewise
-        ).get()
     }
 }
