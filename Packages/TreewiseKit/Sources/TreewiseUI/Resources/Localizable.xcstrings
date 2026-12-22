@@ -4520,13 +4520,103 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "noch kein Muster: hier nur %lld andere Namen, und ein Muster braucht mindestens %lld"
+            "value" : "noch kein Muster: %#@names@, und ein Muster braucht mindestens %2$lld"
+          },
+          "substitutions" : {
+            "names" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "hier nur %arg anderer Name"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "hier nur %arg andere Namen"
+                    }
+                  },
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "hier keine anderen Namen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no pattern yet: %#@names@, and a pattern needs at least %2$lld"
+          },
+          "substitutions" : {
+            "names" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "only %arg other name here"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "only %arg other names here"
+                    }
+                  },
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "no other names here"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nog geen patroon: hier maar %lld andere namen, en een patroon heeft er minstens %lld nodig"
+            "value" : "nog geen patroon: %#@names@, en een patroon heeft er minstens %2$lld nodig"
+          },
+          "substitutions" : {
+            "names" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "hier maar %arg andere naam"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "hier maar %arg andere namen"
+                    }
+                  },
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "hier geen andere namen"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }

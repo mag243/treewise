@@ -50,6 +50,27 @@ import TreewiseTestSupport
         #expect(NameReviewText.origin(of: module).hasSuffix(Self.tooFew))
     }
 
+    /// The files selected are not counted: beside one other name it says so in the singular.
+    @Test(arguments: [
+        (["Scan 1.txt"], "only 1 other name here"),
+        (["Scan 0.txt", "Scan 1.txt"], "no other names here"),
+    ])
+    func countsTheOtherNamesInWords(selected: [String], expected: String) async throws {
+        let fileSystem = LocalFileSystem()
+        var items: [FileItem] = []
+        for name in selected { items.append(try await fileSystem.item(at: id("Papers/" + name))) }
+        let folder = try await fileSystem.item(at: id("Papers"))
+        let review = try #require(
+            await (await browser()).makeNameReview(
+                of: items, in: folder, host: host, store: MemoryFolderSettings()))
+        await review.start()
+        let module = try #require(review.modules.first)
+        #expect(
+            NameReviewText.origin(of: module).hasSuffix(
+                "no pattern yet: \(expected), and a pattern needs at least \(PatternFit.minimumFits)"
+            ))
+    }
+
     @Test func filingSaysWhyAFolderHasNoPattern() async throws {
         try root.makeFile("Inbox/letter.txt", contents: "x")
         let item = try await LocalFileSystem().item(at: id("Inbox/letter.txt"))
