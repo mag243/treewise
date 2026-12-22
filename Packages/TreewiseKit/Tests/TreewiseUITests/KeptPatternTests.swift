@@ -90,9 +90,9 @@ import TreewiseTestSupport
         #expect(later.modules.first { $0.id == Self.patterns }?.templateText == pattern)
     }
 
-    /// Smart Filing gives names as renaming does, so filing a file keeps the folder's
-    /// recognized pattern too.
-    @Test func filingWithARecognizedPatternKeepsIt() async throws {
+    /// Smart Filing names a file by the pattern recognized for the folder, and keeps none:
+    /// only Suggest Names, where the user sees the pattern, does (ADR 0195).
+    @Test func filingKeepsNoPattern() async throws {
         try root.makeFolder("Inbox")
         try root.makeFile("Inbox/letter.txt", contents: "Scan")
         let browser = await browser()
@@ -106,9 +106,10 @@ import TreewiseTestSupport
             await browser.namingWhenFiled(items, in: destination, host: host, store: store)
         }
         await review.start()
-        let pattern = try #require(review.pattern(of: papers))
-        _ = await browser.file(
+        #expect(review.pattern(of: papers) != nil)
+        let result = await browser.file(
             review.moves, resolver: ScriptedResolver(), undoManager: nil, giving: store)
-        #expect(await kept == pattern)
+        #expect(result?.items.count == 1)
+        #expect(await kept == nil)
     }
 }

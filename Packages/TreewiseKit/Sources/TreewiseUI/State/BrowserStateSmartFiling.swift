@@ -55,7 +55,6 @@ extension BrowserState {
         }
         return SmartFilingNaming(
             pattern: review.patternWhenFiled, names: names,
-            settingsToKeep: review.settingsToKeepWhenFiled,
             withoutPattern: review.withoutPatternWhenFiled)
     }
 
@@ -117,10 +116,7 @@ extension BrowserState {
             }
         }
         if let problem { failure = problem }
-        if let store {
-            await give(made, catalog: catalog, in: store)
-            await keepRecognizedPatterns(of: moves, in: store)
-        }
+        if let store { await give(made, catalog: catalog, in: store) }
         guard let result else { return nil }
         clipboard = clipboard?.removing(Set(moves.map(\.item.id)))
         // A stopped run has fewer results, filed in the order they were given.
@@ -145,26 +141,6 @@ extension BrowserState {
     }
 }
 
-extension BrowserState {
-    /// Makes the pattern recognized in each folder a file was filed to by it the folder's
-    /// own, unless the folder has one there (ADR 0195).
-    fileprivate func keepRecognizedPatterns(
-        of moves: [SmartFilingMove], in store: any FolderSettingsStoring
-    ) async {
-        var kept: Set<FileItem.ID> = []
-        for move in moves {
-            guard let settings = move.settingsToKeep else { continue }
-            let folder = FileItem.ID(([move.root.rawValue] + move.path).joined(separator: "/"))
-            guard kept.insert(folder).inserted else { continue }
-            var toSave = await store.settings(forFolderAt: folder.rawValue) ?? settings
-            for (module, pattern) in settings.templates where toSave.templates[module] == nil {
-                toSave.templates[module] = pattern
-            }
-            await store.save(toSave, forFolderAt: folder.rawValue)
-        }
-    }
-}
-
 extension OperationResult {
     /// Whether there is nothing to undo.
     fileprivate var changedNothing: Bool { items.isEmpty && undo == .sequence([]) }
@@ -184,16 +160,6 @@ extension NameReviewModel {
             return nil
         }
         return NameReviewText.withoutPattern(module)
-    }
-
-    /// The folder's settings with each pattern recognized in it, which filing by it keeps
-    /// (ADR 0195); nil where none is recognized.
-    var settingsToKeepWhenFiled: FolderSettings? {
-        let recognized = modules.filter { $0.isOn && $0.origin == .derived && $0.template != nil }
-        guard !recognized.isEmpty else { return nil }
-        var kept = settings
-        for module in recognized { kept.templates[module.id] = module.templateText }
-        return kept
     }
 
     /// The name proposed for a file by the pattern of its folder, when it can be used as it

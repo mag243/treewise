@@ -12,21 +12,17 @@ public struct SmartFilingMove: Hashable, Sendable {
     /// The name settings a template gives the folder at `path`, for when filing makes it
     /// (ADR 0189).
     public let nameSettings: FolderNameSettings?
-    /// The settings that become the folder's own once the file is filed under a name of
-    /// the pattern recognized there, unless it keeps a pattern already (ADR 0195).
-    public let settingsToKeep: FolderSettings?
 
     /// Creates it.
     public init(
         item: FileItem, root: FileItem.ID, path: [String], name: String,
-        nameSettings: FolderNameSettings? = nil, settingsToKeep: FolderSettings? = nil
+        nameSettings: FolderNameSettings? = nil
     ) {
         self.item = item
         self.root = root
         self.path = path
         self.name = name
         self.nameSettings = nameSettings
-        self.settingsToKeep = settingsToKeep
     }
 }
 

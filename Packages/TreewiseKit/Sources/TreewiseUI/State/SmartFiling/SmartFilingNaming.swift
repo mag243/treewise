@@ -33,20 +33,15 @@ public struct SmartFilingNaming: Hashable, Sendable {
     public let pattern: String?
     /// The name of each file.
     public let names: [FileItem.ID: Name]
-    /// The folder's settings with the pattern recognized there, which become its own once
-    /// a file is filed by it (ADR 0195); nil where the folder keeps a pattern already.
-    public let settingsToKeep: FolderSettings?
     /// Why the folder has no pattern, as Suggest Names says it (ADR 0194); nil where it has
     /// one.
     public let withoutPattern: String?
 
     public init(
-        pattern: String? = nil, names: [FileItem.ID: Name], settingsToKeep: FolderSettings? = nil,
-        withoutPattern: String? = nil
+        pattern: String? = nil, names: [FileItem.ID: Name], withoutPattern: String? = nil
     ) {
         self.pattern = pattern
         self.names = names
-        self.settingsToKeep = settingsToKeep
         self.withoutPattern = withoutPattern
     }
 
