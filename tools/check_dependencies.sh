@@ -12,7 +12,8 @@
 #     one place that removes a user's file without the Trash (ADR 0004, 0018),
 #     and for folders Treewise made itself (ADR 0020, 0074), such as the iPad app's
 #     fixture for a UI test, in a Debug build's temporary directory (ADR 0114), and
-#     for what Smart Filing keeps of a folder, in Treewise's own folder (ADR 0187).
+#     for what Smart Filing keeps of a folder, in Treewise's own folder (ADR 0187);
+#   - TreewiseCore's and TreewiseUI's texts are looked up in their own catalog (ADR 0017).
 # Package.swift already enforces the dependency direction between the modules.
 set -euo pipefail
 # shellcheck source=tools/lib.sh
@@ -99,5 +100,18 @@ report "An item's file on disk comes from diskURL or diskPath, which are nil ins
 
 report "The macOS app uses AppKit, not SwiftUI (ADR 0082)" \
   "$(violations "$ROOT_DIR/Apps/TreewiseMac" 'SwiftUI')"
+
+# A package's text looked up without its bundle is looked up in the app's catalog, where
+# it is missing, so it shows in English. Counted per file: a file may pass the bundle on.
+unbundled=""
+for module in TreewiseCore TreewiseUI; do
+  while IFS= read -r file; do
+    lookups="$(grep -o 'localized:' "$file" | wc -l)"
+    bundles="$(grep -o 'bundle:' "$file" | wc -l)"
+    ((lookups <= bundles)) || unbundled+="${file#"$ROOT_DIR"/}: $((lookups)) lookups, $((bundles)) bundles"$'\n'
+  done < <(grep -rl --include='*.swift' 'localized:' "$SOURCES/$module" 2>/dev/null || true)
+done
+report "A package's String(localized:) names its bundle, or its text is not translated (ADR 0017)" \
+  "${unbundled%$'\n'}"
 
 ((found == 0)) || exit 1

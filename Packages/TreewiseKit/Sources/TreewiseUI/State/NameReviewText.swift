@@ -73,7 +73,8 @@ public enum NameReviewText {
         guard module.namesLeftOut > 0 else {
             return String(
                 localized:
-                    "no pattern yet: a pattern needs at least \(PatternFit.minimumFits) names")
+                    "no pattern yet: a pattern needs at least \(PatternFit.minimumFits) names",
+                bundle: .module)
         }
         return String(
             localized:
@@ -95,15 +96,16 @@ public enum NameReviewText {
         case .nestedChoiceOfParts:
             String(
                 localized:
-                    "A choice between < and > cannot hold another choice, or [ ] with a field")
+                    "A choice between < and > cannot hold another choice, or [ ] with a field",
+                bundle: .module)
         case .unknownField(let field):
             String(localized: "This add-on has no field {\(field)}", bundle: .module)
         case .containsPathSeparator: String(localized: "A pattern cannot hold :", bundle: .module)
         case .invalidFormat:
             String(
                 localized:
-                    "After : comes a date format; 4, 2-4, 2,4,6, 5-, +10 or 001- after {seq}, with :3 for a width; yy after {year}; a number after {folder}; or lower, upper or title"
-            )
+                    "After : comes a date format; 4, 2-4, 2,4,6, 5-, +10 or 001- after {seq}, with :3 for a width; yy after {year}; a number after {folder}; or lower, upper or title",
+                bundle: .module)
         }
     }
 
