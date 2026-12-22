@@ -115,7 +115,7 @@ import TreewiseTestSupport
     }
 
     @Test func aProblemIsSaid() async throws {
-        harness.host.filing.setAdvice { _ in nil }
+        harness.host.smartFiling.setAdvice { _ in nil }
         bar.ask(about: try await items("new.txt"))
         await bar.settle()
         guard case .failed(.mayNotWork) = bar.shown else {

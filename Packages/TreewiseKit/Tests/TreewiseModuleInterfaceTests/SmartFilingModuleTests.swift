@@ -8,7 +8,7 @@ import TreewiseModuleInterface
     private struct ManyPlaces: SmartFilingModule {
         let description = AddOnDescription(
             id: "smartFiling",
-            kind: .filing(
+            kind: .smartFiling(
                 SmartFilingCapabilities(
                     contentTypes: [], neededContent: [], contentPages: 1, version: 1)))
 

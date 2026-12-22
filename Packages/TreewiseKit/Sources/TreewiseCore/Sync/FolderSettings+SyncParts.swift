@@ -40,7 +40,7 @@ extension FolderSettings {
             parts[Part.module + module] = try? JSONValue(
                 encoding: ModulePart(template: templates[module], link: savedPatternLinks[module]))
         }
-        parts.merge(filing?.syncParts ?? [:]) { _, filing in filing }
+        parts.merge(smartFiling?.syncParts ?? [:]) { _, smartFiling in smartFiling }
         for name in alwaysSkipped { parts[Part.alwaysSkipped + name] = .bool(true) }
         for key in declinedRepairs { parts[Part.declinedRepairs + key] = .bool(true) }
         for place in missingFoldersClosed {
@@ -65,7 +65,7 @@ extension FolderSettings {
         offersNoMissingFolders = parts[Part.offersNoMissingFolders] == .bool(true)
         leavesOutUnfilledFields = parts[Part.leavesOutUnfilledFields] == .bool(true)
         madeFrom = parts[Part.madeFrom]?.decoded(as: [String].self) ?? []
-        filing = SmartFilingSource(syncParts: parts)
+        smartFiling = SmartFilingSource(syncParts: parts)
         for (part, value) in parts {
             if let module = part.after(Part.module), let unit = value.decoded(as: ModulePart.self) {
                 templates[module] = unit.template

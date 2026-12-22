@@ -10,7 +10,7 @@
         private struct EchoSmartFiling: SmartFilingModule {
             let description = AddOnDescription(
                 id: "smartFiling",
-                kind: .filing(
+                kind: .smartFiling(
                     SmartFilingCapabilities(
                         contentTypes: ["com.adobe.pdf"], neededContent: [.text], contentPages: 3,
                         version: 2)))
@@ -52,7 +52,7 @@
         }
 
         private func withHost(_ body: (XPCModuleHost) async throws -> Void) async throws {
-            let harness = Harness(modules: [StubModule(id: "m")], filing: [EchoSmartFiling()])
+            let harness = Harness(modules: [StubModule(id: "m")], smartFiling: [EchoSmartFiling()])
             defer { withExtendedLifetime(harness) {} }
             try await body(harness.host())
         }
@@ -60,7 +60,7 @@
         @Test func listsItWithWhatItNeeds() async throws {
             try await withHost { host in
                 let modules = try await host.availableModules()
-                #expect(modules.compactMap(\.filing?.version) == [2])
+                #expect(modules.compactMap(\.smartFiling?.version) == [2])
             }
         }
 

@@ -35,7 +35,7 @@ final class SmartFilingKeeperHarness {
             modules: [
                 AddOnDescription(
                     id: Self.addOnID,
-                    kind: .filing(
+                    kind: .smartFiling(
                         SmartFilingCapabilities(
                             contentTypes: ["public.plain-text"], neededContent: [.text],
                             contentPages: 1, version: 1)))
@@ -61,18 +61,18 @@ final class SmartFilingKeeperHarness {
     }
 
     private func script() {
-        host.filing.setRecord { request in
+        host.smartFiling.setRecord { request in
             SmartFilingRecord(
                 data: Data((request.content.text ?? "").utf8),
                 saysSomething: request.content.text?.isEmpty == false)
         }
-        host.filing.setLearned { lesson in
+        host.smartFiling.setLearned { lesson in
             SmartFilingLearned(
                 memory: SmartFilingMemory(data: Data("known".utf8)),
                 report: lesson.isLast ? SmartFilingReport(folders: [], mixups: [], copies: []) : nil
             )
         }
-        host.filing.setAdvice { question in
+        host.smartFiling.setAdvice { question in
             let word = String(bytes: question.record.data, encoding: .utf8) ?? ""
             guard let learned = question.learned.first, word != "unknown" else {
                 return SmartFilingAdvice(sureness: .ofNone, places: [], sender: nil)

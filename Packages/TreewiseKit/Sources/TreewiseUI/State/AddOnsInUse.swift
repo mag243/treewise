@@ -59,12 +59,12 @@ public enum AddOnsInUse {
 
     /// The add-on for filing `host` runs, where it is on by `isOn` and may work with
     /// `licence`; nil where there is none, or it is off or may not work (ADR 0185).
-    @MainActor static func filing(
+    @MainActor static func smartFiling(
         from host: some AddOnHosting, licence: LicenceContext,
         isOn: @MainActor (String) -> Bool
     ) async -> AddOnDescription? {
         guard let all = try? await host.availableModules(),
-            let found = all.first(where: { $0.filing != nil }), isOn(found.id)
+            let found = all.first(where: { $0.smartFiling != nil }), isOn(found.id)
         else { return nil }
         return await mayWork(found.id, on: host, licence: licence) ? found : nil
     }

@@ -121,7 +121,7 @@ final class PaneController: NSViewController {
             uniqueKeysWithValues: items.compactMap { item in
                 browser.gitState(of: item, in: tab).map { (item.id, $0) }
             })
-        let filing = content.folder.map(filing(in:)) ?? [:]
+        let smartFiling = content.folder.map(smartFiling(in:)) ?? [:]
         switch browser.viewMode(of: paneIndex) {
         case .list:
             show(listView)
@@ -132,7 +132,7 @@ final class PaneController: NSViewController {
                     isActive: isActive, cutItems: cutItems,
                     renameRequest: renameRequest, revealRequest: revealRequest,
                     downloads: downloads, gitStates: gitStates,
-                    filing: filing, showsExtensions: browser.settings.showsExtensions,
+                    smartFiling: smartFiling, showsExtensions: browser.settings.showsExtensions,
                     rowHeight: browser.settings.rowDensity.rowHeight,
                     columnsGiveWay: browser.layout.isSplit, actions: actions))
         case .icons:
@@ -142,7 +142,7 @@ final class PaneController: NSViewController {
                     folder: content.folder, items: items, selection: content.selection,
                     isActive: isActive, cutItems: cutItems, renameRequest: renameRequest,
                     revealRequest: revealRequest, downloads: downloads, gitStates: gitStates,
-                    filing: filing, showsExtensions: browser.settings.showsExtensions,
+                    smartFiling: smartFiling, showsExtensions: browser.settings.showsExtensions,
                     actions: actions))
         }
     }
@@ -207,7 +207,7 @@ final class PaneController: NSViewController {
     // MARK: - Smart Filing
 
     /// How sure Treewise is of the folder of each file here with a proposal (ADR 0188).
-    private func filing(in folder: FileItem) -> [FileItem.ID: SmartFilingSureness] {
+    private func smartFiling(in folder: FileItem) -> [FileItem.ID: SmartFilingSureness] {
         SmartFilingService.shared.keeper.proposals
             .filter { $0.value.item.parentID == folder.id }.mapValues(\.sureness)
     }

@@ -43,11 +43,11 @@ import TreewiseTestSupport
         bar.follow([item])
         await bar.settle()
         #expect(destination == ["2025", "Salary"])
-        let asked = harness.host.filing.questions.count
+        let asked = harness.host.smartFiling.questions.count
         try loseSalary()
         await harness.wait { harness.keeper.proposals[item.id] == nil }
         #expect(harness.keeper.proposals[item.id] == nil)
-        #expect(harness.host.filing.questions.count > asked)
+        #expect(harness.host.smartFiling.questions.count > asked)
     }
 
     @Test func anAnswerThatLostItsFolderIsAskedAgain() async throws {
@@ -75,12 +75,12 @@ import TreewiseTestSupport
     @Test func aChangeThatTakesNoFolderAsksNothing() async throws {
         bar.ask(about: [try await harness.item("In/new.txt")])
         await bar.settle()
-        let asked = harness.host.filing.questions.count
+        let asked = harness.host.smartFiling.questions.count
         try harness.root.makeFile("Docs/2025/Salary/b.txt", contents: "Salary")
         harness.changes.report(below: harness.docs.rawValue)
         #expect(await eventuallyOnDisk { harness.keeper.placeChecks > 0 })
         await harness.keeper.settle()
-        #expect(harness.host.filing.questions.count == asked)
+        #expect(harness.host.smartFiling.questions.count == asked)
         #expect(destination == ["2025", "Salary"])
     }
 
@@ -92,8 +92,8 @@ import TreewiseTestSupport
         try quick.root.makeFile("In/new.txt", contents: "Salary")
         await quick.learnFromDocs()
         _ = try await quick.keeper.proposal(for: try await quick.item("In/new.txt"))
-        let asked = quick.host.filing.questions.count
+        let asked = quick.host.smartFiling.questions.count
         quick.changes.report(below: quick.docs.rawValue)
-        #expect(await eventuallyOnDisk { quick.host.filing.questions.count > asked })
+        #expect(await eventuallyOnDisk { quick.host.smartFiling.questions.count > asked })
     }
 }

@@ -58,7 +58,7 @@ struct FileTableContent {
     /// The items' states in their git repository, the unchanged left out (ADR 0149).
     var gitStates: [FileItem.ID: GitItemState] = [:]
     /// How sure Treewise is of the folder of each file with a proposal (ADR 0188).
-    var filing: [FileItem.ID: SmartFilingSureness] = [:]
+    var smartFiling: [FileItem.ID: SmartFilingSureness] = [:]
     /// Whether names show their extension (ADR 0023).
     var showsExtensions: Bool
     /// The height of the rows, from the row density setting.

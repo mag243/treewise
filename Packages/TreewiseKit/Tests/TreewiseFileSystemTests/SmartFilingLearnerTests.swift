@@ -20,12 +20,12 @@ import TreewiseTestSupport
         root = try TempDirectory()
         store = SmartFilingStore(directory: root.url("private"))
         // It answers with what it was given, so a test sees what came through.
-        host.filing.setRecord { request in
+        host.smartFiling.setRecord { request in
             SmartFilingRecord(
                 data: Data((request.content.text ?? "").utf8),
                 saysSomething: request.content.text?.isEmpty == false)
         }
-        host.filing.setLearned { lesson in
+        host.smartFiling.setLearned { lesson in
             SmartFilingLearned(
                 memory: SmartFilingMemory(
                     data: (lesson.memory?.data ?? Data()) + Data("\(lesson.added.count);".utf8)),
@@ -62,12 +62,12 @@ import TreewiseTestSupport
         #expect(knowledge.isComplete)
         #expect(knowledge.files.count == 2)
         #expect(knowledge.report != nil)
-        let added = try #require(host.filing.lessons.first?.added)
+        let added = try #require(host.smartFiling.lessons.first?.added)
         #expect(
             Set(added.map { $0.folders + [$0.name] }) == [
                 ["2025", "Tax", "return"], ["2025", "Salary", "payslip"],
             ])
-        #expect(host.filing.lessons.first?.folderName == "Docs")
+        #expect(host.smartFiling.lessons.first?.folderName == "Docs")
         #expect(await store.knowledge(ofFolder: "A", by: knowledge.addOn) == knowledge)
     }
 
@@ -76,7 +76,7 @@ import TreewiseTestSupport
     @Test func asksForRecordsByTheContentsAlone() async throws {
         try makeFile("2025/Tax/return.txt", "one")
         _ = try await learn()
-        let request = try #require(host.filing.requests.first)
+        let request = try #require(host.smartFiling.requests.first)
         #expect(request.content.text == "one")
         #expect(request.content.pictureText == nil)
         #expect(request.recognition == RecognitionList())
@@ -87,15 +87,15 @@ import TreewiseTestSupport
         try makeFile("a.txt", "a")
         try makeFile("b.txt", "b")
         _ = try await learn()
-        #expect(host.filing.requests.count == 2)
+        #expect(host.smartFiling.requests.count == 2)
         _ = try await learn()
-        #expect(host.filing.requests.count == 2)
-        #expect(host.filing.lessons.count == 1, "nothing changed, nothing to learn")
+        #expect(host.smartFiling.requests.count == 2)
+        #expect(host.smartFiling.lessons.count == 1, "nothing changed, nothing to learn")
         try makeFile("b.txt", "longer now")
         _ = try await learn()
-        #expect(host.filing.requests.count == 3)
-        #expect(host.filing.lessons.last?.added.map(\.name) == ["b"])
-        #expect(host.filing.lessons.last?.memory != nil)
+        #expect(host.smartFiling.requests.count == 3)
+        #expect(host.smartFiling.lessons.last?.added.map(\.name) == ["b"])
+        #expect(host.smartFiling.lessons.last?.memory != nil)
     }
 
     @Test func aDocumentMovedIsTaughtWithoutReadingIt() async throws {
@@ -105,8 +105,8 @@ import TreewiseTestSupport
         try FileManager.default.moveItem(
             at: root.url("Docs/Old/a.txt"), to: root.url("Docs/New/a.txt"))
         let after = try await learn()
-        #expect(host.filing.requests.count == 1)
-        let moved = try #require(host.filing.lessons.last?.added.first)
+        #expect(host.smartFiling.requests.count == 1)
+        let moved = try #require(host.smartFiling.lessons.last?.added.first)
         #expect(moved.folders == ["New"])
         #expect(moved.record == nil)
         #expect(after.files.keys.sorted() == before.files.keys.sorted())
@@ -119,7 +119,7 @@ import TreewiseTestSupport
         let number = try #require(before.files.first { $0.value.name == "a.txt" }?.key)
         try FileManager.default.moveItem(at: root.url("Docs/a.txt"), to: root.url("a.txt"))
         let after = try await learn()
-        #expect(host.filing.lessons.last?.removed == [number])
+        #expect(host.smartFiling.lessons.last?.removed == [number])
         #expect(after.files.count == 1)
     }
 
@@ -144,9 +144,11 @@ import TreewiseTestSupport
         for number in 0..<count { try makeFile("\(number).txt", "\(number)") }
         let knowledge = try await learn()
         #expect(knowledge.files.count == count)
-        #expect(host.filing.lessons.map(\.isLast) == [false, true])
+        #expect(host.smartFiling.lessons.map(\.isLast) == [false, true])
         #expect(
-            host.filing.lessons.map(\.added.count) == [SmartFilingLearner.documentsInLesson, 3])
+            host.smartFiling.lessons.map(\.added.count) == [
+                SmartFilingLearner.documentsInLesson, 3,
+            ])
     }
 
     /// What was read before it stopped is not read again.
@@ -154,7 +156,7 @@ import TreewiseTestSupport
         let count = SmartFilingLearner.documentsInLesson + 3
         for number in 0..<count { try makeFile("\(number).txt", "\(number)") }
         let lessons = Mutex(0)
-        host.filing.setLearned { lesson in
+        host.smartFiling.setLearned { lesson in
             let given = lessons.withLock { count in
                 count += 1
                 return count
@@ -173,12 +175,12 @@ import TreewiseTestSupport
         let whole = try await learn()
         #expect(whole.isComplete)
         #expect(whole.files.count == count)
-        #expect(host.filing.requests.count == count + 3)
+        #expect(host.smartFiling.requests.count == count + 3)
     }
 
     @Test func withoutALicenceItSaysSo() async throws {
         try makeFile("a.txt", "a")
-        host.filing.setRecord { _ in nil }
+        host.smartFiling.setRecord { _ in nil }
         await #expect(throws: SmartFilingProblem.mayNotWork) { try await learn() }
     }
 
@@ -196,7 +198,7 @@ import TreewiseTestSupport
     @Test func picturesAreReadOnlyWhenTheAddOnAsksForThem() async throws {
         try makeFile("a.txt", "a")
         let asked = Mutex<[Set<ModuleContentKind>]>([])
-        host.filing.setRecord { request in
+        host.smartFiling.setRecord { request in
             SmartFilingRecord(data: Data(), wantsPictureText: request.content.pictureText == nil)
         }
         let readContents: SmartFilingReader.ReadContents = { _, kinds, _ in

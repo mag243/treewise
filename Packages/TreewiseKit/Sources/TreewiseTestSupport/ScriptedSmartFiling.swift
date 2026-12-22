@@ -83,20 +83,20 @@ extension ScriptedModuleHost {
     public func smartFilingRecord(moduleID: String, request: ContentRequest) async throws
         -> SmartFilingRecord?
     {
-        filing.record(for: request)
+        smartFiling.record(for: request)
     }
 
     /// Records the lesson and gives what is scripted to be learned.
     public func smartFilingLearned(moduleID: String, lesson: SmartFilingLesson) async throws
         -> SmartFilingLearned?
     {
-        try filing.learn(lesson)
+        try smartFiling.learn(lesson)
     }
 
     /// Records the question and gives the scripted advice.
     public func smartFilingAdvice(moduleID: String, question: SmartFilingQuestion) async throws
         -> SmartFilingAdvice?
     {
-        filing.advice(on: question)
+        smartFiling.advice(on: question)
     }
 }

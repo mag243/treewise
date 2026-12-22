@@ -260,13 +260,13 @@ extension NameReviewModelTests {
 extension NameReviewModelTests {
     @Test func neverAsksAnAddOnForSmartFilingForNames() async {
         _ = addFile("scan.pdf")
-        let filing = AddOnDescription(
+        let smartFiling = AddOnDescription(
             id: "smartFiling",
-            kind: .filing(
+            kind: .smartFiling(
                 SmartFilingCapabilities(
                     contentTypes: ["com.adobe.pdf"], neededContent: [.text, .pictureText],
                     contentPages: 3, version: 1)))
-        let host = host(modules: [filing, Self.freeDescription])
+        let host = host(modules: [smartFiling, Self.freeDescription])
         let model = await model(host)
         #expect(model.modules.map(\.id) == [Self.free])
         #expect(host.contentRequests.isEmpty)

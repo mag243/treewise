@@ -31,8 +31,8 @@ import TreewiseTestSupport
         _ = await mac.session.start(drives: [drive.url], patterns: nil)
         _ = await ipad.session.start(drives: [drive.url], patterns: nil)
         var settings = FolderSettings(enabledModules: [], templates: [:])
-        settings.filing = SmartFilingSource(years: 3, device: "Studio")
-        settings.filing?.setReads(["{year}", "Accountant"], false)
+        settings.smartFiling = SmartFilingSource(years: 3, device: "Studio")
+        settings.smartFiling?.setReads(["{year}", "Accountant"], false)
 
         await mac.folders.save(settings, forFolderAt: folder)
         await mac.session.settle()

@@ -42,7 +42,7 @@ import TreewiseTestSupport
 
     /// An answer larger than one may be is as a folder past the limit.
     @Test func anAnswerTooLargeIsAsPastTheLimit() async throws {
-        harness.host.filing.setLessonError(.tooLarge)
+        harness.host.smartFiling.setLessonError(.tooLarge)
         await harness.learnFromDocs()
         #expect(keeper.learned.first?.status == .failed(.tooMuch))
     }
@@ -66,9 +66,9 @@ import TreewiseTestSupport
         #expect(kept > 0)
         await harness.keeper.setLimit(1)
         try harness.root.makeFile("Docs/2025/Tax/b.txt", contents: "Tax")
-        let lessons = harness.host.filing.lessons.count
+        let lessons = harness.host.smartFiling.lessons.count
         harness.changes.report(below: harness.docs.rawValue)
-        await harness.wait { harness.host.filing.lessons.count > lessons }
+        await harness.wait { harness.host.smartFiling.lessons.count > lessons }
         #expect(harness.keeper.learned[0].knowledge != nil)
         #expect(harness.keeper.learned[0].kept >= kept)
         #expect(await harness.store.kept(ofFolder: harness.keeper.learned[0].id) >= kept)

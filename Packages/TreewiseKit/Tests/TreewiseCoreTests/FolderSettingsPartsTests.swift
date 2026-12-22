@@ -17,10 +17,10 @@ import TreewiseCore
         settings.namesKeptApart = [["tax", "taxes"]]
         settings.madeFrom = ["t1", "t2"]
         settings.leavesOutUnfilledFields = true
-        settings.filing = SmartFilingSource(years: 3, device: "Studio")
-        settings.filing?.leftOut = [["{year}", "Accountant"], ["Old"]]
-        settings.filing?.keptIn = [["{year}", "Copies"]]
-        settings.filing?.leftOutNames = ["*backup*", "Old"]
+        settings.smartFiling = SmartFilingSource(years: 3, device: "Studio")
+        settings.smartFiling?.leftOut = [["{year}", "Accountant"], ["Old"]]
+        settings.smartFiling?.keptIn = [["{year}", "Copies"]]
+        settings.smartFiling?.leftOutNames = ["*backup*", "Old"]
         settings.declinedRepairs = [SpellingRepair.declineKey(name: "a b.pdf", repaired: "a c.pdf")]
         return settings
     }
@@ -37,24 +37,24 @@ import TreewiseCore
 
     @Test func aFolderNotPointedAtHasNoPartsOfSmartFiling() {
         var settings = Self.full
-        settings.filing = nil
+        settings.smartFiling = nil
         #expect(!settings.syncParts.keys.contains { $0.hasPrefix("smartFiling") })
         #expect(FolderSettings(syncParts: settings.syncParts) == settings)
     }
 
     @Test func allYearsReadsBackAsAllYears() {
         var settings = Self.full
-        settings.filing?.years = nil
+        settings.smartFiling?.years = nil
         #expect(FolderSettings(syncParts: settings.syncParts) == settings)
     }
 
     @Test func twoDevicesLeavingOutDifferentFoldersKeepBoth() {
         var mac = Self.full
-        mac.filing?.setReads(["Mac"], false)
+        mac.smartFiling?.setReads(["Mac"], false)
         var other = Self.full
-        other.filing?.setReads(["Other"], false)
+        other.smartFiling?.setReads(["Other"], false)
         let merged = mac.syncParts.merging(other.syncParts) { first, _ in first }
-        let leftOut = FolderSettings(syncParts: merged)?.filing?.leftOut
+        let leftOut = FolderSettings(syncParts: merged)?.smartFiling?.leftOut
         #expect(leftOut?.isSuperset(of: [["Mac"], ["Other"], ["Old"]]) == true)
     }
 
@@ -62,7 +62,7 @@ import TreewiseCore
     @Test func whatIsLeftOutDoesNotPointAtAFolder() {
         var parts = Self.full.syncParts
         parts["smartFiling"] = nil
-        #expect(FolderSettings(syncParts: parts)?.filing == nil)
+        #expect(FolderSettings(syncParts: parts)?.smartFiling == nil)
     }
 
     @Test func eachSkippedFileIsAPartOfItsOwn() {

@@ -149,10 +149,10 @@ public actor FolderSettingsStore: FolderSettingsStoring {
         loadIfNeeded()
         let cleared = records ?? [:]
         records = cleared.compactMapValues { record in
-            guard let filing = record.settings.filing else { return nil }
+            guard let smartFiling = record.settings.smartFiling else { return nil }
             var kept = record
             kept.settings = FolderSettings(enabledModules: [], templates: [:])
-            kept.settings.filing = filing
+            kept.settings.smartFiling = smartFiling
             return kept
         }
         persist()
@@ -217,7 +217,7 @@ public actor FolderSettingsStore: FolderSettingsStoring {
         guard Self.write(new, toFolderAt: path) else { return nil }
         // What is in the copy would count twice in what Treewise learns (ADR 0189).
         var settings = record.settings
-        settings.filing = nil
+        settings.smartFiling = nil
         records?[new] = Record(
             path: path, isOnFolder: true, settings: settings, lastSeen: now())
         persist()

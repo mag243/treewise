@@ -281,7 +281,7 @@ final class AddOnCardView: NSView {
         switch module.kind {
         case .names:
             reads(module) + " · " + String(localized: "For \(files(module))")
-        case .filing:
+        case .smartFiling:
             String(
                 localized: "Reads the documents in folders you choose · Finds where files belong")
         }

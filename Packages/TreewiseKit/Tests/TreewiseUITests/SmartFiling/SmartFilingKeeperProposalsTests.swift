@@ -88,11 +88,11 @@ import TreewiseTestSupport
     @Test func eachFileIsReadOnce() async throws {
         try root.makeFile("In/new.txt", contents: "Salary")
         await harness.watchInbox()
-        let before = harness.host.filing.requests.count
+        let before = harness.host.smartFiling.requests.count
         _ = try await keeper.proposal(for: try await harness.item("In/new.txt"))
         keeper.look()
         await keeper.settle()
-        #expect(harness.host.filing.requests.count == before)
+        #expect(harness.host.smartFiling.requests.count == before)
     }
 
     @Test func aFileThatSaysNothingHasNoProposal() async throws {
@@ -100,7 +100,7 @@ import TreewiseTestSupport
         let asked = try await keeper.proposal(for: try await harness.item("In/empty.txt"))
         #expect(asked.sureness == .ofNone)
         #expect(asked.destinations.isEmpty)
-        #expect(harness.host.filing.questions.isEmpty)
+        #expect(harness.host.smartFiling.questions.isEmpty)
     }
 
     @Test func aFolderNotWatchedAnyMoreHasNoProposals() async throws {

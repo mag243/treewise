@@ -31,7 +31,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
     var downloads: [FileItem.ID: Double] = [:]
     private var gitStates: [FileItem.ID: GitItemState] = [:]
     /// How sure Treewise is of the folder of each file with a proposal (ADR 0188).
-    var filing: [FileItem.ID: SmartFilingSureness] = [:]
+    var smartFiling: [FileItem.ID: SmartFilingSureness] = [:]
     /// Set while the table is brought in line with the state, so its own
     /// notifications are not sent back as user actions.
     private var isApplyingState = false
@@ -92,7 +92,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
             gitStates = view.gitStates
             if !itemsChanged { showGitStates(in: table) }
         }
-        showSmartFiling(view.filing, in: table)
+        showSmartFiling(view.smartFiling, in: table)
         if table.rowHeight != view.rowHeight { table.rowHeight = view.rowHeight }
         columnsGiveWay = view.columnsGiveWay
         showColumns(view.columns, sortedBy: view.sort, in: table)

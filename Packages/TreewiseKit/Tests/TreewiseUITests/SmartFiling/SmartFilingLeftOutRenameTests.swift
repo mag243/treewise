@@ -27,13 +27,13 @@ import TreewiseTestSupport
         await keeper.settle()
         try FileManager.default.moveItem(
             at: harness.root.url("Docs/2025/Tax"), to: harness.root.url("Docs/2025/Taxes"))
-        let lessons = harness.host.filing.lessons.count
+        let lessons = harness.host.smartFiling.lessons.count
         harness.changes.report(below: harness.docs.rawValue)
         await harness.wait {
             keeper.learned.first?.folder.source.leftOut == [[SmartFilingYear.mark, "Taxes"]]
         }
         #expect(keeper.learned.first?.folder.source.leftOut == [[SmartFilingYear.mark, "Taxes"]])
-        let read = harness.host.filing.lessons.dropFirst(lessons).flatMap(\.added)
+        let read = harness.host.smartFiling.lessons.dropFirst(lessons).flatMap(\.added)
         #expect(!read.contains { $0.folders.contains("Taxes") }, "Its documents are not read")
     }
 }

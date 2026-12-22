@@ -36,7 +36,7 @@ import TreewiseTestSupport
         await keeper.settle()
         #expect(!keeper.isWorking)
         #expect(keeper.learned.isEmpty)
-        #expect(harness.host.filing.requests.isEmpty)
+        #expect(harness.host.smartFiling.requests.isEmpty)
     }
 
     /// Turning the add-on off is no reason to read everything again later (ADR 0187).
@@ -49,7 +49,7 @@ import TreewiseTestSupport
         await keeper.refresh()
         await keeper.settle()
         #expect(keeper.learned.first?.status == .ready)
-        #expect(harness.host.filing.requests.count == 1)
+        #expect(harness.host.smartFiling.requests.count == 1)
     }
 
     /// A folder whose last lesson ends as filing is turned off was not taken off the list.
@@ -58,13 +58,13 @@ import TreewiseTestSupport
         let id = try #require(keeper.learned.first?.id)
         try harness.root.makeFile("Docs/2025/Tax/b.txt", contents: "Tax")
         let stopped = DispatchSemaphore(value: 0)
-        harness.host.filing.setLearned { _ in
+        harness.host.smartFiling.setLearned { _ in
             _ = stopped.wait(timeout: .now() + 10)
             return SmartFilingLearned(memory: SmartFilingMemory(data: Data()), report: nil)
         }
         keeper.readAgain(id)
         let learning = keeper.learning
-        #expect(await eventuallyOnDisk { harness.host.filing.lessons.count == 2 })
+        #expect(await eventuallyOnDisk { harness.host.smartFiling.lessons.count == 2 })
         keeper.stop()
         stopped.signal()
         await learning?.value
@@ -89,13 +89,13 @@ import TreewiseTestSupport
         harness.changes.report(below: harness.docs.rawValue)
         await harness.wait { keeper.learned.first?.knowledge?.files.count == 2 }
         #expect(keeper.learned.first?.knowledge?.files.count == 2)
-        #expect(harness.host.filing.requests.count == 2)
+        #expect(harness.host.smartFiling.requests.count == 2)
     }
 
     @Test func aFolderOfCopiesIsLeftOutAndForgotten() async throws {
         try harness.root.makeFolder("Docs/Accountant")
         try harness.root.makeFile("Docs/Accountant/a.txt", contents: "Salary")
-        harness.host.filing.setLearned { _ in
+        harness.host.smartFiling.setLearned { _ in
             SmartFilingLearned(
                 memory: SmartFilingMemory(data: Data()),
                 report: SmartFilingReport(folders: [], mixups: [], copies: [["Accountant"]]))
@@ -116,7 +116,7 @@ import TreewiseTestSupport
         let learned = try #require(later.learned.first)
         #expect((learned.folder.path as NSString).lastPathComponent == "Archive")
         #expect(learned.status == .ready)
-        #expect(harness.host.filing.requests.count == 1, "nothing is read again")
+        #expect(harness.host.smartFiling.requests.count == 1, "nothing is read again")
     }
 
     /// A folder pointed at that goes to the Trash and comes back with Undo keeps what was
@@ -137,7 +137,7 @@ import TreewiseTestSupport
             ofFolder: id, by: SmartFilingAddOn(id: SmartFilingKeeperHarness.addOnID, version: 1))
         #expect(kept != nil)
         #expect(keeper.learned.first?.status == .ready)
-        #expect(harness.host.filing.requests.count == 1, "nothing is read again")
+        #expect(harness.host.smartFiling.requests.count == 1, "nothing is read again")
     }
 
     @Test func aDriveThatIsBackIsReadAgain() async throws {

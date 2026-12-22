@@ -23,7 +23,9 @@ extension FolderSettingsStore {
     public func foldersForSmartFiling() -> [SmartFilingFolder] {
         loadIfNeeded()
         return (records ?? [:]).compactMap { id, record in
-            record.settings.filing.map { SmartFilingFolder(id: id, path: record.path, source: $0) }
+            record.settings.smartFiling.map {
+                SmartFilingFolder(id: id, path: record.path, source: $0)
+            }
         }
         .sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
     }
@@ -33,8 +35,8 @@ extension FolderSettingsStore {
     public func setSmartFiling(_ source: SmartFilingSource?, forFolderAt path: String) {
         var settings =
             settings(forFolderAt: path) ?? FolderSettings(enabledModules: [], templates: [:])
-        guard settings.filing != source else { return }
-        settings.filing = source
+        guard settings.smartFiling != source else { return }
+        settings.smartFiling = source
         save(settings, forFolderAt: path)
     }
 }

@@ -15,13 +15,13 @@ import TreewiseUI
     /// An add-on for filing is none for names: not on, not off, without a card among them
     /// and never the last that works (ADR 0189).
     @Test func anAddOnForSmartFilingIsNoneForNames() async {
-        let filing = AddOnDescription(
+        let smartFiling = AddOnDescription(
             id: "smartFiling",
-            kind: .filing(
+            kind: .smartFiling(
                 SmartFilingCapabilities(
                     contentTypes: [], neededContent: [.text, .pictureText], contentPages: 3,
                     version: 1)))
-        let all = [filing, Self.free]
+        let all = [smartFiling, Self.free]
         let preferences = AddOnPreferences()
         let split = AddOnsInUse.split(all, mayWork: { _ in true }, preferences: preferences)
         #expect(split.on.map(\.id) == [Self.free.id])

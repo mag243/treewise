@@ -70,7 +70,7 @@ public struct FolderSettings: Hashable, Sendable, Codable {
     public var leavesOutUnfilledFields = false
     /// What of this folder Treewise learns from for filing, nil for a folder the user did
     /// not point at (ADR 0186).
-    public var filing: SmartFilingSource?
+    public var smartFiling: SmartFilingSource?
 
     /// Notes that this folder was made from, or corrected through, the template `id`.
     public mutating func remember(madeFrom id: String) {
@@ -100,7 +100,7 @@ public struct FolderSettings: Hashable, Sendable, Codable {
         offersNoMissingFolders = other.offersNoMissingFolders
         namesKeptApart = other.namesKeptApart
         madeFrom = other.madeFrom
-        filing = other.filing
+        smartFiling = other.smartFiling
     }
 
     /// Whether the folder was ever reviewed: then a module is on, which a folder kept only
@@ -167,7 +167,7 @@ public struct FolderSettings: Hashable, Sendable, Codable {
     private enum CodingKeys: String, CodingKey {
         case enabledModules, templates, alwaysSkipped, moduleOrder, savedPatternLinks
         case newFolders, templateBarClosed, missingFoldersClosed, offersNoMissingFolders
-        case namesKeptApart, madeFrom, leavesOutUnfilledFields, declinedRepairs, filing
+        case namesKeptApart, madeFrom, leavesOutUnfilledFields, declinedRepairs, smartFiling
     }
 
     /// Reads settings; those stored before a field existed get its default.
@@ -196,7 +196,7 @@ public struct FolderSettings: Hashable, Sendable, Codable {
             try container.decodeIfPresent(Bool.self, forKey: .leavesOutUnfilledFields) ?? false
         declinedRepairs =
             try container.decodeIfPresent(Set<String>.self, forKey: .declinedRepairs) ?? []
-        filing = try container.decodeIfPresent(SmartFilingSource.self, forKey: .filing)
+        smartFiling = try container.decodeIfPresent(SmartFilingSource.self, forKey: .smartFiling)
         // Settings kept under an add-on's former id belong to its current one (ADR 0140).
         AddOnIDs.convert { handOver(from: $0, to: $1) }
     }

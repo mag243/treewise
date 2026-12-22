@@ -62,7 +62,7 @@ extension SmartFilingKeeper {
     /// Brings the list in line with the folders' settings: what is kept of a folder that is
     /// off the list goes, one that moved is found, and one that is new is read.
     func loadFolders() async {
-        guard let addOn, let capabilities = addOn.filing else { return }
+        guard let addOn, let capabilities = addOn.smartFiling else { return }
         let writer = SmartFilingAddOn(id: addOn.id, version: capabilities.version)
         await findMovedFolders(writer)
         let folders = await dependencies.folders.foldersForSmartFiling()

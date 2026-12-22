@@ -25,31 +25,31 @@ import TreewiseTestSupport
         await keeper.refresh()
         await keeper.learn(from: harness.docs, keeper.newSource)
         _ = await eventuallyOnDisk { keeper.learned.first?.status == .ready }
-        let priorities = harness.readPriorities.all + harness.host.filing.priorities
-        #expect(!harness.host.filing.lessons.isEmpty)
+        let priorities = harness.readPriorities.all + harness.host.smartFiling.priorities
+        #expect(!harness.host.smartFiling.lessons.isEmpty)
         #expect(priorities.allSatisfy { $0 == .utility }, "\(priorities)")
     }
 
     @Test func aFileAskedAboutIsReadAtAHighPriority() async throws {
         await harness.learnFromDocs()
         harness.readPriorities.clear()
-        harness.host.filing.clearPriorities()
+        harness.host.smartFiling.clearPriorities()
         let bar = SmartFilingBarModel(keeper: harness.keeper) { items, _ in
             SmartFilingNaming(Dictionary(uniqueKeysWithValues: items.map { ($0.id, $0.name) }))
         }
         bar.ask(about: [try await harness.item("In/new.txt")])
         await bar.settle()
         #expect(harness.readPriorities.all == [.userInitiated])
-        #expect(!harness.host.filing.questions.isEmpty)
-        #expect(harness.host.filing.priorities.allSatisfy { $0 == .userInitiated })
+        #expect(!harness.host.smartFiling.questions.isEmpty)
+        #expect(harness.host.smartFiling.priorities.allSatisfy { $0 == .userInitiated })
     }
 
     @Test func aFileInAWatchedFolderIsReadAtAHighPriority() async {
         await harness.learnFromDocs()
         harness.readPriorities.clear()
-        harness.host.filing.clearPriorities()
+        harness.host.smartFiling.clearPriorities()
         await harness.watchInbox()
-        let priorities = harness.readPriorities.all + harness.host.filing.priorities
+        let priorities = harness.readPriorities.all + harness.host.smartFiling.priorities
         #expect(!priorities.isEmpty)
         #expect(priorities.allSatisfy { $0 == .userInitiated })
     }

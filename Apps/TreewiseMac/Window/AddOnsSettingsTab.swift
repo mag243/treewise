@@ -70,10 +70,10 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
     var modules: [AddOnDescription] {
         AddOnsInUse.cards(
             allNames, mayWork: { self.states[$0]?.mayWork ?? true }, preferences: settings.addOns)
-            + filing
+            + smartFiling
     }
     /// The add-ons that find where files belong (ADR 0188).
-    var filing: [AddOnDescription] = []
+    var smartFiling: [AddOnDescription] = []
     var states: [String: ModuleLicenceState] = [:]
     var shown: [AddOnDescription] = []
     /// The add-on whose card is open; the first when none was chosen.
@@ -105,7 +105,7 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
     /// The add-ons for names in their order, then those for filing.
     private var ordered: [AddOnDescription] {
         settings.addOns.ordered(catalog).compactMap { id in modules.first { $0.id == id } }
-            + filing
+            + smartFiling
     }
 
     override func loadView() {
@@ -227,7 +227,7 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
             guard let self else { return }
             states = found
             allNames = all.filter(\.proposesNames)
-            filing = all.filter { $0.filing != nil }
+            smartFiling = all.filter { $0.smartFiling != nil }
             // A trial started or a key entered here may have filing work.
             SmartFilingService.shared.refresh()
             enterKey.isHidden = found.isEmpty

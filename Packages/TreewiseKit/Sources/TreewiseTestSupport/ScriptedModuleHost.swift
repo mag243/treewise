@@ -32,7 +32,7 @@ public final class ScriptedModuleHost: AddOnHosting {
     >([])
     private let gate = Mutex(Gate())
     /// What it answers as an add-on for filing (ADR 0189).
-    public let filing = ScriptedSmartFiling()
+    public let smartFiling = ScriptedSmartFiling()
 
     /// The requests being answered, and those held back until enough are open.
     private struct Gate {

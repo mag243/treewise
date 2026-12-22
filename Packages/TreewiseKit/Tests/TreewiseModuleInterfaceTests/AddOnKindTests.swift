@@ -9,9 +9,9 @@ import TreewiseModuleInterface
         id: "names", contentTypes: ["public.data"], neededContent: [],
         fields: [NameTemplate.Field(name: "text", kind: .text)], defaultTemplate: "{text}")
 
-    private static let filing = AddOnDescription(
+    private static let smartFiling = AddOnDescription(
         id: "smartFiling",
-        kind: .filing(
+        kind: .smartFiling(
             SmartFilingCapabilities(
                 contentTypes: ["com.adobe.pdf"], neededContent: [.text], contentPages: 3,
                 version: 1)))
@@ -22,7 +22,7 @@ import TreewiseModuleInterface
     }
 
     @Test func keepsItsKindOnTheTrip() throws {
-        for description in [Self.names, Self.filing] {
+        for description in [Self.names, Self.smartFiling] {
             let decoded = try PropertyListDecoder().decode(
                 AddOnDescription.self, from: PropertyListEncoder().encode(description))
             #expect(decoded == description)
@@ -30,14 +30,14 @@ import TreewiseModuleInterface
     }
 
     @Test func anAddOnForSmartFilingHasNothingForNames() {
-        #expect(!Self.filing.proposesNames)
-        #expect(Self.filing.names == .none)
-        #expect(Self.filing.filing?.contentPages == 3)
-        #expect(Self.names.filing == nil)
+        #expect(!Self.smartFiling.proposesNames)
+        #expect(Self.smartFiling.names == .none)
+        #expect(Self.smartFiling.smartFiling?.contentPages == 3)
+        #expect(Self.names.smartFiling == nil)
     }
 
     @Test func onlyAnAddOnForNamesIsOfferedForNames() {
-        let offered = AddOnDescription.offered(forNames: [Self.names, Self.filing])
+        let offered = AddOnDescription.offered(forNames: [Self.names, Self.smartFiling])
         #expect(offered.map(\.id) == ["names"])
     }
 }

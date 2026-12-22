@@ -46,13 +46,13 @@ extension UIReviewTests {
             ProcessInfo.processInfo.environment["UIREVIEW_PREVIEW"] == "1",
             "only the preview build has Smart Filing")
         try seedSmartFiling()
-        try eachAppearance(filing)
+        try eachAppearance(smartFiling)
     }
 
     /// From pointing at a folder to filing: Settings, the report, a watched folder, and the
     /// bar for one file and for several.
     @MainActor
-    private func filing(appearance: String?) throws {
+    private func smartFiling(appearance: String?) throws {
         let root = try XCTUnwrap(root)
         let app = try launch(appearance: appearance)
         startTrials(in: app)

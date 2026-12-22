@@ -120,12 +120,20 @@ import TreewiseCore
         #expect(try JSONDecoder().decode(FolderSettings.self, from: data) == settings)
     }
 
+    /// The add-on has one name everywhere, also in what is stored.
+    @Test func whatIsLearnedFromIsStoredUnderTheAddOnsName() throws {
+        var settings = FolderSettings.new(defaultModuleID: "names")
+        settings.smartFiling = SmartFilingSource(years: 2)
+        let stored = try JSONSerialization.jsonObject(with: JSONEncoder().encode(settings))
+        #expect((stored as? [String: Any])?["smartFiling"] != nil)
+    }
+
     @Test func keepsTheMissingFoldersClosedThroughEncoding() throws {
         var settings = FolderSettings(enabledModules: [], templates: [:])
         settings.missingFoldersClosed = [["Tax", "Appeals"]]
         settings.offersNoMissingFolders = true
-        settings.filing = SmartFilingSource(years: nil, device: "Studio")
-        settings.filing?.setReads(["Old"], false)
+        settings.smartFiling = SmartFilingSource(years: nil, device: "Studio")
+        settings.smartFiling?.setReads(["Old"], false)
         settings.namesKeptApart = [FolderSettings.keptApart("Huis", "Huur", at: ["Wonen"])]
         let data = try JSONEncoder().encode(settings)
         #expect(try JSONDecoder().decode(FolderSettings.self, from: data) == settings)
@@ -138,7 +146,7 @@ import TreewiseCore
         stored.missingFoldersClosed = [["Tax"]]
         stored.offersNoMissingFolders = true
         stored.namesKeptApart = [["huis", "huur"]]
-        stored.filing = SmartFilingSource(years: 2)
+        stored.smartFiling = SmartFilingSource(years: 2)
         var reviewed = FolderSettings.new(defaultModuleID: "free")
         reviewed.keepTemplates(of: stored)
         #expect(reviewed.newFolders == .none)
@@ -146,7 +154,7 @@ import TreewiseCore
         #expect(reviewed.missingFoldersClosed == [["Tax"]])
         #expect(reviewed.offersNoMissingFolders)
         #expect(reviewed.namesKeptApart == [["huis", "huur"]])
-        #expect(reviewed.filing == SmartFilingSource(years: 2))
+        #expect(reviewed.smartFiling == SmartFilingSource(years: 2))
         #expect(reviewed.enabledModules == ["free"])
     }
 

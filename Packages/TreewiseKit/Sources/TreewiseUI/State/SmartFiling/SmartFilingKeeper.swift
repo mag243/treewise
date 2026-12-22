@@ -130,19 +130,19 @@ public final class SmartFilingKeeper {
     }
 
     private func workingAddOn() async -> AddOnDescription? {
-        await AddOnsInUse.filing(
+        await AddOnsInUse.smartFiling(
             from: dependencies.host, licence: dependencies.licence(), isOn: dependencies.isOn)
     }
 
     var reader: SmartFilingReader? {
-        guard let addOn, let capabilities = addOn.filing else { return nil }
+        guard let addOn, let capabilities = addOn.smartFiling else { return nil }
         return SmartFilingReader(
             host: dependencies.host, addOnID: addOn.id, capabilities: capabilities,
             readContents: dependencies.readContents)
     }
 
     var trees: SmartFilingTreeReader? {
-        addOn?.filing.map {
+        addOn?.smartFiling.map {
             SmartFilingTreeReader(
                 fileSystem: dependencies.fileSystem, contentTypes: $0.contentTypes)
         }

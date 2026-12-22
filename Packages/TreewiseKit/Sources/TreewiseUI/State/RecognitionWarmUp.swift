@@ -27,9 +27,9 @@ public final class RecognitionWarmUp {
         // An add-on for filing that reads a sender's logo reads logos while it learns (ADR 0189).
         var readsLogos = namesReadLogos
         if !readsLogos {
-            let filing = await AddOnsInUse.filing(
+            let smartFiling = await AddOnsInUse.smartFiling(
                 from: host, licence: licence, isOn: preferences.isOn)
-            readsLogos = filing?.filing?.neededContent.contains(.pictureText) == true
+            readsLogos = smartFiling?.smartFiling?.neededContent.contains(.pictureText) == true
         }
         // Another call may have warmed while this one asked the host.
         guard !isWarmed, readsLogos else { return }
