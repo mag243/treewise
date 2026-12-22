@@ -64,8 +64,9 @@ final class SmartFilingNameField: NSTextField, NSTextFieldDelegate {
     }
 }
 
-/// A small button that opens a menu of folders, with AppKit's arrow, or asks for a folder,
-/// with an ellipsis.
+/// A small button that chooses a folder: one that opens a menu of folders, with a chevron;
+/// one that asks for a folder, with an ellipsis; or a file's own, with a folder's symbol
+/// alone.
 @MainActor
 final class SmartFilingChoiceButton: NSButton {
     var run: @MainActor () -> Void = {}

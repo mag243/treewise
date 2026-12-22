@@ -31,9 +31,9 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
     private var select: ((FileItem) -> Void)?
     /// Ejects volumes: the eject buttons and the context menu (ADR 0044).
     private(set) var eject: (([FileItem]) -> Void)?
-    /// Whether a folder's row marks it as a git repository's top folder (ADR 0149).
     /// How many files of each watched folder can be filed (ADR 0188).
     var smartFilingCounts: [FileItem.ID: Int] = [:]
+    /// Whether a folder's row marks it as a git repository's top folder (ADR 0149).
     private(set) var marksRepository: (FileItem.ID) -> Bool = { _ in false }
     var showsGitStatus = false
     private(set) var drop: DropAction?

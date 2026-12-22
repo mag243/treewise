@@ -7,7 +7,7 @@ import TreewiseUI
 /// last what Treewise does not know. One Undo takes all of it back.
 @MainActor
 enum SmartFilingReviewSheet {
-    /// Shows `files` on `window`.
+    /// Shows the files of `shown` on `window`.
     ///
     /// The sheet changes a copy, so Cancel leaves what the bar shows as it was.
     static func present(_ shown: SmartFilingReviewModel, browser: BrowserState, on window: NSWindow)
@@ -31,14 +31,14 @@ enum SmartFilingReviewSheet {
 final class SmartFilingReviewController: NSViewController {
     private static let width: CGFloat = 640
     private static let listHeight: CGFloat = 340
-    static var innerWidth: CGFloat { width - 2 * SheetLayout.margin }
+    private static var innerWidth: CGFloat { width - 2 * SheetLayout.margin }
 
     let model: SmartFilingReviewModel
     /// Called with whether to file the files.
     var finish: (Bool) -> Void = { _ in }
 
     private let table = NSTableView()
-    private(set) var rows: [SmartFilingReviewRow] = []
+    private var rows: [SmartFilingReviewRow] = []
     private let heading = NSTextField(labelWithString: "")
     /// A file sent to another folder, kept in view once the list shows it there.
     private var followed: FileItem.ID?

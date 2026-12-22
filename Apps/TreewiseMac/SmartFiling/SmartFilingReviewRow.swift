@@ -73,9 +73,10 @@ extension SmartFilingReviewRow {
         case .unknownHead:
             return Self.head(
                 String(localized: "Treewise does not know – these stay where they are"))
-        case .folderHead(let destination, let entries, let pattern, let why):
+        case .folderHead(let destination, let entries, let pattern, let withoutPattern):
             return Self.folderHead(
-                destination, entries, pattern: pattern, withoutPattern: why, for: sheet)
+                destination, entries, pattern: pattern, withoutPattern: withoutPattern,
+                for: sheet)
         case .file(let entry): return Self.file(entry, for: sheet)
         case .open(let entry): return Self.open(entry, for: sheet)
         }

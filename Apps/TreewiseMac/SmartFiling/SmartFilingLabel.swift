@@ -56,9 +56,8 @@ final class SmartFilingLabel: NSTextField {
     }
 
     /// `text` in the system font, its strong parts in bold.
-    static func styled(_ text: AttributedString, size: CGFloat = NSFont.systemFontSize)
-        -> NSAttributedString
-    {
+    private static func styled(_ text: AttributedString) -> NSAttributedString {
+        let size = NSFont.systemFontSize
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineBreakMode = .byTruncatingTail
         let result = NSMutableAttributedString()
