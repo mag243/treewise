@@ -46,12 +46,12 @@ enum SeriesLearner {
                 from: first, complete: complete, latest: latestNumbers, width: width)
         }
         guard latestNumbers.allSatisfy({ $0 <= last }) else { return nil }
-        let stepsEvenly =
-            stepsEvenly(reference) && complete.allSatisfy({ $0 == reference })
-            && latestNumbers.isSubset(of: reference)
-        let list =
-            stepsEvenly
-            || isList(reference, complete: complete, latest: latestNumbers)
+        // Years that hold the same numbers, the latest none outside them, show the numbers a
+        // series skips: as a list, or as an even step where they rise by one.
+        let sameEveryYear =
+            complete.allSatisfy({ $0 == reference }) && latestNumbers.isSubset(of: reference)
+        let stepsEvenly = sameEveryYear && stepsEvenly(reference)
+        let list = sameEveryYear && hasAGap(reference)
         let written =
             list
             ? reference.sorted().map(String.init).joined(separator: ",")
@@ -93,23 +93,11 @@ enum SeriesLearner {
         return steps.count == 1 && (steps.first ?? 0) > 1
     }
 
-    /// Whether the complete years skip numbers unevenly as a list does: all hold the same
-    /// numbers, with gaps, and the latest none outside them. A gap shown only by one year may
-    /// be a missing file, so it takes a second complete year, or a latest year that skips a
-    /// gap below one of its numbers too.
-    /// The gaps are read from the sorted numbers, not from every number between the
-    /// smallest and the largest, which may lie billions apart.
-    private static func isList(
-        _ reference: Set<Int>, complete: [Set<Int>], latest: Set<Int>
-    ) -> Bool {
-        let sorted = reference.sorted()
-        guard
-            let firstGap = zip(sorted, sorted.dropFirst()).first(where: { $1 > $0 + 1 })
-                .map({ $0.0 + 1 }),
-            complete.allSatisfy({ $0 == reference }), latest.isSubset(of: reference)
-        else { return false }
-        let latestSkipsAGap = latest.contains { $0 > firstGap }
-        return complete.count >= 2 || latestSkipsAGap
+    /// Whether `numbers` skip one: read from the sorted numbers, not from every number
+    /// between the smallest and the largest, which may lie billions apart.
+    private static func hasAGap(_ numbers: Set<Int>) -> Bool {
+        let sorted = numbers.sorted()
+        return zip(sorted, sorted.dropFirst()).contains { $1 > $0 + 1 }
     }
 
     /// The width the names write their numbers in: that of the longest with a leading zero,
