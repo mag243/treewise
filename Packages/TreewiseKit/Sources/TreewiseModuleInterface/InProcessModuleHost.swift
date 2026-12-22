@@ -8,6 +8,9 @@ public enum AddOnLimits {
     /// The most places taken from an add-on for filing: the few a proposal shows and the
     /// others its menu offers.
     public static let maximumPlaces = 8
+    /// The largest answer accepted to a lesson, which holds all an add-on for filing
+    /// learned from a folder: some 400 bytes for a document, so room for 40,000 (ADR 0189).
+    public static let maximumMemoryBytes = 16_000_000
 }
 
 /// Runs add-ons inside the app's own process, as the iPad does with the free modules, which
@@ -63,7 +66,11 @@ public struct InProcessModuleHost: AddOnHosting {
     public func smartFilingLearned(moduleID: String, lesson: SmartFilingLesson) async throws
         -> SmartFilingLearned?
     {
-        try await smartFilingModule(moduleID).learn(lesson)
+        let learned = try await smartFilingModule(moduleID).learn(lesson)
+        guard (learned?.memory.data.count ?? 0) <= AddOnLimits.maximumMemoryBytes else {
+            throw NameModuleHostError.tooLarge
+        }
+        return learned
     }
 
     public func smartFilingAdvice(moduleID: String, question: SmartFilingQuestion) async throws

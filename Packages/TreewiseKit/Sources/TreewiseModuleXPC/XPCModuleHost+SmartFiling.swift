@@ -24,7 +24,7 @@
                 service.smartFilingLearned(moduleID: moduleID, lesson: encoded, reply: reply)
             }
             return try decode(
-                [SmartFilingLearned].self, from: data, atMost: Self.maximumMemoryBytes
+                [SmartFilingLearned].self, from: data, atMost: AddOnLimits.maximumMemoryBytes
             ).first
         }
 

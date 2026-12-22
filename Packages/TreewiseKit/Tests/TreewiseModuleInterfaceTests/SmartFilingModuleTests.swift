@@ -16,7 +16,12 @@ import TreewiseModuleInterface
             SmartFilingRecord(data: Data((request.content.text ?? "").utf8))
         }
 
-        func learn(_ lesson: SmartFilingLesson) async throws -> SmartFilingLearned? { nil }
+        /// Learns as many bytes as the folder's name says.
+        func learn(_ lesson: SmartFilingLesson) async throws -> SmartFilingLearned? {
+            SmartFilingLearned(
+                memory: SmartFilingMemory(data: Data(count: Int(lesson.folderName) ?? 0)),
+                report: nil)
+        }
 
         func advice(on question: SmartFilingQuestion) async throws -> SmartFilingAdvice? {
             let place = SmartFilingPlace(
@@ -42,6 +47,22 @@ import TreewiseModuleInterface
             name: "Paper", record: SmartFilingRecord(data: Data()), learned: [], licence: .none)
         let advice = try await host.smartFilingAdvice(moduleID: "smartFiling", question: question)
         #expect(advice?.places.count == AddOnLimits.maximumPlaces)
+    }
+
+    @Test func aHostTakesNoMoreMemoryThanItsLimit() async throws {
+        let most = AddOnLimits.maximumMemoryBytes
+        let kept = try await host.smartFilingLearned(
+            moduleID: "smartFiling", lesson: Self.lesson(bytes: most))
+        #expect(kept?.memory.data.count == most)
+        await #expect(throws: NameModuleHostError.tooLarge) {
+            try await host.smartFilingLearned(
+                moduleID: "smartFiling", lesson: Self.lesson(bytes: most + 1))
+        }
+    }
+
+    private static func lesson(bytes: Int) -> SmartFilingLesson {
+        SmartFilingLesson(
+            memory: nil, folderName: String(bytes), added: [], licence: .none)
     }
 
     @Test func anAddOnForSmartFilingIsNotAskedForNames() async {

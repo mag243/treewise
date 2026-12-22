@@ -13,9 +13,6 @@
         public static let defaultTimeout = Duration.seconds(60)
         /// The largest answer accepted. Values are short, so more is a fault.
         public static let maximumResponseBytes = 1_000_000
-        /// The largest answer accepted to a lesson, which holds all an add-on for filing
-        /// learned from a folder: some 400 bytes for a document, so room for 40,000.
-        public static let maximumMemoryBytes = 16_000_000
         /// The most sets of values taken from one answer.
         public static let maximumValueSets = 50
 
