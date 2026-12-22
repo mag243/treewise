@@ -28,7 +28,7 @@ extension SidebarCoordinator {
             else { return }
             let cell = outline.view(atColumn: 0, row: row, makeIfNecessary: false)
             (cell as? SidebarCell)?.marksRepository = marksRepository(folder.id)
-            (cell as? SidebarCell)?.gitState = gitState(folder.id)
+            (cell as? SidebarCell)?.marks = marks(of: folder.id)
             if outline.isItemExpanded(node) { followRepository(openIn: node) }
         }
     }

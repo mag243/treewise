@@ -66,6 +66,7 @@ extension UIReviewTests {
         pointInsideAndAbove(root, in: window, app, appearance)
         app.typeKey("w", modifierFlags: .command)
         reviewSmartFilingBars(in: app, appearance: appearance)
+        reviewFolderDetails(in: app, appearance: appearance)
     }
 
     /// Points at a folder to learn from, reads it, and looks at the report.

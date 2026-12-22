@@ -5,8 +5,9 @@ import TreewiseUI
 /// Explorer's details pane at the right of the window (M5b): a preview of the
 /// selected item and its name, kind, size, date and folder, or the count and
 /// total size of several (`ItemDetails`), for a folder made from templates, which
-/// ones, each with Forget (ADR 0141), and for an item in a git repository its last
-/// changes (ADR 0153).
+/// ones, each with Forget (ADR 0141), for any folder its name pattern (ADR 0195) and what
+/// Smart Filing does with it (ADR 0188), and for an item in a git repository its last changes
+/// (ADR 0153).
 @MainActor
 final class DetailsPane: NSView {
     static let width: CGFloat = 260
@@ -25,10 +26,16 @@ final class DetailsPane: NSView {
     private var shownRows: [ItemDetails.Row] = []
     /// The templates the one folder selected was made from, once read.
     private var madeFrom: (folder: FileItem.ID, templates: [FolderTemplate])?
+    /// The name pattern of the one folder selected, once read.
+    private let patternReader: DetailsPatternReader
+    /// What Smart Filing does with the one folder selected, a line each.
+    private var smartFiling: [String] = []
 
     init(browser: BrowserState) {
         self.browser = browser
+        patternReader = DetailsPatternReader(browser: browser)
         super.init(frame: .zero)
+        patternReader.changed = { [weak self] in self?.showAgain() }
         setAccessibilityElement(true)
         setAccessibilityRole(.group)
         setAccessibilityLabel(String(localized: "Details"))
@@ -99,7 +106,12 @@ final class DetailsPane: NSView {
         title.stringValue = details.title
         let folder = selected.count == 1 && selected[0].kind == .folder ? selected[0].id : nil
         if madeFrom?.folder != folder { madeFrom = nil }
-        show(details.rows)
+        let patternWent = patternReader.follow(folder)
+        let before = smartFiling
+        smartFiling =
+            folder.map { SmartFilingRoleText.lines(SmartFilingService.shared.keeper.role(of: $0)) }
+            ?? []
+        show(details.rows, again: patternWent || smartFiling != before)
         if let folder, madeFrom == nil { readTemplates(of: folder) }
         showPreview(of: details.previewItem, selected: selected.first)
         history.show(browser.selectionHistorySubject)
@@ -132,32 +144,28 @@ final class DetailsPane: NSView {
             let selected = browser.selectedItems
             guard selected.count == 1, selected[0].id == folder else { return }
             madeFrom = (folder, templates)
-            show(shownRows, again: true)
+            showAgain()
         }
     }
+
+    /// Shows the rows again, with what was read of the folder since.
+    private func showAgain() { show(shownRows, again: true) }
 
     private func show(_ details: [ItemDetails.Row], again: Bool = false) {
         guard again || details != shownRows else { return }
         shownRows = details
         removeRows()
         let font = NSFont.preferredFont(forTextStyle: .callout)
-        let labels = details.map { row in
-            let label = NSTextField(labelWithString: row.label)
-            label.textColor = .secondaryLabelColor
-            label.font = font
-            return label
-        }
+        let labels = details.map { Self.label($0.label, font: font) }
         // A value wraps in what the widest label leaves of the pane.
         let valueWidth =
             Self.width - Self.padding * 2 - rows.columnSpacing
             - (labels.map(\.fittingSize.width).max() ?? 0)
         for (label, row) in zip(labels, details) {
-            let value = NSTextField(wrappingLabelWithString: row.value)
-            value.font = font
-            value.isSelectable = true
-            value.preferredMaxLayoutWidth = valueWidth
-            rows.addRow(with: [label, value])
+            rows.addRow(with: [label, Self.value(row.value, font: font, width: valueWidth)])
         }
+        addPatternRow(font: font, width: valueWidth)
+        addSmartFilingRow(font: font, width: valueWidth)
         addTemplateRows(font: font, width: valueWidth)
         rows.rowAlignment = .firstBaseline
     }
@@ -173,14 +181,57 @@ final class DetailsPane: NSView {
         }
     }
 
+    private static func label(_ text: String, font: NSFont) -> NSTextField {
+        let label = NSTextField(labelWithString: text)
+        label.textColor = .secondaryLabelColor
+        label.font = font
+        return label
+    }
+
+    private static func value(_ text: String, font: NSFont, width: CGFloat) -> NSTextField {
+        let value = NSTextField(wrappingLabelWithString: text)
+        value.font = font
+        value.isSelectable = true
+        value.preferredMaxLayoutWidth = width
+        return value
+    }
+
+    /// The folder's name pattern in its fields' colours with where it comes from, or why there
+    /// is none, in the words of Suggest Names (ADR 0195).
+    private func addPatternRow(font: NSFont, width: CGFloat) {
+        guard let pattern = patternReader.pattern else { return }
+        let origin = Self.value(pattern.origin, font: font, width: width)
+        var lines = [origin]
+        if let text = pattern.text {
+            let shown = Self.value("", font: font, width: width)
+            shown.attributedStringValue = PatternText.coloured(text)
+            origin.textColor = .secondaryLabelColor
+            lines.insert(shown, at: 0)
+        }
+        add(lines, under: String(localized: "Name pattern"), font: font)
+    }
+
+    /// What Smart Filing does with the folder (ADR 0188).
+    private func addSmartFilingRow(font: NSFont, width: CGFloat) {
+        guard !smartFiling.isEmpty else { return }
+        add(
+            smartFiling.map { Self.value($0, font: font, width: width) },
+            under: String(localized: "Smart Filing"), font: font)
+    }
+
+    private func add(_ lines: [NSTextField], under label: String, font: NSFont) {
+        let value = NSStackView(views: lines)
+        value.orientation = .vertical
+        value.alignment = .leading
+        value.spacing = Self.rowSpacing
+        rows.addRow(with: [Self.label(label, font: font), value])
+    }
+
     /// Made from, with each template's name and Forget.
     private func addTemplateRows(font: NSFont, width: CGFloat) {
         guard let madeFrom else { return }
         for (index, template) in madeFrom.templates.enumerated() {
-            let label = NSTextField(
-                labelWithString: index == 0 ? String(localized: "Made from") : "")
-            label.textColor = .secondaryLabelColor
-            label.font = font
+            let label = Self.label(index == 0 ? String(localized: "Made from") : "", font: font)
             let name = NSTextField(labelWithString: template.name)
             name.font = font
             name.lineBreakMode = .byTruncatingMiddle

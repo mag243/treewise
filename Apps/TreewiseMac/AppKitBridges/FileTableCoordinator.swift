@@ -30,6 +30,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
     private var cutItems: Set<FileItem.ID> = []
     var downloads: [FileItem.ID: Double] = [:]
     private var gitStates: [FileItem.ID: GitItemState] = [:]
+    private var folderPatterns: [FileItem.ID: String] = [:]
     /// How sure Treewise is of the folder of each file with a proposal (ADR 0188).
     var smartFiling: [FileItem.ID: SmartFilingSureness] = [:]
     /// Set while the table is brought in line with the state, so its own
@@ -88,9 +89,10 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
             table.reloadData()
         }
         showDownloads(view.downloads, in: table)
-        if gitStates != view.gitStates {
+        if gitStates != view.gitStates || folderPatterns != view.folderPatterns {
             gitStates = view.gitStates
-            if !itemsChanged { showGitStates(in: table) }
+            folderPatterns = view.folderPatterns
+            if !itemsChanged { showMarks(in: table) }
         }
         showSmartFiling(view.smartFiling, in: table)
         if table.rowHeight != view.rowHeight { table.rowHeight = view.rowHeight }
@@ -122,15 +124,19 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
         }
     }
 
-    /// Shows the git states in the rows that have a view, as `showDownloads` does, without
-    /// reloading a row that may be being renamed.
-    private func showGitStates(in table: NSTableView) {
+    private func marks(of item: FileItem) -> IconMarks {
+        IconMarks(git: gitStates[item.id], pattern: folderPatterns[item.id])
+    }
+
+    /// Shows the icons' marks and the git states in the rows that have a view, as
+    /// `showDownloads` does, without reloading a row that may be being renamed.
+    private func showMarks(in table: NSTableView) {
         let gitColumn = table.column(withIdentifier: FileTableColumn.git.identifier)
         table.enumerateAvailableRowViews { _, row in
             guard items.indices.contains(row) else { return }
             let state = gitStates[items[row].id]
             let name = table.view(atColumn: 0, row: row, makeIfNecessary: false)
-            (name as? FileNameCell)?.showGitState(state)
+            (name as? FileNameCell)?.show(marks(of: items[row]))
             guard gitColumn >= 0,
                 let cell = table.view(atColumn: gitColumn, row: row, makeIfNecessary: false)
                     as? NSTableCellView
@@ -170,7 +176,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
             cell.imageView?.image = icon
             (cell as? FileNameCell)?.showCloudStatus(
                 isOnlyOnline: item.isOnlyOnline, download: downloads[item.id])
-            (cell as? FileNameCell)?.showGitState(gitStates[item.id])
+            (cell as? FileNameCell)?.show(marks(of: item))
             showSmartFiling(of: item, in: cell as? FileNameCell)
         }
         return cell
@@ -269,7 +275,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
             icon.translatesAutoresizingMaskIntoConstraints = false
             cell.addSubview(icon)
             cell.imageView = icon
-            (cell as? FileNameCell)?.placeGitBadge(on: icon)
+            (cell as? FileNameCell)?.placeMarks(on: icon)
             constraints += [
                 icon.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: cellPadding),
                 icon.centerYAnchor.constraint(equalTo: cell.centerYAnchor),

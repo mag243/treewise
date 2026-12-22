@@ -52,6 +52,8 @@ public actor FolderSettingsStore: FolderSettingsStoring {
     var records: [String: Record]?
     /// Where what the user changes is told, in order, for a sync to record (ADR 0144).
     var notices: NoticeLine<FolderSettingsNotice>?
+    /// Those told that settings were kept, by `saves()`.
+    var saveListeners: [UUID: AsyncStream<Void>.Continuation] = [:]
     /// Whether the file is there but could not be read: then it is never written, so the
     /// settings of every folder in it are not lost; changes last until the app quits.
     private var isFileUnreadable = false
@@ -261,6 +263,7 @@ public actor FolderSettingsStore: FolderSettingsStoring {
     }
 
     func persist() {
+        for listener in saveListeners.values { listener.yield() }
         guard !isFileUnreadable else { return }
         do {
             try FileManager.default.createDirectory(

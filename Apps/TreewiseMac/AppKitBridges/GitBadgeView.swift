@@ -1,6 +1,5 @@
 import AppKit
 import TreewiseCore
-import TreewiseUI
 
 /// The mark at the bottom left of an item's icon that says its git state (ADR 0149): a full
 /// dot for modified, a ring for new, a diamond for a conflict, each in its colour, so it
@@ -17,8 +16,6 @@ final class GitBadgeView: NSView {
         didSet {
             guard state != oldValue else { return }
             isHidden = !Self.shows(state)
-            setAccessibilityLabel(
-                state.map { GitText.state($0, locale: .autoupdatingCurrent) })
             needsDisplay = true
         }
     }
@@ -76,32 +73,5 @@ final class GitBadgeView: NSView {
         case .conflict: .systemRed
         case .ignored: .secondaryLabelColor
         }
-    }
-}
-
-/// How an item's icon shows its git state: a badge at its bottom left, and dimmed when
-/// git ignores it.
-enum GitIconLook {
-    /// How much an ignored item's icon shows.
-    static let ignoredAlpha: CGFloat = 0.45
-    /// How far the badge reaches past the icon's corner.
-    static let overhang: CGFloat = 2
-
-    /// The icon's opacity for a state.
-    static func alpha(for state: GitItemState?) -> CGFloat {
-        state == .ignored ? ignoredAlpha : 1
-    }
-
-    /// Puts `badge` at the bottom left of `icon`, `side` points wide, in `container`.
-    @MainActor
-    static func place(_ badge: GitBadgeView, on icon: NSView, side: CGFloat, in container: NSView) {
-        badge.translatesAutoresizingMaskIntoConstraints = false
-        container.addSubview(badge, positioned: .above, relativeTo: icon)
-        NSLayoutConstraint.activate([
-            badge.leadingAnchor.constraint(equalTo: icon.leadingAnchor, constant: -overhang),
-            badge.bottomAnchor.constraint(equalTo: icon.bottomAnchor, constant: overhang),
-            badge.widthAnchor.constraint(equalToConstant: side),
-            badge.heightAnchor.constraint(equalToConstant: side),
-        ])
     }
 }

@@ -15,7 +15,7 @@ extension LaunchTests {
         XCTAssertTrue(window.tables.staticTexts["Notes.md"].appeared(timeout: Self.launchTimeout))
 
         XCTAssertTrue(
-            window.tables.images["Modified"].appeared(timeout: Self.launchTimeout),
+            window.tables.images["Git: modified"].appeared(timeout: Self.launchTimeout),
             "the changed file has the modified badge")
         let branch = window.staticTexts["gitBranch"]
         XCTAssertTrue(branch.appeared(timeout: Self.launchTimeout), "the branch shows")
@@ -37,7 +37,7 @@ extension LaunchTests {
             window.outlines.staticTexts["Documents"].appeared(timeout: Self.launchTimeout))
 
         XCTAssertTrue(
-            window.outlines.images["Modified"].appeared(timeout: Self.launchTimeout),
+            window.outlines.images["Git: modified"].appeared(timeout: Self.launchTimeout),
             "Documents, which holds the changed letter, has the modified badge in the sidebar")
     }
 }

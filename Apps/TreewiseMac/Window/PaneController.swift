@@ -31,6 +31,8 @@ final class PaneController: NSViewController {
     /// The files kept only online whose downloads are followed.
     private var followed: [FileItem.ID]?
     private var following: Task<Void, Never>?
+    /// The folders in the list that were looked at for a pattern.
+    private var foldersLookedAt: Set<FileItem.ID> = []
 
     /// The pane this half shows: 0, or 1 for the right half of a split (ADR 0154).
     let paneIndex: Int
@@ -121,6 +123,7 @@ final class PaneController: NSViewController {
             uniqueKeysWithValues: items.compactMap { item in
                 browser.gitState(of: item, in: tab).map { (item.id, $0) }
             })
+        let folderPatterns = folderPatterns(of: items)
         let smartFiling = content.folder.map(smartFiling(in:)) ?? [:]
         switch browser.viewMode(of: paneIndex) {
         case .list:
@@ -132,7 +135,8 @@ final class PaneController: NSViewController {
                     isActive: isActive, cutItems: cutItems,
                     renameRequest: renameRequest, revealRequest: revealRequest,
                     downloads: downloads, gitStates: gitStates,
-                    smartFiling: smartFiling, showsExtensions: browser.settings.showsExtensions,
+                    folderPatterns: folderPatterns, smartFiling: smartFiling,
+                    showsExtensions: browser.settings.showsExtensions,
                     rowHeight: browser.settings.rowDensity.rowHeight,
                     columnsGiveWay: browser.layout.isSplit, actions: actions))
         case .icons:
@@ -142,9 +146,20 @@ final class PaneController: NSViewController {
                     folder: content.folder, items: items, selection: content.selection,
                     isActive: isActive, cutItems: cutItems, renameRequest: renameRequest,
                     revealRequest: revealRequest, downloads: downloads, gitStates: gitStates,
-                    smartFiling: smartFiling, showsExtensions: browser.settings.showsExtensions,
+                    folderPatterns: folderPatterns, smartFiling: smartFiling,
+                    showsExtensions: browser.settings.showsExtensions,
                     actions: actions))
         }
+    }
+
+    /// The patterns kept for the folders shown, to mark them with (ADR 0195). A folder is
+    /// looked at when it comes into the list, so one made again under the same name is too.
+    private func folderPatterns(of items: [FileItem]) -> [FileItem.ID: String] {
+        guard browser.settings.marksNamePatterns else { return [:] }
+        let folders = Set(items.filter(\.isContainer).map(\.id))
+        AppServices.folderPatterns.look(at: folders.subtracting(foldersLookedAt))
+        foldersLookedAt = folders
+        return AppServices.folderPatterns.patterns.filter { folders.contains($0.key) }
     }
 
     /// Puts `folderView` in the folder's place, under the message.

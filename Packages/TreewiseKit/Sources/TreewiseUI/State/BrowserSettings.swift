@@ -17,6 +17,7 @@ public final class BrowserSettings {
         static let doubleClickOpensIn = "doubleClickOpensIn"
         static let showsDetails = "showsDetails"
         static let showsGitStatus = "showsGitStatus"
+        static let marksNamePatterns = "marksNamePatterns"
         static let lastSession = "lastSession"
         static let favoriteFolders = "favoriteFolders"
         static let recentTargets = "recentTargets"
@@ -93,6 +94,10 @@ public final class BrowserSettings {
     /// Whether items show their git state, and the status bar the branch (ADR 0149).
     public var showsGitStatus: Bool {
         didSet { store.setSetting(String(showsGitStatus), for: Key.showsGitStatus) }
+    }
+    /// Whether folders with a name pattern of their own are marked (ADR 0195).
+    public var marksNamePatterns: Bool {
+        didSet { store.setSetting(String(marksNamePatterns), for: Key.marksNamePatterns) }
     }
 
     /// The bundle identifier of the terminal Open in Terminal uses (ADR 0052);
@@ -290,6 +295,7 @@ public final class BrowserSettings {
             store.setting(Key.doubleClickOpensIn) == "otherPane" ? .otherPane : .samePane
         showsDetails = store.setting(Key.showsDetails) == "true"
         showsGitStatus = store.setting(Key.showsGitStatus) != "false"
+        marksNamePatterns = store.setting(Key.marksNamePatterns) != "false"
         showsNameReviewPanel = Self.isOn(store.setting(Key.showsNameReviewPanel))
         showsNameReviewAddOns = Self.isOn(store.setting(Key.showsNameReviewAddOns))
         terminalApp = store.setting(Key.terminalApp)
@@ -306,11 +312,9 @@ public final class BrowserSettings {
             Self.decoded(AddOnPreferences.self, at: Key.addOns, in: store) ?? AddOnPreferences()
         personalDataInNames =
             Self.choice(at: Key.personalDataInNames, in: store) ?? .leaveOutOfApproveAll
-        favoriteFolders = Self.decoded([String].self, at: Key.favoriteFolders, in: store)?
-            .map { FileItem.ID($0) }
+        favoriteFolders = Self.folders(at: Key.favoriteFolders, in: store)
         recentTargets = RecentTargets(
-            folders: (Self.decoded([String].self, at: Key.recentTargets, in: store) ?? [])
-                .map { FileItem.ID($0) })
+            folders: Self.folders(at: Key.recentTargets, in: store) ?? [])
         sidebarWidth = store.setting(Key.sidebarWidth).flatMap(Double.init)
         tableColumns =
             Self.decoded(TableColumnLayout.self, at: Key.tableColumns, in: store)
@@ -319,27 +323,6 @@ public final class BrowserSettings {
         syncsSettings = store.setting(Key.syncsSettings) != "false"
         syncLeavesOut = Self.names(at: Key.syncLeavesOut, in: store)
         syncStartedHere = Self.names(at: Key.syncStartedHere, in: store)
-    }
-
-    /// The saved patterns kept, or a list made from the one default pattern kept before
-    /// there were saved patterns, or the examples.
-    private static func storedPatterns(in store: any SettingsStoring) -> SavedPatterns {
-        decoded(SavedPatterns.self, at: Key.savedPatterns, in: store)
-            ?? store.setting(Key.defaultNamePattern).map { SavedPatterns(keeping: $0) }
-            ?? .examples()
-    }
-
-    /// The commands kept and the texts seen of them; with none kept, or none that can be
-    /// read, none is seen, so a damaged record asks rather than runs.
-    private static func storedCommands(
-        in store: any SettingsStoring
-    ) -> (CustomCommands, ApprovedCommands) {
-        let commands =
-            decoded(CustomCommands.self, at: Key.customCommands, in: store) ?? CustomCommands()
-        let approved =
-            decoded(ApprovedCommands.self, at: Key.approvedCommands, in: store)
-            ?? ApprovedCommands()
-        return (commands, approved)
     }
 
     private func decoded<Value: Decodable>(_ type: Value.Type, at key: String) -> Value? {
@@ -352,5 +335,35 @@ public final class BrowserSettings {
     public func startFolder(home: FileItem.ID, lookUp: (FileItem.ID) -> FileItem?) -> FileItem.ID {
         guard let startFolder, lookUp(startFolder)?.isContainer == true else { return home }
         return startFolder
+    }
+}
+
+extension BrowserSettings {
+    /// The saved patterns kept, or a list made from the one default pattern kept before
+    /// there were saved patterns, or the examples.
+    fileprivate static func storedPatterns(in store: any SettingsStoring) -> SavedPatterns {
+        decoded(SavedPatterns.self, at: Key.savedPatterns, in: store)
+            ?? store.setting(Key.defaultNamePattern).map { SavedPatterns(keeping: $0) }
+            ?? .examples()
+    }
+
+    /// The commands kept and the texts seen of them; with none kept, or none that can be
+    /// read, none is seen, so a damaged record asks rather than runs.
+    fileprivate static func storedCommands(
+        in store: any SettingsStoring
+    ) -> (CustomCommands, ApprovedCommands) {
+        let commands =
+            decoded(CustomCommands.self, at: Key.customCommands, in: store) ?? CustomCommands()
+        let approved =
+            decoded(ApprovedCommands.self, at: Key.approvedCommands, in: store)
+            ?? ApprovedCommands()
+        return (commands, approved)
+    }
+
+    /// The folders kept under `key`, nil when none were.
+    fileprivate static func folders(at key: String, in store: any SettingsStoring)
+        -> [FileItem.ID]?
+    {
+        decoded([String].self, at: key, in: store)?.map { FileItem.ID($0) }
     }
 }

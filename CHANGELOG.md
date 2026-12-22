@@ -9,6 +9,8 @@ the smallest, is in the commits.
 ### Added
 - **A series can count on by a step:** `{seq:+10}` gives 10, 20, 30, … and `{seq:5+10}` gives 5, 15, 25, …. Suggest Names finds the step in names such as `Report 10`, `Report 20`, `Report 30` and offers `Report 40` next, where it offered `Report 31`. Where a number is missing in between, or the step is two, it takes five names.
 - **A contract is a kind of document:** `{kind}` writes `Contract` for a document whose heading names one, as `Employment Contract`, `Service Level Agreement` or `Huurovereenkomst`, in English, Dutch and German. A contract may mention invoices or a quote in its terms. A document headed or labelled as an invoice, a quote or a tax document, as by its invoice number, and a letter with a salutation are no contract, whatever contract they name. Your own words for a contract go in the Recognition list, beside those for invoices, quotes, tax documents and letters.
+- **A folder with a name pattern shows it on the Mac:** a small grey mark on its icon, and the pattern in the details pane, with where it comes from, or why a folder has none. Settings › General turns the mark off.
+- **Point at an icon with a mark** on the Mac to read what it means: git's state, the folder's name pattern, or both.
 
 ### Changed
 - **Treewise sets up a new year on the Mac:** an empty year's folder offers the folders of the year before, a year that lacks a folder of the year before offers to add it, a template can be offered for every new folder in a folder, and a template takes a folder's name settings along. Folder Structure Templates is no longer an add-on in Settings: what it did is part of Treewise.

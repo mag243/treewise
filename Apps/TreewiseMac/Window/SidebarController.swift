@@ -95,6 +95,9 @@ final class SidebarController: NSViewController {
             gitState: { browser.gitStatus?.state(ofFolder: $0) },
             followRepository: { await browser.gitStatus?.follow($0) },
             gitRevision: browser.gitStatus?.revision ?? 0,
+            folderPatterns: browser.settings.marksNamePatterns
+                ? AppServices.folderPatterns.patterns : [:],
+            lookForPattern: { AppServices.folderPatterns.look(at: [$0]) },
             smartFilingCounts: SmartFilingService.shared.keeper.readyCounts,
             drop: DropRouting.action(for: browser, undoManager: undoManager),
             favoriteActions: favoriteActions)

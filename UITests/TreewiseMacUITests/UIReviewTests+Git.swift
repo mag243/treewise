@@ -2,12 +2,25 @@ import XCTest
 
 /// The UI review's walk through git status (ADR 0149): `tools/build.sh uireview git`. The
 /// review's root made a repository with an item in each state: the list with its Git
-/// column, the branch and the sidebar's mark, the icon view, and a file's history.
+/// column, the branch and the sidebar's mark, the icon view, and a file's history. Two folders
+/// have a name pattern, one of them in conflict too, so both marks show on one icon (ADR 0195).
 extension UIReviewTests {
     @MainActor
     func testGit() throws {
         try makeRepository()
+        try seedPatterns()
         try eachAppearance(git)
+    }
+
+    private static let taxPattern = "Tax {date:yyyy-MM-dd}"
+
+    private func seedPatterns() throws {
+        let root = try XCTUnwrap(self.root)
+        for folder in ["Documents", "Projects"] {
+            try seedPattern(
+                Self.taxPattern, module: "me.m-domain.treewise.file-name-patterns",
+                for: root.appendingPathComponent(folder), id: "uireview-git-\(folder)", root: root)
+        }
     }
 
     @MainActor
@@ -15,16 +28,34 @@ extension UIReviewTests {
         let app = try launch(appearance: appearance)
         let window = app.windows.firstMatch
         XCTAssertTrue(
-            window.tables.images["Modified"].waitForExistence(timeout: Self.timeout),
+            window.tables.images["Git: modified"].waitForExistence(timeout: Self.timeout),
             "the changed file shows its badge")
+        let pattern = "Name pattern: \(Self.taxPattern)"
+        for place in [window.tables, window.outlines] {
+            XCTAssertTrue(
+                place.images[pattern].firstMatch.waitForExistence(timeout: Self.timeout),
+                "a folder with a pattern has its mark in the list and in the sidebar")
+        }
         showGitColumn(in: window, app: app)
         settleScreen()
         review(window, as: "git-list", appearance: appearance)
+        pointAtMarks(in: window, app, pattern: pattern)
         app.typeKey("1", modifierFlags: .command)
         settleScreen()
+        XCTAssertTrue(
+            window.collectionViews.images[pattern].firstMatch.exists, "and in the icon view")
         review(window, as: "git-icons", appearance: appearance)
         app.typeKey("2", modifierFlags: .command)
         reviewHistory(in: app, appearance: appearance)
+    }
+
+    /// The tooltip on an icon with both marks says what each means, wherever it is pointed at.
+    @MainActor
+    private func pointAtMarks(in window: XCUIElement, _ app: XCUIApplication, pattern: String) {
+        window.tables.images["Git: conflict"].firstMatch.hover()
+        let tip = app.helpTags["Git: conflict\n\(pattern)"]
+        XCTAssertTrue(tip.waitForExistence(timeout: Self.timeout), "one tooltip names both marks")
+        window.tables.staticTexts["Notes.md"].hover()
     }
 
     /// Shows the Git column from the headers' menu, unless an earlier walk showed it.

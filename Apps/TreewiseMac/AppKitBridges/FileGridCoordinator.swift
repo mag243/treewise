@@ -53,6 +53,7 @@ final class FileGridCoordinator: NSObject, NSCollectionViewDataSource, NSCollect
     private var cutItems: Set<FileItem.ID> = []
     private var downloads: [FileItem.ID: Double] = [:]
     private var gitStates: [FileItem.ID: GitItemState] = [:]
+    private var folderPatterns: [FileItem.ID: String] = [:]
     private var smartFiling: [FileItem.ID: SmartFilingSureness] = [:]
     private var isActive = true
     /// Set while the view is brought in line with the state, so its own
@@ -120,7 +121,7 @@ final class FileGridCoordinator: NSObject, NSCollectionViewDataSource, NSCollect
         }
     }
 
-    /// Shows whether the pane is active, the downloads and the git states in the tiles on
+    /// Shows whether the pane is active, the downloads and the marks in the tiles on
     /// screen. Only those tiles exist; one made later reads them when it is shown.
     private func showTileState(of view: FileGridContent, in grid: NSCollectionView) {
         if isActive != view.isActive {
@@ -131,18 +132,23 @@ final class FileGridCoordinator: NSObject, NSCollectionViewDataSource, NSCollect
         }
         guard
             downloads != view.downloads || gitStates != view.gitStates
-                || smartFiling != view.smartFiling
+                || folderPatterns != view.folderPatterns || smartFiling != view.smartFiling
         else { return }
         downloads = view.downloads
         gitStates = view.gitStates
+        folderPatterns = view.folderPatterns
         smartFiling = view.smartFiling
         for path in grid.indexPathsForVisibleItems() where items.indices.contains(path.item) {
             let item = items[path.item]
             let tile = grid.item(at: path) as? FileGridItem
             tile?.showCloudStatus(isOnlyOnline: item.isOnlyOnline, download: downloads[item.id])
-            tile?.showGitState(gitStates[item.id])
+            tile?.show(marks(of: item))
             tile?.showSmartFiling(smartFiling[item.id])
         }
+    }
+
+    private func marks(of item: FileItem) -> IconMarks {
+        IconMarks(git: gitStates[item.id], pattern: folderPatterns[item.id])
     }
 
     func collectionView(_ collectionView: NSCollectionView, numberOfItemsInSection section: Int)
@@ -164,7 +170,7 @@ final class FileGridCoordinator: NSObject, NSCollectionViewDataSource, NSCollect
             isCut: cutItems.contains(item.id))
         tile.isActivePane = isActive
         tile.showCloudStatus(isOnlyOnline: item.isOnlyOnline, download: downloads[item.id])
-        tile.showGitState(gitStates[item.id])
+        tile.show(marks(of: item))
         tile.showSmartFiling(smartFiling[item.id])
         return tile
     }

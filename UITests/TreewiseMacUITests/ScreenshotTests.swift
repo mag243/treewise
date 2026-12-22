@@ -169,7 +169,7 @@ final class ScreenshotTests: XCTestCase {
         let window = app.windows.firstMatch
         let table = window.tables.firstMatch
         XCTAssertTrue(
-            table.images["Conflict"].waitForExistence(timeout: Self.timeout),
+            table.images["Git: conflict"].waitForExistence(timeout: Self.timeout),
             "the folder in conflict shows its badge")
         table.buttons["Size"].rightClick()
         let column = app.menuItems["Git"]

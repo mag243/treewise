@@ -1,17 +1,16 @@
 import AppKit
 import TreewiseCore
 import TreewiseModuleInterface
+import TreewiseUI
 
 /// The list's name cell: the name runs up to the cloud status of a file in
 /// the cloud, and up to the cell's end for any other (ADR 0051). Its icon shows the
-/// item's git state (ADR 0149).
+/// item's marks (ADR 0149, ADR 0195).
 final class FileNameCell: NSTableCellView {
     private static let spacing: CGFloat = 4
-    /// The side of the git badge on a row's icon.
-    private static let badgeSide: CGFloat = 9
 
     private let cloudStatus = CloudStatusView()
-    private let gitBadge = GitBadgeView()
+    private let iconMarks = IconMarkViews()
     private let smartFilingMark = SmartFilingMarkView()
     private var iconToName: NSLayoutConstraint?
     private var nameToEnd: NSLayoutConstraint?
@@ -27,11 +26,8 @@ final class FileNameCell: NSTableCellView {
         (shows ? nameToStatus : nameToEnd)?.isActive = true
     }
 
-    /// Shows the item's git state on its icon: a badge, or the icon dimmed when ignored.
-    func showGitState(_ state: GitItemState?) {
-        gitBadge.state = state
-        imageView?.alphaValue = GitIconLook.alpha(for: state)
-    }
+    /// Shows the item's marks on its icon.
+    func show(_ marks: IconMarks) { iconMarks.show(marks) }
 
     /// Marks a file Treewise has a proposal for (ADR 0188). With `keepsRoom` the name
     /// leaves room for a mark, also where there is none.
@@ -60,9 +56,9 @@ final class FileNameCell: NSTableCellView {
         ])
     }
 
-    /// Puts the git badge on the row's icon.
-    func placeGitBadge(on icon: NSImageView) {
-        GitIconLook.place(gitBadge, on: icon, side: Self.badgeSide, in: self)
+    /// Puts the marks on the row's icon.
+    func placeMarks(on icon: NSImageView) {
+        iconMarks.place(on: icon, side: IconMarkViews.rowSide, in: self)
     }
 
     /// Lays out the status at the cell's end, `padding` from it, and `name` before it.

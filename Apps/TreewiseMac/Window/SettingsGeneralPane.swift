@@ -37,6 +37,9 @@ final class SettingsGeneralPane: NSViewController {
     private lazy var expandsSidebar = SettingsForm.checkbox(
         "Expand sidebar to open folder"
     ) { [settings] in settings.expandsSidebarToOpenFolder = $0 }
+    private lazy var marksPatterns = SettingsForm.checkbox(
+        "Show a mark on folders with a name pattern"
+    ) { [settings] in settings.marksNamePatterns = $0 }
     private lazy var rowSize = SettingsForm.popUp(
         [String(localized: "Small"), String(localized: "Medium"), String(localized: "Large")],
         accessibilityLabel: "Row size"
@@ -91,6 +94,7 @@ final class SettingsGeneralPane: NSViewController {
         form.row(nil, hiddenFiles)
         form.row(nil, extensions)
         form.row(nil, expandsSidebar)
+        form.row(nil, marksPatterns)
         form.row("Row size:", rowSize)
         form.group()
         updates.isEnabled = updater.isRunning
@@ -116,6 +120,7 @@ final class SettingsGeneralPane: NSViewController {
         hiddenFiles.state = settings.showsHiddenFiles ? .on : .off
         extensions.state = settings.showsExtensions ? .on : .off
         expandsSidebar.state = settings.expandsSidebarToOpenFolder ? .on : .off
+        marksPatterns.state = settings.marksNamePatterns ? .on : .off
         rowSize.selectItem(at: Self.densities.firstIndex(of: settings.rowDensity) ?? 0)
         updates.state = updater.checksAutomatically ? .on : .off
         syncs.state = settings.syncsSettings ? .on : .off

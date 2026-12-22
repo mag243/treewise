@@ -22,6 +22,9 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
     /// The repositories followed because their top folders are open in the tree, by row.
     let gitFollows = SidebarFolderWatches()
     var gitState: (FileItem.ID) -> GitItemState? = { _ in nil }
+    /// The patterns of the folders marked for one, and how a row looks for its own (ADR 0195).
+    var folderPatterns: [FileItem.ID: String] = [:]
+    var lookForPattern: (FileItem.ID) -> Void = { _ in }
     var followRepository: (FileItem.ID) async -> Void = { _ in }
     var gitRevision = 0
     /// The listing of the folder a pane showed at the last update.
@@ -87,6 +90,7 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
             follow(view.pathToReveal)
         }
         updateGit(with: view)
+        showPatterns(with: view)
         showSmartFilingCounts(view.smartFilingCounts)
         if showsHiddenFiles != view.showsHiddenFiles {
             showsHiddenFiles = view.showsHiddenFiles
@@ -176,7 +180,7 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
             cell.imageView?.image = FolderIcon.image(for: .computer)
             (cell as? SidebarCell)?.eject = nil
             (cell as? SidebarCell)?.marksRepository = false
-            (cell as? SidebarCell)?.gitState = nil
+            (cell as? SidebarCell)?.marks = IconMarks()
             (cell as? SidebarCell)?.smartFilingCount = 0
             return cell
         case .item(let folder):
@@ -189,7 +193,8 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
             (cell as? SidebarCell)?.eject =
                 folder.isEjectable ? { [weak self] in self?.eject?([folder]) } : nil
             (cell as? SidebarCell)?.marksRepository = marksRepository(folder.id)
-            (cell as? SidebarCell)?.gitState = gitState(folder.id)
+            (cell as? SidebarCell)?.marks = marks(of: folder.id)
+            lookForPattern(folder.id)
             (cell as? SidebarCell)?.smartFilingCount = smartFilingCounts[folder.id] ?? 0
             return cell
         }

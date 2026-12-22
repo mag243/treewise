@@ -1,6 +1,7 @@
 import AppKit
 import TreewiseCore
 import TreewiseModuleInterface
+import TreewiseUI
 
 /// A tile of the icon view, as in the prototype: a 64-point icon above a name
 /// of at most two lines (ADR 0025). A selected tile shows a gray plate behind
@@ -16,14 +17,12 @@ final class FileGridItem: NSCollectionViewItem {
     private static let labelRadius: CGFloat = 5
     private static let fontSize: CGFloat = 12
     private static let nameLines = 2
-    /// The side of the git badge on a tile's icon.
-    private static let badgeSide: CGFloat = 16
 
     /// The item the tile shows, so a late thumbnail lands on the right tile.
     private(set) var itemID: FileItem.ID?
     private let plate = NSView()
     private let cloud = CloudStatusView()
-    private let gitBadge = GitBadgeView()
+    private let iconMarks = IconMarkViews()
     private let smartFilingMark = SmartFilingMarkView()
 
     /// Whether the tile's pane is the active pane of the window.
@@ -56,7 +55,7 @@ final class FileGridItem: NSCollectionViewItem {
             tile.addSubview(subview)
         }
         NSLayoutConstraint.activate(constraints(icon: icon, name: name, in: tile))
-        GitIconLook.place(gitBadge, on: icon, side: Self.badgeSide, in: tile)
+        iconMarks.place(on: icon, side: IconMarkViews.tileSide, in: tile)
         view = tile
         imageView = icon
         textField = name
@@ -76,12 +75,8 @@ final class FileGridItem: NSCollectionViewItem {
         cloud.show(isOnlyOnline: isOnlyOnline, download: download)
     }
 
-    /// Shows the item's git state on its icon: a badge, or the icon dimmed when ignored
-    /// (ADR 0149).
-    func showGitState(_ state: GitItemState?) {
-        gitBadge.state = state
-        imageView?.alphaValue = GitIconLook.alpha(for: state)
-    }
+    /// Shows the item's marks on its icon (ADR 0149, ADR 0195).
+    func show(_ marks: IconMarks) { iconMarks.show(marks) }
 
     /// Marks a file Treewise has a proposal for, at the top of its icon (ADR 0188).
     func showSmartFiling(_ sureness: SmartFilingSureness?) {

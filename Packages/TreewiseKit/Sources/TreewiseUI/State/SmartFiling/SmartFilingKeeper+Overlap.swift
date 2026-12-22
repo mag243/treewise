@@ -33,14 +33,18 @@ extension SmartFilingKeeper {
         await learn(from: folder, source)
     }
 
-    private static func components(_ path: String) -> [String] {
-        (path as NSString).standardizingPath.split(separator: "/").map {
-            $0.precomposedStringWithCanonicalMapping.lowercased()
-        }
+    /// The names in a path, from the top down.
+    static func names(_ path: String) -> [String] {
+        (path as NSString).standardizingPath.split(separator: "/").map(String.init)
+    }
+
+    /// The names in a path as the file system compares them.
+    static func components(_ path: String) -> [String] {
+        names(path).map { $0.precomposedStringWithCanonicalMapping.lowercased() }
     }
 
     /// Whether `path` is strictly below `folder`.
-    private static func isBelow(_ path: [String], _ folder: [String]) -> Bool {
+    static func isBelow(_ path: [String], _ folder: [String]) -> Bool {
         path.count > folder.count && Array(path.prefix(folder.count)) == folder
     }
 }

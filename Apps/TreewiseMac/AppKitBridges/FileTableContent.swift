@@ -57,6 +57,8 @@ struct FileTableContent {
     var downloads: [FileItem.ID: Double] = [:]
     /// The items' states in their git repository, the unchanged left out (ADR 0149).
     var gitStates: [FileItem.ID: GitItemState] = [:]
+    /// The pattern of each folder marked for one (ADR 0195).
+    var folderPatterns: [FileItem.ID: String] = [:]
     /// How sure Treewise is of the folder of each file with a proposal (ADR 0188).
     var smartFiling: [FileItem.ID: SmartFilingSureness] = [:]
     /// Whether names show their extension (ADR 0023).

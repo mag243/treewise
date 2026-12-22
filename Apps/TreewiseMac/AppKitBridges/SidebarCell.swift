@@ -5,18 +5,17 @@ import TreewiseUI
 /// A sidebar row: an icon and a name, or a section heading without an icon;
 /// a volume that can be ejected has an eject button at the end (ADR 0044), and a git
 /// repository's top folder a small mark there; a folder inside a repository shows its
-/// state on its icon, as in the list (ADR 0149).
+/// state on its icon, and a folder with a name pattern a mark, as in the list (ADR 0149,
+/// ADR 0195).
 final class SidebarCell: NSTableCellView {
     private static let ejectSize: CGFloat = 16
     private static let markSize: CGFloat = 11
-    /// The git badge's side, as in the list.
-    private static let badgeSide: CGFloat = 9
     /// The room a name keeps from the sidebar's edge before it is cut short, as Finder's.
     private static let edgeMargin: CGFloat = 8
 
     private let ejectButton = NSButton()
     private let repositoryMark = NSImageView()
-    private let gitBadge = GitBadgeView()
+    private let iconMarks = IconMarkViews()
     private let count = NSTextField(labelWithString: "")
     /// The mark and the eject button, at the row's end.
     private let accessories = NSStackView()
@@ -52,12 +51,9 @@ final class SidebarCell: NSTableCellView {
         }
     }
 
-    /// The git state of the row's folder; `nil` shows none (ADR 0149).
-    var gitState: GitItemState? {
-        didSet {
-            gitBadge.state = gitState
-            imageView?.alphaValue = GitIconLook.alpha(for: gitState)
-        }
+    /// The marks on the row's icon.
+    var marks = IconMarks() {
+        didSet { iconMarks.show(marks) }
     }
 
     init(identifier: NSUserInterfaceItemIdentifier, withIcon: Bool, iconSize: NSSize) {
@@ -97,7 +93,7 @@ final class SidebarCell: NSTableCellView {
         }
         NSLayoutConstraint.activate(constraints)
         if let icon = imageView {
-            GitIconLook.place(gitBadge, on: icon, side: Self.badgeSide, in: self)
+            iconMarks.place(on: icon, side: IconMarkViews.rowSide, in: self)
         }
     }
 

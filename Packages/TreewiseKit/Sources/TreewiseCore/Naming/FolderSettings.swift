@@ -103,6 +103,10 @@ public struct FolderSettings: Hashable, Sendable, Codable {
         smartFiling = other.smartFiling
     }
 
+    /// The pattern kept for the folder (ADR 0195): that of the first module on that has one;
+    /// nil where none is.
+    public var keptPattern: String? { enabledModules.lazy.compactMap { templates[$0] }.first }
+
     /// Whether the folder was ever reviewed: then a module is on, which a folder kept only
     /// for what it says of templates has not.
     public var isReviewed: Bool { !enabledModules.isEmpty }
