@@ -97,6 +97,29 @@ import TreewiseTestSupport
         #expect(!review.offersKeepingSettings)
     }
 
+    /// The pattern says whether it is the folder's already: recognized, kept, or changed and
+    /// not kept yet, whoever thought of it (ADR 0195).
+    @Test func thePatternSaysWhetherItIsKept() async throws {
+        let browser = await browser()
+        let review = try await review(of: ["Scan 0.txt"], in: browser)
+        func origin(_ review: NameReviewModel) throws -> String {
+            NameReviewText.origin(of: try #require(review.modules.first { $0.id == Self.patterns }))
+        }
+        #expect(try origin(review) == "recognized in this folder")
+        await review.keepSettings()
+        #expect(try origin(review) == "kept for this folder")
+        let again = try await self.review(of: ["Scan 0.txt"], in: browser)
+        #expect(try origin(again) == "kept for this folder")
+        let kept = try #require(await kept)
+        await again.setTemplate(Self.patterns, to: "Mine {text}")
+        #expect(try origin(again) == "changed by you")
+        await again.setTemplate(Self.patterns, to: kept)
+        #expect(try origin(again) == "kept for this folder")
+        await again.setTemplate(Self.patterns, to: "Mine {text}")
+        await again.keepSettings()
+        #expect(try origin(again) == "kept for this folder")
+    }
+
     /// Files of another shape that come in later do not change the folder's pattern.
     @Test func aKeptPatternIsNotRecognizedAgain() async throws {
         try root.makeFile("Papers/letter.txt", contents: "Scan")

@@ -46,11 +46,19 @@ extension NameReviewModel {
         case .success(let template):
             modules[index].templateProblem = nil
             modules[index].template = template
-            modules[index].origin =
-                text == modules[index].recognized ? originOfRecognized(modules[index]) : .user
+            modules[index].origin = originOfTyped(text, in: modules[index])
             settings.changeTemplate(text, for: id, savedText: linkedSavedPattern(of: id)?.text)
             replan()
         }
+    }
+
+    /// Where a typed pattern comes from: typed back to the folder's own or to the recognized
+    /// one, it is that one again.
+    private func originOfTyped(_ text: String, in module: NameReviewModule)
+        -> NameReviewModule.Origin
+    {
+        if text == keptSettings.templates[module.id] { return .kept }
+        return text == module.recognized ? originOfRecognized(module) : .user
     }
 
     /// Returns to what the module recognizes in this folder, or to its default; in a review
@@ -224,9 +232,11 @@ extension NameReviewModel {
             case .examples:
                 settings.templates[modules[index].id] = modules[index].templateText
                 settings.unlinkSavedPattern(for: modules[index].id)
-                modules[index].origin = .user
+                modules[index].origin = .kept
             case .derived where modules[index].template != nil:
                 settings.templates[modules[index].id] = modules[index].templateText
+                modules[index].origin = .kept
+            case .user: modules[index].origin = .kept
             default: break
             }
         }
@@ -265,7 +275,7 @@ extension NameReviewModel {
         }
         if let own = settings.templates[description.id] {
             module.templateText = own
-            module.origin = .user
+            module.origin = .kept
             module.template = Self.parse(own, for: description)
         }
         if module.template == nil { applyRecognized(to: &module) }

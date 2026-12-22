@@ -12,8 +12,10 @@ public struct NameReviewModule: Identifiable, Hashable, Sendable {
         case derived
         /// The module's default.
         case moduleDefault
-        /// Changed by the user.
+        /// Changed by the user in this review, and not kept yet (ADR 0176).
         case user
+        /// The folder's own, whether it was recognized or typed (ADR 0195).
+        case kept
         /// None recognized, so the default module proposes nothing until the user picks one.
         case notRecognized
         /// None recognized, and the user's own default is used because files were selected.

@@ -53,6 +53,7 @@ public enum NameReviewText {
             }
         case .moduleDefault: String(localized: "add-on's default", bundle: .module)
         case .user: String(localized: "changed by you", bundle: .module)
+        case .kept: String(localized: "kept for this folder", bundle: .module)
         case .notRecognized: withoutPattern(module)
         case .usersDefault:
             String(localized: "your default, as files were selected", bundle: .module) + "; "

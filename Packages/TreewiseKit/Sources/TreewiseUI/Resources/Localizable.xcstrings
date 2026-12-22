@@ -4429,6 +4429,22 @@
         }
       }
     },
+    "kept for this folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "für diesen Ordner gesichert"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "opgeslagen voor deze map"
+          }
+        }
+      }
+    },
     "for %lld of the %lld files" : {
       "localizations" : {
         "de" : {
