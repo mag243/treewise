@@ -40,6 +40,8 @@ final class SmartFilingReviewController: NSViewController {
     private let table = NSTableView()
     private(set) var rows: [SmartFilingReviewRow] = []
     private let heading = NSTextField(labelWithString: "")
+    /// A file sent to another folder, kept in view once the list shows it there.
+    private var followed: FileItem.ID?
     private lazy var file = ClosureButton(title: "") { [weak self] in
         guard let self else { return }
         // A name being typed counts.
@@ -117,30 +119,49 @@ final class SmartFilingReviewController: NSViewController {
         } else {
             table.reloadData()
         }
+        showFollowed()
+    }
+
+    /// Scrolls the file sent to another folder into view in its new group.
+    private func showFollowed() {
+        guard let followed,
+            let index = rows.firstIndex(where: { $0.identity == .file(followed) })
+        else { return }
+        self.followed = nil
+        table.scrollRowToVisible(index)
     }
 
     // MARK: - What the rows do
 
     /// Shows the menu with other folders for the files of a group, below `button`.
-    func chooseOther(for entries: [SmartFilingReviewModel.Entry], under button: NSView) {
+    /// With `following`, the file is kept in view in the group it goes to.
+    func chooseOther(
+        for entries: [SmartFilingReviewModel.Entry], under button: NSView, following: Bool = false
+    ) {
         guard let first = entries.first else { return }
         let ids = entries.map(\.id)
+        let followed = following ? first.id : nil
         guard !first.proposal.destinations.isEmpty || first.destination != nil else {
-            return chooseFolder(for: ids)
+            return chooseFolder(for: ids, following: followed)
         }
         SmartFilingMenu.make(
             for: first,
-            choose: { [model] destination in
-                Task { await model.choose(destination, for: ids) }
-            },
-            chooseFolder: { [weak self] in self?.chooseFolder(for: ids) }
+            choose: { [weak self] destination in self?.choose(destination, for: ids, followed) },
+            chooseFolder: { [weak self] in self?.chooseFolder(for: ids, following: followed) }
         ).popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height), in: button)
     }
 
-    private func chooseFolder(for ids: [FileItem.ID]) {
+    private func choose(
+        _ destination: SmartFilingDestination, for ids: [FileItem.ID], _ followed: FileItem.ID?
+    ) {
+        self.followed = followed
+        Task { await model.choose(destination, for: ids) }
+    }
+
+    private func chooseFolder(for ids: [FileItem.ID], following followed: FileItem.ID? = nil) {
         guard let window = view.window else { return }
-        SmartFilingService.chooseFolder(on: window) { [model] folder in
-            Task { await model.choose(SmartFilingDestination(chosen: folder), for: ids) }
+        SmartFilingService.chooseFolder(on: window) { [weak self] folder in
+            self?.choose(SmartFilingDestination(chosen: folder), for: ids, followed)
         }
     }
 }

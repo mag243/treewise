@@ -7,6 +7,9 @@ extension UIReviewTests {
     /// How long learning from the invented folders may take: every document is read.
     private static let learningTimeout: TimeInterval = 60
     private static let documentsPerFolder = 12
+    /// The year under way is half full, so its series has numbers left to give.
+    private static let documentsThisYear = 6
+    private static let thisYear = 2028
     /// A pattern without a number, so two letters of one day get one name and clash.
     private static let salaryPattern = "Payslip {date:yyyy-MM-dd}"
     private static let salaryFolderID = "uireview-salary"
@@ -169,6 +172,9 @@ extension UIReviewTests {
         let payslips = window.sheets.textFields.matching(
             NSPredicate(format: "value BEGINSWITH 'Payslip'"))
         XCTAssertEqual(payslips.count, 2, "two letters get the one name of the folder's pattern")
+        let scans = window.sheets.textFields.matching(
+            NSPredicate(format: "value BEGINSWITH 'Scan '"))
+        XCTAssertEqual(scans.count, 1, "the insurance letter gets the next number of its folder")
         XCTAssertTrue(
             window.sheets.staticTexts["smartFilingReviewProblem"].exists,
             "the later letter says why it waits, without the pointer on it")
@@ -177,8 +183,33 @@ extension UIReviewTests {
             "Salary's head shows the pattern its letters are named by")
         settleScreen()
         review(window, as: "smart-filing-review", appearance: appearance)
+        sendOneFileElsewhere(in: window, app, appearance: appearance)
         press(window.sheets.buttons["Cancel"])
         XCTAssertTrue(files.waitForNonExistence(timeout: Self.timeout), "Cancel closes it")
+    }
+
+    /// Sends the later letter of the two that want one name to a folder of its own, by its
+    /// own button (ADR 0188): it leaves its group, and the clash with it.
+    @MainActor
+    private func sendOneFileElsewhere(
+        in window: XCUIElement, _ app: XCUIApplication, appearance: String?
+    ) {
+        let buttons = window.sheets.buttons.matching(identifier: "smartFilingReviewFileFolder")
+        XCTAssertEqual(buttons.count, 3, "each file with a folder has a button of its own")
+        press(window.sheets.buttons["Other Folder for letter 3.txt"])
+        let other = app.menuItems["Other Folder…"]
+        XCTAssertTrue(other.waitForExistence(timeout: Self.timeout), "its menu opens")
+        press(other)
+        guard let root else { return XCTFail("the walk has a root folder") }
+        choose(root.appendingPathComponent("Papers/Accountant"), in: window, app)
+        let head = window.sheets.staticTexts.matching(
+            NSPredicate(format: "value ENDSWITH 'Accountant'"))
+        XCTAssertTrue(head.firstMatch.waitForExistence(timeout: Self.timeout), "its folder shows")
+        XCTAssertFalse(
+            window.sheets.staticTexts["smartFilingReviewProblem"].exists,
+            "the letter left the clash behind")
+        settleScreen()
+        review(window, as: "smart-filing-review-moved", appearance: appearance)
     }
 
     /// Chooses `folder` in the panel on `window`, by its path.
@@ -201,9 +232,10 @@ extension UIReviewTests {
                 at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data(text.utf8).write(to: file)
         }
-        for year in [2027, 2028] {
+        for year in [Self.thisYear - 1, Self.thisYear] {
+            let count = year == Self.thisYear ? Self.documentsThisYear : Self.documentsPerFolder
             for (theme, about) in Self.themes.enumerated() {
-                for number in 0..<Self.documentsPerFolder {
+                for number in 0..<count {
                     let text = Self.letter(theme, number, year: year)
                     try write(text, to: "Papers/\(year)/\(about.folder)/Scan \(number).txt")
                     if theme == 0 {

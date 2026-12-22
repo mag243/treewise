@@ -6916,6 +6916,38 @@
         }
       }
     },
+    "Other Folder for %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderer Ordner für %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere map voor %@"
+          }
+        }
+      }
+    },
+    "Send this file to another folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei in einen anderen Ordner legen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bestand naar een andere map sturen"
+          }
+        }
+      }
+    },
     "Other folders it might belong in" : {
       "localizations" : {
         "de" : {

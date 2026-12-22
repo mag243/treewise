@@ -32,10 +32,10 @@ recognition-languages-one-folded | cutShortWithRoom | text "Kinds of document"  
 git-history-part | bottomRowLow | button "Show All"  # a status bar's button, low by design
 # Smart Filing's rows set their second line, the reason beside a folder and a group's heading in a
 # font smaller than the list's, which the check measures in; each shows whole.
-smart-filing-settings | cutShortWithRoom | text "the last 5 years · 3 kinds of folders · 72 documents read · "  # a row's second line
+smart-filing-settings | cutShortWithRoom | text "the last 5 years · 3 kinds of folders · 54 documents read · "  # a row's second line
 smart-filing-settings | cutShortWithRoom | text "also files already there · sure of one folder, or to choose "  # a row's second line
-smart-filing-review | cutShortWithRoom | text "24 documents from Northwind are there."  # the reason beside a folder
-smart-filing-review | cutShortWithRoom | text "24 documents from Lighthouse Verzekeringen are there."  # the reason beside a folder
+smart-filing-review | cutShortWithRoom | text "18 documents from Northwind are there."  # the reason beside a folder
+smart-filing-review | cutShortWithRoom | text "18 documents from Lighthouse Verzekeringen are there."  # the reason beside a folder
 smart-filing-review | cutShortWithRoom | text "Treewise does not know – these stay where they are"  # a group's heading
 smart-filing-review | cutShortWithRoom | text "smartFilingReviewPattern"  # a folder's pattern, in its own monospaced font
 smart-filing-review | cutShortWithRoom | text "smartFilingReviewProblem"  # why a name waits, in the caption font

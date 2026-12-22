@@ -149,7 +149,7 @@ extension SmartFilingReviewRow {
         field.isEnabled = entry.isIncluded
         field.toolTip = problem(of: entry)
         field.setAccessibilityLabel(String(localized: "New name of \(shown)"))
-        let line = row([include, name, arrow, field])
+        let line = row([include, name, arrow, field, folderButton(for: entry, sheet: sheet)])
         guard let problem = problem(of: entry) else { return line }
         // Below the name, in its colour, so it reads without the pointer on the field.
         let text = NSTextField(wrappingLabelWithString: problem)
@@ -205,6 +205,20 @@ extension SmartFilingReviewRow {
         return row([
             name, about, spacer(), other(title, for: [entry], isMenu: isMenu, sheet: sheet),
         ])
+    }
+
+    /// The button that sends one file to another folder, with the menu of its group's Other
+    /// (ADR 0188).
+    private static func folderButton(
+        for entry: SmartFilingReviewModel.Entry, sheet: SmartFilingReviewController
+    ) -> NSView {
+        let button = SmartFilingChoiceButton()
+        button.showFolder(for: ProposedName.shownName(fromDisk: entry.item.name))
+        button.setAccessibilityIdentifier("smartFilingReviewFileFolder")
+        button.run = { [weak sheet, weak button] in
+            if let button { sheet?.chooseOther(for: [entry], under: button, following: true) }
+        }
+        return button
     }
 
     private static func other(

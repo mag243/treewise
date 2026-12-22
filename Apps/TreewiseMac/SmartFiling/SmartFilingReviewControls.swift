@@ -92,5 +92,15 @@ final class SmartFilingChoiceButton: NSButton {
         setAccessibilityLabel(self.title)
     }
 
+    /// Shows a folder alone, for the button of one file, which names it for VoiceOver.
+    func showFolder(for name: String) {
+        title = ""
+        image = NSImage(systemSymbolName: "folder", accessibilityDescription: nil)
+        imagePosition = .imageOnly
+        let label = String(localized: "Other Folder for \(name)")
+        setAccessibilityLabel(label)
+        toolTip = String(localized: "Send this file to another folder")
+    }
+
     @objc private func clicked() { run() }
 }
