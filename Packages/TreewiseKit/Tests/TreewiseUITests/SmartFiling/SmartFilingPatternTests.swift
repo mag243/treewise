@@ -6,7 +6,7 @@ import TreewiseModuleInterface
 @testable import TreewiseUI
 
 /// The review shows a folder's pattern in its head and the parts of each name its fields
-/// filled in, as Suggest Names shows them (owner, 2026-12-21, ADR 0188).
+/// filled in, as Suggest Names shows them (ADR 0188).
 @MainActor
 @Suite struct SmartFilingPatternTests {
     private static let pattern = "Salary {counter}"

@@ -1,7 +1,7 @@
 import XCTest
 
 /// Move to Trash comes last in a file's context menu, in a group of its own, far from the
-/// commands clicked most, so it is not clicked by accident (owner, 2026-12-05).
+/// commands clicked most, so it is not clicked by accident.
 extension LaunchTests {
     @MainActor
     func testContextMenuEndsWithMoveToTrash() throws {

@@ -127,7 +127,7 @@ extension SmartFilingKeeper {
     /// Reads the folders that wait, one after another.
     private func startLearning() {
         guard learning == nil, !queue.isEmpty else { return }
-        // Learning waits on no one, so it gives way to what the user does (owner, 2026-12-21).
+        // Learning waits on no one, so it gives way to what the user does (ADR 0189).
         learning = Task(priority: .utility) { [weak self] in
             while let self, !Task.isCancelled, !queue.isEmpty {
                 await learn(queue.removeFirst())

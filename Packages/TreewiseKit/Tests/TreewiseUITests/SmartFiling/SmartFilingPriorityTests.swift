@@ -8,7 +8,7 @@ import TreewiseTestSupport
 @testable import TreewiseUI
 
 /// Learning goes on in the background at a low priority; a question the user waits for is
-/// asked at a high one (owner, 2026-12-21).
+/// asked at a high one (ADR 0189).
 @MainActor
 @Suite struct SmartFilingPriorityTests {
     private let harness: SmartFilingKeeperHarness

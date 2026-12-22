@@ -134,7 +134,7 @@ final class SmartFilingSettingsTab: NSViewController {
         }
     }
 
-    /// A folder inside one learned from is read already (owner, 2026-12-21).
+    /// A folder inside one learned from is read already (ADR 0187).
     private func refuse(_ overlap: SmartFilingOverlap, on window: NSWindow) {
         let alert = NSAlert()
         alert.messageText = SmartFilingOverlapText.message(overlap)

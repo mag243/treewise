@@ -2,7 +2,7 @@ import Foundation
 import TreewiseCore
 
 /// Never one name for two files: a series goes on from file to file through the list, and
-/// of files that want one name the first has it (owner, 2026-12-21, ADR 0064).
+/// of files that want one name the first has it (ADR 0064).
 extension NameReviewModel {
     /// Has every file whose name continues a series count on from the names of the files
     /// before it in the list, as if those were in the folder already. A file is made again

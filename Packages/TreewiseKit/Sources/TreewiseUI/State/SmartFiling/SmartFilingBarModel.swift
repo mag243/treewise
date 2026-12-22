@@ -110,7 +110,7 @@ public final class SmartFilingBarModel {
     }
 
     /// Shows the answers for the files asked about once the keeper asked again, as one whose
-    /// folder went (owner, 2026-12-21).
+    /// folder went (ADR 0189).
     private func showAnswersAskedAgain() {
         guard review != nil else { return }
         let answers = selection.compactMap { keeper.answers[$0.id] }

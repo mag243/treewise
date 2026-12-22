@@ -9,7 +9,7 @@ import TreewiseTestSupport
 @testable import TreewiseUI
 
 /// Filing names a file as Suggest Names would once it is in the folder, with the files there
-/// (owner, 2026-12-21).
+/// (ADR 0188).
 @MainActor
 @Suite struct SmartFilingNameLikeSuggestTests {
     private static let perYear = 12

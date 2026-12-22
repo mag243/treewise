@@ -10,7 +10,7 @@ public enum SmartFilingOverlap: Equatable, Sendable {
     case above([SmartFilingFolder])
 }
 
-/// A folder inside or above one learned from (owner, 2026-12-21): one inside is refused, one
+/// A folder inside or above one learned from (ADR 0187): one inside is refused, one
 /// above replaces those it holds, so no document counts twice.
 extension SmartFilingKeeper {
     /// How `folder` lies to the folders learned from, or nil where it is none of them, or one

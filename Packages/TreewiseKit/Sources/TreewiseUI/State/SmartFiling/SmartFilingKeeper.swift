@@ -55,7 +55,7 @@ public final class SmartFilingKeeper {
     /// The proposals that are ready in the watched folders, by file.
     public internal(set) var proposals: [FileItem.ID: SmartFilingProposal] = [:]
     /// What the user was told when asking where files belong, by file, so an answer whose
-    /// folder goes is asked again (owner, 2026-12-21).
+    /// folder goes is asked again (ADR 0189).
     public internal(set) var answers: [FileItem.ID: SmartFilingProposal] = [:]
 
     /// Whether filing has anything to show: there is an add-on for it, on and allowed to work.

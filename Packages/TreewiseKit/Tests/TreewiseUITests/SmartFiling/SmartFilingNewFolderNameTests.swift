@@ -9,8 +9,7 @@ import TreewiseTestSupport
 @testable import TreewiseUI
 
 /// A folder still to be made has the pattern it will have: filing names a file there as
-/// Suggest Names does once the folder is made and the file is in it (owner, 2026-12-21,
-/// ADR 0189).
+/// Suggest Names does once the folder is made and the file is in it (ADR 0189).
 @MainActor
 @Suite struct SmartFilingNewFolderNameTests {
     private static let perYear = 12

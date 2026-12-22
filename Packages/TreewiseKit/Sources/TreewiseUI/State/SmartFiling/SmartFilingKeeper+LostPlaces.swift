@@ -2,7 +2,7 @@ import Foundation
 import TreewiseCore
 
 /// Proposals whose folder went, as one removed, renamed or moved: they are asked again at
-/// once, not when the folder learned from is read again (owner, 2026-12-21).
+/// once, not when the folder learned from is read again (ADR 0189).
 extension SmartFilingKeeper {
     /// The most answers kept for the files the user asked about: those the bars show.
     static let answersKept = 50

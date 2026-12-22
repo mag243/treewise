@@ -8,7 +8,7 @@ import TreewiseTestSupport
 @testable import TreewiseUI
 
 /// A folder inside one Treewise learns from is refused, and one above it replaces it, so
-/// nothing counts twice (owner, 2026-12-21).
+/// nothing counts twice (ADR 0187).
 @MainActor
 @Suite struct SmartFilingOverlapTests {
     private let harness: SmartFilingKeeperHarness

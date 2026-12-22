@@ -7,7 +7,7 @@ import TreewiseTestSupport
 @testable import TreewiseUI
 
 /// Never one name for two files: a series goes on through the list, and a later file whose
-/// values give a name an earlier one got keeps its own (owner, 2026-12-21, ADR 0064).
+/// values give a name an earlier one got keeps its own (ADR 0064).
 extension NameReviewModelTests {
     @Test func onlyALaterFileWhoseValuesGiveTheSameNameSaysSo() async {
         let first = addFile("a.txt")

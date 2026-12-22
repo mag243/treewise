@@ -5,7 +5,7 @@ import TreewiseModuleInterface
 @testable import TreewiseUI
 
 /// The files of one folder are named together, so a series goes on from file to file
-/// (owner, 2026-12-21, ADR 0188).
+/// (ADR 0188).
 @MainActor
 @Suite struct SmartFilingReviewSeriesTests {
     private func destination(_ name: String) -> SmartFilingDestination {

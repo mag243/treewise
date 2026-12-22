@@ -8,7 +8,7 @@ import TreewiseTestSupport
 @testable import TreewiseUI
 
 /// A proposal whose folder goes, as one removed, renamed or moved, is asked again at once,
-/// not after the folder learned from is read again (owner, 2026-12-21).
+/// not after the folder learned from is read again (ADR 0189).
 @MainActor
 @Suite struct SmartFilingLostPlaceTests {
     private let harness: SmartFilingKeeperHarness

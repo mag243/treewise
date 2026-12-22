@@ -9,7 +9,7 @@ import TreewiseTestSupport
 @testable import TreewiseUI
 
 /// Several files filed into one folder get the names Suggest Names gives them together there,
-/// counting on in the order of their names, never the same name twice (owner, 2026-12-21, ADR 0188).
+/// counting on in the order of their names, never the same name twice (ADR 0188).
 @MainActor
 @Suite struct SmartFilingSeveralNamesTests {
     /// 2027 holds a full year, 2028 half of one, so 2028's series goes on.
