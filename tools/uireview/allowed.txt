@@ -37,3 +37,5 @@ smart-filing-settings | cutShortWithRoom | text "also files already there · sur
 smart-filing-review | cutShortWithRoom | text "24 documents from Northwind are there."  # the reason beside a folder
 smart-filing-review | cutShortWithRoom | text "24 documents from Lighthouse Verzekeringen are there."  # the reason beside a folder
 smart-filing-review | cutShortWithRoom | text "Treewise does not know – these stay where they are"  # a group's heading
+smart-filing-review | cutShortWithRoom | text "smartFilingReviewPattern"  # a folder's pattern, in its own monospaced font
+smart-filing-review | cutShortWithRoom | text "smartFilingReviewProblem"  # why a name waits, in the caption font

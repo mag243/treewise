@@ -154,7 +154,8 @@ extension SmartFilingReviewRow {
             line.topAnchor.constraint(equalTo: view.topAnchor),
             line.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             line.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            text.topAnchor.constraint(equalTo: line.bottomAnchor, constant: -inset / 2),
+            // Under `above` itself: the line's own bottom inset is too small to clear a field.
+            text.topAnchor.constraint(equalTo: above.bottomAnchor),
             text.leadingAnchor.constraint(equalTo: above.leadingAnchor, constant: indent),
             text.trailingAnchor.constraint(
                 lessThanOrEqualTo: line.trailingAnchor, constant: -inset),
