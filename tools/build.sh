@@ -71,8 +71,9 @@
 #   verify      check + test + build: the gate for a change to an app. Leaves the
 #               screen alone (ADR 0028).
 #   ci          check + test + build + official + apptest + uireview + previewreview +
-#               iosreview (ADR 0152, ADR 0191): when the owner says the UI tests may take
-#               the screen, and before a release. The default.
+#               iosreview + iosuitest on the iPad and the iPhone (ADR 0152, ADR 0191,
+#               ADR 0196): when the owner says the UI tests may take the screen, and before
+#               a release. The default. What takes the screen comes before the simulators.
 #   all         ci + export.
 #   official    The official build (ADR 0057): the macOS app from the workspace in the
 #               private treewise-modules folder beside this one (TREEWISE_MODULES_DIR),
@@ -1636,6 +1637,7 @@ run_command() {
     ci)
       run_command verify; run_command official; run_command apptest
       run_command uireview; run_command previewreview; run_command iosreview
+      run_command iosuitest; run_command iosuitest --iphone
       ;;
     all) run_command ci; run_command export ;;
     -h|--help|help) usage; exit 0 ;;
