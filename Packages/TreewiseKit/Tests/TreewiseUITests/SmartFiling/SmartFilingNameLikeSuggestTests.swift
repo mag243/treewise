@@ -122,10 +122,15 @@ import TreewiseTestSupport
         }
     }
 
-    /// A series at its end gives no name the folder has (ADR 0064).
-    @Test func aFullYearGivesNoNameThatIsTaken() async throws {
+    /// A folder per year sees one year before, which shows no end, so a full year goes on
+    /// however many years before ended alike (ADR 0193).
+    @Test func aFullYearInAFolderPerYearGoesOn() async throws {
+        try root.makeFolder("Papers/2026/Salary")
+        for number in 0..<Self.perYear {
+            try root.makeFile("Papers/2026/Salary/Scan \(number).txt", contents: "Salary")
+        }
         try root.makeFile("Inbox/Payslip March.txt", contents: "Salary")
         let filed = try await filed("Payslip March.txt", in: await browser())
-        #expect(filed == "Payslip March.txt")
+        #expect(filed == "Scan \(Self.perYear).txt")
     }
 }
