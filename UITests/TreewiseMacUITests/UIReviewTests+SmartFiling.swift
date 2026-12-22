@@ -218,7 +218,12 @@ extension UIReviewTests {
         let choose = window.sheets.buttons["Choose"]
         XCTAssertTrue(choose.waitForExistence(timeout: Self.timeout), "the panel opens")
         app.typeKey("g", modifierFlags: [.command, .shift])
+        // A path typed before Go to Folder is there opens it again by its first slash, and
+        // it then lies over Choose.
+        let path = app.textFields["PathTextField"]
+        XCTAssertTrue(path.waitForExistence(timeout: Self.timeout), "Go to Folder opens")
         app.typeText(folder.path + "\r")
+        XCTAssertTrue(path.waitForNonExistence(timeout: Self.timeout), "Go to Folder closes")
         press(choose)
     }
 
