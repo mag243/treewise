@@ -43,11 +43,12 @@ extension LaunchTests {
                 window.maxY - button.frame.maxY, Self.footMargin - Self.marginTolerance,
                 "room below \(title) button: \(button.frame) in \(window)")
         }
-        let rename = review.buttons.matching(NSPredicate(format: "title BEGINSWITH 'Rename'"))
-            .firstMatch
+        // With nothing approved the Rename button keeps the recognized pattern (ADR 0195).
+        let keep = review.buttons["Save Folder Settings"].firstMatch
+        XCTAssertTrue(keep.appeared(timeout: Self.launchTimeout), "the recognized pattern")
         XCTAssertGreaterThanOrEqual(
-            window.maxX - rename.frame.maxX, Self.footMargin - Self.marginTolerance,
-            "room right of Rename: \(rename.frame) in \(window)")
+            window.maxX - keep.frame.maxX, Self.footMargin - Self.marginTolerance,
+            "room right of the last button: \(keep.frame) in \(window)")
     }
 
     @MainActor
