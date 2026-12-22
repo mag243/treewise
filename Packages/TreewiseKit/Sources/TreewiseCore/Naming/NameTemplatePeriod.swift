@@ -55,6 +55,14 @@ extension NameTemplate {
     /// Whether the template continues a series: it holds a `{seq}`.
     public var continuesASeries: Bool { Self.counterSeries(in: parts) != nil }
 
+    /// Whether a name, without its extension, can count in the template's series: one that
+    /// does not fit any of its parts changes nothing of the period that comes next. The
+    /// expressions are compiled once, for many names.
+    public func countsInSeries(fixed: [String: String] = [:]) -> (String) -> Bool {
+        let matchers = variants.map { Self.matcher(for: $0.parts, fixed: fixed) }
+        return { name in matchers.contains { $0(name) != nil } }
+    }
+
     /// The series of the first `{seq}`, or nil without one.
     private static func counterSeries(in parts: [Part]) -> Series? {
         for part in parts {

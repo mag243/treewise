@@ -66,4 +66,21 @@ extension NameReviewModelTests {
         #expect(model.session?.entry(second.id)?.currentName == "Doc 7.txt")
         #expect(model.session?.entry(second.id)?.state == .approved)
     }
+
+    /// A file the user skipped stays skipped when the series counts on differently, so
+    /// Approve All leaves it alone.
+    @Test func aSkippedFileStaysSkippedWhenTheSeriesChanges() async {
+        _ = addFile("Doc 5.txt")
+        let first = addFile("a.txt")
+        _ = addFile("b.txt")
+        let third = addFile("c.txt")
+        let model = await model(host())
+        await model.setTemplate(Self.free, to: "Doc {seq}")
+        #expect(model.session?.entry(third.id)?.currentName == "Doc 8.txt")
+        model.skip(third.id)
+        model.edit(first.id, to: "Cover.txt")
+        #expect(model.session?.entry(third.id)?.state == .skipped)
+        model.approveAll()
+        #expect(model.session?.entry(third.id)?.state == .skipped)
+    }
 }

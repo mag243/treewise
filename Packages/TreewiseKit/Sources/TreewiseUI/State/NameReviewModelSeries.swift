@@ -8,25 +8,49 @@ extension NameReviewModel {
     /// before it in the list, as if those were in the folder already. A file is made again
     /// only where its name is one an earlier file has, or where it counted on before, so a
     /// list without a series is left as it is; files whose names differ in another field,
-    /// as the sender, keep their numbers.
+    /// as the sender, keep their numbers. Nor is one made again while the names before it
+    /// that count in its series are the same: this runs at every key typed in a name.
     func numberSeriesOn() {
         let byID = Dictionary(items.map { ($0.id, $0) }) { first, _ in first }
         var given: [String] = []
         var givenKeys: Set<String> = []
+        var series: [String: GivenInSeries] = [:]
         for entry in rows {
             let isGiven =
                 entry.currentName.map {
                     givenKeys.contains(ProposedName.comparisonKey(ofShown: $0))
                 } ?? false
-            if let item = byID[entry.id], let moduleID = seriesModule(of: entry),
+            if let item = byID[entry.id], let (moduleID, template) = seriesModule(of: entry),
                 isGiven || givenBefore[entry.id] != nil
             {
-                refreshProposals(of: item, from: moduleID, after: given)
-                givenBefore[entry.id] = given.isEmpty ? nil : given
+                let counting = series[
+                    moduleID,
+                    default: GivenInSeries(template.countsInSeries(fixed: folderValues))
+                ].names(in: given)
+                if counting != givenBefore[entry.id] ?? [] {
+                    refreshProposals(of: item, from: moduleID, after: counting)
+                    givenBefore[entry.id] = counting.isEmpty ? nil : counting
+                }
             }
             guard let name = session?.entry(entry.id)?.currentName else { continue }
             given.append(ProposedName.diskName(fromShown: name))
             givenKeys.insert(ProposedName.comparisonKey(ofShown: name))
+        }
+    }
+
+    /// The names before a row that count in one module's series, each looked at once.
+    private struct GivenInSeries {
+        private let counts: (String) -> Bool
+        private var names: [String] = []
+        private var lookedAt = 0
+
+        init(_ counts: @escaping (String) -> Bool) { self.counts = counts }
+
+        /// Those of `given` that count; `given` only grows between calls.
+        mutating func names(in given: [String]) -> [String] {
+            names += given[lookedAt...].filter { counts(ProposedName.stem(of: $0)) }
+            lookedAt = given.count
+            return names
         }
     }
 
@@ -45,10 +69,13 @@ extension NameReviewModel {
             && !renames.contains { ProposedName.comparisonKey(ofShown: $0.from) == key }
     }
 
-    /// The module whose pattern continues a series and made the name the entry shows.
-    private func seriesModule(of entry: NameProposalSession.Entry) -> String? {
-        entry.currentProposal?.moduleIDs.first { id in
-            modules.first { $0.id == id }.flatMap(namingTemplate(of:))?.continuesASeries == true
-        }
+    /// The module whose pattern continues a series and made the name the entry shows, with
+    /// that pattern.
+    private func seriesModule(of entry: NameProposalSession.Entry) -> (id: String, NameTemplate)? {
+        entry.currentProposal?.moduleIDs.lazy.compactMap { id in
+            self.modules.first { $0.id == id }.flatMap(self.namingTemplate(of:)).flatMap {
+                $0.continuesASeries ? (id, $0) : nil
+            }
+        }.first
     }
 }

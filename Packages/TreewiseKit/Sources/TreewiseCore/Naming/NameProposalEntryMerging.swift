@@ -42,7 +42,8 @@ extension NameProposalSession.Entry {
         // of its own: an approval is for the name the user saw.
         if case .proposal = selection, currentName == nil {
             selection = .none
-            state = .pending
+            // A row the user skipped stays skipped, whatever it is offered.
+            if state != .skipped { state = .pending }
             isSteppedTo = false
         }
         add([], moduleOrder: moduleOrder)
