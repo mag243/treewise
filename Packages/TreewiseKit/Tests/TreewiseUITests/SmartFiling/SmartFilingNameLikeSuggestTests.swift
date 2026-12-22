@@ -65,11 +65,8 @@ import TreewiseTestSupport
         return await makeBrowser(fileSystem: runner, at: id("Papers"))
     }
 
-    /// A name of the folder's shape, as `letter 1.txt`, is the exception: filing keeps the
-    /// folder's pattern as it is (`theNameBeingGivenDoesNotChangeTheFoldersPattern`).
-    @Test(arguments: [true, false])
-    func filingNamesTheFileAsSuggestNamesDoes(isYearFull: Bool) async throws {
-        let name = "Payslip March.txt"
+    @Test(arguments: ["Payslip March.txt", "letter 1.txt"], [true, false])
+    func filingNamesTheFileAsSuggestNamesDoes(_ name: String, isYearFull: Bool) async throws {
         if !isYearFull {
             for number in Self.perYear / 2..<Self.perYear {
                 try FileManager.default.removeItem(
@@ -104,6 +101,15 @@ import TreewiseTestSupport
         try root.makeFile("Inbox/letter 2.txt", contents: "Salary")
         let filed = try await filed("letter 2.txt", in: await browser())
         #expect(filed == "Scan \(Self.perYear / 2).txt")
+    }
+
+    /// Suggest Names for a selection keeps the folder's pattern too: the selected file's
+    /// own name does not make it (ADR 0194).
+    @Test func suggestingForASelectionKeepsTheFoldersPattern() async throws {
+        try halveTheYear()
+        try root.makeFile("Inbox/letter 2.txt", contents: "Salary")
+        let suggested = try await suggested("letter 2.txt", in: await browser())
+        #expect(suggested == "Scan \(Self.perYear / 2).txt")
     }
 
     /// A folder whose names show no pattern shows none, and its names no parts.

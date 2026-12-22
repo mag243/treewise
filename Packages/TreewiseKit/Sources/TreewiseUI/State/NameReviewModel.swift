@@ -146,14 +146,12 @@ public final class NameReviewModel {
     /// Reads the folder and the modules, and starts asking for values.
     public func start() async {
         startProblem = nil
-        var incoming: Set<FileItem.ID> = []
         do {
             let contents = try await folderContents()
             // A file named for a folder it is about to go to counts as one of that folder's,
             // as it does once it is there (owner, 2026-12-21).
-            let coming = selection.filter { item in !contents.contains { $0.id == item.id } }
-            incoming = Set(coming.map(\.id))
-            folderItems = contents + coming
+            folderItems =
+                contents + selection.filter { item in !contents.contains { $0.id == item.id } }
         } catch {
             Self.logger.error("The folder could not be read: \(String(describing: error))")
             folderItems = []
@@ -169,8 +167,9 @@ public final class NameReviewModel {
         keptSettings = settings
         yearBefore = await readYearBefore(for: descriptions)
         // Subfolders get no names proposed, so they do not count against a pattern; nor do
-        // files coming in, which are named by the folder's pattern as it is (ADR 0188).
-        let names = visible.filter { !$0.isContainer && !incoming.contains($0.id) }.map(\.name)
+        // the files being named, which get the folder's pattern (ADR 0194).
+        let named = scope == .selection ? Set(selection.map(\.id)) : []
+        let names = visible.filter { !$0.isContainer && !named.contains($0.id) }.map(\.name)
         modules = []
         // The folder's order of the add-ons (ADR 0065), or else the default order, with
         // one new to the folder last.
