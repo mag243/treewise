@@ -84,13 +84,23 @@ final class SmartFilingChoiceButton: NSButton {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    func show(_ title: String, isMenu: Bool) {
-        self.title = isMenu ? title : title + "…"
+    /// Shows Other, which opens the menu.
+    func showOther() { show(String(localized: "Other"), isMenu: true) }
+
+    /// Shows Choose Folder, for a file that has none yet.
+    func showChooseFolder(isMenu: Bool) {
+        show(
+            isMenu ? String(localized: "Choose Folder") : String(localized: "Choose Folder…"),
+            isMenu: isMenu)
+    }
+
+    private func show(_ title: String, isMenu: Bool) {
+        self.title = title
         image =
             isMenu
             ? NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil) : nil
         imagePosition = isMenu ? .imageTrailing : .noImage
-        setAccessibilityLabel(self.title)
+        setAccessibilityLabel(title)
     }
 
     /// Shows a folder alone, for the button of one file, which names it for VoiceOver.

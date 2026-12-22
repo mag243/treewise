@@ -11,6 +11,9 @@ final class SmartFilingLabel: NSTextField {
     private var showsShort = false
     /// The room AppKit keeps at both ends of a label's text.
     private static let edges: CGFloat = 4
+    /// How much a text may be wider than the label and still count as fitting, as widths
+    /// are rounded to whole points.
+    private static let tolerance: CGFloat = 1
 
     init() {
         super.init(frame: .zero)
@@ -46,7 +49,7 @@ final class SmartFilingLabel: NSTextField {
     override func layout() {
         super.layout()
         guard let short else { return }
-        let isShort = whole.size().width + Self.edges > bounds.width + 1
+        let isShort = whole.size().width + Self.edges > bounds.width + Self.tolerance
         let fitting = isShort ? short : whole
         if attributedStringValue != fitting { attributedStringValue = fitting }
         if isShort != showsShort {

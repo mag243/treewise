@@ -13,7 +13,7 @@ final class SmartFilingBarView: AccentBar {
     let browser: BrowserState
     let model: SmartFilingBarModel
     private let line = SmartFilingLabel()
-    private let reason = NSTextField(labelWithString: "")
+    private let reason = SettingsList.caption("")
     private let spinner = NSProgressIndicator()
     private let close = NSButton()
     private lazy var file = ClosureButton(title: SmartFilingText.file) { [weak self] in
@@ -64,9 +64,6 @@ final class SmartFilingBarView: AccentBar {
     /// The sentence with the reason below it, both always at their full height.
     private func makeText() -> NSStackView {
         line.setAccessibilityIdentifier("smartFilingBarText")
-        reason.font = .preferredFont(forTextStyle: .caption1)
-        reason.textColor = .secondaryLabelColor
-        reason.lineBreakMode = .byTruncatingTail
         reason.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         reason.setAccessibilityIdentifier("smartFilingBarReason")
         // The pane holds the bar to its least height, harder than a label holds its own.
@@ -93,6 +90,7 @@ final class SmartFilingBarView: AccentBar {
         for button in [file, review, other, settings] as [NSButton] { button.isHidden = true }
         line.toolTip = nil
         line.onShortChange = nil
+        reason.stringValue = ""
         reason.isHidden = false
         close.toolTip = nil
         switch shown {
@@ -102,13 +100,11 @@ final class SmartFilingBarView: AccentBar {
             show(entry)
         case .inPlace(let entry):
             line.show(SmartFilingText.line(inPlace: entry.item))
-            reason.stringValue = ""
-            offerOther(String(localized: "Other"), isMenu: true)
+            offerOther()
         case .several:
             showSeveral()
         case .failed(let problem):
             line.show(AttributedString(SmartFilingText.text(for: problem)))
-            reason.stringValue = ""
         case nil:
             break
         }
@@ -120,7 +116,6 @@ final class SmartFilingBarView: AccentBar {
             spinner.isHidden = true
             return spinner.stopAnimation(nil)
         }
-        reason.stringValue = ""
         spinner.isHidden = false
         spinner.startAnimation(nil)
     }
@@ -133,7 +128,7 @@ final class SmartFilingBarView: AccentBar {
             reason.stringValue = SmartFilingText.reason(destination, sender: proposal.sender) ?? ""
             file.isHidden = false
             file.isEnabled = entry.isFiled
-            offerOther(String(localized: "Other"), isMenu: true)
+            offerOther()
         } else if !proposal.several.isEmpty {
             line.show(
                 SmartFilingText.line(oneOf: proposal.several),
@@ -142,7 +137,7 @@ final class SmartFilingBarView: AccentBar {
             reason.stringValue = String(localized: "Choose one of these folders.")
             // The short line says the same, so the second goes while it shows.
             line.onShortChange = { [weak reason] isShort in reason?.isHidden = isShort }
-            offerOther(String(localized: "Choose Folder"), isMenu: true)
+            offerFolders(for: entry)
         } else if SmartFilingService.shared.keeper.learned.isEmpty {
             line.show(
                 AttributedString(localized: "Treewise has no folders to learn from yet."))
@@ -153,11 +148,9 @@ final class SmartFilingBarView: AccentBar {
             settings.isHidden = false
         } else {
             line.show(SmartFilingText.line(unsure: proposal))
-            reason.stringValue = ""
-            offerOther(
-                String(localized: "Choose Folder"), isMenu: !proposal.destinations.isEmpty)
+            offerFolders(for: entry)
         }
-        if SmartFilingService.shared.keeper.proposals[entry.id] != nil {
+        if isProposed(entry) {
             close.toolTip = String(localized: "Don't propose for this file")
         }
     }
@@ -172,9 +165,19 @@ final class SmartFilingBarView: AccentBar {
         review.isHidden = false
     }
 
-    private func offerOther(_ title: String, isMenu: Bool) {
+    private func offerOther() {
         other.isHidden = false
-        other.show(title, isMenu: isMenu)
+        other.showOther()
+    }
+
+    private func offerFolders(for entry: SmartFilingReviewModel.Entry) {
+        other.isHidden = false
+        other.showChooseFolder(isMenu: entry.offersFolders)
+    }
+
+    /// Whether Treewise proposed for the file by itself, so the user can say not to.
+    private func isProposed(_ entry: SmartFilingReviewModel.Entry) -> Bool {
+        SmartFilingService.shared.keeper.proposals[entry.id] != nil
     }
 
     // MARK: - What the buttons do
@@ -196,29 +199,12 @@ final class SmartFilingBarView: AccentBar {
 
     private func chooseOther() {
         guard let entry = model.review?.entries.first else { return }
-        guard !entry.proposal.destinations.isEmpty || entry.destination != nil else {
-            return chooseFolder()
-        }
         var dismiss: (@MainActor () -> Void)?
-        if SmartFilingService.shared.keeper.proposals[entry.id] != nil {
-            dismiss = { [weak self] in self?.dismissFile() }
-        }
-        let menu = SmartFilingMenu.make(
-            for: entry, choose: { [weak self] in self?.choose($0) },
-            chooseFolder: { [weak self] in self?.chooseFolder() },
-            keepName: { [weak self] in self?.model.keepName() }, dismiss: dismiss)
-        menu.popUp(positioning: nil, at: NSPoint(x: 0, y: other.bounds.height), in: other)
-    }
-
-    private func choose(_ destination: SmartFilingDestination) {
-        Task { await model.choose(destination) }
-    }
-
-    private func chooseFolder() {
-        guard let window else { return }
-        SmartFilingService.chooseFolder(on: window) { [weak self] folder in
-            self?.choose(SmartFilingDestination(chosen: folder))
-        }
+        if isProposed(entry) { dismiss = { [weak self] in self?.dismissFile() } }
+        SmartFilingMenu.offer(
+            for: entry, under: other, keepName: { [weak self] in self?.model.keepName() },
+            dismiss: dismiss,
+            choose: { [model] destination in Task { await model.choose(destination) } })
     }
 
     @objc private func dismissFile() {

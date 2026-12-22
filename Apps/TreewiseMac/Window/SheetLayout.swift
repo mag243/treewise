@@ -20,6 +20,15 @@ enum SheetLayout {
         return stack
     }
 
+    /// A sheet's title. The start and the end of a file's name in it say most.
+    static func title(_ text: String) -> NSTextField {
+        let title = NSTextField(labelWithString: text)
+        title.font = .preferredFont(forTextStyle: .headline)
+        title.lineBreakMode = .byTruncatingMiddle
+        title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        return title
+    }
+
     /// The buttons at a sheet's foot: `leading` at the start, then Cancel, on Escape, and
     /// the default button, on Return, at the end, as macOS places them.
     static func buttonRow(leading: [NSView] = [], cancel: NSButton?, confirm: NSButton)

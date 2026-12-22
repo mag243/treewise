@@ -37,7 +37,6 @@ final class FileNameCell: NSTableCellView {
     /// leaves room for a mark, also where there is none.
     func showSmartFiling(_ sureness: SmartFilingSureness?, keepsRoom: Bool) {
         smartFilingMark.sureness = sureness
-        smartFilingMark.isHidden = sureness == nil
         let room = keepsRoom ? SmartFilingMarkView.side + ListMetrics.iconSpacing : 0
         iconToName?.constant = ListMetrics.iconSpacing + room
     }

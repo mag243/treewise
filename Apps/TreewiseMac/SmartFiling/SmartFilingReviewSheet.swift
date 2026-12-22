@@ -39,7 +39,6 @@ final class SmartFilingReviewController: NSViewController {
 
     private let table = NSTableView()
     private var rows: [SmartFilingReviewRow] = []
-    private let heading = NSTextField(labelWithString: "")
     /// A file sent to another folder, kept in view once the list shows it there.
     private var followed: FileItem.ID?
     private lazy var file = ClosureButton(title: "") { [weak self] in
@@ -58,41 +57,36 @@ final class SmartFilingReviewController: NSViewController {
     required init?(coder: NSCoder) { nil }
 
     override func loadView() {
-        heading.font = .preferredFont(forTextStyle: .headline)
-        heading.stringValue = String(localized: "File \(model.entries.count) files")
+        let title = SheetLayout.title(String(localized: "File \(model.entries.count) files"))
         let note = SettingsList.note(
             String(
                 localized:
                     "Each file goes to the folder Treewise guesses for it, under the name by that folder's pattern. Change a folder or a name, or leave a file out."
             ), width: Self.innerWidth)
         table.addTableColumn(NSTableColumn(identifier: .init("file")))
-        table.headerView = nil
-        table.style = .fullWidth
         table.selectionHighlightStyle = .none
         table.usesAutomaticRowHeights = true
         table.dataSource = self
         table.delegate = self
         table.setAccessibilityLabel(String(localized: "Files and their folders"))
         table.setAccessibilityIdentifier("smartFilingReview")
-        let scroll = NSScrollView()
-        scroll.documentView = table
-        scroll.hasVerticalScroller = true
-        scroll.borderType = .bezelBorder
-        scroll.heightAnchor.constraint(equalToConstant: Self.listHeight).isActive = true
+        let scroll = SettingsList.scroll(
+            table, width: Self.innerWidth, height: Self.listHeight)
         let buttons = buttons()
-        let stack = SheetLayout.column([heading, note, scroll, buttons])
+        let stack = SheetLayout.column([title, note, scroll, buttons])
         stack.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
-        for view in [scroll, buttons] {
-            view.widthAnchor.constraint(equalToConstant: Self.innerWidth).isActive = true
-        }
+        buttons.widthAnchor.constraint(equalToConstant: Self.innerWidth).isActive = true
         view = stack
         Observing.follow(self) { $0.update() }
     }
 
     private func buttons() -> NSView {
         let all = ClosureButton(title: String(localized: "All to One Folder…")) { [weak self] in
-            guard let self else { return }
-            chooseFolder(for: model.entries.map(\.id))
+            guard let self, let window = view.window else { return }
+            SmartFilingMenu.askForFolder(on: window) { [weak self] folder in
+                guard let self else { return }
+                choose(folder, for: model.entries.map(\.id))
+            }
         }
         let cancel = ClosureButton(title: String(localized: "Cancel")) { [weak self] in
             self?.finish(false)
@@ -144,28 +138,17 @@ final class SmartFilingReviewController: NSViewController {
         guard let first = entries.first else { return }
         let ids = entries.map(\.id)
         let followed = following ? first.id : nil
-        guard !first.proposal.destinations.isEmpty || first.destination != nil else {
-            return chooseFolder(for: ids, following: followed)
+        SmartFilingMenu.offer(for: first, under: button) { [weak self] destination in
+            self?.choose(destination, for: ids, following: followed)
         }
-        SmartFilingMenu.make(
-            for: first,
-            choose: { [weak self] destination in self?.choose(destination, for: ids, followed) },
-            chooseFolder: { [weak self] in self?.chooseFolder(for: ids, following: followed) }
-        ).popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height), in: button)
     }
 
     private func choose(
-        _ destination: SmartFilingDestination, for ids: [FileItem.ID], _ followed: FileItem.ID?
+        _ destination: SmartFilingDestination, for ids: [FileItem.ID],
+        following followed: FileItem.ID? = nil
     ) {
         self.followed = followed
         Task { await model.choose(destination, for: ids) }
-    }
-
-    private func chooseFolder(for ids: [FileItem.ID], following followed: FileItem.ID? = nil) {
-        guard let window = view.window else { return }
-        SmartFilingService.chooseFolder(on: window) { [weak self] folder in
-            self?.choose(SmartFilingDestination(chosen: folder), for: ids, followed)
-        }
     }
 }
 

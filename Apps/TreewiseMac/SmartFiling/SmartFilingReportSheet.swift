@@ -49,10 +49,25 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     private static let symbolSize: CGFloat = 16
     private static var innerWidth: CGFloat { width - 2 * SheetLayout.margin }
 
+    /// The list's columns.
+    private enum Column: String, CaseIterable {
+        case folder, sureness, score
+
+        /// Its part of the list's width.
+        var share: CGFloat {
+            switch self {
+            case .folder: 0.5
+            case .sureness: 0.28
+            case .score: 0.22
+            }
+        }
+    }
+
     private let learned: SmartFilingKeeper.Learned
     var finish: (Ending) -> Void = { _ in }
     private let table = NSTableView()
-    private let scroll = NSScrollView()
+    private lazy var scroll = SettingsList.scroll(
+        table, width: Self.innerWidth, height: Self.listHeight)
     private lazy var all = ClosureButton(title: "") { [weak self] in self?.toggleAll() }
 
     init(learned: SmartFilingKeeper.Learned) {
@@ -67,11 +82,8 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
 
     override func loadView() {
         let folder = (learned.folder.path as NSString).lastPathComponent
-        let title = NSTextField(
-            labelWithString: String(localized: "What Treewise learned from “\(folder)”"))
-        title.font = .preferredFont(forTextStyle: .headline)
-        title.lineBreakMode = .byTruncatingMiddle
-        title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let title = SheetLayout.title(
+            String(localized: "What Treewise learned from “\(folder)”"))
         let summary = NSTextField(
             wrappingLabelWithString: SmartFilingReportText.summary(of: learned))
         summary.preferredMaxLayoutWidth = Self.innerWidth
@@ -119,24 +131,15 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     }
 
     private func setUpList() {
-        for (id, width) in [("folder", 0.5), ("sureness", 0.28), ("score", 0.22)] {
-            let column = NSTableColumn(identifier: .init(id))
-            column.width = Self.innerWidth * width
-            table.addTableColumn(column)
+        for column in Column.allCases {
+            let made = NSTableColumn(identifier: .init(column.rawValue))
+            made.width = Self.innerWidth * column.share
+            table.addTableColumn(made)
         }
-        table.headerView = nil
-        table.style = .fullWidth
         table.selectionHighlightStyle = .none
         table.dataSource = self
         table.delegate = self
         table.setAccessibilityLabel(String(localized: "All folders"))
-        scroll.documentView = table
-        scroll.hasVerticalScroller = true
-        scroll.borderType = .bezelBorder
-        NSLayoutConstraint.activate([
-            scroll.widthAnchor.constraint(equalToConstant: Self.innerWidth),
-            scroll.heightAnchor.constraint(equalToConstant: Self.listHeight),
-        ])
     }
 
     private func toggleAll() { showAll(scroll.isHidden) }
@@ -155,17 +158,19 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int)
         -> NSView?
     {
+        guard let column = tableColumn.flatMap({ Column(rawValue: $0.identifier.rawValue) })
+        else { return nil }
         let folder = folders[row]
         let text =
-            switch tableColumn?.identifier.rawValue {
-            case "folder": SmartFilingReportText.name(folder.folders, below: learned.folder.path)
-            case "sureness": SmartFilingReportText.sureness(folder)
-            default: SmartFilingReportText.score(folder) ?? ""
+            switch column {
+            case .folder: SmartFilingReportText.name(folder.folders, below: learned.folder.path)
+            case .sureness: SmartFilingReportText.sureness(folder)
+            case .score: SmartFilingReportText.score(folder) ?? ""
             }
         let label = NSTextField(labelWithString: text)
         label.lineBreakMode = .byTruncatingMiddle
         label.toolTip = text
-        if tableColumn?.identifier.rawValue != "folder" { label.textColor = .secondaryLabelColor }
+        if column != .folder { label.textColor = .secondaryLabelColor }
         return label
     }
 }

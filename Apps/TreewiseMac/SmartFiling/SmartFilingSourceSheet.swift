@@ -64,10 +64,7 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
 
     override func loadView() {
         let folder = (model.folder.rawValue as NSString).lastPathComponent
-        let title = NSTextField(labelWithString: String(localized: "Learn from “\(folder)”"))
-        title.font = .preferredFont(forTextStyle: .headline)
-        title.lineBreakMode = .byTruncatingMiddle
-        title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let title = SheetLayout.title(String(localized: "Learn from “\(folder)”"))
         let leave = SettingsList.note(
             String(
                 localized:
@@ -91,6 +88,7 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         read.setAccessibilityIdentifier("smartFilingRead")
         spinner.style = .spinning
         spinner.controlSize = .small
+        spinner.isDisplayedWhenStopped = false
         spinner.startAnimation(nil)
         let stack = SheetLayout.column([
             title, leave, more, list(), hint, choices(), yearsNote, buttons,
@@ -102,22 +100,12 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
 
     private func list() -> NSView {
         table.addTableColumn(NSTableColumn(identifier: .init("folder")))
-        table.headerView = nil
-        table.style = .fullWidth
         table.selectionHighlightStyle = .none
         table.dataSource = self
         table.delegate = self
         table.setAccessibilityLabel(String(localized: "Folders to read"))
         table.setAccessibilityIdentifier("smartFilingFolders")
-        let scroll = NSScrollView()
-        scroll.documentView = table
-        scroll.hasVerticalScroller = true
-        scroll.borderType = .bezelBorder
-        NSLayoutConstraint.activate([
-            scroll.widthAnchor.constraint(equalToConstant: Self.innerWidth),
-            scroll.heightAnchor.constraint(equalToConstant: Self.listHeight),
-        ])
-        return scroll
+        return SettingsList.scroll(table, width: Self.innerWidth, height: Self.listHeight)
     }
 
     private func choices() -> NSView {
@@ -137,7 +125,6 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
     private func update() {
         let selection = model.selection
         if selection != nil || model.isUnreadable { spinner.stopAnimation(nil) }
-        spinner.isDisplayedWhenStopped = false
         read.title =
             model.isNew
             ? String(localized: "Read \(model.documents) Documents") : String(localized: "Save")

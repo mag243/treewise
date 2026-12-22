@@ -10,8 +10,10 @@ enum SettingsList {
     /// margins.
     static let width = SettingsWindow.paneSize.width - 2 * SettingsForm.margin
 
-    /// `table`, or an outline, in its scroll view.
-    static func scroll(_ table: NSTableView, height: CGFloat) -> NSScrollView {
+    /// `table`, or an outline, in its scroll view; a sheet gives its own width.
+    static func scroll(_ table: NSTableView, width: CGFloat = width, height: CGFloat)
+        -> NSScrollView
+    {
         table.headerView = nil
         table.style = .fullWidth
         let scroll = NSScrollView()
@@ -38,6 +40,15 @@ enum SettingsList {
         label.font = .systemFont(ofSize: NSFont.smallSystemFontSize, weight: .semibold)
         label.textColor = .secondaryLabelColor
         return label
+    }
+
+    /// One line of small grey text, as the reason beside a folder.
+    static func caption(_ text: String) -> NSTextField {
+        let caption = NSTextField(labelWithString: text)
+        caption.font = .preferredFont(forTextStyle: .caption1)
+        caption.textColor = .secondaryLabelColor
+        caption.lineBreakMode = .byTruncatingTail
+        return caption
     }
 
     /// A note in small grey text, as the one under Name Patterns; every note in Settings

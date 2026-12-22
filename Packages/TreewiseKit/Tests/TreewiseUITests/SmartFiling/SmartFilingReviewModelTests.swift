@@ -64,6 +64,16 @@ import TreewiseModuleInterface
         #expect(review.entries.map(\.name) == ["Tax a.pdf", "Tax b.pdf"])
     }
 
+    /// A file Treewise knows nothing of has no menu of folders until the user gave it one.
+    @Test func offersFoldersOnceThereAreAny() async {
+        let review = await review(
+            proposal("a.pdf", .ofOne, ["Salary"]), proposal("b.pdf", .ofNone, ["Tax"]),
+            proposal("c.pdf", .ofNone, []))
+        #expect(review.entries.map(\.offersFolders) == [true, true, false])
+        await review.choose(destination("Tax"), for: [review.entries[2].id])
+        #expect(review.entries[2].offersFolders)
+    }
+
     /// A folder still to be made takes its template's name settings along to filing (ADR 0189).
     @Test func aMoveToAFolderToBeMadeCarriesItsNameSettings() async throws {
         let names = FolderNameSettings(enabledModules: ["p"], moduleOrder: [], patterns: [:])

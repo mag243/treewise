@@ -54,10 +54,7 @@ private final class SmartFilingWatchController: NSViewController {
 
     override func loadView() {
         let name = (folder.path as NSString).lastPathComponent
-        let title = NSTextField(labelWithString: String(localized: "Watch “\(name)”"))
-        title.font = .preferredFont(forTextStyle: .headline)
-        title.lineBreakMode = .byTruncatingMiddle
-        title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let title = SheetLayout.title(String(localized: "Watch “\(name)”"))
         let leave = SettingsList.note(
             String(
                 localized:

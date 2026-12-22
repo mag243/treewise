@@ -64,6 +64,10 @@ extension SmartFilingReviewRow {
     private static let nameWidth: CGFloat = 220
     /// How far a problem's line starts inside its name field, where the field's text starts.
     private static let problemIndent: CGFloat = 4
+    /// What says more about a row gives way before the row's own name does.
+    private static let asideResistance = NSLayoutConstraint.Priority.defaultLow - 1
+    /// A spacer takes the room nothing else in its row wants.
+    private static let spacerHugging = NSLayoutConstraint.Priority(1)
 
     func makeView(for sheet: SmartFilingReviewController) -> NSView {
         switch self {
@@ -102,22 +106,15 @@ extension SmartFilingReviewRow {
             : entries.count == 1
                 ? SmartFilingText.reason(destination, sender: entries[0].proposal.sender)
                 : String(localized: "\(entries.count) files")
-        let note = NSTextField(labelWithString: about ?? "")
-        note.font = .preferredFont(forTextStyle: .caption1)
-        note.textColor = .secondaryLabelColor
-        note.setContentCompressionResistancePriority(.defaultLow - 1, for: .horizontal)
-        let head = row(
-            [
-                path, note, spacer(),
-                other(String(localized: "Other"), for: entries, isMenu: true, sheet: sheet),
-            ], top: headInset)
+        let note = SettingsList.caption(about ?? "")
+        note.setContentCompressionResistancePriority(asideResistance, for: .horizontal)
+        let other = button(for: entries, sheet: sheet)
+        other.showOther()
+        let head = row([path, note, spacer(), other], top: headInset)
         guard let pattern else {
             guard let withoutPattern else { return head }
             // Why the names stay as they are, where the pattern would be (ADR 0194).
-            let why = NSTextField(labelWithString: withoutPattern)
-            why.font = .preferredFont(forTextStyle: .caption1)
-            why.textColor = .secondaryLabelColor
-            why.lineBreakMode = .byTruncatingTail
+            let why = SettingsList.caption(withoutPattern)
             why.toolTip = withoutPattern
             why.setAccessibilityIdentifier("smartFilingReviewNoPattern")
             return stacked(why, below: head, under: path)
@@ -200,12 +197,10 @@ extension SmartFilingReviewRow {
         about.textColor = .secondaryLabelColor
         about.lineBreakMode = .byTruncatingTail
         about.toolTip = destinations.map(SmartFilingText.path).joined(separator: "\n")
-        about.setContentCompressionResistancePriority(.defaultLow - 1, for: .horizontal)
-        let isMenu = !entry.proposal.destinations.isEmpty
-        let title = String(localized: "Choose Folder")
-        return row([
-            name, about, spacer(), other(title, for: [entry], isMenu: isMenu, sheet: sheet),
-        ])
+        about.setContentCompressionResistancePriority(asideResistance, for: .horizontal)
+        let choose = button(for: [entry], sheet: sheet)
+        choose.showChooseFolder(isMenu: entry.offersFolders)
+        return row([name, about, spacer(), choose])
     }
 
     /// The button that sends one file to another folder, with the menu of its group's Other
@@ -213,23 +208,23 @@ extension SmartFilingReviewRow {
     private static func folderButton(
         for entry: SmartFilingReviewModel.Entry, sheet: SmartFilingReviewController
     ) -> NSView {
-        let button = SmartFilingChoiceButton()
+        let button = button(for: [entry], following: true, sheet: sheet)
         button.showFolder(for: ProposedName.shownName(fromDisk: entry.item.name))
         button.setAccessibilityIdentifier("smartFilingReviewFileFolder")
-        button.run = { [weak sheet, weak button] in
-            if let button { sheet?.chooseOther(for: [entry], under: button, following: true) }
-        }
         return button
     }
 
-    private static func other(
-        _ title: String, for entries: [SmartFilingReviewModel.Entry], isMenu: Bool,
+    /// A button that sends `entries` to another folder. With `following`, the file is kept
+    /// in view there.
+    private static func button(
+        for entries: [SmartFilingReviewModel.Entry], following: Bool = false,
         sheet: SmartFilingReviewController
-    ) -> NSView {
+    ) -> SmartFilingChoiceButton {
         let button = SmartFilingChoiceButton()
-        button.show(title, isMenu: isMenu)
         button.run = { [weak sheet, weak button] in
-            if let button { sheet?.chooseOther(for: entries, under: button) }
+            if let button {
+                sheet?.chooseOther(for: entries, under: button, following: following)
+            }
         }
         return button
     }
@@ -245,7 +240,7 @@ extension SmartFilingReviewRow {
 
     private static func spacer() -> NSView {
         let spacer = NSView()
-        spacer.setContentHuggingPriority(.init(1), for: .horizontal)
+        spacer.setContentHuggingPriority(spacerHugging, for: .horizontal)
         return spacer
     }
 

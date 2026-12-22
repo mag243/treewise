@@ -86,7 +86,6 @@ final class FileGridItem: NSCollectionViewItem {
     /// Marks a file Treewise has a proposal for, at the top of its icon (ADR 0188).
     func showSmartFiling(_ sureness: SmartFilingSureness?) {
         smartFilingMark.sureness = sureness
-        smartFilingMark.isHidden = sureness == nil
     }
 
     /// Shows a thumbnail made later, when the tile still shows its item.

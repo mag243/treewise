@@ -9,9 +9,10 @@ final class SmartFilingMarkView: NSView {
     static let side: CGFloat = 8
     private static let ringWidth: CGFloat = 1.5
 
-    /// How sure the proposal is; nil shows no mark.
+    /// How sure the proposal is; nil hides the mark.
     var sureness: SmartFilingSureness? {
         didSet {
+            isHidden = sureness == nil
             guard sureness != oldValue else { return }
             let text: String? =
                 switch sureness {

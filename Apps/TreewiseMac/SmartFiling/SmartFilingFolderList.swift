@@ -108,9 +108,8 @@ final class SmartFilingFolderList: NSObject, NSTableViewDataSource, NSTableViewD
         icon.widthAnchor.constraint(equalToConstant: Self.iconSize).isActive = true
         icon.heightAnchor.constraint(equalToConstant: Self.iconSize).isActive = true
         let name = NSTextField(labelWithString: (shown.path as NSString).lastPathComponent)
-        let detail = NSTextField(labelWithString: shown.detail)
-        detail.font = .preferredFont(forTextStyle: .caption1)
-        detail.textColor = shown.isProblem ? Tint.problem : .secondaryLabelColor
+        let detail = SettingsList.caption(shown.detail)
+        if shown.isProblem { detail.textColor = Tint.problem }
         for label in [name, detail] {
             label.lineBreakMode = .byTruncatingTail
             label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)

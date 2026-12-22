@@ -6,12 +6,34 @@ import TreewiseUI
 /// first and none the default, then any other folder.
 @MainActor
 enum SmartFilingMenu {
-    /// The menu for `entry`. `keepName` and `dismiss` are left out where nil.
-    static func make(
+    /// Has the user choose a folder for `entry`: in the menu below `button`, or at once in
+    /// the panel where there are no folders to choose from. `keepName` and `dismiss` are
+    /// left out of the menu where nil.
+    static func offer(
+        for entry: SmartFilingReviewModel.Entry, under button: NSView,
+        keepName: (@MainActor () -> Void)? = nil, dismiss: (@MainActor () -> Void)? = nil,
+        choose: @escaping @MainActor (SmartFilingDestination) -> Void
+    ) {
+        guard let window = button.window else { return }
+        guard entry.offersFolders else { return askForFolder(on: window, then: choose) }
+        make(
+            for: entry, choose: choose, chooseFolder: { askForFolder(on: window, then: choose) },
+            keepName: keepName, dismiss: dismiss
+        ).popUp(positioning: nil, at: NSPoint(x: 0, y: button.bounds.height), in: button)
+    }
+
+    /// Asks for any folder in the panel on `window`.
+    static func askForFolder(
+        on window: NSWindow, then choose: @escaping @MainActor (SmartFilingDestination) -> Void
+    ) {
+        SmartFilingService.chooseFolder(on: window) { choose(SmartFilingDestination(chosen: $0)) }
+    }
+
+    private static func make(
         for entry: SmartFilingReviewModel.Entry,
         choose: @escaping @MainActor (SmartFilingDestination) -> Void,
         chooseFolder: @escaping @MainActor () -> Void,
-        keepName: (@MainActor () -> Void)? = nil, dismiss: (@MainActor () -> Void)? = nil
+        keepName: (@MainActor () -> Void)?, dismiss: (@MainActor () -> Void)?
     ) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false

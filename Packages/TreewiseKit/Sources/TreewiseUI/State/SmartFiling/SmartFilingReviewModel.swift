@@ -34,6 +34,9 @@ public final class SmartFilingReviewModel {
         public var id: FileItem.ID { proposal.item.id }
         /// The file.
         public var item: FileItem { proposal.item }
+        /// Whether there are folders to choose from for it; where there are none, the user
+        /// is asked for one at once.
+        public var offersFolders: Bool { !proposal.destinations.isEmpty || destination != nil }
         /// Whether its name cannot be used.
         public var hasInvalidName: Bool {
             !FileName.isValid(ProposedName.diskName(fromShown: name))
