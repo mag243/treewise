@@ -20,6 +20,7 @@ import TreewiseCore
         settings.smartFiling = SmartFilingSource(years: 3, device: "Studio")
         settings.smartFiling?.leftOut = [["{year}", "Accountant"], ["Old"]]
         settings.smartFiling?.keptIn = [["{year}", "Copies"]]
+        settings.smartFiling?.copies = [["{year}", "Accountant"], ["{year}", "Copies"]]
         settings.smartFiling?.leftOutNames = ["*backup*", "Old"]
         settings.declinedRepairs = [SpellingRepair.declineKey(name: "a b.pdf", repaired: "a c.pdf")]
         return settings

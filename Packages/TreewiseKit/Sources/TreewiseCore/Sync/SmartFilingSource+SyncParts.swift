@@ -1,8 +1,8 @@
 import Foundation
 
 /// What Treewise learns from a folder as parts that merge on their own (ADR 0144, ADR 0186):
-/// that the folder is pointed at, its years, the names left out, and each folder ticked or
-/// not. They are among the parts of the folder's settings.
+/// that the folder is pointed at, its years, the names left out, each folder ticked or not,
+/// and each found to hold copies, which a Mac that does not read it cannot find out. They are among the parts of the folder's settings.
 extension SmartFilingSource {
     private enum Part {
         static let pointedAt = "smartFiling"
@@ -11,6 +11,7 @@ extension SmartFilingSource {
         static let leftOutNames = "smartFiling/leftOutNames"
         static let leftOut = "smartFiling/leftOut/"
         static let keptIn = "smartFiling/keptIn/"
+        static let copies = "smartFiling/copies/"
         /// The years' value for all of them: a part without a value is one that is gone.
         static let allYears = JSONValue.string("all")
     }
@@ -25,6 +26,7 @@ extension SmartFilingSource {
         parts[Part.device] = device.map(JSONValue.string)
         for folder in leftOut { parts[Part.leftOut + FolderSettings.member(folder)] = .bool(true) }
         for folder in keptIn { parts[Part.keptIn + FolderSettings.member(folder)] = .bool(true) }
+        for folder in copies { parts[Part.copies + FolderSettings.member(folder)] = .bool(true) }
         return parts
     }
 
@@ -42,6 +44,8 @@ extension SmartFilingSource {
                 leftOut.insert(folder)
             } else if let folder = part.after(Part.keptIn).flatMap(FolderSettings.names) {
                 keptIn.insert(folder)
+            } else if let folder = part.after(Part.copies).flatMap(FolderSettings.names) {
+                copies.insert(folder)
             }
         }
     }
