@@ -38,7 +38,13 @@ final class PhotoNamesTests: XCTestCase {
             app.eventually { (proposal.value as? String)?.hasPrefix("20250316 ") == true },
             "a typed pattern proposes from the same date")
 
-        let named = (proposal.value as? String) ?? ""
+        // The camera's name says nothing, so the text is a gap, to fill in before approving
+        // (ADR 0057).
+        let named = "20250316 Lighthouse.jpg"
+        proposal.tap()
+        proposal.buttons["Clear text"].firstMatch.tap()
+        proposal.typeText(named + "\n")
+        XCTAssertEqual(proposal.value as? String, named, "the gap filled in")
         app.buttons["approve-IMG_0042.jpg"].firstMatch.tap()
         app.navigationBars.buttons["Rename"].tap()
         XCTAssertTrue(row(named, in: app).waitForExistence(timeout: Self.timeout), "renamed")
