@@ -106,8 +106,8 @@ report "The macOS app uses AppKit, not SwiftUI (ADR 0082)" \
 unbundled=""
 for module in TreewiseCore TreewiseUI; do
   while IFS= read -r file; do
-    lookups="$(grep -o 'localized:' "$file" | wc -l)"
-    bundles="$(grep -o 'bundle:' "$file" | wc -l)"
+    lookups="$({ grep -o 'localized:' "$file" || true; } | wc -l)"
+    bundles="$({ grep -o 'bundle:' "$file" || true; } | wc -l)"
     ((lookups <= bundles)) || unbundled+="${file#"$ROOT_DIR"/}: $((lookups)) lookups, $((bundles)) bundles"$'\n'
   done < <(grep -rl --include='*.swift' 'localized:' "$SOURCES/$module" 2>/dev/null || true)
 done

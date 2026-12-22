@@ -47,7 +47,7 @@ enum SeriesLearner {
         }
         guard latestNumbers.allSatisfy({ $0 <= last }) else { return nil }
         // Years that hold the same numbers, the latest none outside them, show the numbers a
-        // series skips: as a list, or as an even step where they rise by one.
+        // series skips: as a list, or as an even step where they rise by one step above 1.
         let sameEveryYear =
             complete.allSatisfy({ $0 == reference }) && latestNumbers.isSubset(of: reference)
         let stepsEvenly = sameEveryYear && stepsEvenly(reference)
