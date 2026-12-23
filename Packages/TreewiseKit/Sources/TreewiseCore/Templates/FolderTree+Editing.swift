@@ -81,6 +81,13 @@ extension FolderTree {
         replacing(at: path) { FolderTree(id: $0.id, name: $0.name, folders: $0.folders) }
     }
 
+    /// The tree with `names` as the name settings of the folder at `path` (ADR 0198).
+    public func settingNames(_ names: FolderNameSettings, at path: [String]) -> FolderTree {
+        replacing(at: path) {
+            FolderTree(id: $0.id, name: $0.name, folders: $0.folders, names: names)
+        }
+    }
+
     /// The name settings of each folder that has them, by its path from the root, the root's
     /// name first, as the folders made are found (ADR 0101).
     public var namesByPath: [[String]: FolderNameSettings] {

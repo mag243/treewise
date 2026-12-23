@@ -241,6 +241,8 @@ extension NameReviewModel {
             }
         }
         await saveSettings()
+        changedNames =
+            settings.keptPattern == keptSettings.keptPattern ? nil : FolderNameSettings(settings)
         keptSettings = settings
     }
 

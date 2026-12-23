@@ -49,6 +49,9 @@ public struct NameReviewDependencies: Sendable {
     let savePattern: SavePattern
     /// Gives a saved pattern another text.
     let changeSavedPattern: ChangeSavedPattern
+    /// The user's folder structure templates, whose pattern a folder can go back to (ADR
+    /// 0198).
+    let folderTemplates: (any FolderTemplateStoring)?
 
     /// Creates the dependencies.
     public init(
@@ -69,8 +72,10 @@ public struct NameReviewDependencies: Sendable {
         readsContents: @escaping @MainActor @Sendable () -> Bool = { true },
         preferredLanguages: @escaping @MainActor @Sendable () -> [String] = {
             Locale.preferredLanguages
-        }
+        },
+        folderTemplates: (any FolderTemplateStoring)? = nil
     ) {
+        self.folderTemplates = folderTemplates
         self.operations = operations
         self.host = host
         self.store = store

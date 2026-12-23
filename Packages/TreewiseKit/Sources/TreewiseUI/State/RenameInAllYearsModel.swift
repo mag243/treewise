@@ -53,11 +53,8 @@ public final class RenameInAllYearsModel {
         madeFrom: (FileItem.ID) async -> [String] = { _ in [] }
     ) async -> RenameInAllYearsModel? {
         guard let (year, path) = YearFolders.place(of: folder.id),
-            let parent = try? await fileSystem.item(at: year).parentID,
-            let beside = try? await fileSystem.contents(of: parent)
+            let years = await years(beside: year, in: fileSystem)
         else { return nil }
-        let years = beside.filter { $0.kind == .folder && YearFolders.year(named: $0.name) != nil }
-            .sorted { $0.name < $1.name }.map(\.id)
         var holders: [(parent: FileItem.ID, contents: [FileItem])] = []
         for year in years {
             if let holder = await Self.holder(of: path, in: year, fileSystem: fileSystem) {
@@ -78,6 +75,28 @@ public final class RenameInAllYearsModel {
         return RenameInAllYearsModel(
             oldName: folder.name, path: path, years: years, holders: holders, templates: chosen,
             templatesGuessed: kept.isEmpty)
+    }
+
+    /// Every year's own folder beside `year`, its own included, by year; nil when they cannot
+    /// be read.
+    static func years(beside year: FileItem.ID, in fileSystem: any FileSystemProviding) async
+        -> [FileItem.ID]?
+    {
+        guard let parent = try? await fileSystem.item(at: year).parentID,
+            let beside = try? await fileSystem.contents(of: parent)
+        else { return nil }
+        return beside.filter { $0.kind == .folder && YearFolders.year(named: $0.name) != nil }
+            .sorted { $0.name < $1.name }.map(\.id)
+    }
+
+    /// The folder at `path` below `year`, `year` itself for an empty path; nil when it is not
+    /// there.
+    static func folder(
+        at path: [String], in year: FileItem.ID, fileSystem: any FileSystemProviding
+    ) async -> FileItem.ID? {
+        guard let name = path.last else { return year }
+        let holder = await holder(of: path, in: year, fileSystem: fileSystem)
+        return holder.flatMap { folder(named: name, in: $0.contents)?.id }
     }
 
     /// The folder below `year` that would hold the last folder of `path`, with what it

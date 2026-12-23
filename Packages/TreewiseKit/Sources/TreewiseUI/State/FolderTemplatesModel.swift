@@ -225,7 +225,7 @@ public final class FolderTemplatesModel {
     }
 
     @discardableResult
-    private func edit(
+    func edit(
         _ id: String, named name: String.LocalizationValue, undoManager: UndoManager?,
         _ change: (FolderTree) throws -> (tree: FolderTree, path: [String])
     ) async -> [String]? {

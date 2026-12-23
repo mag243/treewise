@@ -51,6 +51,11 @@ public enum YearFolders {
         )
     }
 
+    /// As `place(of:)`, and for a year's own folder that folder with an empty path (ADR 0198).
+    public static func placeOrYear(of folder: FileItem.ID) -> (year: FileItem.ID, path: [String])? {
+        ownYear(of: folder) == nil ? place(of: folder) : (folder, [])
+    }
+
     private static func yearComponent(of folder: FileItem.ID) -> (index: Int, year: Int)? {
         guard !folder.isInsideArchive else { return nil }
         let parts = folder.rawValue.split(separator: "/", omittingEmptySubsequences: false)

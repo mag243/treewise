@@ -113,7 +113,8 @@ extension BrowserState {
                 keepSender: { [settings] document, names in
                     settings.recognition.setSender(inDocument: document, inNames: names)
                 },
-                readsContents: { [settings] in settings.showedContentsNotice }))
+                readsContents: { [settings] in settings.showedContentsNotice },
+                folderTemplates: folderTemplates))
     }
 
     /// Registers the undo of what a review applied, and shows the new names.
