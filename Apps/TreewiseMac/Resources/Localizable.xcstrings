@@ -72,18 +72,18 @@
         }
       }
     },
-    "%@ can't run a command it is given. Choose Terminal or iTerm in General to use these." : {
+    "%@ can't run a command it is given. Choose Terminal or iTerm in Other Apps to use these." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ kann keinen Befehl ausführen, den es erhält. Wähle Terminal oder iTerm unter „Allgemein“, um sie zu verwenden."
+            "value" : "%@ kann keinen Befehl ausführen, den es erhält. Wähle Terminal oder iTerm unter „Andere Apps“, um sie zu verwenden."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ kan geen opdracht uitvoeren die het krijgt. Kies Terminal of iTerm bij Algemeen om deze te gebruiken."
+            "value" : "%@ kan geen opdracht uitvoeren die het krijgt. Kies Terminal of iTerm bij Andere apps om deze te gebruiken."
           }
         }
       }
@@ -3739,18 +3739,18 @@
         }
       }
     },
-    "Each runs in a new window of the terminal chosen in General, in the folder, as Open in Terminal does. ✓ marks the default, which ⌥⌃⌘T runs. They show under Commands in the context menu and the File menu." : {
+    "Each runs in a new window of the terminal chosen in Other Apps, in the folder, as Open in Terminal does. ✓ marks the default, which ⌥⌃⌘T runs. They show under Commands in the context menu and the File menu." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeder Befehl läuft in einem neuen Fenster des unter „Allgemein“ gewählten Terminals, im Ordner, wie „In Terminal öffnen“. ✓ markiert den Standard, den ⌥⌃⌘T ausführt. Sie erscheinen unter „Befehle“ im Kontextmenü und im Menü „Ablage“."
+            "value" : "Jeder Befehl läuft in einem neuen Fenster des unter „Andere Apps“ gewählten Terminals, im Ordner, wie „In Terminal öffnen“. ✓ markiert den Standard, den ⌥⌃⌘T ausführt. Sie erscheinen unter „Befehle“ im Kontextmenü und im Menü „Ablage“."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elke opdracht draait in een nieuw venster van de terminal die bij Algemeen is gekozen, in de map, zoals Open in Terminal. ✓ markeert de standaard, die ⌥⌃⌘T uitvoert. Ze staan onder Opdrachten in het contextmenu en het menu Archief."
+            "value" : "Elke opdracht draait in een nieuw venster van de terminal die bij Andere apps is gekozen, in de map, zoals Open in Terminal. ✓ markeert de standaard, die ⌥⌃⌘T uitvoert. Ze staan onder Opdrachten in het contextmenu en het menu Archief."
           }
         }
       }

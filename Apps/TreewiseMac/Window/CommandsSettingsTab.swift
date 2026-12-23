@@ -50,7 +50,7 @@ final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTabl
         let note = SettingsList.note(
             String(
                 localized:
-                    "Each runs in a new window of the terminal chosen in General, in the folder, as Open in Terminal does. ✓ marks the default, which ⌥⌃⌘T runs. They show under Commands in the context menu and the File menu."
+                    "Each runs in a new window of the terminal chosen in Other Apps, in the folder, as Open in Terminal does. ✓ marks the default, which ⌥⌃⌘T runs. They show under Commands in the context menu and the File menu."
             ))
         let stack = NSStackView(views: [
             SettingsList.heading(String(localized: "Commands")), note, list(), buttons(),
@@ -118,7 +118,7 @@ final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTabl
             terminal.map {
                 String(
                     localized:
-                        "\($0) can't run a command it is given. Choose Terminal or iTerm in General to use these."
+                        "\($0) can't run a command it is given. Choose Terminal or iTerm in Other Apps to use these."
                 )
             } ?? ""
         terminalNote.isHidden = terminal == nil
