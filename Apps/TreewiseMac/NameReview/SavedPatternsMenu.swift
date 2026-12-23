@@ -40,6 +40,8 @@ final class SavedPatternsMenu: NSButton {
         super.init(frame: .zero)
         title = String(localized: "Patterns")
         bezelStyle = .push
+        // The chevron would name the button otherwise.
+        setAccessibilityLabel(title)
         controlSize = .small
         font = TextStyle.small
         image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)
