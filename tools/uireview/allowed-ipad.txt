@@ -116,7 +116,7 @@ rename-suggestions-landscape-iphone | overlap | text "SUGGESTIONS"  # iOS's keyb
 rename-suggestions-landscape-iphone | overlap | button "suggestion-0"  # iOS's keyboard sliding in
 # A menu's button lies over its label, and a labelled row reports its label twice; neither
 # shows.
-name-overview-landscape-iphone | overlap | button "Choose a Saved Pattern"  # a menu's label
+name-overview-landscape-iphone | overlap | button "Patterns"  # a menu's label
 name-overview-landscape-iphone | overlap | button ""  # the menu over its label
 name-overview-landscape | cutShort | text "your default, as files were selected; no pattern yet: only 1"  # shows whole
 name-overview-landscape-11inch | cutShort | text "your default, as files were selected; no pattern yet: only 1"  # shows whole
