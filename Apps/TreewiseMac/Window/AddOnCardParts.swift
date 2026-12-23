@@ -79,6 +79,23 @@ enum AddOnCardStyle {
         return box
     }
 
+    /// That an add-on is in beta, and while it may not work, how it is to be had
+    /// (ADR 0197).
+    static func betaNote(_ tone: AddOnCard.Tone, width: CGFloat) -> NSView {
+        let text =
+            tone != .beta
+            ? String(localized: "This add-on is in beta.")
+            : String(
+                localized:
+                    "This add-on is in beta and not open to everyone yet. It works only with a licence key for it."
+            )
+        let note = NSTextField(wrappingLabelWithString: text)
+        note.font = .preferredFont(forTextStyle: .caption1)
+        note.textColor = .secondaryLabelColor
+        note.preferredMaxLayoutWidth = width
+        return note
+    }
+
     /// The colour of a badge, by the add-on's licence.
     static func color(of tone: AddOnCard.Tone) -> NSColor {
         switch tone {
@@ -87,6 +104,7 @@ enum AddOnCardStyle {
         case .trial: .systemPurple
         case .notTried: .systemBlue
         case .needsLicence: .systemOrange
+        case .beta: .systemIndigo
         }
     }
 

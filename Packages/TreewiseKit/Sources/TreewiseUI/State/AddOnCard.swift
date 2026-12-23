@@ -5,7 +5,7 @@ import TreewiseModuleInterface
 public struct AddOnCard: Equatable, Sendable {
     /// The tone of the badge, by the add-on's licence.
     public enum Tone: Equatable, Sendable {
-        case free, licensed, trial, notTried, needsLicence
+        case free, licensed, trial, notTried, needsLicence, beta
     }
 
     /// Whether the add-on is on: chosen on, and allowed to work.
@@ -34,11 +34,12 @@ public struct AddOnCard: Equatable, Sendable {
     /// paid, `isLastWorking` when it is the last add-on on that may work, and
     /// `isLastInNewFolders` when it is the last add-on on in new folders, and
     /// `isOnlyWorking` when no other add-on may work. One that does not propose names is
-    /// neither on nor off in a new folder (ADR 0188).
+    /// neither on nor off in a new folder (ADR 0188). One in beta says so while it may not
+    /// work, as no one can get a licence for it by themselves (ADR 0197).
     public init(
         isOnSetting: Bool, licence: ModuleLicenceState?, isLastWorking: Bool,
         isLastInNewFolders: Bool = false, isOnlyWorking: Bool = false,
-        proposesNames: Bool = true
+        proposesNames: Bool = true, isBeta: Bool = false
     ) {
         let isLocked = licence.map { !$0.mayWork } ?? false
         isOn = isOnSetting && !isLocked
@@ -49,6 +50,7 @@ public struct AddOnCard: Equatable, Sendable {
         offersNewFolders = proposesNames && hasChoices && (canSwitch || isOn)
         tone =
             switch licence {
+            case .notTried where isBeta, .unlicensed where isBeta: .beta
             case nil: .free
             case .licensed: .licensed
             case .trial: .trial

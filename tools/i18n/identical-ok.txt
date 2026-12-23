@@ -48,3 +48,6 @@ Treewise
 
 # A name, not a word.
 GitHub
+
+# The same word in German.
+Beta

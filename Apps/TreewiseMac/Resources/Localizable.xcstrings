@@ -2120,6 +2120,22 @@
         }
       }
     },
+    "Beta" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bèta"
+          }
+        }
+      }
+    },
     "Binary file added: %@" : {
       "localizations" : {
         "de" : {
@@ -9960,6 +9976,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deze Mac kende:\n%@"
+          }
+        }
+      }
+    },
+    "This add-on is in beta and not open to everyone yet. It works only with a licence key for it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Add-on ist in der Beta-Phase und noch nicht für alle verfügbar. Du kannst es nur mit einem Lizenzschlüssel verwenden."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze add-on is in bèta en nog niet voor iedereen beschikbaar. Je kunt hem alleen gebruiken met een licentiesleutel."
+          }
+        }
+      }
+    },
+    "This add-on is in beta." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Add-on ist in der Beta-Phase."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze add-on is in bèta."
           }
         }
       }

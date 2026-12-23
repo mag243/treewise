@@ -1,8 +1,8 @@
 import XCTest
 
 /// The UI review's walk through Smart Filing (ADR 0185, ADR 0188): `tools/build.sh uireview
-/// smartFiling`, on the preview build, which has Smart Filing; a local `ci` runs it there
-/// (ADR 0191).
+/// smartFiling`. In beta it works with a key only, which the script makes and the walk enters
+/// as a user does (ADR 0197).
 extension UIReviewTests {
     /// How long learning from the invented folders may take: every document is read.
     private static let learningTimeout: TimeInterval = 60
@@ -42,9 +42,6 @@ extension UIReviewTests {
 
     @MainActor
     func testSmartFiling() throws {
-        try XCTSkipUnless(
-            ProcessInfo.processInfo.environment["UIREVIEW_PREVIEW"] == "1",
-            "only the preview build has Smart Filing")
         try seedSmartFiling()
         try eachAppearance(smartFiling)
     }
@@ -59,6 +56,7 @@ extension UIReviewTests {
         app.typeKey(",", modifierFlags: .command)
         let window = app.windows[Self.settingsWindow]
         XCTAssertTrue(window.waitForExistence(timeout: Self.timeout), "Settings opens")
+        try enterLicence(in: window, appearance: appearance)
         open("Smart Filing", in: window)
         review(window, as: "smart-filing-empty", appearance: appearance, isSettingsPane: true)
         learn(from: root.appendingPathComponent("Papers"), in: window, app, appearance)
@@ -67,6 +65,33 @@ extension UIReviewTests {
         app.typeKey("w", modifierFlags: .command)
         reviewSmartFilingBars(in: app, appearance: appearance)
         reviewFolderDetails(in: app, appearance: appearance)
+    }
+
+    /// Smart Filing's card in beta, which offers no trial, then the key entered that opens it,
+    /// and the card with its licence (ADR 0197).
+    @MainActor
+    private func enterLicence(in window: XCUIElement, appearance: String?) throws {
+        let key = try XCTUnwrap(ProcessInfo.processInfo.environment["UIREVIEW_LICENCE"])
+        open("Add-ons", in: window)
+        let list = window.tables.firstMatch
+        choose("Smart Filing", in: list)
+        XCTAssertFalse(window.buttons["Try for 14 Days"].exists, "no trial while in beta")
+        XCTAssertFalse(
+            window.toolbars.buttons["Smart Filing"].exists, "nothing of it without a licence")
+        review(window, as: "smart-filing-beta", appearance: appearance, isSettingsPane: true)
+        press(window.buttons["Enter Licence Key…"])
+        let field = window.sheets.textViews["Licence key"]
+        XCTAssertTrue(field.waitForExistence(timeout: Self.timeout), "a key can be entered")
+        press(field)
+        field.typeText(key)
+        press(window.sheets.buttons["Add"])
+        let ok = window.sheets.buttons["OK"]
+        XCTAssertTrue(ok.waitForExistence(timeout: Self.timeout), "the key unlocks the add-on")
+        press(ok)
+        XCTAssertTrue(ok.waitForNonExistence(timeout: Self.timeout), "the message closes")
+        settleScreen()
+        choose("Smart Filing", in: list)
+        review(window, as: "smart-filing-licensed", appearance: appearance, isSettingsPane: true)
     }
 
     /// Points at a folder to learn from, reads it, and looks at the report.

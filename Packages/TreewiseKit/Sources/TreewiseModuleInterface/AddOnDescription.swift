@@ -22,6 +22,8 @@ public struct AddOnDescription: Hashable, Sendable, Codable {
     public let name: String?
     /// Whether it comes without paying, as Settings shows (ADR 0055, ADR 0070).
     public let isFree: Bool
+    /// Whether it is in beta: not open to everyone yet, which Settings says (ADR 0197).
+    public let isBeta: Bool
     /// Where it can be bought, for a paid add-on (ADR 0071).
     public let purchaseURL: String?
     /// What it does, in one line, by language code (`en`, `nl`, `de`): a closed add-on
@@ -35,12 +37,14 @@ public struct AddOnDescription: Hashable, Sendable, Codable {
 
     /// Describes an add-on of any kind.
     public init(
-        id: String, name: String? = nil, isFree: Bool = false, purchaseURL: String? = nil,
-        summaries: [String: String] = [:], recognizes: [String] = [], kind: Kind
+        id: String, name: String? = nil, isFree: Bool = false, isBeta: Bool = false,
+        purchaseURL: String? = nil, summaries: [String: String] = [:],
+        recognizes: [String] = [], kind: Kind
     ) {
         self.id = id
         self.name = name
         self.isFree = isFree
+        self.isBeta = isBeta
         self.purchaseURL = purchaseURL
         self.summaries = summaries
         self.recognizes = recognizes

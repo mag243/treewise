@@ -89,7 +89,7 @@ extension AddOnsSettingsTab {
             isOnSetting: settings.addOns.isOn(id), licence: states[id],
             isLastWorking: working == [id], isLastInNewFolders: inNewFolders == [id],
             isOnlyWorking: allNames.filter { states[$0.id]?.mayWork ?? true }.map(\.id) == [id],
-            proposesNames: module.proposesNames)
+            proposesNames: module.proposesNames, isBeta: module.isBeta)
     }
 
     /// The card of the add-on in `row`, open when it is the one selected.

@@ -98,7 +98,7 @@
 #               with a screenshot of each in build/ui-review/index.html. Ends red on a
 #               finding not in tools/uireview/allowed.txt. Followed by categories, only
 #               those: settings, browser, templates, names, proposals, dialogs, git
-#               or smartFiling, the last on the preview build, in build/ui-review-preview;
+#               or smartFiling;
 #               or by one of their tests, as testNameRows, only that one; and by `all`,
 #               in light and in dark. On demand only; takes the screen.
 #   previewreview The UI review's walks on the preview build (ADR 0191), in
@@ -189,7 +189,7 @@ UIREVIEW_DIR="$BUILD_DIR/ui-review"
 UIREVIEW_CATEGORIES=" settings browser templates names proposals dialogs git smartFiling "
 # The categories whose walks run on the preview build, for the add-ons it has and an
 # official build has not; ci runs them while there are such add-ons (ADR 0191).
-UIREVIEW_PREVIEW_CATEGORIES=" smartFiling "
+UIREVIEW_PREVIEW_CATEGORIES=""
 UIREVIEW_PREVIEW_DIR="$BUILD_DIR/ui-review-preview"
 # The tests of a category beside its own walk, test<Category>.
 uireview_more_tests() {
@@ -697,11 +697,14 @@ cmd_uireview() {
   # An add-on of the preview build only is walked there; without its name its walk is skipped.
   local workspace="$OFFICIAL_WORKSPACE" derived="$OFFICIAL_DERIVED_DATA"
   local dir="$UIREVIEW_DIR" name=UIReview
-  local -x TEST_RUNNER_UIREVIEW_PREVIEW=""
+  # Smart Filing is in beta and works with a key only, so its walk enters one, which the
+  # development key signs: it unlocks Debug builds and nothing else (ADR 0197).
+  local -x TEST_RUNNER_UIREVIEW_LICENCE
+  TEST_RUNNER_UIREVIEW_LICENCE="$(development_licence me.m-domain.treewise.smart-filing)"
+  [[ "$TEST_RUNNER_UIREVIEW_LICENCE" == TW1-* ]] || fail "No development licence could be made."
   if ((${#categories[@]})) && uireview_on_preview "${categories[@]}"; then
     workspace="$PREVIEW_WORKSPACE" derived="$PREVIEW_DERIVED_DATA"
     dir="$UIREVIEW_PREVIEW_DIR" name=UIReviewPreview
-    TEST_RUNNER_UIREVIEW_PREVIEW=1
   fi
   input_source_select
   local bundle; bundle="$(result_bundle "$name")"
@@ -722,6 +725,12 @@ cmd_uireview() {
   uireview_layout_warnings || rc=$?
   ((rc == 0)) || fail "The UI review found quirks: ${dir#"$ROOT_DIR"/}/index.html"
   ok "No quirks found: ${dir#"$ROOT_DIR"/}/index.html"
+}
+
+# Prints a licence key for the modules [1] that Debug builds take, made without the vault.
+development_licence() {
+  "$MODULES_DIR/tools/licence.sh" issue --development --key-id dev-1 --name "Ada Lovelace" \
+    --modules "$1" | tail -n 1
 }
 
 # Whether one of the categories or tests [@] runs on the preview build.

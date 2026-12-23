@@ -112,6 +112,21 @@ import TreewiseUI
         #expect(AddOnCard(isOnSetting: true, licence: licence, isLastWorking: false).tone == tone)
     }
 
+    /// One in beta that may not work says so in place of needing a licence, which nobody can
+    /// get; with a licence it is as any other (ADR 0197).
+    @Test(
+        arguments: [
+            (.unlicensed, .beta), (.notTried, .beta), (licensed, .licensed),
+            (.trial(daysLeft: 3), .trial),
+        ] as [(ModuleLicenceState, AddOnCard.Tone)])
+    func tonesAnAddOnInBetaAsBetaUntilItMayWork(
+        licence: ModuleLicenceState, tone: AddOnCard.Tone
+    ) {
+        let card = AddOnCard(
+            isOnSetting: true, licence: licence, isLastWorking: false, isBeta: true)
+        #expect(card.tone == tone)
+    }
+
     /// Only add-ons for names are on or off in a new folder (ADR 0188).
     @Test func anAddOnForSmartFilingHasASwitchAndNothingForNewFolders() {
         let card = AddOnCard(

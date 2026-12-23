@@ -163,12 +163,15 @@ final class AddOnCardView: NSView {
         return toggle
     }
 
-    /// Free for a free add-on, a paid one's licence; none for a paid one whose licence
+    /// Free for a free add-on, Beta for one in beta without a licence (ADR 0197), a paid
+    /// one's licence; none for a paid one whose licence
     /// could not be read.
     private func badge() -> NSView? {
         let text: String
         if module.isFree {
             text = String(localized: "Free")
+        } else if card.tone == .beta {
+            text = String(localized: "Beta")
         } else if let licence {
             text = LicenceText.state(licence)
         } else {
@@ -189,6 +192,7 @@ final class AddOnCardView: NSView {
             line.preferredMaxLayoutWidth = width
             views.append(line)
         }
+        if module.isBeta { views.append(AddOnCardStyle.betaNote(card.tone, width: width)) }
         // What it finds in a folder's names tells add-ons apart (ADR 0088).
         if !module.recognizes.isEmpty {
             views.append(Self.caption(String(localized: "Recognizes")))
