@@ -6,25 +6,28 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
-### Added
-- **A series can count on by a step:** `{seq:+10}` gives 10, 20, 30, … and `{seq:5+10}` gives 5, 15, 25, …. Suggest Names finds the step in names such as `Report 10`, `Report 20`, `Report 30` and offers `Report 40` next, where it offered `Report 31`. Where a number is missing in between, or the step is two, it takes five names.
-- **A contract is a kind of document:** `{kind}` writes `Contract` for a document whose heading names one, as `Employment Contract`, `Service Level Agreement` or `Huurovereenkomst`, in English, Dutch and German. A contract may mention invoices or a quote in its terms. A document headed or labelled as an invoice, a quote or a tax document, as by its invoice number, and a letter with a salutation are no contract, whatever contract they name. Your own words for a contract go in the Recognition list, beside those for invoices, quotes, tax documents and letters.
-- **A folder with a name pattern shows it on the Mac:** a small grey mark on its icon, and the pattern in the details pane. Settings › General turns the mark off.
-- **Point at an icon with a mark** on the Mac to read what it means: git's state, the folder's name pattern, or both.
+## [1.6.0] - 2026-12-23
 
-### Changed
-- **Treewise sets up a new year on the Mac:** an empty year's folder offers the folders of the year before, a year that lacks a folder of the year before offers to add it, a template can be offered for every new folder in a folder, and a template takes a folder's name settings along. Folder Structure Templates is no longer an add-on in Settings: what it did is part of Treewise.
-- **The File menu on the Mac keeps its length:** Save Folder Structure as Template… and Copy Folder Structure stay in the menu, greyed unless one folder is selected.
+Treewise creates the folders for your new year, and Suggest Names understands your file names better.
+
+### New
+- **Start a new year in one click:** make an empty folder `2027` beside `2026`, and Treewise offers to create the same folders in it. If a year lacks a folder that the year before has, Treewise offers to add it.
+- **The same folders for every new client or project:** choose a template for a folder such as `Clients`, and Treewise offers it for each new folder you make there. Name patterns saved for the folders in the template come along.
+- **See which folders have a name pattern:** a small mark on the icon, and the pattern in the details pane. Settings ▸ General turns the mark off.
+- **Point at a marked icon** to read what its marks mean, git's too.
+- **Series that count by a step,** as 10, 20, 30: `{seq:+10}`.
+- **Contracts are recognized** as a kind of document, beside invoices, quotes, tax documents and letters.
+
+### Improved
+- **Better pattern recognition:** a misspelled name or an invoice number no longer leads Suggest Names astray.
+- **A recognized pattern is kept** for the folder once you use it.
+- **The details pane scrolls** when it holds more than fits.
 
 ### Fixed
-- **A misspelled name no longer changes the pattern Suggest Names finds:** one name that writes `Tax Ofice` among the others made the sender a free text, and every other file was offered a name in that series. The sender stays fixed, and the misspelled name is offered written right.
-- **A file whose name says something is offered that first** in a folder with several kinds of names, and the next period of a series after it; a scan without a name still gets the next period first.
-- **The next period counts a misspelled name too:** after `Tax Ofice - Payroll 2025.10` comes `2025.11`.
-- **Suggest Names no longer offers every file a name in a series from many senders,** as `Contract - Invoice 43` beside invoices that each start with their own sender.
-- **Numbers that do not count on are no longer read as a series:** names that end in an invoice number, as `Acme Invoice 1234` and `Bolt Invoice 1301`, got a pattern that offered a new file "the next number". Such a number now stays part of the name.
-- **Suggest Names no longer offers two files the same number:** files of one series in a list count on, `Scan 6` and `Scan 7`, where both were offered `Scan 6`. Where the contents give two files the same name, only the later one says that another file wants it, so you know which one to change.
-- **A series that is complete no longer starts again at a name the folder has:** in a year's folder with `Scan 0` to `Scan 11`, Suggest Names offered `Scan 0` for one more file. The number is now left for you to fill in.
-- **The details pane on the Mac scrolls** when it holds more than fits, where the window grew taller to show it all.
+- **Suggest Names no longer offers two files the same number,** or a number the folder already has.
+
+### On the iPad and the iPhone
+- **Suggest Names** has the same improvements.
 
 ## [1.5.1] - 2026-12-18
 
