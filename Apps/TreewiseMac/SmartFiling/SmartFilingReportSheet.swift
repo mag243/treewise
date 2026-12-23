@@ -3,7 +3,7 @@ import TreewiseModuleInterface
 import TreewiseUI
 
 /// What Treewise learned from a folder (ADR 0186): how well it names the folder of the
-/// documents it read, what asks for a look, and all the folders behind a button.
+/// documents it read, what asks for a look, and how each folder did.
 @MainActor
 enum SmartFilingReportSheet {
     /// Shows the report of the folder `id`; `change` opens the sheet with its folders.
@@ -47,18 +47,17 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     private static let listHeight: CGFloat = 200
     private static let remarkSpacing: CGFloat = 8
     private static let symbolSize: CGFloat = 16
+    private static let scorePadding: CGFloat = 16
     private static var innerWidth: CGFloat { width - 2 * SheetLayout.margin }
 
     /// The list's columns.
     private enum Column: String, CaseIterable {
-        case folder, sureness, score
+        case folder, score
 
-        /// Its part of the list's width.
-        var share: CGFloat {
+        var title: String {
             switch self {
-            case .folder: 0.5
-            case .sureness: 0.28
-            case .score: 0.22
+            case .folder: String(localized: "Folder")
+            case .score: String(localized: "Right Folder Picked")
             }
         }
     }
@@ -67,8 +66,7 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     var finish: (Ending) -> Void = { _ in }
     private let table = NSTableView()
     private lazy var scroll = SettingsList.scroll(
-        table, width: Self.innerWidth, height: Self.listHeight)
-    private lazy var all = ClosureButton(title: "") { [weak self] in self?.toggleAll() }
+        table, width: Self.innerWidth, height: Self.listHeight, hasHeader: true)
 
     init(learned: SmartFilingKeeper.Learned) {
         self.learned = learned
@@ -94,14 +92,14 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
         let done = ClosureButton(title: String(localized: "Done")) { [weak self] in
             self?.finish(.done)
         }
-        let buttons = SheetLayout.buttonRow(leading: [all, change], cancel: nil, confirm: done)
+        let buttons = SheetLayout.buttonRow(leading: [change], cancel: nil, confirm: done)
         buttons.widthAnchor.constraint(equalToConstant: Self.innerWidth).isActive = true
         let stack = SheetLayout.column(
             [title, summary] + SmartFilingReportText.remarks(of: learned).map(row(for:))
                 + [scroll, buttons])
         stack.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
         view = stack
-        showAll(false)
+        scroll.isHidden = folders.isEmpty
     }
 
     /// Escape closes the report, which has nothing to cancel.
@@ -130,25 +128,30 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
         return row
     }
 
+    /// The score takes the width its words need, in any language, and the folder the rest.
     private func setUpList() {
         for column in Column.allCases {
             let made = NSTableColumn(identifier: .init(column.rawValue))
-            made.width = Self.innerWidth * column.share
+            made.title = column.title
             table.addTableColumn(made)
+            guard column == .score else { continue }
+            made.headerCell.alignment = .right
+            made.width = made.headerCell.cellSize.width + Self.scorePadding
+            made.resizingMask = []
         }
+        table.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
+        table.allowsColumnReordering = false
+        table.allowsColumnResizing = false
         table.selectionHighlightStyle = .none
         table.dataSource = self
         table.delegate = self
-        table.setAccessibilityLabel(String(localized: "All folders"))
+        table.setAccessibilityLabel(String(localized: "Folders"))
+        table.setAccessibilityIdentifier("smartFilingReportFolders")
     }
 
-    private func toggleAll() { showAll(scroll.isHidden) }
-
-    private func showAll(_ shows: Bool) {
-        scroll.isHidden = !shows
-        all.title = shows ? String(localized: "Hide Folders") : String(localized: "All Folders…")
-        all.isHidden = folders.isEmpty
-        preferredContentSize = view.fittingSize
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        table.sizeToFit()
     }
 
     func numberOfRows(in tableView: NSTableView) -> Int { folders.count }
@@ -161,16 +164,16 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
         guard let column = tableColumn.flatMap({ Column(rawValue: $0.identifier.rawValue) })
         else { return nil }
         let folder = folders[row]
-        let text =
-            switch column {
-            case .folder: SmartFilingReportText.name(folder.folders, below: learned.folder.path)
-            case .sureness: SmartFilingReportText.sureness(folder)
-            case .score: SmartFilingReportText.score(folder) ?? ""
-            }
-        let label = NSTextField(labelWithString: text)
+        let root = learned.folder.path
+        let name = SmartFilingReportText.name(folder.folders, below: root)
+        let label = NSTextField(
+            labelWithString: column == .folder ? name : SmartFilingReportText.score(folder) ?? "–")
         label.lineBreakMode = .byTruncatingMiddle
-        label.toolTip = text
-        if column != .folder { label.textColor = .secondaryLabelColor }
+        label.toolTip = SmartFilingReportText.meaning(ofScoreOf: folder, below: root) ?? name
+        if column == .score {
+            label.alignment = .right
+            label.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        }
         return label
     }
 }

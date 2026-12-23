@@ -10,11 +10,12 @@ enum SettingsList {
     /// margins.
     static let width = SettingsWindow.paneSize.width - 2 * SettingsForm.margin
 
-    /// `table`, or an outline, in its scroll view; a sheet gives its own width.
-    static func scroll(_ table: NSTableView, width: CGFloat = width, height: CGFloat)
-        -> NSScrollView
-    {
-        table.headerView = nil
+    /// `table`, or an outline, in its scroll view; a sheet gives its own width. A table of
+    /// more than one column keeps its header, which says what each is (ADR 0200).
+    static func scroll(
+        _ table: NSTableView, width: CGFloat = width, height: CGFloat, hasHeader: Bool = false
+    ) -> NSScrollView {
+        if !hasHeader { table.headerView = nil }
         table.style = .fullWidth
         let scroll = NSScrollView()
         scroll.documentView = table

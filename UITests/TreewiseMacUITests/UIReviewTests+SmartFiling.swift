@@ -118,6 +118,8 @@ extension UIReviewTests {
         // The report comes by itself where it has something to ask.
         if !done.exists { press(report) }
         XCTAssertTrue(done.waitForExistence(timeout: Self.timeout), "the report opens")
+        XCTAssertTrue(
+            window.sheets.tables["smartFilingReportFolders"].exists, "it lists every folder")
         settleScreen()
         review(window, as: "smart-filing-report", appearance: appearance)
         press(done)

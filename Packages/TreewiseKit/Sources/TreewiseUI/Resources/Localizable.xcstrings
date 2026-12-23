@@ -549,6 +549,7 @@
       }
     },
     "%lld documents of %@ to %@ read." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -723,6 +724,7 @@
       }
     },
     "%lld documents read." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -781,6 +783,7 @@
       }
     },
     "%lld documents say nothing Treewise can read." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "variations" : {
@@ -1146,7 +1149,30 @@
         }
       }
     },
+    "%lld of %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld van %2$lld"
+          }
+        }
+      }
+    },
     "%lld of %lld right" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1164,6 +1190,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld van %2$lld goed"
+          }
+        }
+      }
+    },
+    "%lld other documents say nothing Treewise can read, so it did not practise with them." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld weiteren Dokument steht nichts, was Treewise lesen kann. Damit konnte es nicht üben."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld weiteren Dokumenten steht nichts, was Treewise lesen kann. Damit konnte es nicht üben."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld ander document staat niets wat Treewise kan lezen. Daarmee kon het niet oefenen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld andere documenten staat niets wat Treewise kan lezen. Daarmee kon het niet oefenen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld other document says nothing Treewise can read, so it did not practise with it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld other documents say nothing Treewise can read, so it did not practise with them."
+                }
+              }
+            }
           }
         }
       }
@@ -1654,22 +1738,6 @@
         }
       }
     },
-    "Edit Name Pattern" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Namensmuster ändern"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wijzig naampatroon"
-          }
-        }
-      }
-    },
     "Choose one of these folders" : {
       "localizations" : {
         "de" : {
@@ -2103,6 +2171,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elk krijgt een naam volgens het patroon daar."
+          }
+        }
+      }
+    },
+    "Edit Name Pattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namensmuster ändern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig naampatroon"
           }
         }
       }
@@ -2582,6 +2666,7 @@
       }
     },
     "In %lld of %lld folders Treewise suggests by itself; tried on these documents it names the right folder and year for %lld in 100." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2947,6 +3032,22 @@
         }
       }
     },
+    "New files get a suggestion automatically when Treewise is certain. Nothing is moved until you file it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Dateien bekommen automatisch einen Vorschlag, wenn Treewise sicher ist. Nichts wird bewegt, bis du es ablegst."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe bestanden krijgen automatisch een voorstel als Treewise zeker is. Er wordt niets verplaatst tot je het opbergt."
+          }
+        }
+      }
+    },
     "New folders are offered" : {
       "localizations" : {
         "de" : {
@@ -3072,6 +3173,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nummer in een reeks"
+          }
+        }
+      }
+    },
+    "Of the %lld documents in “%@”, Treewise would have put %lld there too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von den %1$lld Dokumenten in „%2$@“ hätte Treewise auch %3$lld dort abgelegt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Of the %1$lld documents in “%2$@”, Treewise would have put %3$lld there too."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van de %1$lld documenten in ‘%2$@’ had Treewise er ook %3$lld daar neergezet."
           }
         }
       }
@@ -3211,6 +3334,7 @@
       }
     },
     "Only when asked" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3362,22 +3486,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plaats in de lijst"
-          }
-        }
-      }
-    },
-    "Suggests by itself" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Schlägt von selbst vor"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stelt uit zichzelf voor"
           }
         }
       }
@@ -3889,6 +3997,23 @@
         }
       }
     },
+    "Suggests by itself" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt von selbst vor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelt uit zichzelf voor"
+          }
+        }
+      }
+    },
     "Text" : {
       "localizations" : {
         "de" : {
@@ -3901,6 +4026,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tekst"
+          }
+        }
+      }
+    },
+    "That is not reliable enough to suggest a folder for new files automatically. You can still ask for a suggestion yourself." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist nicht zuverlässig genug, um für neue Dateien automatisch einen Ordner vorzuschlagen. Du kannst aber selbst um einen Vorschlag bitten."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is niet betrouwbaar genoeg om voor nieuwe bestanden automatisch een map voor te stellen. Je kunt wel zelf om een voorstel vragen."
+          }
+        }
+      }
+    },
+    "That is not reliable enough to suggest one folder for new files automatically, but Treewise can offer a few folders to choose from." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist nicht zuverlässig genug, um für neue Dateien automatisch einen Ordner vorzuschlagen, aber Treewise kann dir einige Ordner zur Auswahl anbieten."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is niet betrouwbaar genoeg om voor nieuwe bestanden automatisch één map voor te stellen, maar Treewise kan je wel een paar mappen laten kiezen."
           }
         }
       }
@@ -4230,6 +4387,7 @@
       }
     },
     "To choose from" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4325,6 +4483,22 @@
         }
       }
     },
+    "Treewise found too few documents here to practise with." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise hat hier zu wenige Dokumente zum Üben gefunden."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise vond hier te weinig documenten om mee te oefenen."
+          }
+        }
+      }
+    },
     "Treewise is not sure where %@ belongs." : {
       "localizations" : {
         "de" : {
@@ -4385,6 +4559,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treewise leert van deze map"
+          }
+        }
+      }
+    },
+    "Treewise practised with %lld documents you filed before, and picked the right folder for %lld of them (%lld%%)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise hat mit %1$lld Dokumenten geübt, die du schon abgelegt hattest, und für %2$lld davon den richtigen Ordner gewählt (%3$lld%%)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Treewise practised with %1$lld documents you filed before, and picked the right folder for %2$lld of them (%3$lld%%)."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise oefende met %1$lld documenten die je al had opgeborgen, en koos voor %2$lld daarvan de juiste map (%3$lld%%)."
           }
         }
       }

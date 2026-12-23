@@ -112,28 +112,38 @@ public enum SmartFilingReportText {
 
     // MARK: - The report
 
-    /// How much was read and how well it went.
+    /// How well Treewise did with the documents filed before, each taken as if it were new,
+    /// and what that means for a new file.
     public static func summary(of learned: SmartFilingKeeper.Learned) -> String {
-        let count = learned.knowledge?.files.count ?? 0
-        let selection = learned.tree.map { SmartFilingSelection(of: $0, by: learned.folder.source) }
-        var parts: [String] = []
-        if let years = selection?.years {
-            let (from, to) = (String(years.lowerBound), String(years.upperBound))
-            parts.append(
-                String(localized: "\(count) documents of \(from) to \(to) read.", bundle: .module))
-        } else {
-            parts.append(String(localized: "\(count) documents read.", bundle: .module))
+        guard let report = learned.knowledge?.report, report.asked > 0 else {
+            return String(
+                localized: "Treewise found too few documents here to practise with.",
+                bundle: .module)
         }
-        if let report = learned.knowledge?.report, report.asked > 0 {
-            let sure = report.folders.count { $0.sureness == .ofOne }
-            let share = Int(Double(report.right) / Double(report.asked) * outOf)
-            parts.append(
-                String(
-                    localized:
-                        "In \(sure) of \(report.folders.count) folders Treewise suggests by itself; tried on these documents it names the right folder and year for \(share) in 100.",
-                    bundle: .module))
+        let share = Int(Double(report.right) / Double(report.asked) * outOf)
+        return String(
+            localized:
+                "Treewise practised with \(report.asked) documents you filed before, and picked the right folder for \(report.right) of them (\(share)%).",
+            bundle: .module) + " " + outcome(of: report)
+    }
+
+    private static func outcome(of report: SmartFilingReport) -> String {
+        if report.folders.contains(where: { $0.sureness == .ofOne }) {
+            return String(
+                localized:
+                    "New files get a suggestion automatically when Treewise is certain. Nothing is moved until you file it.",
+                bundle: .module)
         }
-        return parts.joined(separator: " ")
+        if report.folders.contains(where: { $0.sureness == .ofOneOfThree }) {
+            return String(
+                localized:
+                    "That is not reliable enough to suggest one folder for new files automatically, but Treewise can offer a few folders to choose from.",
+                bundle: .module)
+        }
+        return String(
+            localized:
+                "That is not reliable enough to suggest a folder for new files automatically. You can still ask for a suggestion yourself.",
+            bundle: .module)
     }
 
     /// What asks for a look: copies left out, folders that read alike, folders with too
@@ -175,7 +185,8 @@ public enum SmartFilingReportText {
         if silent > 0 {
             lines.append(
                 String(
-                    localized: "\(silent) documents say nothing Treewise can read.",
+                    localized:
+                        "\(silent) other documents say nothing Treewise can read, so it did not practise with them.",
                     bundle: .module))
         }
         guard let tree = learned.tree else { return lines }
@@ -203,18 +214,22 @@ public enum SmartFilingReportText {
         return lines
     }
 
-    /// What a folder's documents get when they are new.
-    public static func sureness(_ folder: SmartFilingReport.Folder) -> String {
-        switch folder.sureness {
-        case .ofOne: String(localized: "Suggests by itself", bundle: .module)
-        case .ofOneOfThree: String(localized: "To choose from", bundle: .module)
-        case .ofNone: String(localized: "Only when asked", bundle: .module)
-        }
-    }
-
-    /// How a folder's documents were placed when asked back; nil where none was.
+    /// How many of a folder's documents Treewise put there when it practised; nil where there
+    /// were too few.
     public static func score(_ folder: SmartFilingReport.Folder) -> String? {
         guard folder.asked > 0 else { return nil }
-        return String(localized: "\(folder.right) of \(folder.asked) right", bundle: .module)
+        return String(localized: "\(folder.right) of \(folder.asked)", bundle: .module)
+    }
+
+    /// What a folder's score means, in a sentence.
+    public static func meaning(
+        ofScoreOf folder: SmartFilingReport.Folder, below root: String
+    ) -> String? {
+        guard folder.asked > 0 else { return nil }
+        let name = name(folder.folders, below: root)
+        return String(
+            localized:
+                "Of the \(folder.asked) documents in “\(name)”, Treewise would have put \(folder.right) there too.",
+            bundle: .module)
     }
 }

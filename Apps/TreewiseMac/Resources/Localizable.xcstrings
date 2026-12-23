@@ -1106,22 +1106,6 @@
         }
       }
     },
-    "A suggested name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein vorgeschlagener Name mit einer E-Mail-Adresse, Telefonnummer, Konto- oder Kartennummer wird markiert. Ein Name, den du selbst eingibst, nicht."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een voorgestelde naam met een e-mailadres, telefoonnummer, bankrekening- of betaalkaartnummer wordt gemarkeerd. Een naam die je zelf typt niet."
-          }
-        }
-      }
-    },
     "A quote isn’t closed." : {
       "localizations" : {
         "de" : {
@@ -1150,6 +1134,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een afzender zoals het document hem schrijft, en de naam die je bestanden hem geven."
+          }
+        }
+      }
+    },
+    "A suggested name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein vorgeschlagener Name mit einer E-Mail-Adresse, Telefonnummer, Konto- oder Kartennummer wird markiert. Ein Name, den du selbst eingibst, nicht."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een voorgestelde naam met een e-mailadres, telefoonnummer, bankrekening- of betaalkaartnummer wordt gemarkeerd. Een naam die je zelf typt niet."
           }
         }
       }
@@ -1690,6 +1690,7 @@
       }
     },
     "All Folders…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1706,6 +1707,7 @@
       }
     },
     "All folders" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2366,22 +2368,6 @@
         }
       }
     },
-    "Can’t read the sync file of %@, so changes made there don’t arrive here." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Synchronisierungsdatei von %@ kann nicht gelesen werden, daher kommen Änderungen von dort hier nicht an."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Het synchronisatiebestand van %@ is niet te lezen, dus wijzigingen daar komen hier niet aan."
-          }
-        }
-      }
-    },
     "Cancel" : {
       "localizations" : {
         "de" : {
@@ -2398,34 +2384,18 @@
         }
       }
     },
-    "Edit…" : {
+    "Can’t read the sync file of %@, so changes made there don’t arrive here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bearbeiten …"
+            "value" : "Die Synchronisierungsdatei von %@ kann nicht gelesen werden, daher kommen Änderungen von dort hier nicht an."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wijzig…"
-          }
-        }
-      }
-    },
-    "Edit Folders…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordner ändern …"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wijzig mappen…"
+            "value" : "Het synchronisatiebestand van %@ is niet te lezen, dus wijzigingen daar komen hier niet aan."
           }
         }
       }
@@ -2507,6 +2477,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controleer document nu"
+          }
+        }
+      }
+    },
+    "Check Folders, Files or both, or the command shows nowhere." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle Ordner, Dateien oder beides, sonst erscheint der Befehl nirgends."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vink Mappen, Bestanden of beide aan, anders verschijnt de opdracht nergens."
           }
         }
       }
@@ -3107,6 +3093,22 @@
         }
       }
     },
+    "Create something new in this folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas Neues in diesem Ordner erstellen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak iets nieuws in deze map"
+          }
+        }
+      }
+    },
     "Create the Folders of %@" : {
       "localizations" : {
         "de" : {
@@ -3119,6 +3121,122 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maak de mappen van %@"
+          }
+        }
+      }
+    },
+    "Created %lld folders." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner angelegt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner angelegt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Created %lld folder."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Created %lld folders."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld map gemaakt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mappen gemaakt."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Creates %lld folders." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Legt %lld Ordner an."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Legt %lld Ordner an."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Creates %lld folder."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Creates %lld folders."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maakt %lld map."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maakt %lld mappen."
+                }
+              }
+            }
           }
         }
       }
@@ -3334,6 +3452,38 @@
         }
       }
     },
+    "Delete Command" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehl entfernen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder opdracht"
+          }
+        }
+      }
+    },
+    "Delete Command…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehl entfernen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder opdracht…"
+          }
+        }
+      }
+    },
     "Delete Folder" : {
       "localizations" : {
         "de" : {
@@ -3346,6 +3496,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijder map"
+          }
+        }
+      }
+    },
+    "Delete Pattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muster entfernen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder patroon"
           }
         }
       }
@@ -3431,38 +3597,6 @@
         }
       }
     },
-    "Don’t Move" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht bewegen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niet verplaatsen"
-          }
-        }
-      }
-    },
-    "Don’t Suggest for This File" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für diese Datei nichts vorschlagen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen voorstel voor dit bestand"
-          }
-        }
-      }
-    },
     "Done" : {
       "localizations" : {
         "de" : {
@@ -3475,6 +3609,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gereed"
+          }
+        }
+      }
+    },
+    "Don’t Move" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht bewegen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet verplaatsen"
           }
         }
       }
@@ -3523,6 +3673,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toon niet in %@"
+          }
+        }
+      }
+    },
+    "Don’t Suggest for This File" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diese Datei nichts vorschlagen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen voorstel voor dit bestand"
           }
         }
       }
@@ -3739,6 +3905,22 @@
         }
       }
     },
+    "Edit Folders…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner ändern …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig mappen…"
+          }
+        }
+      }
+    },
     "Edit Saved Patterns…" : {
       "localizations" : {
         "de" : {
@@ -3751,6 +3933,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wijzig bewaarde patronen…"
+          }
+        }
+      }
+    },
+    "Edit…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig…"
           }
         }
       }
@@ -4153,6 +4351,22 @@
         }
       }
     },
+    "Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Map"
+          }
+        }
+      }
+    },
     "Folder Structure" : {
       "localizations" : {
         "de" : {
@@ -4250,34 +4464,18 @@
         }
       }
     },
-    "Folder’s Name" : {
+    "Folders" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name des Ordners"
+            "value" : "Ordner"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Naam van de map"
-          }
-        }
-      }
-    },
-    "Folder’s Path" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pfad des Ordners"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pad van de map"
+            "value" : "Mappen"
           }
         }
       }
@@ -4438,6 +4636,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Te lezen mappen"
+          }
+        }
+      }
+    },
+    "Folder’s Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Ordners"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naam van de map"
+          }
+        }
+      }
+    },
+    "Folder’s Path" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pfad des Ordners"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pad van de map"
           }
         }
       }
@@ -4846,6 +5076,7 @@
       }
     },
     "Hide Folders" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5722,64 +5953,6 @@
         }
       }
     },
-    "Created %lld folders." : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Ordner angelegt."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Ordner angelegt."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Created %lld folder."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Created %lld folders."
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld map gemaakt."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mappen gemaakt."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "Make Default" : {
       "localizations" : {
         "de" : {
@@ -5808,80 +5981,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maak ruimte vrij…"
-          }
-        }
-      }
-    },
-    "Create something new in this folder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Etwas Neues in diesem Ordner erstellen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maak iets nieuws in deze map"
-          }
-        }
-      }
-    },
-    "Creates %lld folders." : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Legt %lld Ordner an."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Legt %lld Ordner an."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Creates %lld folder."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Creates %lld folders."
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Maakt %lld map."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Maakt %lld mappen."
-                }
-              }
-            }
           }
         }
       }
@@ -7279,6 +7378,22 @@
         }
       }
     },
+    "Patterns" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muster"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patronen"
+          }
+        }
+      }
+    },
     "Pause" : {
       "localizations" : {
         "de" : {
@@ -7339,22 +7454,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Privacy"
-          }
-        }
-      }
-    },
-    "Suggest by Itself" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Von selbst vorschlagen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uit zichzelf voorstellen"
           }
         }
       }
@@ -7696,38 +7795,6 @@
         }
       }
     },
-    "Delete Command" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Befehl entfernen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verwijder opdracht"
-          }
-        }
-      }
-    },
-    "Delete Command…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Befehl entfernen …"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verwijder opdracht…"
-          }
-        }
-      }
-    },
     "Remove Folder" : {
       "localizations" : {
         "de" : {
@@ -7756,22 +7823,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verwijder naaminstellingen"
-          }
-        }
-      }
-    },
-    "Delete Pattern" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muster entfernen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verwijder patroon"
           }
         }
       }
@@ -8275,6 +8326,22 @@
         }
       }
     },
+    "Right Folder Picked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richtiger Ordner gewählt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Juiste map gekozen"
+          }
+        }
+      }
+    },
     "Right Pane" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -8553,24 +8620,6 @@
             }
           }
         },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Bewaar in nog %lld jaar"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Bewaar in nog %lld jaren"
-                }
-              }
-            }
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -8584,6 +8633,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Save in %lld More Years"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bewaar in nog %lld jaar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bewaar in nog %lld jaren"
                 }
               }
             }
@@ -9589,6 +9656,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stel namen voor…"
+          }
+        }
+      }
+    },
+    "Suggest by Itself" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von selbst vorschlagen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uit zichzelf voorstellen"
           }
         }
       }
@@ -10611,22 +10694,6 @@
         }
       }
     },
-    "Treewise suggests these folders and those below them. To learn what belongs where, it reads the names there and the most recent documents of each folder, on this Mac, and keeps what it found, not their text. Nothing is sent anywhere." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treewise schlägt diese Ordner vor und die darunter. Um zu lernen, was wohin gehört, liest es die Namen dort und die neuesten Dokumente jedes Ordners, auf diesem Mac, und bewahrt auf, was es fand, nicht den Text. Nichts wird gesendet."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treewise stelt deze mappen voor en de mappen eronder. Om te leren wat waar hoort leest het de namen daar en de nieuwste documenten van elke map, op deze Mac, en bewaart het wat het vond, niet de tekst. Er wordt niets verstuurd."
-          }
-        }
-      }
-    },
     "Treewise quotes %@ itself. Take away the quotes around it." : {
       "localizations" : {
         "de" : {
@@ -10687,6 +10754,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treewise hernoemt hem naar .treewise.settings. Je iPad en andere apparaten blijven erin synchroniseren."
+          }
+        }
+      }
+    },
+    "Treewise suggests these folders and those below them. To learn what belongs where, it reads the names there and the most recent documents of each folder, on this Mac, and keeps what it found, not their text. Nothing is sent anywhere." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise schlägt diese Ordner vor und die darunter. Um zu lernen, was wohin gehört, liest es die Namen dort und die neuesten Dokumente jedes Ordners, auf diesem Mac, und bewahrt auf, was es fand, nicht den Text. Nichts wird gesendet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise stelt deze mappen voor en de mappen eronder. Om te leren wat waar hoort leest het de namen daar en de nieuwste documenten van elke map, op deze Mac, en bewaart het wat het vond, niet de tekst. Er wordt niets verstuurd."
           }
         }
       }
@@ -12017,38 +12100,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’ begint met een punt, dus Finder zou de map verbergen."
-          }
-        }
-      }
-    },
-    "Check Folders, Files or both, or the command shows nowhere." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle Ordner, Dateien oder beides, sonst erscheint der Befehl nirgends."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vink Mappen, Bestanden of beide aan, anders verschijnt de opdracht nergens."
-          }
-        }
-      }
-    },
-    "Patterns" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muster"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Patronen"
           }
         }
       }

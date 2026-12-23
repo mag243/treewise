@@ -80,10 +80,41 @@ import TreewiseModuleInterface
         return learned
     }
 
-    @Test func theReportCountsDownToWholeDocuments() {
+    private func summary(of folders: [SmartFilingReport.Folder]) -> String {
+        var learned = learned { _ in }
+        learned.knowledge?.report = SmartFilingReport(folders: folders, mixups: [], copies: [])
+        return SmartFilingReportText.summary(of: learned)
+    }
+
+    /// The documents counted are those practised with, so they add up to the list's.
+    @Test func theReportSaysHowManyDocumentsWentRight() {
         let text = SmartFilingReportText.summary(of: learned { _ in })
-        #expect(text.contains("In 1 of 2 folders"))
-        #expect(text.contains("88 in 100"))
+        #expect(text.contains("with 9 documents"))
+        #expect(text.contains("8 of them (88%)"), "a share is rounded down")
+    }
+
+    @Test func theReportSaysWhatNewFilesGet() {
+        func folder(_ sureness: SmartFilingSureness) -> SmartFilingReport.Folder {
+            .init(folders: ["A"], documents: 9, asked: 9, right: 8, sureness: sureness)
+        }
+        #expect(summary(of: [folder(.ofNone)]).contains("not reliable enough"))
+        #expect(summary(of: [folder(.ofNone), folder(.ofOne)]).contains("get a suggestion"))
+        #expect(summary(of: [folder(.ofOneOfThree)]).contains("a few folders to choose from"))
+    }
+
+    @Test func aFolderWithTooLittleToPractiseWithSaysSo() {
+        let few = SmartFilingReport.Folder(
+            folders: ["A"], documents: 1, asked: 0, right: 0, sureness: .ofNone)
+        #expect(summary(of: [few]).contains("too few documents"))
+        #expect(SmartFilingReportText.score(few) == nil)
+    }
+
+    @Test func aFoldersScoreIsACount() {
+        let folder = SmartFilingReport.Folder(
+            folders: ["A"], documents: 9, asked: 9, right: 7, sureness: .ofNone)
+        #expect(SmartFilingReportText.score(folder) == "7 of 9")
+        let meaning = SmartFilingReportText.meaning(ofScoreOf: folder, below: "/Users/me/Docs")
+        #expect(meaning?.contains("Of the 9 documents in “A”") == true)
     }
 
     /// Only a folder left out for its copies can be included from the report.
