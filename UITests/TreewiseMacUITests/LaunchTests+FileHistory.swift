@@ -29,7 +29,10 @@ extension LaunchTests {
         XCTAssertTrue(history.appeared(timeout: Self.launchTimeout), "the history window opens")
         let commits = history.tables["historyCommits"]
         XCTAssertTrue(commits.staticTexts["Change the notes"].appeared(timeout: Self.launchTimeout))
-        XCTAssertTrue(commits.staticTexts["First notes"].exists, "the older commit follows")
+        // The oldest commit comes once git is done, after those that show while it reads.
+        XCTAssertTrue(
+            commits.staticTexts["First notes"].appeared(timeout: Self.launchTimeout),
+            "the older commit follows")
         XCTAssertEqual(history.title, "History of Notes.md — \(root.lastPathComponent)")
     }
 
