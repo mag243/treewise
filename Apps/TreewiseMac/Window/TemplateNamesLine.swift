@@ -48,7 +48,8 @@ final class TemplateNamesLine: NSObject {
         label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
         label.setAccessibilityIdentifier("templateNameSettings")
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        line.setViews([label, edit, remove], in: .leading)
+        line.setViews([label], in: .leading)
+        line.setViews([edit, remove], in: .trailing)
         line.alignment = .firstBaseline
         makeEditor()
         let stack = NSStackView(views: [line, editor])
@@ -92,7 +93,9 @@ final class TemplateNamesLine: NSObject {
         let field = NSStackView(views: [
             NSTextField(labelWithString: String(localized: "Pattern:")), pattern.field, saved,
         ])
-        let buttons = NSStackView(views: [reach, cancel, save])
+        let buttons = NSStackView()
+        buttons.setViews([reach], in: .leading)
+        buttons.setViews([cancel, save], in: .trailing)
         editor.setViews([field, problem, buttons], in: .top)
         editor.orientation = .vertical
         editor.alignment = .leading

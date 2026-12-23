@@ -59,12 +59,15 @@ final class TemplatesSettingsTab: NSViewController, NSTableViewDataSource, NSTab
         let section = [
             SettingsList.heading(String(localized: "Folder Templates")), list(), footer(), hint,
         ]
-        let tree = [treeTitle, editor.makeView(), problem]
+        let treeView = editor.makeView()
+        let tree = [treeTitle, treeView, problem]
         let stack = NSStackView(views: section + tree + [missingFolders()])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = Self.spacing
         stack.setCustomSpacing(Self.groupSpacing, after: hint)
+        // The problem hides while there is none, and its spacing with it.
+        stack.setCustomSpacing(Self.groupSpacing, after: treeView)
         stack.setCustomSpacing(Self.groupSpacing, after: problem)
         stack.translatesAutoresizingMaskIntoConstraints = false
         for view in section + tree {

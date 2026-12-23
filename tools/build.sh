@@ -197,6 +197,7 @@ uireview_more_tests() {
     settings) echo testRecognitionLanguages ;;
     browser) echo testFileMenu ;;
     names) echo testNameRows testKeptSpelling testLargeFolder ;;
+    templates) echo testTemplatePatterns ;;
   esac
 }
 # The input source the Mac's UI runs type with: XCUITest loses characters in some others,

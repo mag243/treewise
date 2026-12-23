@@ -91,7 +91,7 @@ extension UIReviewTests {
     }
 
     @MainActor
-    private func openOverview(in app: XCUIApplication) -> XCUIElement {
+    func openOverview(in app: XCUIApplication) -> XCUIElement {
         let file = app.menuBarItems["File"]
         press(file)
         press(file.menuItems["Suggest Names…"])
