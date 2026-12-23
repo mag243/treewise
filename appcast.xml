@@ -3,6 +3,35 @@
     <channel>
         <title>Treewise</title>
         <item>
+            <title>1.6.0</title>
+            <pubDate>Wed, 23 Dec 2026 14:52:18 +0100</pubDate>
+            <sparkle:version>2026.1223.145001</sparkle:version>
+            <sparkle:shortVersionString>1.6.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[Treewise creates the folders for your new year, and Suggest Names understands your file names better.
+
+### New
+- **Start a new year in one click:** make an empty folder `2027` beside `2026`, and Treewise offers to create the same folders in it. If a year lacks a folder that the year before has, Treewise offers to add it.
+- **The same folders for every new client or project:** choose a template for a folder such as `Clients`, and Treewise offers it for each new folder you make there. Name patterns saved for the folders in the template come along.
+- **See which folders have a name pattern:** a small mark on the icon, and the pattern in the details pane. Settings ▸ General turns the mark off.
+- **Point at a marked icon** to read what its marks mean, git's too.
+- **Series that count by a step,** as 10, 20, 30: `{seq:+10}`.
+- **Contracts are recognized** as a kind of document, beside invoices, quotes, tax documents and letters.
+
+### Improved
+- **Better pattern recognition:** a misspelled name or an invoice number no longer leads Suggest Names astray.
+- **A recognized pattern is kept** for the folder once you use it.
+- **The details pane scrolls** when it holds more than fits.
+
+### Fixed
+- **Suggest Names no longer offers two files the same number,** or a number the folder already has.
+
+### On the iPad and the iPhone
+- **Suggest Names** has the same improvements.
+]]></description>
+            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.6.0/Treewise-1.6.0-2026.1223.145001.zip" length="10778723" type="application/octet-stream" sparkle:edSignature="5sL9zPpnMksTDXoLt2X9juY6CpUs10w7YOKRnyM2sqgIYK+GdJ4HGbkuEq3In9XDfhzmy1f4fZJEu5mGS02iBA=="/>
+        </item>
+        <item>
             <title>1.5.1</title>
             <pubDate>Fri, 18 Dec 2026 17:11:29 +0100</pubDate>
             <sparkle:version>2026.1218.170801</sparkle:version>
@@ -179,27 +208,6 @@
 - **Nothing lost when two Macs change the same thing:** the newest change wins, and the one it replaced is kept for 30 days on its Mac, where Settings > General lists it with Restore.
 ]]></description>
             <enclosure url="https://github.com/mag243/treewise/releases/download/v0.9.4/Treewise-0.9.4-2026.1121.100102.zip" length="6997963" type="application/octet-stream" sparkle:edSignature="X4yoBDFx/LgFdyJxEGCBV1dmkWq8aWJLDgwWHxL28GJgwLWHwaScaZNeF+LN6HpOZU0FsRyp1oGZNH6utRR7Cw=="/>
-        </item>
-        <item>
-            <title>0.9.3</title>
-            <pubDate>Fri, 20 Nov 2026 20:00:08 +0100</pubDate>
-            <sparkle:version>2026.1120.195801</sparkle:version>
-            <sparkle:shortVersionString>0.9.3</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[One folder renamed in every year, and a shorter context menu.
-
-### New
-- **Rename in All Years…** on a folder inside a year's folder, such as `2025/Tax`, gives that folder its new name in every year at once. A sheet shows each year first, leaves out a year that already has a folder with the new name, corrects the template the years were made from, and one Undo takes all of it back.
-- **A misspelled folder found for you:** with Folder Structure Templates, the bar in a year's folder notices a folder of the year before that is nearly named as one there, such as `Belastingsdienst` beside `Belastingdienst`, and asks which name to keep in every year, or to add it anyway.
-- **A folder remembers its template:** a folder made from a folder structure template keeps which one, shown as *Made from* in the details pane, with a button to forget it. Rename in All Years and Add to Template then offer that template, also when you have more than one for your years, and a template exported and imported on another Mac is still known as the same one.
-
-### Improved
-- **A shorter context menu:** it shows only what can be done with what you clicked, and groups compressing, folder structures and Suggest Names in a submenu each, the usual command first.
-
-### Fixed
-- On a disk that cannot keep Treewise's mark on a folder, such as some USB sticks, a folder's settings in Suggest Names and templates now stay with it when Treewise renames or moves it.
-]]></description>
-            <enclosure url="https://github.com/mag243/treewise/releases/download/v0.9.3/Treewise-0.9.3-2026.1120.195801.zip" length="6334093" type="application/octet-stream" sparkle:edSignature="VgzRz7b3eu38rb/W/PenPbNpkH8RvkhwB36TGNt/B+HYf+h0iWK6N02XrVFG34KL+kI4F2/wb5dNi+nw+kwhBg=="/>
         </item>
     </channel>
 </rss>
