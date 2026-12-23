@@ -102,6 +102,10 @@ final class SettingsGeneralPane: NSViewController {
         updates.isEnabled = updater.isRunning
         form.row(nil, updates)
         testVersions.add(to: form)
+        testVersions.onResize = { [weak self] in
+            guard let self else { return }
+            SettingsList.fit(self)
+        }
         form.group()
         addSyncRows(to: form)
         form.group()
@@ -118,8 +122,7 @@ final class SettingsGeneralPane: NSViewController {
 
     override func viewWillAppear() {
         super.viewWillAppear()
-        testVersions.show(on: view.window)
-        SettingsList.fit(self)
+        testVersions.show()
     }
 
     private func update() {

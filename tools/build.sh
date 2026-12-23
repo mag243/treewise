@@ -198,7 +198,7 @@ UIREVIEW_PREVIEW_DIR="$BUILD_DIR/ui-review-preview"
 # The tests of a category beside its own walk, test<Category>.
 uireview_more_tests() {
   case "$1" in
-    settings) echo testRecognitionLanguages ;;
+    settings) echo testRecognitionLanguages testTestVersions ;;
     browser) echo testFileMenu ;;
     names) echo testNameRows testKeptSpelling testLargeFolder ;;
     templates) echo testTemplatePatterns ;;

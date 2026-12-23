@@ -12,34 +12,41 @@ final class TestVersionsRow {
         self?.askToRestore()
     }
     private var rows: [NSGridRow] = []
+    private var restoreRow: NSGridRow?
+    /// Runs when rows came or went, so the pane can take its new height.
+    var onResize: () -> Void = {}
     private var isAsked = false
-    private weak var window: NSWindow?
+    /// The Settings window, asked when it is needed: as the tab is about to show, its views
+    /// are in no window yet.
+    private var window: NSWindow? { receives.window }
 
-    /// Adds the rows to `form`, hidden until `show(on:)` says otherwise.
+    /// Adds the rows to `form`, hidden until `show()` says otherwise.
     func add(to form: SettingsForm) {
         form.group()
-        let line = NSStackView(views: [receives, restore])
         receives.setAccessibilityIdentifier("receivesTestVersions")
-        rows.append(form.row("Test versions:", line))
+        restore.setAccessibilityIdentifier("restoreSettings")
+        rows.append(form.row("Test versions:", receives))
         form.note(
             "Check for Updates then offers versions still being tested, and the release once it is out.",
             width: SettingsForm.noteWidth)
         rows.append(form.grid.row(at: form.grid.numberOfRows - 1))
-        for row in rows { row.isHidden = true }
+        // Below the note, as beside the checkbox it does not fit in every language.
+        restoreRow = form.row(nil, restore)
+        for row in rows + [restoreRow] { row?.isHidden = true }
     }
 
-    /// Shows what holds as the tab opens on `window`.
-    func show(on window: NSWindow?) {
-        self.window = window
+    /// Shows what holds as the tab opens.
+    func show() {
         isAsked = isAsked || NSEvent.modifierFlags.contains(.option)
         update()
     }
 
     private func update() {
         receives.state = TestVersions.receives ? .on : .off
-        let hasCopies = !TestVersions.backups.all().isEmpty
-        restore.isHidden = !hasCopies
-        for row in rows { row.isHidden = !(isAsked || TestVersions.receives) }
+        let isShown = isAsked || TestVersions.receives
+        for row in rows { row.isHidden = !isShown }
+        restoreRow?.isHidden = !isShown || TestVersions.backups.all().isEmpty
+        onResize()
     }
 
     private func change(to isOn: Bool) {
