@@ -95,12 +95,25 @@ final class UIReviewTests: XCTestCase {
             found = [UIReviewFinding(check: "snapshot", element: "window", detail: "\(error)")]
         }
         found += more + outsideScreen(window)
+        if sheet.exists { found += wideSheet(sheet, on: window) }
         let findings = XCTAttachment(
             data: (try? JSONEncoder().encode(found)) ?? Data(), uniformTypeIdentifier: "public.json"
         )
         findings.name = "uireview-\(full).findings"
         findings.lifetime = .keepAlways
         add(findings)
+    }
+
+    /// A sheet that reaches past its window's sides, which hangs loose over what is beside it.
+    @MainActor
+    private func wideSheet(_ sheet: XCUIElement, on window: XCUIElement) -> [UIReviewFinding] {
+        let (frame, under) = (sheet.frame, window.frame)
+        guard frame.minX < under.minX || frame.maxX > under.maxX else { return [] }
+        return [
+            UIReviewFinding(
+                check: "wideSheet", element: "sheet",
+                detail: "\(frame) past the sides of its window \(under)")
+        ]
     }
 
     /// A window that reaches beyond the screen's visible part, as one that grew taller

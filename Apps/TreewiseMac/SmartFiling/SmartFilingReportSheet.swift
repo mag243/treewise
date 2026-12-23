@@ -43,7 +43,7 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
         case include([String])
     }
 
-    private static let width = SheetLayout.wideWidth
+    private static let width = SheetLayout.width
     private static let listHeight: CGFloat = 200
     private static let remarkSpacing: CGFloat = 8
     private static let symbolSize: CGFloat = 16

@@ -173,7 +173,9 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
                 localized:
                     "An add-on that is off is offered in no folder. Drag to set the order for folders without their own."
             ), width: Self.width - enterKey.fittingSize.width - Self.spacing)
-        let bottom = NSStackView(views: [note, enterKey])
+        let bottom = NSStackView()
+        bottom.setViews([note], in: .leading)
+        bottom.setViews([enterKey], in: .trailing)
         bottom.alignment = .centerY
         bottom.spacing = Self.spacing
         bottom.widthAnchor.constraint(equalToConstant: Self.width).isActive = true

@@ -8,7 +8,7 @@ import TreewiseUI
 /// colours of its fields and with the problem of its form. The last pattern stays.
 @MainActor
 final class SavedPatternsSection: NSObject, NSTableViewDataSource, NSTableViewDelegate {
-    private static let listHeight: CGFloat = 150
+    private static let listHeight: CGFloat = 126
     private static let width = SettingsList.width
     private static let spacing: CGFloat = 8
     private static let checkSpacing: CGFloat = 6

@@ -24,6 +24,8 @@ final class AddOnBlock: NSStackView {
     static let dragType = NSPasteboard.PasteboardType("me.m-domain.treewise.review-add-on")
     private static let spacing: CGFloat = 10
     private static let toggleWidth: CGFloat = 130
+    /// The space between the line and the editor of its pattern.
+    private static let editorSpacing: CGFloat = 6
     private static let dimmed: CGFloat = 0.5
 
     let moduleID: String
@@ -43,6 +45,7 @@ final class AddOnBlock: NSStackView {
         spacing = 0
         line.spacing = Self.spacing
         addArrangedSubview(line)
+        setCustomSpacing(Self.editorSpacing, after: line)
         registerForDraggedTypes([Self.dragType])
         setAccessibilityCustomActions([
             NSAccessibilityCustomAction(name: String(localized: "Move Up")) { [weak self] in

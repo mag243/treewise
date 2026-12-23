@@ -13,7 +13,7 @@ import TreewiseUI
 /// everything is off.
 @MainActor
 final class CommandEditor: NSObject, NSTextFieldDelegate {
-    private static let patternWidth: CGFloat = 260
+    private static let patternWidth: CGFloat = 230
     private static let noteWidth: CGFloat = 380
     private static let spacing: CGFloat = 8
 
@@ -78,6 +78,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         outside.lineBreakMode = .byTruncatingMiddle
         outside.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         for button in [approve, settle] { button.controlSize = .small }
+        insertKeyword.setContentCompressionResistancePriority(.required, for: .horizontal)
         makeInsertKeyword(in: insertKeyword) { [weak self] in self?.command.insert($0) }
     }
 

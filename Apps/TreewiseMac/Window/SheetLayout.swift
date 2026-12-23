@@ -8,7 +8,8 @@ enum SheetLayout {
     static let margin: CGFloat = 20
     /// The room between a sheet's parts.
     static let spacing: CGFloat = 12
-    /// A sheet's width; `wideWidth` for one with a table of several columns.
+    /// A sheet's width; `wideWidth` for one with a table of several columns over a browser
+    /// window, which the Settings window is too narrow for.
     static let width: CGFloat = 480
     static let wideWidth: CGFloat = 640
     static let insets = NSEdgeInsets(top: margin, left: margin, bottom: margin, right: margin)

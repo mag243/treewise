@@ -111,7 +111,8 @@ extension UIReviewTests {
             return XCTFail("Settings has the switch of \(addOn)")
         }
         XCTAssertFalse(Self.isOn(toggle), "Turn Off turned \(addOn) off in Settings too")
-        press(toggle)
+        // The card may stand partly below the list's edge.
+        press(toggle, in: settings.scrollViews.containing(.table, identifier: nil).firstMatch)
         XCTAssertTrue(Self.isOn(toggle), "\(addOn) is on again")
         settleScreen()
         XCTAssertTrue(
@@ -170,7 +171,7 @@ extension UIReviewTests {
         }
         XCTAssertFalse(overview.sheets.firstMatch.exists, "the notice came once, in Settings")
         press(change)
-        XCTAssertTrue(overview.popUpButtons["Insert Field"].waitForExistence(timeout: Self.timeout))
+        XCTAssertTrue(overview.menuButtons["Insert Field"].waitForExistence(timeout: Self.timeout))
         settleScreen()
         review(overview, as: "names-pattern-editor", appearance: appearance)
         reviewPatternHint(in: overview, appearance: appearance)
