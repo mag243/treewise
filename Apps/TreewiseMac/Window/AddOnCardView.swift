@@ -2,10 +2,9 @@ import AppKit
 import TreewiseCore
 import TreewiseModuleInterface
 import TreewiseUI
-import UniformTypeIdentifiers
 
 /// One add-on in Settings' Add-ons tab, as a card (ADR 0092): a header with its icon, name,
-/// what it reads and for which files, its licence as a badge and an on/off switch; and,
+/// what it does for the user, its licence as a badge and an on/off switch; and,
 /// when it is the selected card, a body with its summary, what it recognizes, its trial
 /// or purchase, and On in new folders.
 @MainActor
@@ -130,8 +129,8 @@ final class AddOnCardView: NSView {
     private func header() -> NSView {
         let name = NSTextField(labelWithString: NameReviewText.name(of: module))
         name.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
-        let reads = Self.caption(Self.subtitle(module))
-        let titles = NSStackView(views: [name, reads])
+        let purpose = Self.caption(Self.purpose(of: module))
+        let titles = NSStackView(views: [name, purpose])
         titles.orientation = .vertical
         titles.alignment = .leading
         titles.spacing = Self.titleSpacing
@@ -280,34 +279,15 @@ final class AddOnCardView: NSView {
         return label
     }
 
-    /// What the add-on reads and what for, under its name.
-    static func subtitle(_ module: AddOnDescription) -> String {
+    /// What the add-on does for the user, under its name (ADR 0092).
+    private static func purpose(of module: AddOnDescription) -> String {
         switch module.kind {
+        case .names where module.names.neededContent.isEmpty:
+            String(localized: "Suggests file names in the folder's pattern")
         case .names:
-            reads(module) + " · " + String(localized: "For \(files(module))")
+            String(localized: "Suggests file names based on what a file contains")
         case .smartFiling:
-            String(
-                localized: "Reads the documents in folders you choose · Finds where files belong")
+            String(localized: "Suggests where to file your documents")
         }
-    }
-
-    /// What the add-on reads of a file, in words (ADR 0061, ADR 0062).
-    static func reads(_ module: AddOnDescription) -> String {
-        if module.names.neededContent.contains(.pageImages) {
-            return String(localized: "Reads names and the pages of a file")
-        }
-        if !module.names.neededContent.isEmpty {
-            return String(localized: "Reads names and the text of a file")
-        }
-        return String(localized: "Reads names only")
-    }
-
-    /// Which files the add-on is for, in words from its content types.
-    static func files(_ module: AddOnDescription) -> String {
-        let types = module.names.contentTypes.compactMap { UTType($0) }
-        if types.contains(where: { $0 == .item || $0 == .data }) {
-            return String(localized: "all files")
-        }
-        return types.compactMap(\.localizedDescription).sorted().joined(separator: ", ")
     }
 }

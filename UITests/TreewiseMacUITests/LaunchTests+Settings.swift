@@ -51,9 +51,8 @@ extension LaunchTests {
                 || settings.staticTexts["Always on"].exists,
             "the only add-on offers no on or off: it stays on (ADR 0070, ADR 0092)")
         XCTAssertTrue(
-            settings.staticTexts.matching(
-                NSPredicate(format: "value BEGINSWITH 'Reads names only'")
-            ).firstMatch.exists, "it says what it reads")
+            settings.staticTexts["Suggests file names in the folder's pattern"].exists,
+            "it says what it does")
         XCTAssertTrue(
             settings.staticTexts["Recognizes"].exists,
             "the first card is selected and open (ADR 0092)")

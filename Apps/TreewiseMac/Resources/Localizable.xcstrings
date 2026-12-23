@@ -4420,22 +4420,6 @@
         }
       }
     },
-    "For %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für %@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voor %@"
-          }
-        }
-      }
-    },
     "For Selection…" : {
       "localizations" : {
         "de" : {
@@ -7379,70 +7363,6 @@
         }
       }
     },
-    "Reads names and the pages of a file" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liest Namen und die Seiten einer Datei"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leest namen en de pagina's van een bestand"
-          }
-        }
-      }
-    },
-    "Reads names and the text of a file" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liest Namen und den Text einer Datei"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leest namen en de tekst van een bestand"
-          }
-        }
-      }
-    },
-    "Reads names only" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liest nur Namen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leest alleen namen"
-          }
-        }
-      }
-    },
-    "Reads the documents in folders you choose · Finds where files belong" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liest gewählte Ordner · Findet, wohin Dateien gehören"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leest gekozen mappen · Vindt waar bestanden horen"
-          }
-        }
-      }
-    },
     "Recognition" : {
       "localizations" : {
         "de" : {
@@ -9379,6 +9299,54 @@
         }
       }
     },
+    "Suggests file names based on what a file contains" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt Dateinamen anhand des Inhalts vor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelt bestandsnamen voor op basis van de inhoud"
+          }
+        }
+      }
+    },
+    "Suggests file names in the folder's pattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt Dateinamen im Muster des Ordners vor"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelt bestandsnamen voor in het patroon van de map"
+          }
+        }
+      }
+    },
+    "Suggests where to file your documents" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlägt vor, wohin deine Dokumente gehören"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelt voor waar je documenten horen"
+          }
+        }
+      }
+    },
     "Sync settings through cloud drives" : {
       "localizations" : {
         "de" : {
@@ -11256,22 +11224,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "een bestand heeft deze naam · overgeslagen"
-          }
-        }
-      }
-    },
-    "all files" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "alle Dateien"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "alle bestanden"
           }
         }
       }
