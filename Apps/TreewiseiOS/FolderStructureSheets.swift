@@ -98,7 +98,7 @@ struct FolderStructureSheets: ViewModifier {
             } message: {
                 Text(asked.problem ?? "")
             }
-            .task { await NameServices.templateList.load() }
+            .task { await NameServices.loadTemplates() }
             .task(id: folders) {
                 await NameServices.templateOriginsShown.read(folders, browser: browser)
             }

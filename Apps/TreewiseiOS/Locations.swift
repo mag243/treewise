@@ -298,6 +298,8 @@ final class Locations {
         if let restored = snapshot?.restored(isUsable: isUsable) {
             state.restore(restored)
         }
+        // A folder follows the pattern of the template it came from (ADR 0198).
+        state.folderTemplates = NameServices.templates
         window.opening = nil
         window.browser = state
         await state.start()

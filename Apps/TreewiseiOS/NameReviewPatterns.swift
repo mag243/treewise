@@ -37,9 +37,13 @@ private struct PatternBlock: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(NameReviewText.name(of: module)).font(.headline)
-                Text(NameReviewText.origin(of: module))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+                Text(
+                    model.followedTemplateName(for: module.id).map {
+                        String(localized: "from template “\($0)”")
+                    } ?? NameReviewText.origin(of: module)
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
             NameTextField(
                 text: $typed, marks: NameMark.inPattern(typed),

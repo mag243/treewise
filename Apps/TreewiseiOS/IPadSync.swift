@@ -29,7 +29,7 @@ enum IPadSync {
     /// The readings asked for, a burst of a provider's notices read as one more.
     private static let refreshes = CoalescedWork {
         await controller?.refresh()
-        await NameServices.templateList.load()
+        await NameServices.loadTemplates()
     }
 
     /// Starts syncing through `folders`' drive roots with `settings`, or changes the drives.

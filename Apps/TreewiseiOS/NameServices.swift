@@ -1,4 +1,5 @@
 import Foundation
+import TreewiseCore
 import TreewiseFileNamePatternsModule
 import TreewiseFileSystem
 import TreewiseModuleInterface
@@ -16,7 +17,36 @@ enum NameServices {
     static let templates = FolderTemplateStore(
         directory: directory.appendingPathComponent("Templates", isDirectory: true))
     /// The templates as Settings' Templates tab lists and edits them (ADR 0143).
-    static let templateList = FolderTemplatesModel(store: templates)
+    static let templateList = makeTemplateList()
+
+    private static func makeTemplateList() -> FolderTemplatesModel {
+        let list = FolderTemplatesModel(store: templates)
+        list.willDelete = { await keepPatterns(ofFoldersFollowing: $0) }
+        list.didRestore = { await folderSettings.dropCopies(of: [$0]) }
+        return list
+    }
+
+    /// The folders that follow a deleted template keep its patterns (ADR 0198).
+    private static func keepPatterns(ofFoldersFollowing template: FolderTemplate) async {
+        for (root, kept) in await folderSettings.allSettings()
+        where kept.madeFrom.contains(template.id) {
+            await keepPatterns(below: FileItem.ID(root), of: template)
+        }
+    }
+
+    /// Reads the templates and lets each folder given a copy of its template's pattern follow
+    /// it (ADR 0198).
+    static func loadTemplates() async {
+        await templateList.load()
+        await folderSettings.dropCopies(of: templateList.templates)
+    }
+
+    /// Gives the folders below `root` that follow `template` its patterns as their own.
+    static func keepPatterns(below root: FileItem.ID, of template: FolderTemplate) async {
+        await folderSettings.keepPatterns(
+            below: root, of: template,
+            isThere: { FileManager.default.fileExists(atPath: $0.rawValue) })
+    }
     /// The structure Copy Structure copied, for Paste Structure… in any window (ADR 0099).
     static let templateState = FolderTemplatesState()
     /// The templates the folders shown were made from, for Made from ▸ (ADR 0141).

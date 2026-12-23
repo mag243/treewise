@@ -6,6 +6,15 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
+### New
+- **One name pattern for every year:** folders made from a template follow its name patterns. Change a pattern in the template, and it counts for every year at once. A folder that needs its own keeps its own.
+- **See and edit name patterns in a template,** in Settings ▸ Templates.
+- **Save a pattern to the template from Suggest Names,** or go back to the template's. For folders without a template, Treewise offers the same folder in your other years.
+- **Let existing folders follow a template:** right-click a folder and choose Folder Structure ▸ Follow Template, for one folder or for all that fit.
+
+### On the iPad and the iPhone
+- **Folders follow the name patterns of their template,** as on the Mac.
+
 ## [1.6.0] - 2026-12-23
 
 Treewise creates the folders for your new year, and Suggest Names understands your file names better.

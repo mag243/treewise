@@ -73,7 +73,12 @@ struct SaveTemplateSheet: View {
         }
         name = FolderTemplatesModel.proposedName(for: item)
         do {
-            let read = try await browser.fileSystem.folderTree(of: item)
+            let (store, templates) = (
+                NameServices.folderSettings, await NameServices.templates.templates()
+            )
+            let read = try await browser.fileSystem.folderTree(of: item) {
+                FolderNameSettings(await store.settings(of: $0.id, following: templates).settings)
+            }
             let template = FolderStructureRecognizer.template(
                 of: read, yearAbove: YearFolders.year(of: item.id))
             try template.checkTemplate()

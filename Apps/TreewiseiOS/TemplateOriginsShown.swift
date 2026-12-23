@@ -38,10 +38,14 @@ final class TemplateOriginsShown {
         undoManager.setActionName(String(localized: "Forget Template"))
         Task {
             let origins = NameServices.templateOrigins(for: browser)
+            let template = NameServices.templateList.templates.first { $0.id == id }
             if forgetting {
+                // The folders in it keep the patterns they had (ADR 0199).
+                if let template { await NameServices.keepPatterns(below: folder, of: template) }
                 await origins.forget(id, madeFrom: folder)
             } else {
                 await origins.remember(made: folder, from: id, yearBefore: nil)
+                if let template { await NameServices.folderSettings.dropCopies(of: [template]) }
             }
             await read([folder], browser: browser)
         }
