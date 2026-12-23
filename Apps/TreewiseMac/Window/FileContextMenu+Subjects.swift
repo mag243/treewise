@@ -67,7 +67,8 @@ extension FileContextMenu {
                 in: folder.id, browser: browser, undoManager: undoManager),
             FolderTemplateMenu.missingItem(
                 for: folder.id, browser: browser, undoManager: undoManager),
-            save, copy, pasteStructureItem(in: folder.id, enabled: true),
+            save, FolderTemplateMenu.followItem(for: folder, browser: browser), copy,
+            pasteStructureItem(in: folder.id, enabled: true),
         ])
     }
 

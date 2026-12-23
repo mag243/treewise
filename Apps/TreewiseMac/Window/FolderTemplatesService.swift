@@ -34,7 +34,59 @@ enum FolderTemplatesService {
             modules.map { ($0.id, NameReviewText.name(of: $0)) },
             uniquingKeysWith: { first, _ in first })
         state.found(addOnNames: names)
+        followTemplates()
         await templates.load()
+        // A folder given a copy of its template's pattern follows it (ADR 0198).
+        await AppServices.folderSettings.dropCopies(of: templates.templates)
+        AppServices.folderPatterns.lookAgain()
+    }
+
+    /// Keeps the marks and the folders' own patterns right as templates change: a deleted
+    /// one leaves its patterns to the folders that follow it (ADR 0198).
+    private static func followTemplates() {
+        templates.onChange = { AppServices.folderPatterns.lookAgain() }
+        templates.willDelete = { template in
+            let settings = AppServices.folderSettings
+            for (root, kept) in await settings.allSettings()
+            where kept.madeFrom.contains(template.id) {
+                await settings.keepPatterns(
+                    below: FileItem.ID(root), of: template,
+                    isThere: { FileManager.default.fileExists(atPath: $0.rawValue) })
+            }
+        }
+        templates.didRestore = { await AppServices.folderSettings.dropCopies(of: [$0]) }
+    }
+
+    /// Links of folders of `browser` to templates (ADR 0199).
+    static func links(for browser: BrowserState) -> TemplateLinks {
+        TemplateLinks(
+            fileSystem: browser.fileSystem, settings: AppServices.folderSettings,
+            templates: templates.templates)
+    }
+
+    /// Shows what follows a template now, as after a folder was linked.
+    static func linksChanged() {
+        AppServices.folderPatterns.lookAgain()
+        NotificationCenter.default.post(name: FolderTemplateSheet.foldersMade, object: nil)
+    }
+
+    /// Stop Following: `folder` keeps the patterns it had (ADR 0199).
+    static func stop(
+        _ folder: FileItem.ID, following template: FolderTemplate, in browser: BrowserState
+    ) async {
+        await FollowTemplateModel.stop(
+            folder, following: template, links: links(for: browser),
+            undoManager: SharedUndo.manager)
+        linksChanged()
+    }
+
+    /// The folders that came from the template `id` at `path` in it, as `PatternQuestionSheet`
+    /// names them.
+    static func reach(of id: String, at path: [String]) async -> String {
+        let found = await AppServices.folderSettings.folders(
+            madeFrom: id, at: path, following: templates.templates,
+            isThere: { FileManager.default.fileExists(atPath: $0.rawValue) })
+        return PatternQuestionSheet.reach(following: found.following, own: found.own)
     }
 
     /// The tree of `folder`, each folder with its name settings (ADR 0101), for saving it,
@@ -43,7 +95,10 @@ enum FolderTemplatesService {
         -> FolderTree
     {
         let store = AppServices.folderSettings
-        return try await fileSystem.folderTree(of: folder) { await store.names(of: $0) }
+        let templates = await self.store.templates()
+        return try await fileSystem.folderTree(of: folder) {
+            FolderNameSettings(await store.settings(of: $0.id, following: templates).settings)
+        }
     }
 
     /// Gives the folders made from `tree` the name settings it keeps (ADR 0101).

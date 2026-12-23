@@ -1,11 +1,12 @@
 import AppKit
 import TreewiseCore
+import TreewiseFileSystem
 import TreewiseUI
 
 /// Explorer's details pane at the right of the window (M5b): a preview of the
 /// selected item and its name, kind, size, date and folder, or the count and
-/// total size of several (`ItemDetails`), for a folder made from templates, which
-/// ones, each with Forget (ADR 0141), for any folder its name pattern (ADR 0195) and what
+/// total size of several (`ItemDetails`), for a folder that follows a template, which one,
+/// with Stop Following (ADR 0199), for any folder its name pattern (ADR 0195) and what
 /// Smart Filing does with it (ADR 0188), and for an item in a git repository its last changes
 /// (ADR 0153).
 @MainActor
@@ -30,7 +31,7 @@ final class DetailsPane: NSView {
     /// The one folder selected, looked at for a name pattern when it was.
     private var folder: FileItem.ID?
     /// The pattern kept for it.
-    private var pattern: String?
+    private var pattern: KeptPattern?
     /// What Smart Filing does with the one folder selected, a line each.
     private var smartFiling: [String] = []
 
@@ -151,7 +152,7 @@ final class DetailsPane: NSView {
         if let folder, folder != self.folder { patterns.look(at: [folder]) }
         self.folder = folder
         let before = (pattern, smartFiling)
-        pattern = folder.flatMap { patterns.patterns[$0] }
+        pattern = folder.flatMap { patterns.shown[$0] }
         smartFiling =
             folder.map { SmartFilingRoleText.lines(SmartFilingService.shared.keeper.role(of: $0)) }
             ?? []
@@ -208,8 +209,13 @@ final class DetailsPane: NSView {
     private func addPatternRow(font: NSFont, width: CGFloat) {
         guard let pattern else { return }
         let shown = Self.value("", font: font, width: width)
-        shown.attributedStringValue = PatternText.coloured(pattern)
-        add([shown], under: String(localized: "Name pattern"), font: font, width: width)
+        shown.attributedStringValue = PatternText.coloured(pattern.text)
+        let source = Self.value(
+            pattern.templateName.map { String(localized: "from template “\($0)”") }
+                ?? String(localized: "own pattern"),
+            font: font, width: width)
+        source.textColor = .secondaryLabelColor
+        add([shown, source], under: String(localized: "Name pattern"), font: font, width: width)
     }
 
     /// What Smart Filing does with the folder (ADR 0188).
@@ -232,54 +238,33 @@ final class DetailsPane: NSView {
         rows.addRow(with: [Self.label(label, font: font), value])
     }
 
-    /// Made from, with each template's name and Forget.
+    /// The template the folder follows, the one used last, with Stop Following (ADR 0199).
     private func addTemplateRows(font: NSFont, width: CGFloat) {
-        guard let madeFrom else { return }
-        for (index, template) in madeFrom.templates.enumerated() {
-            let label = Self.label(index == 0 ? String(localized: "Made from") : "", font: font)
-            let name = NSTextField(labelWithString: template.name)
-            name.font = font
-            name.lineBreakMode = .byTruncatingMiddle
-            name.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-            let forget = NSButton(
-                image: NSImage(
-                    systemSymbolName: "xmark.circle.fill",
-                    accessibilityDescription: String(localized: "Forget “\(template.name)”"))
-                    ?? NSImage(),
-                target: self, action: #selector(forget(_:)))
-            forget.isBordered = false
-            forget.contentTintColor = .tertiaryLabelColor
-            forget.identifier = NSUserInterfaceItemIdentifier(template.id)
-            forget.toolTip = String(localized: "Forget that this folder was made from it")
-            let value = NSStackView(views: [name, forget])
-            // As wide as a value may be, so a long name is cut short, not the pane widened.
-            value.widthAnchor.constraint(lessThanOrEqualToConstant: width).isActive = true
-            rows.addRow(with: [label, value])
-        }
+        guard let template = madeFrom?.templates.first else { return }
+        let name = NSTextField(labelWithString: template.name)
+        name.font = font
+        name.lineBreakMode = .byTruncatingMiddle
+        name.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let title = String(localized: "Stop Following “\(template.name)”")
+        let stop = NSButton(
+            image: NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: title)
+                ?? NSImage(),
+            target: self, action: #selector(stopFollowing))
+        stop.isBordered = false
+        stop.contentTintColor = .tertiaryLabelColor
+        stop.toolTip = title
+        let value = NSStackView(views: [name, stop])
+        // As wide as a value may be, so a long name is cut short, not the pane widened.
+        value.widthAnchor.constraint(lessThanOrEqualToConstant: width).isActive = true
+        rows.addRow(with: [Self.label(String(localized: "Follows template"), font: font), value])
     }
 
-    /// Forget: this folder was not made from the template; Undo remembers it again.
-    @objc private func forget(_ button: NSButton) {
-        guard let id = button.identifier?.rawValue, let folder = madeFrom?.folder else { return }
-        change(folder, template: id, forgetting: true)
-    }
-
-    /// Forgets or remembers the template `id` of `folder`, and registers the other for Undo.
-    private func change(_ folder: FileItem.ID, template id: String, forgetting: Bool) {
-        let bar = FolderTemplatesService.bar(for: browser)
-        let undoManager = SharedUndo.manager
-        undoManager.registerUndo(withTarget: self) { pane in
-            pane.change(folder, template: id, forgetting: !forgetting)
-        }
-        undoManager.setActionName(String(localized: "Forget Template"))
+    /// Stop Following: the folder keeps the patterns it had; Undo lets it follow again.
+    @objc private func stopFollowing() {
+        guard let madeFrom, let template = madeFrom.templates.first else { return }
+        let browser = browser
         Task {
-            if forgetting {
-                await bar.forget(id, madeFrom: folder)
-            } else {
-                await bar.remember(made: folder, from: id, yearBefore: nil)
-            }
-            madeFrom = nil
-            update()
+            await FolderTemplatesService.stop(madeFrom.folder, following: template, in: browser)
         }
     }
 }

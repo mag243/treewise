@@ -4,6 +4,8 @@ public protocol FolderSettingsStoring: Sendable {
     func settings(forFolderAt path: String) async -> FolderSettings?
     /// Saves the settings of the folder at a path.
     func save(_ settings: FolderSettings, forFolderAt path: String) async
+    /// The settings of every folder that has any, by its path as last known.
+    func allSettings() async -> [String: FolderSettings]
 }
 
 /// What the user chose for a folder: which modules are on and each module's template

@@ -11,6 +11,13 @@ public struct SavedPatternChoice: Identifiable, Hashable, Sendable {
     public let isCurrent: Bool
 
     public var id: SavedPattern.ID { pattern.id }
+
+    /// A saved pattern, the current one or not, that cannot be used for `problem`.
+    public init(pattern: SavedPattern, problem: NameTemplate.Problem?, isCurrent: Bool) {
+        self.pattern = pattern
+        self.problem = problem
+        self.isCurrent = isCurrent
+    }
 }
 
 /// Picking a saved pattern for an add-on, and saving an add-on's pattern (ADR 0068).

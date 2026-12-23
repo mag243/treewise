@@ -118,7 +118,10 @@ final class AddOnBlock: NSStackView {
         pattern.alphaValue = module.isOn ? 1 : Self.dimmed
         pattern.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         views.append(pattern)
-        let origin = NSTextField(labelWithString: NameReviewText.origin(of: module))
+        let origin = NSTextField(
+            labelWithString: model.followedTemplateName(for: id).map {
+                String(localized: "from template “\($0)”")
+            } ?? NameReviewText.origin(of: module))
         origin.font = .preferredFont(forTextStyle: .caption1)
         origin.textColor = module.origin == .user ? .controlAccentColor : .secondaryLabelColor
         views.append(origin)
@@ -220,11 +223,34 @@ final class AddOnBlock: NSStackView {
                 self?.showDraft(text)
             }
         }
+        connectTemplate(of: menu)
         menu.toUpdate = { model.savedPatternToUpdate(for: id)?.name }
         menu.update = { Task { await model.updateSavedPattern(for: id) } }
         menu.save = { [actions] in actions.save(id) }
         menu.edit = { SettingsWindow.show() }
         return menu
+    }
+
+    /// Going back to the pattern of the folder's template and saving one to it (ADR 0198).
+    private func connectTemplate(of menu: SavedPatternsMenu) {
+        let model = model
+        let id = moduleID
+        menu.template = {
+            (model.templatePattern(for: id), model.templateToSaveTo(for: id))
+        }
+        menu.useTemplate = { [weak self] in
+            Task {
+                await model.useTemplatePattern(for: id)
+                self?.showDraft(model.modules.first { $0.id == id }?.templateText ?? "")
+            }
+        }
+        menu.saveToTemplate = {
+            Task {
+                await model.savePatternToTemplate(
+                    for: id, templates: FolderTemplatesService.templates,
+                    undoManager: SharedUndo.manager)
+            }
+        }
     }
 
     private func move(by offset: Int) {

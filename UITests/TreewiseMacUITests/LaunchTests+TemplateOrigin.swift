@@ -1,10 +1,10 @@
 import XCTest
 
 extension LaunchTests {
-    /// A folder made from a template says so in the details pane, and Forget takes it off
-    /// (ADR 0141).
+    /// A folder made from a template says so in the details pane, and Stop Following takes
+    /// it off (ADR 0199).
     @MainActor
-    func testAFolderMadeFromATemplateSaysSoUntilForgotten() throws {
+    func testAFolderMadeFromATemplateFollowsItUntilStopped() throws {
         try makeClientFolder()
         let app = try launchApp()
         try saveClientTemplate(in: app)
@@ -26,14 +26,14 @@ extension LaunchTests {
         app.typeKey("p", modifierFlags: [.command, .shift])
         let details = window.groups["Details"]
         XCTAssertTrue(
-            details.staticTexts["Made from"].appeared(timeout: Self.launchTimeout),
-            "the details pane says which template made it")
-        details.buttons["Forget “\(Self.client)”"].click()
+            details.staticTexts["Follows template"].appeared(timeout: Self.launchTimeout),
+            "the details pane says which template it follows")
+        details.buttons["Stop Following “\(Self.client)”"].click()
         let gone = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "exists == false"),
-            object: details.staticTexts["Made from"])
+            object: details.staticTexts["Follows template"])
         XCTAssertEqual(
             XCTWaiter.wait(for: [gone], timeout: Self.launchTimeout), .completed,
-            "Forget takes it off")
+            "Stop Following takes it off")
     }
 }

@@ -22,10 +22,17 @@ final class SavedPatternsMenu: NSButton {
     var examples: () -> [PatternCandidate] = { [] }
     var use: (SavedPattern.ID) -> Void = { _ in }
     var useFound: (String) -> Void = { _ in }
+    /// The pattern of the folder's template to go back to, and the template the pattern can
+    /// be saved to (ADR 0198).
+    var template: () -> (pattern: TemplatePattern?, saveTo: String?) = { (nil, nil) }
+    var useTemplate: () -> Void = {}
+    var saveToTemplate: () -> Void = {}
     var toUpdate: () -> String? = { nil }
     var update: () -> Void = {}
     var save: () -> Void = {}
     var edit: () -> Void = {}
+    /// Whether the menu offers saved patterns to choose and nothing else.
+    var onlyChooses = false
 
     /// A button with `title`, or an icon when nil.
     init(title: String?) {
@@ -63,6 +70,7 @@ final class SavedPatternsMenu: NSButton {
     @objc private func showMenu() {
         let menu = NSMenu()
         menu.autoenablesItems = false
+        let hasTemplate = addTemplateItems(to: menu)
         let (candidates, current) = found()
         let groups = [
             (String(localized: "Found in the Selected Files"), examples()),
@@ -74,8 +82,16 @@ final class SavedPatternsMenu: NSButton {
                 menu.addItem(item(for: candidate, isCurrent: candidate.text == current))
             }
         }
-        if !groups.isEmpty { menu.addItem(.sectionHeader(title: String(localized: "Saved"))) }
+        if hasTemplate || !groups.isEmpty {
+            menu.addItem(.sectionHeader(title: String(localized: "Saved")))
+        }
         for choice in choices() { menu.addItem(item(for: choice)) }
+        if !onlyChooses { addSavingItems(to: menu) }
+        let below = isFlipped ? bounds.maxY + Self.menuGap : bounds.minY - Self.menuGap
+        menu.popUp(positioning: nil, at: CGPoint(x: bounds.minX, y: below), in: self)
+    }
+
+    private func addSavingItems(to menu: NSMenu) {
         menu.addItem(.separator())
         if let name = toUpdate() {
             menu.addItem(action("Update “\(name)”", #selector(updateChosen)))
@@ -84,9 +100,32 @@ final class SavedPatternsMenu: NSButton {
             menu.addItem(action("Save Pattern…", #selector(saveChosen)))
         }
         menu.addItem(action("Edit Saved Patterns…", #selector(editChosen)))
-        let below = isFlipped ? bounds.maxY + Self.menuGap : bounds.minY - Self.menuGap
-        menu.popUp(positioning: nil, at: CGPoint(x: bounds.minX, y: below), in: self)
     }
+
+    /// Use Template's Pattern and Save to Template, under the template's name; false when the
+    /// folder has neither.
+    private func addTemplateItems(to menu: NSMenu) -> Bool {
+        let (pattern, saveTo) = template()
+        guard let name = pattern?.templateName ?? saveTo else { return false }
+        menu.addItem(.sectionHeader(title: String(localized: "Template “\(name)”")))
+        if let pattern {
+            let item = action("Use Template’s Pattern", #selector(useTemplateChosen))
+            let title = NSMutableAttributedString(
+                string: item.title + Self.separator, attributes: [.font: NSFont.menuFont(ofSize: 0)]
+            )
+            title.append(Self.coloured(pattern.text))
+            item.attributedTitle = title
+            menu.addItem(item)
+        }
+        if saveTo != nil {
+            menu.addItem(action("Save to Template", #selector(saveToTemplateChosen)))
+        }
+        return true
+    }
+
+    @objc private func useTemplateChosen() { useTemplate() }
+
+    @objc private func saveToTemplateChosen() { saveToTemplate() }
 
     /// A pattern found in the folder, in the colours of its fields, with how many of the
     /// folder's names fit it.

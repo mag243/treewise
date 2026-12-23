@@ -8,8 +8,8 @@ import TreewiseTestSupport
 
 @testable import TreewiseUI
 
-/// Suggest Names says when a folder's pattern changed, and goes back to the pattern of the
-/// folder's template (ADR 0198).
+/// Suggest Names follows the pattern of the folder's template, asks before another is kept,
+/// saves one to the template and goes back to it (ADR 0198).
 @MainActor
 @Suite struct TemplatePatternTests {
     private static let patterns = "me.m-domain.treewise.file-name-patterns"
@@ -56,38 +56,88 @@ import TreewiseTestSupport
         return review
     }
 
-    @Test func keepingAnotherPatternSaysSo() async throws {
-        let review = try await review(templates: [])
-        #expect(review.changedNames == nil)
-        await review.setTemplate(Self.patterns, to: "{text}")
-        await review.keepSettings()
-        #expect(review.changedNames?.pattern == "{text}")
+    private func link(to id: String) async {
+        var kept = FolderSettings(enabledModules: [], templates: [:])
+        kept.remember(madeFrom: id)
+        await store.save(kept, forFolderAt: root.url("2026").path)
     }
 
-    @Test func keepingTheSamePatternSaysNothing() async throws {
-        let first = try await review(templates: [])
-        await first.setTemplate(Self.patterns, to: "{text}")
-        await first.keepSettings()
-        let second = try await review(templates: [])
-        await second.keepSettings()
-        #expect(second.changedNames == nil)
+    private func asks(_ review: NameReviewModel) async -> Bool {
+        await review.patternQuestion() != nil
+    }
+
+    private var own: String? {
+        get async {
+            await store.settings(forFolderAt: root.url("2026/Papers").path)?.keptPattern
+        }
+    }
+
+    @Test func aLinkedFolderOpensWithTheTemplatesPattern() async throws {
+        await link(to: "Household")
+        let review = try await review(templates: [Self.template("Household")])
+        #expect(review.modules.first?.templateText == Self.inTemplate)
+        #expect(review.followedTemplateName(for: Self.patterns) == "Household")
+        #expect(!review.offersKeepingSettings, "nothing changed")
+        #expect(await asks(review) == false)
+        await review.keepSettings()
+        #expect(await own == nil, "the pattern stays the template's")
+    }
+
+    @Test func anotherPatternAsksForTheTemplateAndIsOwnWhenKept() async throws {
+        await link(to: "Household")
+        let review = try await review(templates: [Self.template("Household")])
+        await review.setTemplate(Self.patterns, to: "{text}")
+        guard case .template(let question) = await review.patternQuestion() else {
+            Issue.record("the template is asked about")
+            return
+        }
+        #expect(question.templateName == "Household")
+        #expect(question.names.pattern == "{text}")
+        await review.keepSettings()
+        #expect(await own == "{text}")
+        #expect(review.followedTemplateName(for: Self.patterns) == nil)
+        #expect(await asks(review) == false, "the same pattern asks nothing again")
     }
 
     @Test func goesBackToTheTemplatesPattern() async throws {
+        await link(to: "Household")
+        let first = try await review(templates: [Self.template("Household")])
+        await first.setTemplate(Self.patterns, to: "{text}")
+        await first.keepSettings()
         let review = try await review(templates: [Self.template("Household")])
         #expect(
             review.templatePattern(for: Self.patterns)
                 == TemplatePattern(templateName: "Household", text: Self.inTemplate))
         await review.useTemplatePattern(for: Self.patterns)
-        #expect(review.modules.first?.templateText == Self.inTemplate)
         #expect(review.templatePattern(for: Self.patterns) == nil, "it has it already")
         #expect(review.offersKeepingSettings, "kept as any other change")
+        #expect(await asks(review) == false, "going back asks nothing")
+        await review.keepSettings()
+        #expect(await own == nil)
     }
 
-    @Test func noTemplateIsOfferedAmongSeveralGuessed() async throws {
-        let review = try await review(
-            templates: [Self.template("Household"), Self.template("Club")])
+    @Test func savesToTheTemplateFromTheMenu() async throws {
+        await link(to: "Household")
+        let templates = FolderTemplatesModel(
+            store: MemoryFolderTemplates([Self.template("Household")]))
+        await templates.load()
+        let review = try await review(templates: templates.templates)
+        #expect(review.templateToSaveTo(for: Self.patterns) == nil, "it is there already")
+        await review.setTemplate(Self.patterns, to: "{text}")
+        #expect(review.templateToSaveTo(for: Self.patterns) == "Household")
+        await review.savePatternToTemplate(
+            for: Self.patterns, templates: templates, undoManager: nil)
+        #expect(
+            templates.templates[0].root.folder(at: ["Papers"])?.names?.pattern == "{text}")
+        #expect(review.followedTemplateName(for: Self.patterns) == "Household")
+        #expect(!review.offersKeepingSettings)
+        #expect(await own == nil)
+    }
+
+    @Test func aFolderNotLinkedKnowsNoTemplate() async throws {
+        let review = try await review(templates: [Self.template("Household")])
         #expect(review.templatePattern(for: Self.patterns) == nil)
+        #expect(review.templateToSaveTo(for: Self.patterns) == nil)
     }
 }
 
@@ -122,6 +172,22 @@ import TreewiseTestSupport
         await model.setPattern("{date}", at: ["Tax"], of: "t", newAddOn: "new", undoManager: nil)
         #expect(names(model)?.enabledModules == ["new"])
         #expect(names(model)?.pattern == "{date}")
+    }
+
+    @Test func deletingATemplateIsToldBeforeAndRestoringItAfter() async throws {
+        let model = await model(nil)
+        var told: [String] = []
+        model.willDelete = { [weak model] in
+            told.append("delete \($0.name), \(model?.templates.count ?? 0) there")
+        }
+        model.didRestore = { [weak model] in
+            told.append("restore \($0.name), \(model?.templates.count ?? 0) there")
+        }
+        let undoManager = UndoManager()
+        await model.delete("t", undoManager: undoManager)
+        undoManager.undo()
+        for _ in 0..<1_000 where told.count < 2 { await Task.yield() }
+        #expect(told == ["delete T, 1 there", "restore T, 1 there"])
     }
 
     @Test func aPatternWithAProblemIsNotTaken() async {

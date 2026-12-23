@@ -201,6 +201,9 @@ extension NameReviewModel {
         if let stored = await dependencies.store.settings(forFolderAt: folder.id.rawValue) {
             toSave.keepTemplates(of: stored)
         }
+        // The template's pattern is not copied, so a change of it reaches the folder (ADR
+        // 0198).
+        if let names = inTemplate?.names, toSave.follows(names) { toSave.leave(to: names) }
         await dependencies.store.save(toSave, forFolderAt: folder.id.rawValue)
     }
 
@@ -227,22 +230,18 @@ extension NameReviewModel {
     /// in the examples is kept as a typed one (ADR 0175), and so is one recognized in the
     /// folder, which is then not recognized again unless the user asks (ADR 0195).
     public func keepSettings() async {
+        settings = settingsToKeep
         for index in modules.indices where modules[index].isOn {
             switch modules[index].origin {
             case .examples:
-                settings.templates[modules[index].id] = modules[index].templateText
-                settings.unlinkSavedPattern(for: modules[index].id)
                 modules[index].origin = .kept
             case .derived where modules[index].template != nil:
-                settings.templates[modules[index].id] = modules[index].templateText
                 modules[index].origin = .kept
             case .user: modules[index].origin = .kept
             default: break
             }
         }
         await saveSettings()
-        changedNames =
-            settings.keptPattern == keptSettings.keptPattern ? nil : FolderNameSettings(settings)
         keptSettings = settings
     }
 

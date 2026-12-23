@@ -30,7 +30,7 @@ final class TemplateTreeEditor: NSObject, NSOutlineViewDataSource, NSOutlineView
     /// The space between the tree and its buttons, as in Settings' Names tab.
     private static let spacing: CGFloat = 8
 
-    private let model: FolderTemplatesModel
+    let model: FolderTemplatesModel
     let outline = NSOutlineView()
     /// Completes the fields of a folder's name being edited (ADR 0156).
     lazy var completer = KeywordCompleter(
@@ -54,7 +54,7 @@ final class TemplateTreeEditor: NSObject, NSOutlineViewDataSource, NSOutlineView
         title: String(localized: "Delete Folder"), symbol: "minus"
     ) { [weak self] in self?.removeFolder() }
     let insert = NSPopUpButton(frame: .zero, pullsDown: true)
-    private let namesLine = TemplateNamesLine()
+    let namesLine = TemplateNamesLine()
     private var contextMenu: SettingsListMenu?
 
     init(model: FolderTemplatesModel) {
@@ -89,7 +89,7 @@ final class TemplateTreeEditor: NSObject, NSOutlineViewDataSource, NSOutlineView
         let buttons = NSStackView()
         buttons.setViews([add, remove], in: .leading)
         buttons.setViews([insert], in: .trailing)
-        namesLine.onRemove = { [weak self] in self?.removeNames() }
+        connectNamesLine()
         let stack = NSStackView(views: [scroll, buttons, namesLine.view])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -141,7 +141,7 @@ final class TemplateTreeEditor: NSObject, NSOutlineViewDataSource, NSOutlineView
         add.isEnabled = node != nil
         remove.isEnabled = !(node?.path.isEmpty ?? true)
         insert.isEnabled = node != nil
-        namesLine.show(node?.tree.names)
+        namesLine.show(node?.tree.names, folder: node?.tree.name)
         let offered = Set(
             TemplateFieldChoices.offered(atRoot: node?.path.isEmpty ?? true).map(\.field))
         for item in insert.itemArray.dropFirst() {
@@ -151,7 +151,7 @@ final class TemplateTreeEditor: NSObject, NSOutlineViewDataSource, NSOutlineView
 
     // MARK: Changes
 
-    private var undoManager: UndoManager? { outline.window?.undoManager }
+    var undoManager: UndoManager? { outline.window?.undoManager }
 
     func addFolder() {
         guard let id = templateID, let node = selectedNode else { return }
@@ -169,11 +169,6 @@ final class TemplateTreeEditor: NSObject, NSOutlineViewDataSource, NSOutlineView
     func removeFolder() {
         guard let id = templateID, let node = selectedNode, !node.path.isEmpty else { return }
         Task { await model.removeFolder(node.path, of: id, undoManager: undoManager) }
-    }
-
-    func removeNames() {
-        guard let id = templateID, let node = selectedNode else { return }
-        Task { await model.removeNames(at: node.path, of: id, undoManager: undoManager) }
     }
 
     @objc func renameSelected() {
@@ -259,27 +254,8 @@ final class TemplateTreeEditor: NSObject, NSOutlineViewDataSource, NSOutlineView
         -> NSView?
     {
         guard let node = item as? Node else { return nil }
-        let cell = NSTableCellView()
-        let icon = NSImageView(image: NSImage(named: NSImage.folderName) ?? NSImage())
-        icon.translatesAutoresizingMaskIntoConstraints = false
-        icon.widthAnchor.constraint(equalToConstant: ListMetrics.iconSide).isActive = true
-        icon.heightAnchor.constraint(equalToConstant: ListMetrics.iconSide).isActive = true
-        let name = NSTextField(string: node.tree.name)
-        name.isBordered = false
-        name.drawsBackground = false
-        name.isEditable = true
-        name.delegate = self
-        name.lineBreakMode = .byTruncatingTail
-        cell.textField = name
-        cell.imageView = icon
-        let stack = NSStackView(views: [icon, name])
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        cell.addSubview(stack)
-        NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: cell.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: cell.trailingAnchor),
-            stack.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-        ])
+        let cell = TemplateFolderCell(node.tree)
+        cell.textField?.delegate = self
         return cell
     }
 

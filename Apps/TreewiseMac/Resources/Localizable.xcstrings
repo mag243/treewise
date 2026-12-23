@@ -196,6 +196,38 @@
         }
       }
     },
+    "%@ keep their own patterns." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ behalten ihre eigenen Muster."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ houden hun eigen patroon."
+          }
+        }
+      }
+    },
+    "%@ keeps its own pattern." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ behält sein eigenes Muster."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ houdt zijn eigen patroon."
+          }
+        }
+      }
+    },
     "%@ lacks %lld folders of %@." : {
       "localizations" : {
         "de" : {
@@ -1366,6 +1398,22 @@
         }
       }
     },
+    "Add Name Pattern…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namensmuster hinzufügen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg naampatroon toe…"
+          }
+        }
+      }
+    },
     "Add Pattern" : {
       "localizations" : {
         "de" : {
@@ -1609,6 +1657,38 @@
         }
       }
     },
+    "All %lld folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld mappen"
+          }
+        }
+      }
+    },
+    "All %lld years" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld Jahre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld jaren"
+          }
+        }
+      }
+    },
     "All Folders…" : {
       "localizations" : {
         "de" : {
@@ -1689,6 +1769,22 @@
         }
       }
     },
+    "Also changes %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändert auch %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verandert ook %@."
+          }
+        }
+      }
+    },
     "Also correct the template “%@”" : {
       "localizations" : {
         "de" : {
@@ -1733,6 +1829,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ook namen lezen in dezelfde map een jaar eerder"
+          }
+        }
+      }
+    },
+    "Also save this pattern for “%@” in:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Muster auch für „%@“ sichern in:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar dit patroon ook voor ‘%@’ in:"
           }
         }
       }
@@ -4131,6 +4243,22 @@
         }
       }
     },
+    "Fits This Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt zu diesem Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past bij deze map"
+          }
+        }
+      }
+    },
     "Fixed text written as the pattern writes it" : {
       "localizations" : {
         "de" : {
@@ -4324,6 +4452,22 @@
         }
       }
     },
+    "Folders beside it that fit too:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner daneben, die auch passen:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mappen ernaast die ook passen:"
+          }
+        }
+      }
+    },
     "Folders from other apps open in" : {
       "localizations" : {
         "de" : {
@@ -4420,6 +4564,54 @@
         }
       }
     },
+    "Follow Template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlage folgen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volg sjabloon"
+          }
+        }
+      }
+    },
+    "Follow for %lld Folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für %lld Ordner folgen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volg voor %lld mappen"
+          }
+        }
+      }
+    },
+    "Follows template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folgt Vorlage"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volgt sjabloon"
+          }
+        }
+      }
+    },
     "For Selection…" : {
       "localizations" : {
         "de" : {
@@ -4496,54 +4688,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voor internationale documenten"
-          }
-        }
-      }
-    },
-    "Forget Template" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorlage vergessen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vergeet sjabloon"
-          }
-        }
-      }
-    },
-    "Forget that this folder was made from it" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vergessen, dass dieser Ordner damit erstellt wurde"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vergeet dat deze map hiermee is gemaakt"
-          }
-        }
-      }
-    },
-    "Forget “%@”" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ vergessen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vergeet ‘%@’"
           }
         }
       }
@@ -5149,6 +5293,54 @@
         }
       }
     },
+    "It does not have %@. No folder is made." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht vorhanden: %@. Es wird kein Ordner erstellt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet aanwezig: %@. Er wordt geen map gemaakt."
+          }
+        }
+      }
+    },
+    "It follows “%@” now, and stops doing so." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner folgt jetzt „%@“ und hört damit auf."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De map volgt nu ‘%@’ en stopt daarmee."
+          }
+        }
+      }
+    },
+    "It follows “%@” now." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner folgt jetzt „%@“."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De map volgt nu ‘%@’."
+          }
+        }
+      }
+    },
     "It is removed here and, through sync, on your other Macs." : {
       "localizations" : {
         "de" : {
@@ -5473,6 +5665,44 @@
         }
       }
     },
+    "Let these existing folders follow it too:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese vorhandenen Ordner auch folgen lassen:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat deze bestaande mappen het ook volgen:"
+          }
+        }
+      }
+    },
+    "Let “%@” follow “%@”?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ der Vorlage „%2$@“ folgen lassen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Let “%1$@” follow “%2$@”?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’ het sjabloon ‘%2$@’ laten volgen?"
+          }
+        }
+      }
+    },
     "Letter" : {
       "localizations" : {
         "de" : {
@@ -5668,22 +5898,6 @@
                 }
               }
             }
-          }
-        }
-      }
-    },
-    "Made from" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erstellt mit"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gemaakt met"
           }
         }
       }
@@ -6443,6 +6657,38 @@
         }
       }
     },
+    "No files are renamed in other folders." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In anderen Ordnern werden keine Dateien umbenannt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In andere mappen worden geen bestanden hernoemd."
+          }
+        }
+      }
+    },
+    "No files are renamed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es werden keine Dateien umbenannt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er worden geen bestanden hernoemd."
+          }
+        }
+      }
+    },
     "No folders are missing" : {
       "localizations" : {
         "de" : {
@@ -6455,6 +6701,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Er ontbreken geen mappen"
+          }
+        }
+      }
+    },
+    "No other folder follows it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein anderer Ordner folgt ihr."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen andere map volgt het."
           }
         }
       }
@@ -6719,6 +6981,22 @@
         }
       }
     },
+    "Only This Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur dieser Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen deze map"
+          }
+        }
+      }
+    },
     "Only online" : {
       "comment" : "A file's cloud status",
       "localizations" : {
@@ -6732,6 +7010,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alleen online"
+          }
+        }
+      }
+    },
+    "Only this folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur dieser Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen deze map"
           }
         }
       }
@@ -6947,6 +7241,22 @@
         }
       }
     },
+    "Other Templates" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Vorlagen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere sjablonen"
+          }
+        }
+      }
+    },
     "Other folders it might belong in" : {
       "localizations" : {
         "de" : {
@@ -6959,6 +7269,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Andere mappen waar het kan horen"
+          }
+        }
+      }
+    },
+    "Own pattern stays: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigenes Muster bleibt: %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigen patroon blijft: %@"
           }
         }
       }
@@ -8329,6 +8655,96 @@
         }
       }
     },
+    "Save in %lld More Years" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld weiteren Jahr sichern"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld weiteren Jahren sichern"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bewaar in nog %lld jaar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bewaar in nog %lld jaren"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Save in %lld More Year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Save in %lld More Years"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Save this pattern for the template too?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Muster auch für die Vorlage sichern?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit patroon ook voor het sjabloon bewaren?"
+          }
+        }
+      }
+    },
+    "Save to Template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Vorlage sichern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar in sjabloon"
+          }
+        }
+      }
+    },
     "Saved" : {
       "localizations" : {
         "de" : {
@@ -9155,6 +9571,22 @@
         }
       }
     },
+    "Stop Following “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ nicht mehr folgen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop met volgen van ‘%@’"
+          }
+        }
+      }
+    },
     "Stopped: a name could not be given, and the rest stayed as it was." : {
       "localizations" : {
         "de" : {
@@ -9407,6 +9839,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Belastingstuk"
+          }
+        }
+      }
+    },
+    "Template “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlage „%@“"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjabloon ‘%@’"
           }
         }
       }
@@ -9814,6 +10262,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het sjabloon kon niet worden bewaard."
+          }
+        }
+      }
+    },
+    "The template’s pattern goes to %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Muster der Vorlage geht an %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het patroon van het sjabloon gaat naar %@."
           }
         }
       }
@@ -10725,6 +11189,22 @@
         }
       }
     },
+    "Use Template’s Pattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muster der Vorlage verwenden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik patroon van sjabloon"
+          }
+        }
+      }
+    },
     "Use Your Default: %@" : {
       "localizations" : {
         "de" : {
@@ -10913,6 +11393,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Als het zeker is van één map"
+          }
+        }
+      }
+    },
+    "When the template’s patterns change, this folder changes along." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändert sich ein Muster in der Vorlage, ändert sich dieser Ordner mit."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verandert een patroon in het sjabloon, dan verandert deze map mee."
           }
         }
       }
@@ -11308,6 +11804,22 @@
         }
       }
     },
+    "from template “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aus Vorlage „%@“"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uit sjabloon ‘%@’"
+          }
+        }
+      }
+    },
     "looks like copies" : {
       "localizations" : {
         "de" : {
@@ -11352,6 +11864,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "nieuwe map"
+          }
+        }
+      }
+    },
+    "own pattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eigenes Muster"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eigen patroon"
           }
         }
       }
@@ -11451,6 +11979,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’ kan geen naam van een map zijn."
+          }
+        }
+      }
+    },
+    "“%@” follows this template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ folgt dieser Vorlage"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ volgt dit sjabloon"
+          }
+        }
+      }
+    },
+    "“%@” gets its own pattern and does not follow the template." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ bekommt ein eigenes Muster und folgt der Vorlage nicht."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ krijgt een eigen patroon en volgt het sjabloon niet."
+          }
+        }
+      }
+    },
+    "“%@” gives no name pattern." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ hat kein Namensmuster."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ heeft geen naampatroon."
           }
         }
       }

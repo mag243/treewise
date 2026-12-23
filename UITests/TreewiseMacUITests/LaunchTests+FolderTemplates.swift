@@ -208,7 +208,7 @@ extension LaunchTests {
 
     /// The editable name `name` in a list or tree of Settings, matched by its value.
     @MainActor
-    private func field(_ name: String, in list: XCUIElement) -> XCUIElement {
+    func field(_ name: String, in list: XCUIElement) -> XCUIElement {
         list.textFields.matching(NSPredicate(format: "value == %@", name)).firstMatch
     }
 

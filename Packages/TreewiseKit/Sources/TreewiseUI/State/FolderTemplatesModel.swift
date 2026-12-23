@@ -34,6 +34,12 @@ public final class FolderTemplatesModel {
     public private(set) var problem: Problem?
 
     private let store: any FolderTemplateStoring
+    /// Told each time the templates are others than before.
+    @ObservationIgnored public var onChange: @MainActor () -> Void = {}
+    /// Told before a template is deleted, so the folders that follow it keep its patterns
+    /// (ADR 0198), and after Undo brought it back, so they follow it again.
+    @ObservationIgnored public var willDelete: @MainActor (FolderTemplate) async -> Void = { _ in }
+    @ObservationIgnored public var didRestore: @MainActor (FolderTemplate) async -> Void = { _ in }
 
     /// A model of the templates in `store`.
     public init(store: any FolderTemplateStoring) {
@@ -42,7 +48,10 @@ public final class FolderTemplatesModel {
 
     /// Reads the templates.
     public func load() async {
-        templates = await store.templates()
+        let read = await store.templates()
+        guard read != templates else { return }
+        templates = read
+        onChange()
     }
 
     /// The template with this name, if there is one.
@@ -282,12 +291,20 @@ public final class FolderTemplatesModel {
                 try await store.save(template)
                 inverse = before.map(Change.save) ?? .delete(id: template.id)
             case .delete(let id):
+                if let template = templates.first(where: { $0.id == id }) {
+                    await willDelete(template)
+                }
                 inverse = .restore(try await store.delete(id: id), id: id)
             case .restore(let trashed, let id):
                 try await store.restore(trashed)
                 inverse = .delete(id: id)
             }
             await load()
+            if case .restore(_, let id) = change,
+                let template = templates.first(where: { $0.id == id })
+            {
+                await didRestore(template)
+            }
             return inverse
         } catch {
             problem = .notSaved

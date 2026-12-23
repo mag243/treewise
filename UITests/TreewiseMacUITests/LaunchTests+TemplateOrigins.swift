@@ -1,12 +1,12 @@
 import XCTest
 
-/// The details pane says which templates a folder was made from (ADR 0141), also for the
+/// The details pane says which template a folder follows (ADR 0199), also for the
 /// folder selected while a template fills it.
 extension LaunchTests {
     static let yearTemplate = "Plain Year"
 
     @MainActor
-    func testTheDetailsPaneShowsMadeFromOnceATemplateFilledTheSelectedFolder() throws {
+    func testTheDetailsPaneShowsTheTemplateOnceItFilledTheSelectedFolder() throws {
         try seedYearTemplate()
         try FileManager.default.createDirectory(
             at: try XCTUnwrap(root).appendingPathComponent("2028"),
@@ -33,8 +33,8 @@ extension LaunchTests {
             "the template filled the year")
 
         XCTAssertTrue(
-            details.staticTexts["Made from"].appeared(timeout: Self.launchTimeout),
-            "the pane says which template made the folder still selected")
+            details.staticTexts["Follows template"].appeared(timeout: Self.launchTimeout),
+            "the pane says which template the folder still selected follows")
     }
 
     /// Writes a year's template where the app keeps a UI test's templates: beside its root,

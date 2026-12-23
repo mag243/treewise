@@ -37,9 +37,10 @@ extension UIReviewTests {
         try renameInAllYears(in: app, appearance: appearance)
         try lookalike(in: app, appearance: appearance)
         madeFrom(in: app, appearance: appearance)
+        try follow(in: app, appearance: appearance)
     }
 
-    /// The details pane's Made from of a year's folder filled from a template (ADR 0141).
+    /// The details pane's Follows template of a year's folder filled from a template (ADR 0141).
     @MainActor
     private func madeFrom(in app: XCUIApplication, appearance: String?) {
         let window = app.windows.firstMatch
@@ -57,11 +58,39 @@ extension UIReviewTests {
         press(year, in: window.scrollViews.firstMatch)
         app.typeKey("p", modifierFlags: [.command, .shift])
         XCTAssertTrue(
-            window.groups["Details"].staticTexts["Made from"].waitForExistence(
-                timeout: Self.timeout), "the details pane says which template made it")
+            window.groups["Details"].staticTexts["Follows template"].waitForExistence(
+                timeout: Self.timeout), "the details pane says which template it follows")
         settleScreen()
         review(window, as: "templates-details-made-from", appearance: appearance)
         app.typeKey("p", modifierFlags: [.command, .shift])
+    }
+
+    /// Follow Template's submenu and sheet on a year made by hand, and a template's pattern
+    /// edited in Settings (ADR 0198, ADR 0199).
+    @MainActor
+    private func follow(in app: XCUIApplication, appearance: String?) throws {
+        let administration = try XCTUnwrap(root).appendingPathComponent("Administration")
+        let structure = try FileManager.default.subpathsOfDirectory(
+            atPath: administration.appendingPathComponent("2028").path
+        ).filter { !$0.hasPrefix(".") }
+        for year in 2015...2024 {
+            for path in structure {
+                try FileManager.default.createDirectory(
+                    at: administration.appendingPathComponent("\(year)/\(path)"),
+                    withIntermediateDirectories: true)
+            }
+        }
+        let window = app.windows.firstMatch
+        let year = window.tables.staticTexts["2024"]
+        XCTAssertTrue(year.waitForExistence(timeout: Self.timeout), "the years made by hand show")
+        press(year, in: window.scrollViews.firstMatch, .rightClick)
+        let templates = window.tables.menus.submenuItem("Follow Template", in: "Folder Structure")
+        press(templates, .hover)
+        press(templates.menuItems["Household Year…"])
+        let all = window.sheets.firstMatch.checkBoxes["checkAllFolders"]
+        XCTAssertTrue(all.waitForExistence(timeout: Self.timeout), "it lists the other years")
+        press(all)
+        reviewSheet(of: window, as: "templates-sheet-follow", appearance: appearance)
     }
 
     /// The bar asking about a missing folder nearly named as one there (ADR 0139):

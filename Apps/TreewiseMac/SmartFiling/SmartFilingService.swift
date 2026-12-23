@@ -79,6 +79,8 @@ final class SmartFilingService {
             moves, resolver: AlertConflictResolver.make(), undoManager: SharedUndo.manager,
             giving: AppServices.folderSettings,
             catalog: Set(FolderTemplatesService.addOnNames.keys))
+        // A folder made from a template follows it, without a copy of its pattern (ADR 0198).
+        await AppServices.folderSettings.dropCopies(of: FolderTemplatesService.templates.templates)
         // The proposals of files that are gone go with them, without waiting for the disk.
         if result != nil { refresh() }
     }

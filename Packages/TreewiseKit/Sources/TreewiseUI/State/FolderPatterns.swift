@@ -8,18 +8,27 @@ import TreewiseFileSystem
 @MainActor
 @Observable
 public final class FolderPatterns {
-    /// The kept pattern of each folder looked at that has one.
-    public private(set) var patterns: [FileItem.ID: String] = [:]
+    /// The pattern of each folder looked at that has one.
+    public var patterns: [FileItem.ID: String] { shown.mapValues(\.text) }
+    /// The same, with the template a pattern comes from (ADR 0198).
+    public private(set) var shown: [FileItem.ID: KeptPattern] = [:]
 
     @ObservationIgnored private let store: FolderSettingsStore
+    /// The templates whose patterns folders follow.
+    @ObservationIgnored private let templates: @MainActor () -> [FolderTemplate]
     @ObservationIgnored private var lookedAt: Set<FileItem.ID> = []
     @ObservationIgnored private var waiting: Set<FileItem.ID> = []
     @ObservationIgnored private var looking: Task<Void, Never>?
     @ObservationIgnored private var following: Task<Void, Never>?
 
-    /// Creates the patterns of `store`, followed from now on.
-    public init(store: FolderSettingsStore) {
+    /// Creates the patterns of `store`, followed from now on, of folders that follow
+    /// `templates` too; a change of those is told with `lookAgain()`.
+    public init(
+        store: FolderSettingsStore,
+        templates: @escaping @MainActor () -> [FolderTemplate] = { [] }
+    ) {
         self.store = store
+        self.templates = templates
         following = Task { [weak self] in
             let saves = await store.saves()
             // What was kept before anyone was told is looked at again.
@@ -42,6 +51,9 @@ public final class FolderPatterns {
         }
     }
 
+    /// Looks again at every folder looked at, as after a template changed.
+    public func lookAgain() { look(at: lookedAt) }
+
     /// Waits until every folder asked about was looked at.
     func settle() async { await looking?.value }
 
@@ -54,10 +66,11 @@ public final class FolderPatterns {
         let folders = waiting
         waiting = []
         lookedAt.formUnion(folders)
-        let kept = await store.keptPatterns(ofFoldersAt: folders.map(\.rawValue))
-        var found = patterns
+        let kept = await store.keptPatterns(
+            ofFoldersAt: folders.map(\.rawValue), following: templates())
+        var found = shown
         for folder in folders { found[folder] = kept[folder.rawValue] }
-        if found != patterns { patterns = found }
+        if found != shown { shown = found }
         return true
     }
 }

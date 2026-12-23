@@ -14,19 +14,31 @@ enum SaveTemplateSheet {
             guard let template = await read(folder, browser: browser, window: window) else {
                 return
             }
-            show(template, for: folder, on: window)
+            let followed = await FolderTemplatesService.bar(for: browser).templates(
+                madeFrom: folder.id
+            ).first
+            show(template, for: folder, followed: followed, browser: browser, on: window)
         }
     }
 
-    private static func show(_ template: FolderTree, for folder: FileItem, on window: NSWindow) {
+    private static func show(
+        _ template: FolderTree, for folder: FileItem, followed: FolderTemplate?,
+        browser: BrowserState, on window: NSWindow
+    ) {
         let sheet = SaveTemplateSheetController(
-            tree: template, proposedName: FolderTemplatesModel.proposedName(for: folder))
+            tree: template, proposedName: FolderTemplatesModel.proposedName(for: folder),
+            folderName: folder.name, followed: followed?.name)
         let sheetWindow = NSWindow(contentViewController: sheet)
-        sheet.finish = { [weak window, weak sheetWindow] name in
+        sheet.finish = { [weak window, weak sheetWindow, weak sheet] name in
             guard let window, let sheetWindow else { return }
+            let follows = sheet?.follows == true
             window.endSheet(sheetWindow)
             guard let name else { return }
-            save(template, as: name, on: window)
+            save(template, as: name, on: window) {
+                guard follows, let saved = FolderTemplatesService.templates.template(named: name)
+                else { return }
+                await link(folder, to: saved, browser: browser)
+            }
         }
         window.beginSheet(sheetWindow)
     }
@@ -51,10 +63,26 @@ enum SaveTemplateSheet {
         return nil
     }
 
-    private static func save(_ tree: FolderTree, as name: String, on window: NSWindow) {
+    /// The folder follows the template saved from it (ADR 0199).
+    private static func link(
+        _ folder: FileItem, to template: FolderTemplate, browser: BrowserState
+    ) async {
+        await FolderTemplatesService.bar(for: browser).remember(
+            made: folder.id, from: template.id, yearBefore: nil)
+        await AppServices.folderSettings.dropCopies(of: [template])
+        FolderTemplatesService.linksChanged()
+    }
+
+    private static func save(
+        _ tree: FolderTree, as name: String, on window: NSWindow,
+        then link: @escaping @MainActor () async -> Void
+    ) {
         let templates = FolderTemplatesService.templates
         guard templates.template(named: name) != nil else {
-            Task { await templates.save(tree, as: name) }
+            Task {
+                await templates.save(tree, as: name)
+                await link()
+            }
             return
         }
         let alert = NSAlert()
@@ -64,7 +92,10 @@ enum SaveTemplateSheet {
         alert.addButton(withTitle: String(localized: "Cancel"))
         alert.beginSheetModal(for: window) { response in
             guard response == .alertFirstButtonReturn else { return }
-            Task { await templates.save(tree, as: name) }
+            Task {
+                await templates.save(tree, as: name)
+                await link()
+            }
         }
     }
 
@@ -84,6 +115,10 @@ private final class SaveTemplateSheetController: NSViewController, NSTextFieldDe
 
     private let tree: FolderTree
     private let name = NSTextField()
+    private let follow: NSButton
+    private let followed: String?
+    /// Whether the folder is to follow the template saved.
+    var follows: Bool { follow.state == .on }
     private lazy var save = ClosureButton(title: String(localized: "Save")) { [weak self] in
         guard let self else { return }
         finish(name.stringValue.trimmingCharacters(in: .whitespaces))
@@ -91,8 +126,15 @@ private final class SaveTemplateSheetController: NSViewController, NSTextFieldDe
     /// Called with the name to save under, or nil on Cancel.
     var finish: (String?) -> Void = { _ in }
 
-    init(tree: FolderTree, proposedName: String) {
+    init(tree: FolderTree, proposedName: String, folderName: String, followed: String?) {
         self.tree = tree
+        self.followed = followed
+        follow = NSButton(
+            checkboxWithTitle: String(localized: "“\(folderName)” follows this template"),
+            target: nil, action: nil)
+        // One that follows another template keeps doing so unless the user says otherwise.
+        follow.state = followed == nil ? .on : .off
+        follow.setAccessibilityIdentifier("folderFollowsTemplate")
         super.init(nibName: nil, bundle: nil)
         name.stringValue = proposedName
     }
@@ -126,7 +168,8 @@ private final class SaveTemplateSheetController: NSViewController, NSTextFieldDe
                 : String(localized: "\(count) folders."))
         summary.textColor = .secondaryLabelColor
         summary.preferredMaxLayoutWidth = Self.width - 2 * SheetLayout.margin
-        let stack = NSStackView(views: [title, explanation, nameRow, list, summary, buttons()])
+        let stack = NSStackView(
+            views: [title, explanation, nameRow, list, summary] + followRows() + [buttons()])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = SheetLayout.spacing
@@ -136,6 +179,18 @@ private final class SaveTemplateSheetController: NSViewController, NSTextFieldDe
             .isActive = true
         view = stack
         updateSave()
+    }
+
+    /// The checkbox that lets the folder follow the template, with the one it follows now.
+    private func followRows() -> [NSView] {
+        var following: [NSView] = [follow]
+        if let followed {
+            let instead = NSTextField(
+                labelWithString: String(localized: "It follows “\(followed)” now."))
+            instead.textColor = .secondaryLabelColor
+            following.append(instead)
+        }
+        return following
     }
 
     private func buttons() -> NSView {

@@ -33,7 +33,8 @@ enum AppServices {
     static let folderSettings = FolderSettingsStore(
         directory: LaunchOptions.folderSettingsDirectory)
     /// The patterns kept for the folders every window shows (ADR 0195).
-    static let folderPatterns = FolderPatterns(store: folderSettings)
+    static let folderPatterns = FolderPatterns(
+        store: folderSettings, templates: { FolderTemplatesService.templates.templates })
     static let thumbnails = ThumbnailCache()
     /// What add-ons found in files' contents, kept for this build (ADR 0059).
     static let contentValues = LaunchOptions.contentValues

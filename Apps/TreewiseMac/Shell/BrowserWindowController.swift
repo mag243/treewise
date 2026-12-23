@@ -77,6 +77,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
             folderChanges: AppServices.folderChanges, gitStatus: AppServices.gitStatus)
         browser.licences = LaunchOptions.licenceKeeper(for: settings)
         browser.contentValues = AppServices.contentValues
+        browser.folderTemplates = FolderTemplatesService.store
         return browser
     }
 

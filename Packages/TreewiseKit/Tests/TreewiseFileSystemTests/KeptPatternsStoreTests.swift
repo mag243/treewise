@@ -25,7 +25,7 @@ import TreewiseTestSupport
         await store.save(
             FolderSettings(enabledModules: ["a"], templates: [:]), forFolderAt: reviewed)
         #expect(
-            await store.keptPatterns(ofFoldersAt: [kept, plain, reviewed])
+            await store.keptPatterns(ofFoldersAt: [kept, plain, reviewed]).mapValues(\.text)
                 == [kept: "Payslip {date}"])
     }
 
@@ -34,7 +34,37 @@ import TreewiseTestSupport
         await store.save(settings, forFolderAt: old.path)
         let new = root.url("Salary")
         try FileManager.default.moveItem(at: old, to: new)
-        #expect(await store.keptPatterns(ofFoldersAt: [new.path]) == [new.path: "Payslip {date}"])
+        #expect(
+            await store.keptPatterns(ofFoldersAt: [new.path]).mapValues(\.text)
+                == [new.path: "Payslip {date}"])
+    }
+
+    /// The mark shows on a folder that has its template's pattern, too (ADR 0198).
+    @Test func aFolderThatFollowsATemplateHasItsPattern() async throws {
+        let year = try root.makeFolder("2026")
+        let payslips = try root.makeFolder("2026/Payslips")
+        let own = try root.makeFolder("2026/Bank")
+        var linked = FolderSettings(enabledModules: [], templates: [:])
+        linked.remember(madeFrom: "household")
+        await store.save(linked, forFolderAt: year.path)
+        await store.save(settings, forFolderAt: own.path)
+        let names = FolderNameSettings(
+            enabledModules: ["a"], moduleOrder: [], patterns: ["a": "{seq}"])
+        let template = FolderTemplate(
+            id: "household", name: "Household",
+            root: FolderTree(
+                name: "{year}",
+                folders: [
+                    FolderTree(name: "Payslips", names: names),
+                    FolderTree(name: "Bank", names: names),
+                ]))
+        let found = await store.keptPatterns(
+            ofFoldersAt: [year.path, payslips.path, own.path], following: [template])
+        #expect(
+            found == [
+                payslips.path: KeptPattern(text: "{seq}", templateName: "Household"),
+                own.path: KeptPattern(text: "Payslip {date}", templateName: nil),
+            ])
     }
 
     @Test func anotherFolderAtTheSamePathHasNone() async throws {

@@ -44,18 +44,58 @@ enum FolderTemplateSheet {
             guard let window, let sheetWindow else { return }
             // Read before the sheet ends, which may let it go.
             let offers = sheet?.offers == true
+            let beside = sheet?.beside
             window.endSheet(sheetWindow)
             guard create, let tree = model.tree, let folder = model.folderMadeIn else { return }
             let made = Made(
                 tree: tree, folder: folder, offering: offers ? making.templateID : nil,
                 origin: making.templateID, yearBefore: making.yearBefore)
-            Task { await make(made, browser: browser, window: window, undoManager: undoManager) }
+            Task {
+                await make(made, browser: browser, window: window, undoManager: undoManager)
+                await follow(beside, making)
+            }
         }
         window.beginSheet(sheetWindow)
         Task {
             await model.start()
             sheet.update()
+            if let beside = await foldersThatFit(making, browser: browser) { sheet.show(beside) }
         }
+    }
+
+    /// The folders beside the one made that fit the template and follow none (ADR 0199); nil
+    /// for a structure that is no saved template.
+    private static func foldersThatFit(_ making: Making, browser: BrowserState) async
+        -> FoldersThatFit?
+    {
+        guard let template = template(of: making) else { return nil }
+        let parent: FileItem.ID?
+        var filled: FileItem.ID?
+        switch making.place {
+        case .inside(let folder): parent = folder
+        case .filling(let folder):
+            parent = folder.parentID
+            filled = folder.id
+        }
+        guard let parent else { return nil }
+        return await FoldersThatFit.find(
+            in: parent, fitting: template, without: filled,
+            links: FolderTemplatesService.links(for: browser))
+    }
+
+    private static func template(of making: Making) -> FolderTemplate? {
+        FolderTemplatesService.templates.templates.first { $0.id == making.templateID }
+    }
+
+    /// Lets the folders checked follow the template too, and those made without a copy of its
+    /// patterns (ADR 0198).
+    private static func follow(_ beside: FoldersThatFit?, _ making: Making) async {
+        let settings = AppServices.folderSettings
+        if let beside, let template = template(of: making) {
+            await beside.follow(template, settings: settings, undoManager: SharedUndo.manager)
+        }
+        await settings.dropCopies(of: FolderTemplatesService.templates.templates)
+        FolderTemplatesService.linksChanged()
     }
 
     /// What Create Folders makes, and the template it offers in the folder's new folders.
@@ -132,6 +172,9 @@ private final class FolderTemplateSheetController: NSViewController, NSTextField
     private let text = NSTextField()
     private let date = NSDatePicker()
     private let offer = NSButton(checkboxWithTitle: "", target: nil, action: nil)
+    /// The existing folders that fit too, once they are read.
+    private(set) var beside: FoldersThatFit?
+    private weak var column: NSStackView?
     private static let createTitle = String(localized: "Create Folders")
     private lazy var create = ClosureButton(title: Self.createTitle) { [weak self] in
         self?.finish(true)
@@ -156,6 +199,7 @@ private final class FolderTemplateSheetController: NSViewController, NSTextField
         views += model.fields.map(row(for:))
         views += [tree, summary, offerRow(), buttons()]
         let stack = NSStackView(views: views)
+        column = stack
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = SheetLayout.spacing
@@ -171,6 +215,20 @@ private final class FolderTemplateSheetController: NSViewController, NSTextField
     override func viewDidAppear() {
         super.viewDidAppear()
         if model.fields.contains(.text) { view.window?.makeFirstResponder(text) }
+    }
+
+    /// Lists the existing folders that fit, above the buttons; nothing without any.
+    func show(_ folders: FoldersThatFit) {
+        guard let column,
+            let (views, list) = FollowTemplateSheet.list(
+                folders, title: String(localized: "Let these existing folders follow it too:"))
+        else { return }
+        beside = folders
+        list.onChange = { folders.checked = $0 }
+        for view in views {
+            column.insertArrangedSubview(view, at: column.arrangedSubviews.count - 1)
+        }
+        list.widthAnchor.constraint(equalTo: tree.widthAnchor).isActive = true
     }
 
     private func row(for field: FolderTemplateField) -> NSView {

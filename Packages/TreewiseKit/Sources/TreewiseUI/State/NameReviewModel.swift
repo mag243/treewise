@@ -66,11 +66,9 @@ public final class NameReviewModel {
     var keptSettings = FolderSettings(enabledModules: [], templates: [:])
     /// The folder's settings.
     var settings = FolderSettings(enabledModules: [], templates: [:])
-    /// The folder's name settings, once keeping them changed its pattern: then the pattern is
-    /// offered to its template and the other years (ADR 0198).
-    public internal(set) var changedNames: FolderNameSettings?
-    /// The folder in the template it came from, whose pattern it can go back to (ADR 0198).
-    var inTemplate: TemplateOfFolder.Place?
+    /// The template the folder came from, whose pattern it follows until it has its own
+    /// (ADR 0198).
+    var inTemplate: FollowedTemplate?
     /// The keys and the trial's dates this review asks paid modules with (ADR 0071).
     var licence = LicenceContext.none
     /// What each paid module's licence lets it do.
@@ -160,7 +158,6 @@ public final class NameReviewModel {
         let (descriptions, catalog) = await loadSettings()
         await dropStaleSavedPatternLinks(descriptions)
         keptSettings = settings
-        inTemplate = await readPlaceInTemplate()
         yearBefore = await readYearBefore(for: descriptions)
         let (names, leftOut) = namesToRecognize(in: visible)
         modules = []
@@ -221,7 +218,10 @@ public final class NameReviewModel {
         // One turned off in Settings replaces nothing (ADR 0161).
         let offered = AddOnDescription.offered(
             all.filter { mayWork($0) && addOns.isOn($0.id) })
-        let saved = await dependencies.store.settings(forFolderAt: folder.id.rawValue)
+        let read = await dependencies.store.settings(
+            of: folder.id, following: await dependencies.folderTemplates?.templates() ?? [])
+        inTemplate = read.template
+        let saved = read.settings
         // A folder kept only for what it says of templates has not been reviewed.
         isFirstReview = saved?.isReviewed != true
         settings = saved ?? FolderSettings(enabledModules: [], templates: [:])

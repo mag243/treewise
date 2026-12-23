@@ -16,4 +16,6 @@ struct FolderSettingsToBeGiven: FolderSettingsStoring {
     }
 
     func save(_ settings: FolderSettings, forFolderAt path: String) async {}
+
+    func allSettings() async -> [String: FolderSettings] { await store.allSettings() }
 }

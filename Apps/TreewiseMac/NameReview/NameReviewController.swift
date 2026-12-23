@@ -10,10 +10,10 @@ final class NameReviewController: NSViewController {
     /// The room around the footer's buttons, as around a window's content elsewhere.
     private static let footerPadding: CGFloat = 20
 
-    private let model: NameReviewModel
-    private let browser: BrowserState
-    private let fileUndo: UndoManager?
-    private let close: () -> Void
+    let model: NameReviewModel
+    let browser: BrowserState
+    let fileUndo: UndoManager?
+    let close: () -> Void
     private lazy var addOns = NameReviewAddOnsView(model: model, licences: browser.licences)
     private lazy var list = NameReviewList(model: model)
     private lazy var panel = NameReviewPanel(model: model)
@@ -32,6 +32,8 @@ final class NameReviewController: NSViewController {
     }
     private lazy var rename = ClosureButton(title: "") { [weak self] in self?.apply() }
     private var showsResult = false
+    /// Whether the button was clicked and what it does is not done yet.
+    var isAsking = false
 
     init(
         model: NameReviewModel, browser: BrowserState, undoManager fileUndo: UndoManager?,
@@ -176,26 +178,6 @@ final class NameReviewController: NSViewController {
     private func togglePanel() {
         showsPanel.toggle()
         showPanel()
-    }
-
-    private func apply() {
-        let model = model
-        let browser = browser
-        let fileUndo = fileUndo
-        if model.offersKeepingSettings {
-            let close = close
-            Task {
-                await model.keepSettings()
-                close()
-            }
-            return
-        }
-        Task {
-            await model.apply()
-            if let outcome = model.outcome {
-                await browser.finishNameReview(outcome, undoManager: fileUndo)
-            }
-        }
     }
 
     private func showResult(_ outcome: BatchRenameOutcome) {

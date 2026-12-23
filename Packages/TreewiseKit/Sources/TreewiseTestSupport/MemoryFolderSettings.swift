@@ -17,4 +17,7 @@ public final class MemoryFolderSettings: FolderSettingsStoring {
     public func save(_ settings: FolderSettings, forFolderAt path: String) async {
         saved.withLock { $0[path] = settings }
     }
+
+    /// The settings of every folder, by its path.
+    public func allSettings() async -> [String: FolderSettings] { saved.withLock { $0 } }
 }

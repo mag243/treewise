@@ -1654,6 +1654,22 @@
         }
       }
     },
+    "Change Name Pattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namensmuster ändern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig naampatroon"
+          }
+        }
+      }
+    },
     "Choose one of these folders" : {
       "localizations" : {
         "de" : {
@@ -2448,6 +2464,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pad van de map"
+          }
+        }
+      }
+    },
+    "Follow Template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlage folgen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volg sjabloon"
           }
         }
       }
@@ -3649,6 +3681,22 @@
         }
       }
     },
+    "Save Pattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muster sichern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar patroon"
+          }
+        }
+      }
+    },
     "Save Template" : {
       "localizations" : {
         "de" : {
@@ -3661,6 +3709,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bewaar sjabloon"
+          }
+        }
+      }
+    },
+    "Save to Template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Vorlage sichern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar in sjabloon"
           }
         }
       }
@@ -3805,6 +3869,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Slim opbergen heeft een licentie nodig, of de proeftijd is voorbij."
+          }
+        }
+      }
+    },
+    "Stop Following" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht mehr folgen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop met volgen"
           }
         }
       }
