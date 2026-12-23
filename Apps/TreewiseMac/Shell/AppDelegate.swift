@@ -86,6 +86,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return .terminateNow
     }
 
+    /// The last thing Treewise does: a copy of the settings put back, when asked for, once
+    /// nothing keeps settings any more (ADR 0201).
+    func applicationWillTerminate(_ notification: Notification) {
+        MainActor.assumeIsolated { TestVersions.restoreIfAsked() }
+    }
+
     /// Treewise keeps running without windows, as Finder does.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false

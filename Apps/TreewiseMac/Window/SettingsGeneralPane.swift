@@ -72,6 +72,8 @@ final class SettingsGeneralPane: NSViewController {
         "Check for updates automatically"
     ) { [updater] in updater.checksAutomatically = $0 }
 
+    private let testVersions = TestVersionsRow()
+
     init(
         settings: BrowserSettings, updater: AppUpdater, sync: SyncController
     ) {
@@ -99,6 +101,7 @@ final class SettingsGeneralPane: NSViewController {
         form.group()
         updates.isEnabled = updater.isRunning
         form.row(nil, updates)
+        testVersions.add(to: form)
         form.group()
         addSyncRows(to: form)
         form.group()
@@ -111,6 +114,12 @@ final class SettingsGeneralPane: NSViewController {
             width: SettingsForm.noteWidth)
         view = form.pane(width: SettingsWindow.paneSize.width)
         Observing.follow(self) { $0.update() }
+    }
+
+    override func viewWillAppear() {
+        super.viewWillAppear()
+        testVersions.show(on: view.window)
+        SettingsList.fit(self)
     }
 
     private func update() {

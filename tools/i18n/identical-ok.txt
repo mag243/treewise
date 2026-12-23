@@ -40,8 +40,9 @@ Add-ons
 Add-ons: %@
 Add-ons…
 
-# The app's name.
+# The app's name, alone or with a version and a date.
 Treewise
+Treewise %@, %@
 
 # A field of a pattern, which is never translated.
 {%@}

@@ -6,11 +6,23 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
+## [1.7.0]
+
+One name pattern for a folder in every year, and a calmer, more consistent look.
+
 ### New
 - **One name pattern for every year:** folders made from a template follow its name patterns. Change a pattern in the template, and it counts for every year at once. A folder that needs its own keeps its own.
 - **See and edit name patterns in a template,** in Settings ▸ Templates.
-- **Save a pattern to the template from Suggest Names,** or go back to the template's. For folders without a template, Treewise offers the same folder in your other years.
+- **Save a pattern to the template from Suggest Names,** or go back to the template’s. For folders without a template, Treewise offers the same folder in your other years.
 - **Let existing folders follow a template:** right-click a folder and choose Folder Structure ▸ Follow Template, for one folder or for all that fit.
+- **Insert Field** beside every pattern shows what a pattern can hold.
+
+### Improved
+- **The same look everywhere:** buttons stand where you expect them, explanations are easier to tell apart, and a problem is always orange.
+- **Clearer words:** one word for one thing, and longer lists have one checkbox for all.
+
+### Fixed
+- Settings ▸ Commands points at the right tab for choosing your terminal.
 
 ### On the iPad and the iPhone
 - **Folders follow the name patterns of their template,** as on the Mac.

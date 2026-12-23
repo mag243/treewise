@@ -15,7 +15,9 @@ final class AboutPanel: NSObject {
     private static let partSpacing: CGFloat = 10
 
     @objc func showAboutPanel(_ sender: Any?) {
-        NSApp.orderFrontStandardAboutPanel(options: [.credits: Self.credits()])
+        NSApp.orderFrontStandardAboutPanel(options: [
+            .credits: Self.credits(), .applicationVersion: TestVersions.version,
+        ])
         NSApp.activate()
     }
 

@@ -17,11 +17,13 @@ final class AppUpdater: NSObject, NSMenuItemValidation {
     /// Whether the updater started; Settings disables its toggle when not.
     let isRunning: Bool
 
-    private let controller = SPUStandardUpdaterController(
-        startingUpdater: false, updaterDelegate: nil, userDriverDelegate: nil)
+    private let channels = UpdateChannels()
+    private let controller: SPUStandardUpdaterController
 
     override init() {
         isRunning = LaunchOptions.isUnconfinedRelease
+        controller = SPUStandardUpdaterController(
+            startingUpdater: false, updaterDelegate: channels, userDriverDelegate: nil)
         super.init()
         guard isRunning else { return }
         controller.startUpdater()
@@ -35,5 +37,13 @@ final class AppUpdater: NSObject, NSMenuItemValidation {
     /// Whether "Check for Updates…" can run now: the updater started and is not busy.
     func validateMenuItem(_ item: NSMenuItem) -> Bool {
         isRunning && controller.updater.canCheckForUpdates
+    }
+}
+
+/// Which of the appcast's versions Sparkle offers beside the releases: the test versions
+/// where this Mac receives them (ADR 0201), asked each time it looks.
+private final class UpdateChannels: NSObject, SPUUpdaterDelegate {
+    func allowedChannels(for updater: SPUUpdater) -> Set<String> {
+        MainActor.assumeIsolated { TestVersions.receives ? [TestVersions.channel] : [] }
     }
 }

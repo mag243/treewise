@@ -82,6 +82,10 @@ plutil -convert xml1 "${PLIST}"
 if [ -n "${copyright}" ]; then
     plutil -replace NSHumanReadableCopyright -string "${copyright}" "${PLIST}"
 fi
+# The number of a test version, which `tools/build.sh publish beta` gives (ADR 0201).
+if [ -n "${TREEWISE_TEST_VERSION:-}" ]; then
+    plutil -replace TreewiseTestVersion -string "${TREEWISE_TEST_VERSION}" "${PLIST}"
+fi
 plutil -convert binary1 "${PLIST}"
 
 # Read the value back: if Xcode regenerates the plist after this phase,

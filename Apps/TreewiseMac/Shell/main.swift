@@ -5,6 +5,8 @@ import AppKit
 #if TREEWISE_PROBE
     SandboxProbeRun.runIfAsked()
 #endif
+// Before anything reads the settings (ADR 0201).
+TestVersions.prepareAtLaunch()
 // Tabs are macOS's window tabs, one folder per window (ADR 0037).
 NSWindow.allowsAutomaticWindowTabbing = true
 let delegate = AppDelegate()

@@ -1221,6 +1221,22 @@
         }
       }
     },
+    "A test version can have faults. Treewise saves a copy of its settings first, which you can restore here. Your other devices that sync should run the same version." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Testversion kann Fehler haben. Treewise sichert zuerst eine Kopie seiner Einstellungen, die du hier wiederherstellen kannst. Deine anderen Geräte, die synchronisieren, sollten dieselbe Version verwenden."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In een testversie kunnen fouten zitten. Treewise bewaart eerst een kopie van de instellingen, die je hier kunt terugzetten. Je andere apparaten die synchroniseren kunnen het best dezelfde versie draaien."
+          }
+        }
+      }
+    },
     "A year’s folder offers, in a bar, the folders of the year before it lacks. Add Missing Folders… on the folder offers them too." : {
       "localizations" : {
         "de" : {
@@ -2509,6 +2525,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Controleer spelling tijdens typen"
+          }
+        }
+      }
+    },
+    "Check for Updates then offers versions still being tested, and the release once it is out." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Nach Updates suchen“ bietet dann auch Versionen an, die noch getestet werden, und die fertige Version, sobald sie da ist."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘Zoek naar updates’ biedt dan ook versies aan die nog getest worden, en de officiële versie zodra die uit is."
           }
         }
       }
@@ -7666,6 +7698,54 @@
         }
       }
     },
+    "Receive Test Versions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testversionen erhalten"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontvang testversies"
+          }
+        }
+      }
+    },
+    "Receive test versions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testversionen erhalten"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontvang testversies"
+          }
+        }
+      }
+    },
+    "Receive test versions?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testversionen erhalten?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testversies ontvangen?"
+          }
+        }
+      }
+    },
     "Recognition" : {
       "localizations" : {
         "de" : {
@@ -8290,6 +8370,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zet vorige terug"
+          }
+        }
+      }
+    },
+    "Restore Settings…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen wiederherstellen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet instellingen terug…"
+          }
+        }
+      }
+    },
+    "Restore and Quit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen und beenden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet terug en stop"
+          }
+        }
+      }
+    },
+    "Restore the settings of an earlier version?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen einer früheren Version wiederherstellen?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De instellingen van een eerdere versie terugzetten?"
           }
         }
       }
@@ -9852,6 +9980,22 @@
         }
       }
     },
+    "Test versions:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testversionen:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Testversies:"
+          }
+        }
+      }
+    },
     "Text" : {
       "localizations" : {
         "de" : {
@@ -10174,6 +10318,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De instelling is buiten Treewise om uitgezet, bijvoorbeeld door een macOS-update."
+          }
+        }
+      }
+    },
+    "The settings could not be copied" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Einstellungen konnten nicht kopiert werden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De instellingen konden niet worden gekopieerd"
           }
         }
       }
@@ -10550,6 +10710,28 @@
         }
       }
     },
+    "Treewise %@, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise %1$@, %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Treewise %1$@, %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise %1$@, %2$@"
+          }
+        }
+      }
+    },
     "Treewise Website" : {
       "localizations" : {
         "de" : {
@@ -10690,6 +10872,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treewise toont bestanden niet meer in plaats van Finder"
+          }
+        }
+      }
+    },
+    "Treewise quits and puts back this copy of its settings, patterns and templates. Sync goes off, so the newer ones do not come back from your cloud drives. Your files stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise beendet sich und stellt diese Kopie der Einstellungen, Muster und Vorlagen wieder her. Die Synchronisierung wird ausgeschaltet, damit die neueren nicht von deinen Cloud-Laufwerken zurückkommen. Deine Dateien bleiben, wie sie sind."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise stopt en zet deze kopie van de instellingen, patronen en sjablonen terug. Synchroniseren gaat uit, zodat de nieuwere niet terugkomen van je clouddrives. Je bestanden blijven zoals ze zijn."
           }
         }
       }
@@ -11402,6 +11600,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Met een lichter teken; jij kiest de map."
+          }
+        }
+      }
+    },
+    "Without a copy, Treewise does not turn on test versions." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne Kopie schaltet Treewise Testversionen nicht ein."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonder kopie zet Treewise testversies niet aan."
           }
         }
       }

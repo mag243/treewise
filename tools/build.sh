@@ -61,10 +61,14 @@
 #               Notarizes with the keychain profile treewise-notary
 #               (TREEWISE_NOTARY_PROFILE), or with NOTARY_KEY_PATH, NOTARY_KEY_ID and
 #               NOTARY_ISSUER_ID when they are set.
-#   publish     Release from this Mac (ADR 0035): checks that the tree is clean and the
-#               tag v<MARKETING_VERSION> points at HEAD, here and on GitHub, runs package,
-#               then tools/publish.sh: GitHub Release, appcast and download link on the
-#               site branch, and the Homebrew cask. It pushes to GitHub: the owner runs it.
+#   publish     Release from this Mac (ADR 0035): checks that the tree is clean, that the
+#               tag v<MARKETING_VERSION> points at HEAD, here and on GitHub, and that the
+#               code is that of the newest test version, runs package, then
+#               tools/publish.sh: GitHub Release, appcast and download link on the site
+#               branch, and the Homebrew cask. It pushes to GitHub: the owner runs it.
+#               `publish beta` publishes the tag v<version>-beta.<n> as a test version,
+#               for those who receive them; the site's link and the cask stay.
+#               --without-beta releases a pressing fault's repair untested (ADR 0201).
 #   export      Release archive and Developer ID export of the official macOS app ->
 #               build/TreewiseMac/, with tools/ExportOptions-mac.plist; not notarized.
 #   quick       check + test: the gate for a step that leaves the apps alone.
@@ -1113,7 +1117,7 @@ archive_mac() {
   require_paid_module >&2
   xcodebuild_logged archive -workspace "$OFFICIAL_WORKSPACE" -derivedDataPath "$OFFICIAL_DERIVED_DATA" \
     -scheme "$MAC_SCHEME" -configuration Release -destination "generic/platform=macOS" \
-    -archivePath "$archive" archive >&2
+    -archivePath "$archive" TREEWISE_TEST_VERSION="${TREEWISE_TEST_VERSION:-}" archive >&2
   echo "$archive"
 }
 
@@ -1254,27 +1258,42 @@ cmd_package() {
   ok "$APP_NAME $version ($build) -> ${base#"$ROOT_DIR"/}.zip and .dmg"
 }
 
-# Releases the tagged HEAD from this Mac (ADR 0035): what is published is
-# exactly the tagged source, with its changelog notes.
+# Publishes the tagged HEAD from this Mac (ADR 0035): what is published is exactly the
+# tagged source, with its changelog notes. `beta` publishes a test version for those who
+# receive them; a release is built from the same code as its newest test version, unless
+# --without-beta says it is a pressing fault's repair (ADR 0201).
 cmd_publish() {
+  local kind=release word
+  for word in "$@"; do
+    case "$word" in
+      beta) kind=beta ;;
+      --without-beta) kind=release-without-beta ;;
+      *) fail "publish takes beta or --without-beta, not $word." ;;
+    esac
+  done
   step "Publish checks"
   require_project
-  [[ -z "$(git -C "$ROOT_DIR" status --porcelain)" ]] || fail "The working tree has changes; commit them first."
-  local version
+  local version tag remote_tag number=""
   version="$(grep -o 'MARKETING_VERSION = [^;]*' "$XCODE_PROJECT/project.pbxproj" | sort -u | sed 's/MARKETING_VERSION = //')"
-  local tag="v$version"
-  git -C "$ROOT_DIR" rev-parse --quiet --verify "$tag^{commit}" >/dev/null \
-    || fail "No tag $tag; tag the release first: git tag $tag"
-  [[ "$(git -C "$ROOT_DIR" rev-parse "$tag^{commit}")" == "$(git -C "$ROOT_DIR" rev-parse HEAD)" ]] \
-    || fail "The tag $tag does not point at HEAD."
-  local remote_tag
+  tag="$("$TOOLS_DIR/release_source.sh" "$kind" "$version" "$ROOT_DIR" "$MODULES_DIR")"
   remote_tag="$(git -C "$ROOT_DIR" ls-remote origin "refs/tags/$tag" "refs/tags/$tag^{}" | tail -n 1 | cut -f 1)"
   [[ "$remote_tag" == "$(git -C "$ROOT_DIR" rev-parse HEAD)" ]] \
     || fail "The tag $tag is not at HEAD on GitHub; push it first: git push origin $tag"
   "$TOOLS_DIR/release_notes.sh" "$version" >/dev/null
   ok "$APP_NAME $version, tag $tag at HEAD"
+  [[ "$kind" == beta ]] && number="${tag##*-beta.}"
+  # The build stamps it into the app, for About (tools/xcode/stamp_build_timestamp.sh).
+  local -x TREEWISE_TEST_VERSION="$number"
   cmd_package
-  "$TOOLS_DIR/publish.sh"
+  local stamped
+  stamped="$(plutil -extract TreewiseTestVersion raw "$BUILD_DIR/$MAC_SCHEME/$APP_NAME.app/Contents/Info.plist" 2>/dev/null || true)"
+  [[ "$stamped" == "$number" ]] || fail "The app says it is test version '$stamped', not '$number'."
+  "$TOOLS_DIR/publish.sh" "$tag"
+  if [[ "$kind" == beta ]]; then
+    # On this Mac only: which add-ons were tested, for the release's check.
+    git -C "$MODULES_DIR" tag "$tag"
+    ok "Add-ons tagged $tag"
+  fi
 }
 
 cmd_export() {
@@ -1626,7 +1645,7 @@ run_command() {
     appstorescreenshots) timed appstorescreenshots cmd_appstorescreenshots "${@:2}" ;;
     package) timed package cmd_package ;;
     export) timed export cmd_export ;;
-    publish) timed publish cmd_publish ;;
+    publish) timed publish cmd_publish "${@:2}" ;;
     screenshots) timed screenshots cmd_screenshots ;;
     demovideos) timed demovideos cmd_demovideos "${@:2}" ;;
     reviewvideo) timed reviewvideo cmd_reviewvideo "${@:2}" ;;
@@ -1707,6 +1726,8 @@ while (($#)); do
     done
     run_command "$c" "${words[@]}"
   elif [[ "$c" == demovideos && " explorer git commands names " == *" ${1:-} "* && -n "${1:-}" ]]; then
+    run_command "$c" "$1"; shift
+  elif [[ "$c" == publish && ( "${1:-}" == beta || "${1:-}" == --without-beta ) ]]; then
     run_command "$c" "$1"; shift
   elif [[ "$c" == reviewvideo && "${1:-}" == --keep ]]; then
     run_command "$c" "$1"; shift

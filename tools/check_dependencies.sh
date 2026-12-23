@@ -12,7 +12,8 @@
 #     one place that removes a user's file without the Trash (ADR 0004, 0018),
 #     and for folders Treewise made itself (ADR 0020, 0074), such as the iPad app's
 #     fixture for a UI test, in a Debug build's temporary directory (ADR 0114), and
-#     for what Smart Filing keeps of a folder, in Treewise's own folder (ADR 0187);
+#     for what Smart Filing keeps of a folder, in Treewise's own folder (ADR 0187), and
+#     for the copies of Treewise's settings and what they replace (ADR 0201);
 #   - TreewiseCore's and TreewiseUI's texts are looked up in their own catalog (ADR 0017).
 # Package.swift already enforces the dependency direction between the modules.
 set -euo pipefail
@@ -87,10 +88,11 @@ removals="$(grep -rn --include='*.swift' 'removeItem(' "$SOURCES" "$ROOT_DIR/App
   grep -v "$SOURCES/TreewiseFileSystem/PromiseInbox.swift:" |
   grep -v "$SOURCES/TreewiseFileSystem/FolderTemplateStore.swift:" |
   grep -v "$SOURCES/TreewiseFileSystem/SmartFiling/SmartFilingStore.swift:" |
+  grep -v "$SOURCES/TreewiseFileSystem/SettingsBackups.swift:" |
   grep -v "$SOURCES/TreewiseFileSystem/Archives/ArchiveWorkspace.swift:" |
   grep -v "$SOURCES/TreewiseTestSupport/" |
   grep -v "$ROOT_DIR/Apps/TreewiseiOS/TestRun.swift:" | sed "s|^$ROOT_DIR/||" || true)"
-report "Only FileOperationRunner, its FileCopier, PromiseInbox, FolderTemplateStore's deleted templates, ArchiveWorkspace, SmartFilingStore's own files and the iPad's TestRun may call removeItem (ADR 0004, 0020, 0074, 0114, 0187); use TrashService" \
+report "Only FileOperationRunner, its FileCopier, PromiseInbox, FolderTemplateStore's deleted templates, ArchiveWorkspace, SmartFilingStore's own files, SettingsBackups' copies and the iPad's TestRun may call removeItem (ADR 0004, 0020, 0074, 0114, 0187, 0201); use TrashService" \
   "$removals"
 
 raw_paths="$(grep -rnE --include='*.swift' 'URL\(fileURLWithPath:.*rawValue|forFile:.*rawValue' "$ROOT_DIR/Apps/TreewiseMac" 2>/dev/null |
