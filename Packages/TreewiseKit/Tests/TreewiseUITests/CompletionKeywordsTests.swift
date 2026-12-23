@@ -224,14 +224,19 @@ import TreewiseUI
         #expect(split.off.map(\.name) == ["Other"])
     }
 
-    @Test func anEditorsButtonsGiveEachFieldOnce() {
-        let fields =
-            Self.builtIn + [
-                NameTemplate.Field(name: "date", kind: .date, source: .content),
-                NameTemplate.Field(name: "year", kind: .year, source: .content),
-                NameTemplate.Field(name: "sender", kind: .text),
-            ]
-        let names = CompletionKeywords.buttons(fields: fields).map(\.name)
-        #expect(names == ["date", "text", "sender", "folder", "year", "seq"])
+    @Test func insertFieldLeavesOutTheFieldsOfAddOnsThatAreOff() {
+        let keywords = [
+            CompletionKeyword(name: "text"), CompletionKeyword(name: "sender", offAddOn: "Other"),
+        ]
+        #expect(CompletionKeywords.insertable(keywords).map(\.name) == ["text"])
+    }
+
+    @Test(arguments: [
+        ("date", "", "{date:yyyy.MM.dd}"), ("date:content", "", "{date:content:yyyy.MM.dd}"),
+        ("sender", "", "{sender}"), ("quarter", "Q", "Q{quarter}"),
+    ])
+    func insertFieldPutsAFieldAsAPatternTakesIt(name: String, letter: String, token: String) {
+        #expect(
+            CompletionKeywords.inserted(CompletionKeyword(name: name, letter: letter)) == token)
     }
 }

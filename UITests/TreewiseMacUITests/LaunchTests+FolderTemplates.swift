@@ -56,7 +56,7 @@ extension LaunchTests {
         let create = sheet.buttons["Create Folders"]
         XCTAssertTrue(create.appeared(timeout: Self.launchTimeout), "the sheet shows")
         XCTAssertTrue(
-            sheet.staticTexts["Makes 3 folders."].appeared(timeout: Self.launchTimeout),
+            sheet.staticTexts["Creates 3 folders."].appeared(timeout: Self.launchTimeout),
             "it says what it makes")
         XCTAssertTrue(
             sheet.checkBoxes.firstMatch.exists,
@@ -94,7 +94,7 @@ extension LaunchTests {
         window.tables.menus.submenuItem("Paste Structure…", in: "Folder Structure").click()
         let sheet = window.sheets.firstMatch
         XCTAssertTrue(
-            sheet.staticTexts["Makes 3 folders."].appeared(timeout: Self.launchTimeout),
+            sheet.staticTexts["Creates 3 folders."].appeared(timeout: Self.launchTimeout),
             "the sheet shows what it makes")
         XCTAssertFalse(
             sheet.checkBoxes.firstMatch.exists, "a structure pasted is offered for no folder")
@@ -200,7 +200,7 @@ extension LaunchTests {
         menu.hover()
         menu.menuItems[Self.client].click()
         XCTAssertTrue(
-            window.sheets.firstMatch.staticTexts["Makes 14 folders."].appeared(
+            window.sheets.firstMatch.staticTexts["Creates 14 folders."].appeared(
                 timeout: Self.launchTimeout),
             "Client A, Invoices and a Contract folder for each month")
         window.sheets.firstMatch.buttons["Cancel"].click()

@@ -88,7 +88,7 @@ final class NameReviewTests: XCTestCase {
     @MainActor
     func testAPatternIsSavedUnderANameFromTheMenu() {
         let app = openOverview()
-        let menu = app.buttons["Choose a Saved Pattern"].firstMatch
+        let menu = app.buttons["Patterns"].firstMatch
         menu.tap()
         app.buttons["Save Pattern…"].firstMatch.tap()
         let name = app.alerts.textFields.firstMatch

@@ -52,7 +52,7 @@ final class FolderStructureTests: XCTestCase {
         app.buttons["New Folders from Template"].firstMatch.tap()
         app.buttons["Household Year"].firstMatch.tap()
         XCTAssertTrue(
-            app.staticTexts["Makes 4 folders."].firstMatch.waitForExistence(
+            app.staticTexts["Creates 4 folders."].firstMatch.waitForExistence(
                 timeout: Self.timeout), "the sheet shows what it makes")
         app.buttons["Create Folders"].firstMatch.tap()
 
@@ -79,7 +79,7 @@ final class FolderStructureTests: XCTestCase {
         paste.tap()
         let create = app.buttons["Create Folders"].firstMatch
         XCTAssertTrue(create.waitForExistence(timeout: Self.timeout), "the sheet opens")
-        XCTAssertTrue(app.staticTexts["Makes 1 folder."].firstMatch.exists, "what it makes")
+        XCTAssertTrue(app.staticTexts["Creates 1 folder."].firstMatch.exists, "what it makes")
         create.tap()
 
         row("Projects", in: app).tap()

@@ -25,7 +25,7 @@ final class RenameInAllYearsTests: XCTestCase {
             let create = app.buttons["Create Folders"].firstMatch
             XCTAssertTrue(create.waitForExistence(timeout: Self.timeout))
             XCTAssertTrue(
-                app.staticTexts["Makes 4 folders."].firstMatch.exists, "a year not made yet")
+                app.staticTexts["Creates 4 folders."].firstMatch.exists, "a year not made yet")
             create.tap()
             XCTAssertTrue(app.eventually { !create.exists }, "the folders are made")
         }

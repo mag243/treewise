@@ -202,7 +202,7 @@ extension LaunchTests {
         if header.label.hasPrefix("Add-ons:") { header.click() }
 
         let menu = review.buttons.matching(
-            NSPredicate(format: "label IN {'Saved Patterns', 'Choose a Saved Pattern'}")
+            NSPredicate(format: "label == 'Patterns'")
         ).firstMatch
         XCTAssertTrue(menu.appeared(timeout: Self.launchTimeout), "the menu shows")
         menu.click()

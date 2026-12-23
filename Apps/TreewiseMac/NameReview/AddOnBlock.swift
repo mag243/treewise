@@ -190,9 +190,9 @@ final class AddOnBlock: NSStackView {
                 LinkButton(String(localized: "Use Your Default: \(model.defaultPattern)")) {
                     Task { await model.useDefaultPattern(id) }
                 })
-            views.append(savedPatterns(module, title: String(localized: "Choose a Saved Pattern")))
+            views.append(savedPatterns(module))
         } else if module.isOn {
-            views.append(savedPatterns(module, title: nil))
+            views.append(savedPatterns(module))
         }
         if module.isOn, !isEditing {
             views.append(LinkButton(String(localized: "Edit…")) { [actions] in actions.edit(id) })
@@ -200,11 +200,11 @@ final class AddOnBlock: NSStackView {
         return views
     }
 
-    /// The menu of saved patterns for the add-on, as an icon or under a title.
-    private func savedPatterns(_ module: NameReviewModule, title: String?) -> NSView {
+    /// The menu of patterns for the add-on.
+    private func savedPatterns(_ module: NameReviewModule) -> NSView {
         let model = model
         let id = module.id
-        let menu = SavedPatternsMenu(title: title)
+        let menu = SavedPatternsMenu()
         menu.choices = { model.savedPatternChoices(for: id) }
         menu.found = {
             let now = model.modules.first { $0.id == id }

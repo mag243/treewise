@@ -2,7 +2,7 @@ import AppKit
 import TreewiseUI
 
 /// Treewise's own words of the part shown in the Recognition list's editor, one folded
-/// group per language of the Mac and English, each with its switch and why it is there; a
+/// group per language of the Mac and English, each with its checkbox and why it is there; a
 /// language turned off is dimmed, its words still readable (ADR 0162).
 @MainActor
 final class RecognitionLanguageGroups {
@@ -56,26 +56,23 @@ final class RecognitionLanguageGroups {
         disclosure.bezelStyle = .disclosure
         disclosure.state = open.contains(language) ? .on : .off
         disclosure.setAccessibilityLabel(RecognitionListModel.ownName(of: language))
-        let name = NSTextField(
-            labelWithString: "\(RecognitionListModel.ownName(of: language)) (\(words.count))")
-        name.font = .boldSystemFont(ofSize: NSFont.smallSystemFontSize)
         let why = NSTextField(labelWithString: reason(for: language))
         why.font = TextStyle.small
         why.textColor = .secondaryLabelColor
         let model = model
-        let control = ClosureSwitch(label: RecognitionListModel.ownName(of: language)) { on in
-            model.setLanguage(language, on: on)
-        }
+        let control = ClosureCheckbox(
+            title: "\(RecognitionListModel.ownName(of: language)) (\(words.count))"
+        ) { on in model.setLanguage(language, on: on) }
         control.state = isOn ? .on : .off
         control.isEnabled = !isOn || model.canTurnOff(language)
         let spacer = NSView()
         spacer.setContentHuggingPriority(.init(1), for: .horizontal)
-        let header = NSStackView(views: [disclosure, name, spacer, why, control])
+        let header = NSStackView(views: [disclosure, control, spacer, why])
         header.spacing = Self.spacing
         header.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
         let list = SettingsList.note(words.joined(separator: ", "), width: Self.width)
         list.isHidden = !open.contains(language)
-        for view in [name, list] { view.alphaValue = isOn ? 1 : Self.dimmed }
+        list.alphaValue = isOn ? 1 : Self.dimmed
         let stack = NSStackView(views: [header, list])
         stack.orientation = .vertical
         stack.alignment = .leading

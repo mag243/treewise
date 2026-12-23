@@ -2639,22 +2639,6 @@
         }
       }
     },
-    "Choose a Saved Pattern" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesichertes Muster auswählen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kies een bewaard patroon"
-          }
-        }
-      }
-    },
     "Choose a folder for these files" : {
       "localizations" : {
         "de" : {
@@ -8655,22 +8639,6 @@
         }
       }
     },
-    "Saved Patterns" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesicherte Muster"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bewaarde patronen"
-          }
-        }
-      }
-    },
     "Search" : {
       "localizations" : {
         "de" : {
@@ -10451,22 +10419,6 @@
         }
       }
     },
-    "Tick Folders, Files or both, or the command shows nowhere." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle Ordner, Dateien oder beides, sonst erscheint der Befehl nirgends."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vink Mappen, Bestanden of beide aan, anders verschijnt de opdracht nergens."
-          }
-        }
-      }
-    },
     "Tile Windows Side by Side" : {
       "localizations" : {
         "de" : {
@@ -12065,6 +12017,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’ begint met een punt, dus Finder zou de map verbergen."
+          }
+        }
+      }
+    },
+    "Check Folders, Files or both, or the command shows nowhere." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle Ordner, Dateien oder beides, sonst erscheint der Befehl nirgends."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vink Mappen, Bestanden of beide aan, anders verschijnt de opdracht nergens."
+          }
+        }
+      }
+    },
+    "Patterns" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muster"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patronen"
           }
         }
       }

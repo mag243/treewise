@@ -2,7 +2,7 @@ import AppKit
 import TreewiseCore
 import TreewiseUI
 
-/// The menu of patterns beside an add-on's pattern: first the patterns the add-on found in
+/// Patterns, the menu beside an add-on's pattern: first the patterns the add-on found in
 /// the files selected as examples, each with how many of them fit it (ADR 0175), and in
 /// this folder, each with how many names fit it (ADR 0067), then the saved patterns by name
 /// (ADR 0068), each with its text in the colours of its fields and the current one checked;
@@ -14,6 +14,7 @@ import TreewiseUI
 final class SavedPatternsMenu: NSButton {
     /// The space between the button and the menu below it.
     private static let menuGap: CGFloat = 4
+    private static let chevronSize: CGFloat = 8
     /// The space between a pattern's name and its text.
     private static let separator = "   "
 
@@ -34,38 +35,24 @@ final class SavedPatternsMenu: NSButton {
     /// Whether the menu offers saved patterns to choose and nothing else.
     var onlyChooses = false
 
-    /// A button with `title`, or an icon when nil.
-    init(title: String?) {
+    /// Patterns, a small button that opens the menu below it, as a pull-down does.
+    init() {
         super.init(frame: .zero)
-        isBordered = false
+        title = String(localized: "Patterns")
+        bezelStyle = .push
+        controlSize = .small
+        font = TextStyle.small
+        image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)
+        symbolConfiguration = .init(pointSize: Self.chevronSize, weight: .semibold)
+        imagePosition = .imageTrailing
         target = self
         action = #selector(showMenu)
         setContentHuggingPriority(.required, for: .horizontal)
-        show(title: title)
+        setContentCompressionResistancePriority(.required, for: .horizontal)
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
-
-    private func show(title: String?) {
-        let label = String(localized: "Saved Patterns")
-        setAccessibilityLabel(title ?? label)
-        toolTip = title == nil ? label : nil
-        guard let title else {
-            self.title = ""
-            image = NSImage(systemSymbolName: "bookmark", accessibilityDescription: label)
-            imagePosition = .imageOnly
-            contentTintColor = .secondaryLabelColor
-            return
-        }
-        image = nil
-        attributedTitle = NSAttributedString(
-            string: title,
-            attributes: [
-                .foregroundColor: NSColor.linkColor,
-                .font: TextStyle.small,
-            ])
-    }
 
     @objc private func showMenu() {
         let menu = NSMenu()

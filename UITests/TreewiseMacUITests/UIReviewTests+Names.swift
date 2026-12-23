@@ -170,7 +170,7 @@ extension UIReviewTests {
         }
         XCTAssertFalse(overview.sheets.firstMatch.exists, "the notice came once, in Settings")
         press(change)
-        XCTAssertTrue(overview.buttons["{sender}"].waitForExistence(timeout: Self.timeout))
+        XCTAssertTrue(overview.popUpButtons["Insert Field"].waitForExistence(timeout: Self.timeout))
         settleScreen()
         review(overview, as: "names-pattern-editor", appearance: appearance)
         reviewPatternHint(in: overview, appearance: appearance)

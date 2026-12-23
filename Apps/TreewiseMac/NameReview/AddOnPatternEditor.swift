@@ -2,20 +2,18 @@ import AppKit
 import TreewiseCore
 import TreewiseUI
 
-/// The editor of an add-on's pattern in the overview's header: the pattern's field, a button
-/// for each field the add-on and Treewise fill, which lands where the cursor was, the way
-/// back to the add-on's own pattern, and Done, kept until the pattern can be read.
+/// The editor of an add-on's pattern in the overview's header: the pattern's field with
+/// Insert Field for those the add-on and Treewise fill, the way back to the add-on's own pattern, and Done, kept until the pattern can be read.
 @MainActor
 final class AddOnPatternEditor: NSStackView {
     private static let indent: CGFloat = 140
     private static let spacing: CGFloat = 4
-    private static let buttonSpacing: CGFloat = 5
     private static let fieldWidth: CGFloat = 420
 
     private let moduleID: String
     private let model: NameReviewModel
     private let pattern: PatternFieldDriver
-    private let tokens = NSStackView()
+    private let buttons = NSStackView()
     private let problem = NSTextField(labelWithString: "")
     /// Where two text fields run together, which the pattern allows but no repair can tell
     /// apart (ADR 0170).
@@ -33,10 +31,13 @@ final class AddOnPatternEditor: NSStackView {
         super.init(frame: .zero)
         let fields = module.description.names.fields
         let id = module.id
-        pattern.completes { [model] in
+        let keywords: @MainActor () -> [CompletionKeyword] = { [model] in
             CompletionKeywords.pattern(
                 fields: fields, offAddOns: model.offAddOns(besides: id), on: .today)
         }
+        pattern.completes(keywords)
+        let insert = InsertFieldButton(keywords: keywords) { [pattern] in pattern.insert($0) }
+        insert.controlSize = .small
         orientation = .vertical
         alignment = .leading
         spacing = Self.spacing
@@ -52,9 +53,8 @@ final class AddOnPatternEditor: NSStackView {
         hint.textColor = .secondaryLabelColor
         hint.preferredMaxLayoutWidth = Self.fieldWidth
         hint.setAccessibilityIdentifier("patternHint")
-        tokens.spacing = Self.buttonSpacing
-        addArrangedSubview(pattern.field)
-        addArrangedSubview(tokens)
+        addArrangedSubview(NSStackView(views: [pattern.field, insert]))
+        addArrangedSubview(buttons)
         addArrangedSubview(problem)
         addArrangedSubview(hint)
         show(module)
@@ -65,16 +65,6 @@ final class AddOnPatternEditor: NSStackView {
 
     /// Shows what the add-on fills, and the problem of the pattern typed.
     func show(_ module: NameReviewModule) {
-        var buttons: [NSView] = []
-        for field in CompletionKeywords.buttons(fields: module.description.names.fields) {
-            let token = field.kind == .date ? "{\(field.name):yyyy.MM.dd}" : "{\(field.name)}"
-            let button = ClosureButton(title: "{\(field.name)}") { [pattern] in
-                pattern.insert(token)
-            }
-            button.controlSize = .small
-            button.font = TextStyle.pattern
-            buttons.append(button)
-        }
         let model = model
         let id = module.id
         let reset = LinkButton(
@@ -86,8 +76,7 @@ final class AddOnPatternEditor: NSStackView {
                 self?.showDraft(model.modules.first { $0.id == id }?.templateText ?? "")
             }
         }
-        tokens.setViews(buttons, in: .leading)
-        tokens.setViews([reset, done], in: .trailing)
+        buttons.setViews([reset, done], in: .leading)
         done.isEnabled = module.templateProblem == nil
         problem.stringValue = module.templateProblem.map(NameReviewText.text(for:)) ?? ""
         problem.isHidden = module.templateProblem == nil

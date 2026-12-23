@@ -29,16 +29,17 @@ public enum CompletionKeywords {
         savedPattern(addOns: [("", fields)], offAddOns: offAddOns, on: day)
     }
 
-    /// The fields a pattern editor offers a button for: an add-on's `fields`, then those
-    /// Treewise fills itself, each name once. A field with a source, as `{date:content}`,
-    /// is the same name's and comes through the list that completes keywords.
-    public static func buttons(fields: [NameTemplate.Field]) -> [NameTemplate.Field] {
-        let own = Set(NameTemplate.Field.suppliedByTreewise.map(\.name))
-        var names: Set<String> = []
-        let addOns = fields.filter { field in
-            field.source == nil && !own.contains(field.name) && names.insert(field.name).inserted
-        }
-        return addOns + NameTemplate.Field.suppliedByTreewise
+    /// What Insert Field offers of `keywords`: those an add-on that is on, or Treewise,
+    /// fills; those of add-ons that are off come only through the list that completes.
+    public static func insertable(_ keywords: [CompletionKeyword]) -> [CompletionKeyword] {
+        keywords.filter { $0.offAddOn == nil }
+    }
+
+    /// What choosing `keyword` in Insert Field puts in a pattern: a date in the format of the
+    /// default pattern, any other field as it is.
+    public static func inserted(_ keyword: CompletionKeyword) -> String {
+        let name = keyword.name.hasPrefix("date") ? keyword.name + ":yyyy.MM.dd" : keyword.name
+        return keyword.letter + "{" + name + "}"
     }
 
     /// A saved pattern, which every add-on for names may fill: each add-on's fields once, in

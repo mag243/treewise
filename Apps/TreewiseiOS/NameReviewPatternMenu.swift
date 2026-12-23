@@ -2,7 +2,7 @@ import SwiftUI
 import TreewiseCore
 import TreewiseUI
 
-/// An add-on's Choose a Saved Pattern menu in the name overview, as the Mac's (ADR 0068):
+/// An add-on's Patterns menu in the name overview, as the Mac's (ADR 0068):
 /// the patterns found in the files selected as examples (ADR 0175) and in this folder, and
 /// those saved, the one in force ticked; then Save
 /// Pattern…, or, once a saved pattern picked here was changed, Update “name” and Save as New
@@ -16,7 +16,7 @@ struct NameReviewPatternMenu: View {
     @State private var name = ""
 
     var body: some View {
-        Menu("Choose a Saved Pattern") {
+        Menu("Patterns") {
             found("Found in the Selected Files", module.exampleCandidates)
             found("Found in This Folder", module.candidates)
             let saved = model.savedPatternChoices(for: module.id)

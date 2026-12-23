@@ -719,22 +719,6 @@
         }
       }
     },
-    "Choose a Saved Pattern" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesichertes Muster auswählen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kies een bewaard patroon"
-          }
-        }
-      }
-    },
     "Clear" : {
       "localizations" : {
         "de" : {
@@ -4683,6 +4667,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’ is er al"
+          }
+        }
+      }
+    },
+    "Patterns" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muster"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patronen"
           }
         }
       }

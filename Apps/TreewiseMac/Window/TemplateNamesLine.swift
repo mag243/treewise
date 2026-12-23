@@ -25,7 +25,7 @@ final class TemplateNamesLine: NSObject {
         String(localized: "Save"), "saveTemplatePattern",
         run: { [weak self] in self?.commit() })
     private let pattern = PatternFieldDriver(text: "")
-    private let saved = SavedPatternsMenu(title: nil)
+    private let saved = SavedPatternsMenu()
     private let problem = NSTextField(labelWithString: "")
     private let reach = NSTextField(wrappingLabelWithString: "")
     private let line = NSStackView()
@@ -34,6 +34,13 @@ final class TemplateNamesLine: NSObject {
     private var text = ""
     private var addOns: [CompletionKeywords.AddOnFields] = []
     private var offAddOns: [CompletionKeywords.AddOnFields] = []
+
+    private lazy var insert = InsertFieldButton(
+        keywords: { [weak self] in self?.keywords ?? [] },
+        insert: { [weak self] in self?.pattern.insert($0) })
+    private var keywords: [CompletionKeyword] {
+        CompletionKeywords.savedPattern(addOns: addOns, offAddOns: offAddOns, on: .today)
+    }
 
     /// Called when Remove is clicked.
     var onRemove: () -> Void = {}
@@ -78,10 +85,7 @@ final class TemplateNamesLine: NSObject {
         pattern.field.setAccessibilityIdentifier("templatePatternField")
         pattern.onChange = { [weak self] in self?.typed($0) }
         pattern.onSubmit = { [weak self] in self?.commit() }
-        pattern.completes { [weak self] in
-            CompletionKeywords.savedPattern(
-                addOns: self?.addOns ?? [], offAddOns: self?.offAddOns ?? [], on: .today)
-        }
+        pattern.completes { [weak self] in self?.keywords ?? [] }
         connectSavedPatterns()
         for note in [problem, reach] {
             note.font = TextStyle.small
@@ -91,7 +95,8 @@ final class TemplateNamesLine: NSObject {
         reach.textColor = .secondaryLabelColor
         reach.setAccessibilityIdentifier("templatePatternReach")
         let field = NSStackView(views: [
-            NSTextField(labelWithString: String(localized: "Pattern:")), pattern.field, saved,
+            NSTextField(labelWithString: String(localized: "Pattern:")), pattern.field, insert,
+            saved,
         ])
         let buttons = NSStackView()
         buttons.setViews([reach], in: .leading)

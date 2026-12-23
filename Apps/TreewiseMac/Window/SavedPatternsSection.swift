@@ -206,6 +206,13 @@ private final class SavedPatternEditor: NSObject, NSTextFieldDelegate {
     private var addOns: [CompletionKeywords.AddOnFields] = []
     private var offAddOns: [CompletionKeywords.AddOnFields] = []
 
+    private lazy var insert = InsertFieldButton(
+        keywords: { [weak self] in self?.keywords ?? [] },
+        insert: { [weak self] in self?.pattern.insert($0) })
+    private var keywords: [CompletionKeyword] {
+        CompletionKeywords.savedPattern(addOns: addOns, offAddOns: offAddOns, on: .today)
+    }
+
     /// Reads again which add-ons work and are on, as after a key entered in the Add-ons tab.
     func refreshAddOns() {
         Task { [weak self, settings] in
@@ -221,10 +228,7 @@ private final class SavedPatternEditor: NSObject, NSTextFieldDelegate {
     init(settings: BrowserSettings) {
         self.settings = settings
         super.init()
-        pattern.completes { [weak self] in
-            CompletionKeywords.savedPattern(
-                addOns: self?.addOns ?? [], offAddOns: self?.offAddOns ?? [], on: .today)
-        }
+        pattern.completes { [weak self] in self?.keywords ?? [] }
         refreshAddOns()
         name.placeholderString = String(localized: "Name")
         name.setAccessibilityLabel(String(localized: "Name"))
@@ -240,11 +244,12 @@ private final class SavedPatternEditor: NSObject, NSTextFieldDelegate {
     func makeView() -> NSView {
         let form = SettingsForm(labelWidth: nil)
         form.row("Name:", name)
-        form.row("Pattern:", pattern.field)
+        let line = NSStackView(views: [pattern.field, insert])
+        form.row("Pattern:", line)
         form.row(nil, problem)
         // The fields end where the list above them ends.
         form.grid.widthAnchor.constraint(equalToConstant: SettingsList.width).isActive = true
-        for field in [name, pattern.field] {
+        for field in [name, line] {
             field.trailingAnchor.constraint(equalTo: form.grid.trailingAnchor).isActive = true
         }
         form.grid.column(at: 0).xPlacement = .trailing
