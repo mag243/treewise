@@ -51,10 +51,12 @@ import TreewiseTestSupport
     }
 
     /// The files selected are not counted: beside one other name it says so in the singular.
-    @Test(arguments: [
-        (["Scan 1.txt"], "only 1 other name here"),
-        (["Scan 0.txt", "Scan 1.txt"], "no other names here"),
-    ])
+    @Test(
+        .tags(.localization), .needsCompiledStrings,
+        arguments: [
+            (["Scan 1.txt"], "only 1 other name here"),
+            (["Scan 0.txt", "Scan 1.txt"], "no other names here"),
+        ])
     func countsTheOtherNamesInWords(selected: [String], expected: String) async throws {
         let fileSystem = LocalFileSystem()
         var items: [FileItem] = []

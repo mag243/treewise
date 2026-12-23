@@ -53,7 +53,7 @@ import TreewiseModuleInterface
     }
 
     /// One document is said as one, also beside a name.
-    @Test func oneDocumentIsSaidAsOne() {
+    @Test(.tags(.localization), .needsCompiledStrings) func oneDocumentIsSaidAsOne() {
         #expect(
             SmartFilingText.reason(destination(["A"], ofSender: 1), sender: "Acme")
                 == "1 document from Acme is there.")
