@@ -1654,7 +1654,7 @@
         }
       }
     },
-    "Change Name Pattern" : {
+    "Edit Name Pattern" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2436,7 +2436,7 @@
         }
       }
     },
-    "Folder's Name" : {
+    "Folder’s Name" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2452,7 +2452,7 @@
         }
       }
     },
-    "Folder's Path" : {
+    "Folder’s Path" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2581,7 +2581,7 @@
         }
       }
     },
-    "In %lld of %lld folders Treewise proposes by itself; tried on these documents it names the right folder and year for %lld in 100." : {
+    "In %lld of %lld folders Treewise suggests by itself; tried on these documents it names the right folder and year for %lld in 100." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2592,7 +2592,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "In %1$lld of %2$lld folders Treewise proposes by itself; tried on these documents it names the right folder and year for %3$lld in 100."
+            "value" : "In %1$lld of %2$lld folders Treewise suggests by itself; tried on these documents it names the right folder and year for %3$lld in 100."
           }
         },
         "nl" : {
@@ -3366,7 +3366,7 @@
         }
       }
     },
-    "Proposes by itself" : {
+    "Suggests by itself" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3633,7 +3633,7 @@
         }
       }
     },
-    "Repository's Name" : {
+    "Repository’s Name" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3649,7 +3649,7 @@
         }
       }
     },
-    "Repository's Path" : {
+    "Repository’s Path" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3745,7 +3745,7 @@
         }
       }
     },
-    "Selected Items' Names" : {
+    "Selected Items’ Names" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3761,7 +3761,7 @@
         }
       }
     },
-    "Selected Items' Paths" : {
+    "Selected Items’ Paths" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3905,7 +3905,7 @@
         }
       }
     },
-    "The add-ons could not be reached, so no names can be proposed." : {
+    "The add-ons could not be reached, so no names can be suggested." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4621,7 +4621,7 @@
         }
       }
     },
-    "add-on's default" : {
+    "add-on’s default" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

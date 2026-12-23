@@ -137,7 +137,7 @@ extension LaunchTests {
         let app = try launchWithCommand("Broken", "echo {name}")
         let settings = app.windows[Self.settingsWindow]
         XCTAssertTrue(
-            settings.staticTexts["{name} isn't a keyword. Choose one from Insert Keyword."]
+            settings.staticTexts["{name} isn’t a keyword. Choose one from Insert Keyword."]
                 .appeared(timeout: Self.launchTimeout), "the problem is said")
         settings.typeKey("w", modifierFlags: .command)
         let window = app.windows.firstMatch
@@ -207,9 +207,9 @@ extension LaunchTests {
 
         choose("Here", in: window)
         XCTAssertTrue(
-            sheet.buttons["Remove Command…"].appeared(timeout: Self.launchTimeout),
+            sheet.buttons["Delete Command…"].appeared(timeout: Self.launchTimeout),
             "after Cancel it asks again")
-        sheet.buttons["Remove Command…"].click()
+        sheet.buttons["Delete Command…"].click()
         let confirm = window.sheets.firstMatch.buttons["Remove"]
         XCTAssertTrue(confirm.appeared(timeout: Self.launchTimeout), "it asks once more")
         confirm.click()
@@ -220,7 +220,7 @@ extension LaunchTests {
         XCTAssertTrue(commands.waitForExistence(timeout: Self.launchTimeout))
         commands.hover()
         XCTAssertTrue(commands.menuItems["Edit Commands…"].waitForExistence(timeout: 2))
-        XCTAssertFalse(commands.menuItems["Here"].exists, "Remove Command removed it")
+        XCTAssertFalse(commands.menuItems["Here"].exists, "Delete Command removed it")
         app.typeKey(.escape, modifierFlags: [])
     }
 

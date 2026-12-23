@@ -137,7 +137,7 @@ final class SettingsGeneralPane: NSViewController {
         )
         renamedNote.stringValue = String(
             localized:
-                "Not syncing in \(renamed.formatted(.list(type: .and))): the drive renamed Treewise's folder."
+                "Not syncing in \(renamed.formatted(.list(type: .and))): the drive renamed Treewise’s folder."
         )
         showUnreadable()
         replacedCount.stringValue = String(
@@ -155,7 +155,7 @@ final class SettingsGeneralPane: NSViewController {
         if devices.contains(nil) { names.append(String(localized: "another device")) }
         unreadableNote.stringValue = String(
             localized:
-                "Can't read the sync file of \(names.formatted(.list(type: .and))), so changes made there don't arrive here."
+                "Can’t read the sync file of \(names.formatted(.list(type: .and))), so changes made there don’t arrive here."
         )
     }
 

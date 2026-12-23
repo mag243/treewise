@@ -45,7 +45,7 @@ final class TemplateNamesLine: NSObject {
     /// The line's view, with the editor in its place while a pattern is edited.
     private(set) lazy var view: NSView = {
         label.textColor = .secondaryLabelColor
-        label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        label.font = TextStyle.small
         label.setAccessibilityIdentifier("templateNameSettings")
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         line.setViews([label], in: .leading)
@@ -84,7 +84,7 @@ final class TemplateNamesLine: NSObject {
         }
         connectSavedPatterns()
         for note in [problem, reach] {
-            note.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+            note.font = TextStyle.small
             note.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         }
         problem.textColor = Tint.problem
@@ -132,9 +132,10 @@ final class TemplateNamesLine: NSObject {
         self.names = names
         view.isHidden = folder == nil
         guard let folder else { return }
-        label.stringValue =
+        let text =
             names.map { Self.text(for: $0, addOnNames: FolderTemplatesService.addOnNames) }
             ?? String(localized: "“\(folder)” gives no name pattern.")
+        label.attributedStringValue = Self.coloured(text, pattern: names?.pattern)
         edit.title =
             names?.pattern == nil
             ? String(localized: "Add Name Pattern…") : String(localized: "Edit…")
@@ -183,6 +184,21 @@ final class TemplateNamesLine: NSObject {
         let kept = text
         stopEditing()
         onSave(kept)
+    }
+
+    /// Grey text with the pattern in it as every pattern shows, its fields in their colours.
+    private static func coloured(_ text: String, pattern: String?) -> NSAttributedString {
+        let line = NSMutableAttributedString(
+            string: text,
+            attributes: [.font: TextStyle.small, .foregroundColor: NSColor.secondaryLabelColor])
+        if let pattern, let place = text.range(of: pattern) {
+            let shown = NSMutableAttributedString(attributedString: PatternText.coloured(pattern))
+            shown.addAttribute(
+                .foregroundColor, value: NSColor.labelColor,
+                range: NSRange(location: 0, length: shown.length))
+            line.replaceCharacters(in: NSRange(place, in: text), with: shown)
+        }
+        return line
     }
 
     /// `Names: Advanced File Name Patterns “{year} Invoice {seq}”`: each add-on that is on, in

@@ -154,7 +154,7 @@ private struct NewFoldersForm: View {
             switch entry.state {
             case .new: EmptyView()
             case .existing: Text("already there").foregroundStyle(.tertiary)
-            case .leftOut: Text("a file has this name · left out").foregroundStyle(.red)
+            case .leftOut: Text("a file has this name · left out").foregroundStyle(.orange)
             }
         }
         .padding(.leading, CGFloat(max(entry.path.count - 1, 0)) * Self.indent)
@@ -162,11 +162,11 @@ private struct NewFoldersForm: View {
 
     @ViewBuilder private var summary: some View {
         if let problem = model.problem {
-            Text(TemplateProblemText.text(for: problem)).foregroundStyle(.red)
+            Text(TemplateProblemText.text(for: problem)).foregroundStyle(.orange)
         } else if model.toMakeCount == 0 {
             Text("Every folder is already there.")
         } else {
-            Text("Makes \(model.toMakeCount) folders.")
+            Text("Creates \(model.toMakeCount) folders.")
         }
     }
 

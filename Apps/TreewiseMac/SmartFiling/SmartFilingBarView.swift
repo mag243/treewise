@@ -151,7 +151,7 @@ final class SmartFilingBarView: AccentBar {
             offerFolders(for: entry)
         }
         if isProposed(entry) {
-            close.toolTip = String(localized: "Don't propose for this file")
+            close.toolTip = String(localized: "Don’t Suggest for This File")
         }
     }
 

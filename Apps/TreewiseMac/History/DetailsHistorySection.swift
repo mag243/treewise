@@ -113,7 +113,7 @@ final class DetailsHistorySection: NSStackView {
         title.font = .preferredFont(forTextStyle: .callout)
         title.lineBreakMode = .byTruncatingTail
         let byline = NSTextField(labelWithString: HistoryText.shortByline(of: commit))
-        byline.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        byline.font = TextStyle.small
         byline.textColor = .secondaryLabelColor
         byline.lineBreakMode = .byTruncatingTail
         for field in [title, byline] {

@@ -116,7 +116,7 @@ struct NameReviewDetails: View {
     private func warning(_ text: String) -> some View {
         Label(text, systemImage: "exclamationmark.triangle")
             .font(.caption)
-            .foregroundStyle(.red)
+            .foregroundStyle(.orange)
     }
 
     private func caption(_ text: String) -> some View {

@@ -15,7 +15,7 @@ final class SettingsOtherAppsPane: NSViewController {
         git.isEnabled = $0
         settings.showsGitStatus = $0
     }
-    private let gitNote = NSTextField(wrappingLabelWithString: "")
+    private let gitNote = SettingsList.note("", width: SettingsForm.noteWidth)
     /// The row of Install…, shown only while git is missing.
     private var installRow: NSGridRow?
     private let fileViewerRows: FileViewerSettingsRows
@@ -55,8 +55,6 @@ final class SettingsOtherAppsPane: NSViewController {
 
     private func addGitRows(to form: SettingsForm) {
         form.row("Git:", gitStatus)
-        gitNote.textColor = .secondaryLabelColor
-        gitNote.preferredMaxLayoutWidth = SettingsForm.noteWidth
         form.row(nil, gitNote)
         installRow = form.row(nil, SettingsForm.button("Install…") { GitTool.requestInstall() })
     }
@@ -73,6 +71,6 @@ final class SettingsOtherAppsPane: NSViewController {
             )
             : String(
                 localized:
-                    "Git isn't installed on this Mac. It comes with Apple's Command Line Tools.")
+                    "Git isn’t installed on this Mac. It comes with Apple’s Command Line Tools.")
     }
 }

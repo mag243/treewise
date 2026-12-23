@@ -56,6 +56,6 @@ extension NameReviewRowContent {
         if entry.isOutOfScope { return String(localized: "Not for these add-ons. Stays as it is.") }
         return model.readingCount > 0
             ? String(localized: "Reading the file…")
-            : String(localized: "No proposal. Type a name.")
+            : String(localized: "No suggestion. Type a name.")
     }
 }

@@ -47,9 +47,9 @@ enum FileViewerQuestion {
     /// Says that the Mac did not keep the setting; the switch is off by then.
     static func showFailure() {
         let alert = NSAlert()
-        alert.messageText = String(localized: "Treewise couldn't be set to show files")
+        alert.messageText = String(localized: "Treewise couldn’t be set to show files")
         alert.informativeText = String(
-            localized: "macOS didn't keep the setting, so Finder goes on showing files.")
+            localized: "macOS didn’t keep the setting, so Finder goes on showing files.")
         alert.runModal()
     }
 

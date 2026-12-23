@@ -31,7 +31,7 @@ enum SmartFilingSourceSheet {
 private final class SmartFilingSourceController: NSViewController, NSTextFieldDelegate,
     NSTableViewDataSource, NSTableViewDelegate
 {
-    private static let width: CGFloat = 520
+    private static let width = SheetLayout.width
     private static let listHeight: CGFloat = 230
     private static var innerWidth: CGFloat { width - 2 * SheetLayout.margin }
 
@@ -44,6 +44,9 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
 
     private let table = NSTableView()
     private var lines: [SmartFilingSelection.Line] = []
+    /// Every folder but those that go with one left out above them.
+    private var choosable: [SmartFilingSelection.Line] { lines.filter { !$0.isLeftOutAbove } }
+    private lazy var all = CheckAllBox { [weak self] in self?.setAll($0) }
     private let names = NSTextField()
     private let yearsNote = SettingsList.note("", width: SmartFilingSourceController.innerWidth)
     private let spinner = NSProgressIndicator()
@@ -68,7 +71,7 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         let leave = SettingsList.note(
             String(
                 localized:
-                    "Treewise reads the documents in the folders ticked here to learn what belongs where. Of each document it keeps the words it uses, not its text, and only on the Mac that read it. Your other Macs with Smart Filing learn from this folder too."
+                    "Treewise reads the documents in the folders checked here to learn what belongs where. Of each document it keeps the words it uses, not its text, and only on the Mac that read it. Your other Macs with Smart Filing learn from this folder too."
             ), width: Self.innerWidth)
         let more = LinkButton(String(localized: "More About This…")) {
             SmartFilingService.showMoreAbout()
@@ -91,7 +94,7 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         spinner.isDisplayedWhenStopped = false
         spinner.startAnimation(nil)
         let stack = SheetLayout.column([
-            title, leave, more, list(), hint, choices(), yearsNote, buttons,
+            title, leave, more, all, list(), hint, choices(), yearsNote, buttons,
         ])
         stack.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
         view = stack
@@ -120,6 +123,11 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         form.grid.widthAnchor.constraint(equalToConstant: Self.innerWidth).isActive = true
         names.trailingAnchor.constraint(equalTo: form.grid.trailingAnchor).isActive = true
         return form.grid
+    }
+
+    /// Reads every folder, or none, from the top down: one left out takes those in it along.
+    private func setAll(_ isOn: Bool) {
+        for line in lines where line.isRead != isOn { model.setReads(line.folder, isOn) }
     }
 
     private func update() {
@@ -151,6 +159,8 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         guard found != lines else { return }
         let isSameList = found.map(\.folder) == lines.map(\.folder)
         lines = found
+        all.title = String(localized: "All \(choosable.count) folders")
+        all.show(choosable.count(where: \.isRead), of: choosable.count)
         if isSameList {
             table.reloadData(forRowIndexes: IndexSet(found.indices), columnIndexes: [0])
         } else {
@@ -186,7 +196,7 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         if model.source.copies.contains(line.folder) {
             let tag = NSTextField(labelWithString: String(localized: "looks like copies"))
             tag.textColor = Tint.problem
-            tag.font = .preferredFont(forTextStyle: .caption1)
+            tag.font = TextStyle.small
             trailing.insert(tag, at: 0)
         }
         row.setViews(trailing, in: .trailing)

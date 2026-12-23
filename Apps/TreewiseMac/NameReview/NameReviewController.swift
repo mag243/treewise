@@ -103,7 +103,7 @@ final class NameReviewController: NSViewController {
 
     private func footer() -> NSView {
         summary.textColor = .secondaryLabelColor
-        note.font = .preferredFont(forTextStyle: .caption1)
+        note.font = TextStyle.small
         note.textColor = .tertiaryLabelColor
         note.lineBreakMode = .byTruncatingTail
         note.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)

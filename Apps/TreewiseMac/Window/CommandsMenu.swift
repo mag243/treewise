@@ -37,7 +37,7 @@ enum CommandsMenu {
     private static func commands(for items: [FileItem], browser: BrowserState?) -> [NSMenuItem] {
         let settings = AppServices.settings
         if let terminal = TerminalOpener.terminalWithoutCommands(in: settings) {
-            return [note(String(localized: "\(terminal) Can't Run Commands"))]
+            return [note(String(localized: "\(terminal) Can’t Run Commands"))]
         }
         guard !settings.customCommands.commands.isEmpty else { return [] }
         let offered =

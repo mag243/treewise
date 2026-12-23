@@ -99,7 +99,7 @@ final class RecognitionWindow: NSWindowController, NSWindowDelegate, NSTableView
         let done = SettingsForm.button("Done") { [weak self] in self?.close() }
         done.keyEquivalent = "\r"
         let row = NSStackView()
-        row.setViews([export, importButton], in: .leading)
+        row.setViews([importButton, export], in: .leading)
         row.setViews([done], in: .trailing)
         row.edgeInsets = NSEdgeInsets(
             top: Self.margin, left: Self.margin, bottom: Self.margin, right: Self.margin)

@@ -77,7 +77,7 @@ private struct NamesSettings: View {
                 Text("Names")
             } footer: {
                 Text(
-                    "A proposed name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not."
+                    "A suggested name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not."
                 )
             }
             Section {

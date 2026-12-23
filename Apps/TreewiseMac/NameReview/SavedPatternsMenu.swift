@@ -63,7 +63,7 @@ final class SavedPatternsMenu: NSButton {
             string: title,
             attributes: [
                 .foregroundColor: NSColor.linkColor,
-                .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+                .font: TextStyle.small,
             ])
     }
 
@@ -153,8 +153,7 @@ final class SavedPatternsMenu: NSButton {
         let text = NSMutableAttributedString(
             string: pattern,
             attributes: [
-                .font: NSFont.monospacedSystemFont(
-                    ofSize: NSFont.smallSystemFontSize, weight: .regular)
+                .font: TextStyle.pattern
             ])
         for mark in FieldColors.marks(inPattern: pattern) {
             text.addAttribute(.backgroundColor, value: mark.color, range: mark.range)
@@ -179,8 +178,7 @@ final class SavedPatternsMenu: NSButton {
         let text = NSMutableAttributedString(
             string: choice.pattern.text,
             attributes: [
-                .font: NSFont.monospacedSystemFont(
-                    ofSize: NSFont.smallSystemFontSize, weight: .regular),
+                .font: TextStyle.pattern,
                 .foregroundColor: NSColor.secondaryLabelColor,
             ])
         for mark in FieldColors.marks(inPattern: choice.pattern.text) {

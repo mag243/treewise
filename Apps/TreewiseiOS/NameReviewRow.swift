@@ -24,7 +24,7 @@ struct NameReviewRow: View {
                     .truncationMode(.middle)
                 proposal
                 if let problem {
-                    Text(problem).font(.caption).foregroundStyle(.red)
+                    Text(problem).font(.caption).foregroundStyle(.orange)
                 }
             }
             Spacer(minLength: 0)
@@ -104,7 +104,7 @@ struct NameReviewRow: View {
         if entry.isOutOfScope { return String(localized: "Not for these add-ons. Stays as it is.") }
         return model.readingCount > 0
             ? String(localized: "Reading the file…")
-            : String(localized: "No proposal. Type a name.")
+            : String(localized: "No suggestion. Type a name.")
     }
 
     /// Why the name shown cannot be used, as the Mac's row says it.

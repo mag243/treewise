@@ -30,7 +30,7 @@ final class SettingsNamesPane: NSViewController {
         let form = SettingsForm()
         form.row("Names with personal data:", personalData)
         form.note(
-            "A proposed name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not.",
+            "A suggested name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not.",
             width: SettingsForm.noteWidth)
         form.group()
         let clear = SettingsForm.button("Clear Folder Settings…") { [weak self] in

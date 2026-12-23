@@ -37,7 +37,7 @@ public struct FileNamePatternsModule: NameModule {
     /// What it does, in one line, as Settings shows it (ADR 0088).
     private static let summaries = [
         "en":
-            "Proposes names from a file's date and name, in the pattern its folder uses: dates in many forms, years, quarters, halves and months that continue a series, and names that follow one of several patterns, learned also from the same folder a year before.",
+            "Suggests names from a file’s date and name, in the pattern its folder uses: dates in many forms, years, quarters, halves and months that continue a series, and names that follow one of several patterns, learned also from the same folder a year before.",
         "nl":
             "Stelt namen voor uit de datum en naam van een bestand, in het patroon van de map: datums in vele vormen, jaartallen, kwartalen, halfjaren en maanden die een reeks voortzetten, en namen die een van meerdere patronen volgen, ook geleerd uit dezelfde map een jaar eerder.",
         "de":

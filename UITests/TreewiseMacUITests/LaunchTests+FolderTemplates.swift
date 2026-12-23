@@ -63,7 +63,7 @@ extension LaunchTests {
             "the sheet offers the template for new folders there")
         create.click()
         XCTAssertTrue(
-            window.staticTexts["Made 3 folders."].appeared(timeout: Self.launchTimeout),
+            window.staticTexts["Created 3 folders."].appeared(timeout: Self.launchTimeout),
             "the status bar says what was made")
         let root = try XCTUnwrap(root)
         for path in ["Client A", "Client A/Contract", "Client A/Invoices"] {
@@ -100,7 +100,7 @@ extension LaunchTests {
             sheet.checkBoxes.firstMatch.exists, "a structure pasted is offered for no folder")
         sheet.buttons["Create Folders"].click()
         XCTAssertTrue(
-            window.staticTexts["Made 3 folders."].appeared(timeout: Self.launchTimeout))
+            window.staticTexts["Created 3 folders."].appeared(timeout: Self.launchTimeout))
         let made = try XCTUnwrap(root).appendingPathComponent("Documents/Client A/Invoices")
         XCTAssertTrue(FileManager.default.fileExists(atPath: made.path), "the folders are made")
         let templates = openTemplatesTab(in: app)

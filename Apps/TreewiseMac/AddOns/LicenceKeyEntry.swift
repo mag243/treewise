@@ -31,7 +31,7 @@ enum LicenceKeyEntry {
 /// The sheet in which a key is pasted.
 @MainActor
 private final class LicenceKeySheet: NSViewController, NSTextViewDelegate {
-    private static let width: CGFloat = 520
+    private static let width = SheetLayout.width
     private static let fieldHeight: CGFloat = 110
 
     private let keeper: LicenceKeeper?
@@ -61,12 +61,9 @@ private final class LicenceKeySheet: NSViewController, NSTextViewDelegate {
     required init?(coder: NSCoder) { nil }
 
     override func loadView() {
-        let title = NSTextField(labelWithString: String(localized: "Enter Licence Key"))
-        title.font = .preferredFont(forTextStyle: .headline)
-        let explanation = NSTextField(
-            labelWithString: String(
-                localized: "Paste the licence key from the e-mail you received."))
-        explanation.textColor = .secondaryLabelColor
+        let title = SheetLayout.title(String(localized: "Enter Licence Key"))
+        let explanation = SheetLayout.note(
+            String(localized: "Paste the licence key from the e-mail you received."))
         let stack = NSStackView(views: [title, explanation, keyField(), buttons()])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -101,7 +98,7 @@ private final class LicenceKeySheet: NSViewController, NSTextViewDelegate {
                 self?.keyChanged()
             }
         }
-        problem.font = .preferredFont(forTextStyle: .caption1)
+        problem.font = TextStyle.small
         problem.textColor = Tint.problem
         problemIcon.contentTintColor = Tint.problem
         show(problem: nil)

@@ -51,7 +51,7 @@ public enum NameReviewText {
             } else {
                 String(localized: "recognized in this folder", bundle: .module)
             }
-        case .moduleDefault: String(localized: "add-on's default", bundle: .module)
+        case .moduleDefault: String(localized: "add-on’s default", bundle: .module)
         case .user: String(localized: "changed by you", bundle: .module)
         case .kept: String(localized: "kept for this folder", bundle: .module)
         case .notRecognized: withoutPattern(module)
@@ -157,7 +157,7 @@ public enum NameReviewText {
             String(localized: "The folder could not be read.", bundle: .module)
         case .addOnsUnavailable:
             String(
-                localized: "The add-ons could not be reached, so no names can be proposed.",
+                localized: "The add-ons could not be reached, so no names can be suggested.",
                 bundle: .module)
         case nil:
             moduleFailed

@@ -53,7 +53,7 @@ final class SmartFilingFolderList: NSObject, NSTableViewDataSource, NSTableViewD
         table.setAccessibilityLabel(title)
         contextMenu = SettingsListMenu(for: table) { [weak self] _ in
             [
-                ClosureMenuItem(String(localized: "Change…"), symbol: "slider.horizontal.3") {
+                ClosureMenuItem(String(localized: "Edit…"), symbol: "slider.horizontal.3") {
                     self?.onOpen()
                 },
                 ClosureMenuItem(String(localized: "Remove"), symbol: "minus") {

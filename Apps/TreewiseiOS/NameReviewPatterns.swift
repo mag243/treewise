@@ -58,7 +58,7 @@ private struct PatternBlock: View {
                         fields: fields, offAddOns: model.offAddOns(besides: id), on: .today)
                 })
             if let problem = module.templateProblem {
-                Text(NameReviewText.text(for: problem)).font(.caption).foregroundStyle(.red)
+                Text(NameReviewText.text(for: problem)).font(.caption).foregroundStyle(.orange)
             }
             choices
         }

@@ -17,7 +17,7 @@ enum PatternQuestionSheet {
         case elsewhere
     }
 
-    private static let width: CGFloat = 480
+    private static let width = SheetLayout.width
     /// The most folders named one by one.
     private static let mostNamed = 3
 
@@ -62,7 +62,7 @@ enum PatternQuestionSheet {
                     String(
                         localized:
                             "“\(name)” gets its own pattern and does not follow the template.")),
-                note(String(localized: "No files are renamed in other folders.")),
+                SheetLayout.note(String(localized: "No files are renamed in other folders.")),
             ], confirm: save, end: end)
     }
 
@@ -119,7 +119,7 @@ enum PatternQuestionSheet {
                 SheetLayout.title(
                     String(localized: "Also save this pattern for “\(model.folder.name)” in:")),
                 pattern(model.names), list,
-                note(String(localized: "No files are renamed in other folders.")),
+                SheetLayout.note(String(localized: "No files are renamed in other folders.")),
             ], confirm: save, end: end)
     }
 
@@ -129,9 +129,7 @@ enum PatternQuestionSheet {
         let cancel = ClosureButton(title: String(localized: "Cancel")) { end(.cancel) }
         let only = ClosureButton(title: String(localized: "Only This Folder")) { end(.onlyHere) }
         only.setAccessibilityIdentifier("savePatternOnlyHere")
-        let buttons = SheetLayout.buttonRow(leading: [cancel], cancel: nil, confirm: confirm)
-        cancel.keyEquivalent = "\u{1b}"
-        buttons.insertView(only, at: 0, in: .trailing)
+        let buttons = SheetLayout.buttonRow(other: only, cancel: cancel, confirm: confirm)
         let stack = SheetLayout.column(views + [buttons])
         stack.widthAnchor.constraint(equalToConstant: width).isActive = true
         for view in views + [buttons] {
@@ -154,17 +152,10 @@ enum PatternQuestionSheet {
     private static func choice(_ title: String, _ text: String) -> NSView {
         let name = NSTextField(labelWithString: title)
         name.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
-        let stack = NSStackView(views: [name, note(text)])
+        let stack = NSStackView(views: [name, SheetLayout.note(text)])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 2
         return stack
-    }
-
-    private static func note(_ text: String) -> NSTextField {
-        let note = NSTextField(wrappingLabelWithString: text)
-        note.textColor = .secondaryLabelColor
-        note.preferredMaxLayoutWidth = width - 2 * SheetLayout.margin
-        return note
     }
 }

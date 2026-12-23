@@ -45,7 +45,7 @@ enum SettingsList {
     /// One line of small grey text, as the reason beside a folder.
     static func caption(_ text: String) -> NSTextField {
         let caption = NSTextField(labelWithString: text)
-        caption.font = .preferredFont(forTextStyle: .caption1)
+        caption.font = TextStyle.small
         caption.textColor = .secondaryLabelColor
         caption.lineBreakMode = .byTruncatingTail
         return caption
@@ -55,7 +55,7 @@ enum SettingsList {
     /// has this style.
     static func note(_ text: String, width: CGFloat = width) -> NSTextField {
         let note = NSTextField(wrappingLabelWithString: text)
-        note.font = .preferredFont(forTextStyle: .caption1)
+        note.font = TextStyle.small
         note.textColor = .secondaryLabelColor
         note.preferredMaxLayoutWidth = width
         note.setContentCompressionResistancePriority(.required, for: .vertical)

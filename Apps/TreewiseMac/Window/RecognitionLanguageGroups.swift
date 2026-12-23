@@ -60,7 +60,7 @@ final class RecognitionLanguageGroups {
             labelWithString: "\(RecognitionListModel.ownName(of: language)) (\(words.count))")
         name.font = .boldSystemFont(ofSize: NSFont.smallSystemFontSize)
         let why = NSTextField(labelWithString: reason(for: language))
-        why.font = .preferredFont(forTextStyle: .caption1)
+        why.font = TextStyle.small
         why.textColor = .secondaryLabelColor
         let model = model
         let control = ClosureSwitch(label: RecognitionListModel.ownName(of: language)) { on in

@@ -43,7 +43,7 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
         case include([String])
     }
 
-    private static let width: CGFloat = 560
+    private static let width = SheetLayout.wideWidth
     private static let listHeight: CGFloat = 200
     private static let remarkSpacing: CGFloat = 8
     private static let symbolSize: CGFloat = 16
@@ -83,12 +83,12 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     override func loadView() {
         let folder = (learned.folder.path as NSString).lastPathComponent
         let title = SheetLayout.title(
-            String(localized: "What Treewise learned from “\(folder)”"))
+            String(localized: "What Treewise Learned from “\(folder)”"))
         let summary = NSTextField(
             wrappingLabelWithString: SmartFilingReportText.summary(of: learned))
         summary.preferredMaxLayoutWidth = Self.innerWidth
         setUpList()
-        let change = ClosureButton(title: String(localized: "Change Folders…")) { [weak self] in
+        let change = ClosureButton(title: String(localized: "Edit Folders…")) { [weak self] in
             self?.finish(.change)
         }
         let done = ClosureButton(title: String(localized: "Done")) { [weak self] in

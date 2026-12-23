@@ -24,7 +24,7 @@ enum SmartFilingWatchSheet {
 
 @MainActor
 private final class SmartFilingWatchController: NSViewController {
-    private static let width: CGFloat = 460
+    private static let width = SheetLayout.width
     private static let noteIndent: CGFloat = 20
     private static let noteSpacing: CGFloat = 3
     private static var innerWidth: CGFloat { width - 2 * SheetLayout.margin }
@@ -65,7 +65,7 @@ private final class SmartFilingWatchController: NSViewController {
         }
         there.state = folder.includesFilesThere ? .on : .off
         let stack = SheetLayout.column(
-            [title, leave, more, SettingsList.subheading(String(localized: "Propose by Itself"))]
+            [title, leave, more, SettingsList.subheading(String(localized: "Suggest by Itself"))]
                 + sureness()
                 + [
                     SettingsList.subheading(String(localized: "Which Files")),

@@ -91,7 +91,7 @@ extension UIReviewTests {
         let header = overview.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons:'"))
             .firstMatch
         if header.waitForExistence(timeout: 2) { press(header) }
-        let change = overview.links["Change"].firstMatch
+        let change = overview.links["Edit…"].firstMatch
         XCTAssertTrue(change.waitForExistence(timeout: Self.timeout), "the pattern can change")
         press(change)
         let pattern = overview.textFields.firstMatch

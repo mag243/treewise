@@ -85,6 +85,24 @@ custom_rules:
     match_kinds: [comment, doccomment]
     message: "Comments describe the code as it is now; history belongs in git."
     severity: error
+  small_text_style:
+    name: "Small text style"
+    included: "Apps/TreewiseMac/.*\\.swift"
+    regex: 'forTextStyle: \.(caption1|caption2|footnote|subheadline)\b'
+    message: "Small text is TextStyle.small (design language, ADR 0200)."
+    severity: error
+  problem_colour:
+    name: "Problem colour"
+    included: "Apps/TreewiseMac/(NameReview|SmartFiling|Window|AddOns)/.*\\.swift"
+    excluded: ".*/(Tint|DragBadgeView|FieldColors|AddOnCardParts|CommandRow)\\.swift"
+    regex: '\.system(Red|Orange)\b'
+    message: "A problem is Tint.problem (design language, ADR 0200)."
+    severity: error
+  straight_apostrophe:
+    name: "Straight apostrophe"
+    regex: "localized:\\s*\"[^\"]*\\w'\\w"
+    message: "An apostrophe in the interface is curly: ’ (design language, ADR 0200)."
+    severity: error
   no_commented_out_code:
     name: "No commented-out code"
     regex: '^\s*//\s*(let|var|func|if|guard|return|import|for|while|switch|case)\b'

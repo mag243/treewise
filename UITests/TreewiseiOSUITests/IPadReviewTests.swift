@@ -133,7 +133,7 @@ final class IPadReviewTests: XCTestCase {
             // One drive starts syncing from here, so the list shows a drive that takes
             // part beside one that waits for a Mac.
             app.buttons["Start Syncing from This iPad"].firstMatch.tap()
-            app.buttons["Make Folder"].firstMatch.tap()
+            app.buttons["Create Folder"].firstMatch.tap()
             XCTAssertTrue(
                 app.switches["Documents"].firstMatch.waitForExistence(timeout: Self.timeout),
                 "the drive takes part")

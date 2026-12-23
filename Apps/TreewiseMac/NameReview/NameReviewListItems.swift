@@ -26,7 +26,7 @@ final class NameReviewFittingGroupView: NSTableCellView {
         label = ClosureButton(title: "", run: toggle)
         super.init(frame: .zero)
         label.isBordered = false
-        label.font = .preferredFont(forTextStyle: .caption1)
+        label.font = TextStyle.small
         label.contentTintColor = .secondaryLabelColor
         label.translatesAutoresizingMaskIntoConstraints = false
         addSubview(label)

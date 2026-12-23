@@ -41,7 +41,7 @@ final class CommandBar: NSView {
         splitButton.toolTip = String(localized: "Show two folders side by side in this window")
         detailsButton.setButtonType(.pushOnPushOff)
         detailsButton.toolTip = String(localized: "Show or hide the details pane")
-        newButton.toolTip = String(localized: "Make something new in this folder")
+        newButton.toolTip = String(localized: "Create something new in this folder")
         row.setViews(
             [newButton, Self.divider(), actions, Self.divider(), sortButton, viewButton],
             in: .leading)

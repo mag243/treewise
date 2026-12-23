@@ -18,10 +18,10 @@ final class SmartFilingSettingsTab: NSViewController {
     private let watched = SmartFilingFolderList(
         identifier: "smartFilingWatched", add: String(localized: "Add Folder to Watch"))
     private lazy var report = SettingsForm.button("Report…") { [weak self] in self?.showReport() }
-    private lazy var changeLearned = SettingsForm.button("Change Folders…") { [weak self] in
+    private lazy var changeLearned = SettingsForm.button("Edit Folders…") { [weak self] in
         self?.changeSelectedLearned()
     }
-    private lazy var changeWatched = SettingsForm.button("Change…") { [weak self] in
+    private lazy var changeWatched = SettingsForm.button("Edit…") { [weak self] in
         self?.changeSelectedWatched()
     }
     private lazy var room = SmartFilingRoomRow(keeper: keeper) { [weak self] in
@@ -58,7 +58,7 @@ final class SmartFilingSettingsTab: NSViewController {
                 buttons: [report, changeLearned],
                 note: String(
                     localized:
-                        "Treewise proposes these folders and those below them. To learn what belongs where, it reads the names there and the most recent documents of each folder, on this Mac, and keeps what it found, not their text. Nothing is sent anywhere."
+                        "Treewise suggests these folders and those below them. To learn what belongs where, it reads the names there and the most recent documents of each folder, on this Mac, and keeps what it found, not their text. Nothing is sent anywhere."
                 )),
             room.view,
             watched.section(
@@ -66,7 +66,7 @@ final class SmartFilingSettingsTab: NSViewController {
                 buttons: [changeWatched],
                 note: String(
                     localized:
-                        "A new PDF, .txt or .md file in a watched folder is read, and when Treewise is sure where it belongs, a guess is ready there. Nothing is moved until you file it."
+                        "A new PDF, .txt or .md file in a watched folder is read, and when Treewise is sure where it belongs, a suggestion is ready there. Nothing is moved until you file it."
                 )),
             more,
         ])

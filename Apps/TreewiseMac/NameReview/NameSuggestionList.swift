@@ -73,7 +73,7 @@ final class NameSuggestionList {
             let model = await browser.makeNameProposals(
                 for: item, host: AppServices.moduleHost, store: AppServices.folderSettings)
         else {
-            show(note: String(localized: "No proposal."))
+            show(note: String(localized: "No suggestion."))
             return
         }
         self.model = model
@@ -105,7 +105,7 @@ final class NameSuggestionList {
             }
             return String(localized: "\(name) needs a licence.")
         }
-        return String(localized: "No proposal.")
+        return String(localized: "No suggestion.")
     }
 
     private func show(note: String) {

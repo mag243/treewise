@@ -110,7 +110,7 @@ enum SaveTemplateSheet {
 /// The sheet: the name, the tree saved, and Cancel and Save.
 @MainActor
 private final class SaveTemplateSheetController: NSViewController, NSTextFieldDelegate {
-    private static let width: CGFloat = 470
+    private static let width = SheetLayout.width
     private static let treeHeight: CGFloat = 220
 
     private let tree: FolderTree
@@ -143,13 +143,9 @@ private final class SaveTemplateSheetController: NSViewController, NSTextFieldDe
     required init?(coder: NSCoder) { nil }
 
     override func loadView() {
-        let title = NSTextField(
-            labelWithString: String(localized: "Save Folder Structure as Template"))
-        title.font = .preferredFont(forTextStyle: .headline)
-        let explanation = NSTextField(
-            labelWithString: String(
-                localized: "The folders in it, at every depth. Files are not saved."))
-        explanation.textColor = .secondaryLabelColor
+        let title = SheetLayout.title(String(localized: "Save Folder Structure as Template"))
+        let explanation = SheetLayout.note(
+            String(localized: "The folders in it, at every depth. Files are not saved."))
         name.delegate = self
         name.setAccessibilityIdentifier("templateName")
         name.widthAnchor.constraint(equalToConstant: Self.width / 2).isActive = true
@@ -159,15 +155,13 @@ private final class SaveTemplateSheetController: NSViewController, NSTextFieldDe
         let list = TemplateTreeList(height: Self.treeHeight)
         list.rows = TemplateTreeList.rows(of: tree)
         let count = TemplateTreeList.rows(of: tree).count
-        let summary = NSTextField(
-            wrappingLabelWithString: tree.hasYear
+        let summary = SheetLayout.note(
+            tree.hasYear
                 ? String(
                     localized:
-                        "\(count) folders. {year} stands for the year, so the template makes any year’s folders."
+                        "\(count) folders. {year} stands for the year, so the template creates any year’s folders."
                 )
                 : String(localized: "\(count) folders."))
-        summary.textColor = .secondaryLabelColor
-        summary.preferredMaxLayoutWidth = Self.width - 2 * SheetLayout.margin
         let stack = NSStackView(
             views: [title, explanation, nameRow, list, summary] + followRows() + [buttons()])
         stack.orientation = .vertical
@@ -185,10 +179,8 @@ private final class SaveTemplateSheetController: NSViewController, NSTextFieldDe
     private func followRows() -> [NSView] {
         var following: [NSView] = [follow]
         if let followed {
-            let instead = NSTextField(
-                labelWithString: String(localized: "It follows “\(followed)” now."))
-            instead.textColor = .secondaryLabelColor
-            following.append(instead)
+            following.append(
+                SheetLayout.note(String(localized: "It follows “\(followed)” now.")))
         }
         return following
     }

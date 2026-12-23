@@ -76,7 +76,7 @@ final class HistoryDiffView: NSView {
             top: Self.padding, left: Self.padding, bottom: Self.padding, right: Self.padding)
         title.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
         title.isSelectable = true
-        byline.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        byline.font = TextStyle.small
         byline.textColor = .secondaryLabelColor
         byline.isSelectable = true
         return heading
@@ -143,7 +143,7 @@ final class HistoryDiffView: NSView {
 
     private func setUpPartBar() {
         partLabel.textColor = .secondaryLabelColor
-        partLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        partLabel.font = TextStyle.small
         showAllButton.title = String(localized: "Show All")
         showAllButton.bezelStyle = .push
         showAllButton.controlSize = .small

@@ -140,7 +140,7 @@ final class NameReviewPanel: NSObject {
     private func neighbours() -> NSView {
         let title = NSTextField(labelWithString: String(localized: "In This Folder"))
         title.font = .boldSystemFont(
-            ofSize: NSFont.preferredFont(forTextStyle: .caption1).pointSize)
+            ofSize: NSFont.smallSystemFontSize)
         let list = NSStackView(views: [title])
         list.orientation = .vertical
         list.alignment = .leading
@@ -179,7 +179,7 @@ final class NameReviewPanel: NSObject {
 
     private func caption(_ text: String) -> NSTextField {
         let label = NSTextField(wrappingLabelWithString: text)
-        label.font = .preferredFont(forTextStyle: .caption1)
+        label.font = TextStyle.small
         label.textColor = .secondaryLabelColor
         label.preferredMaxLayoutWidth = textWidth
         return label

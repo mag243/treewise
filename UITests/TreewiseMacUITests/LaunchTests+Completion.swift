@@ -101,7 +101,7 @@ extension LaunchTests {
             .firstMatch
         XCTAssertTrue(header.appeared(timeout: Self.launchTimeout))
         if header.label.hasPrefix("Add-ons:") { header.click() }
-        let change = review.links["Change"].firstMatch
+        let change = review.links["Edit…"].firstMatch
         XCTAssertTrue(change.appeared(timeout: Self.launchTimeout))
         change.click()
         let field = review.textFields.firstMatch

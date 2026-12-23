@@ -8,12 +8,12 @@ public enum CompletionKeywords {
     /// A command's keywords, those of Insert Keyword (ADR 0155).
     public static func command(on day: FolderTemplateValues.Day) -> [CompletionKeyword] {
         [
-            CompletionKeyword(name: "folder", what: text("Folder's Name")),
-            CompletionKeyword(name: "folder:path", what: text("Folder's Path")),
-            CompletionKeyword(name: "selection", what: text("Selected Items' Names")),
-            CompletionKeyword(name: "selection:path", what: text("Selected Items' Paths")),
-            CompletionKeyword(name: "repo", what: text("Repository's Name")),
-            CompletionKeyword(name: "repo:path", what: text("Repository's Path")),
+            CompletionKeyword(name: "folder", what: text("Folder’s Name")),
+            CompletionKeyword(name: "folder:path", what: text("Folder’s Path")),
+            CompletionKeyword(name: "selection", what: text("Selected Items’ Names")),
+            CompletionKeyword(name: "selection:path", what: text("Selected Items’ Paths")),
+            CompletionKeyword(name: "repo", what: text("Repository’s Name")),
+            CompletionKeyword(name: "repo:path", what: text("Repository’s Path")),
             date(on: day),
             year(on: day),
         ]
@@ -174,7 +174,7 @@ public enum CompletionKeywords {
             case (.date, nil): (CompletionFormat.dates(on: day), text("Date"))
             case (.text, _): (CompletionFormat.cases(of: sampleText), text("Text"))
             case (.number, _): ([], text("Number"))
-            case (.fixed, _): ([], text("Folder's Name"))
+            case (.fixed, _): ([], text("Folder’s Name"))
             case (.year, _): (CompletionFormat.years(on: day), text("Year"))
             case (.sequence, _): (CompletionFormat.series, text("Number in a Series"))
             case (.documentKind, _): (kindFormats, text("Kind of Document"))

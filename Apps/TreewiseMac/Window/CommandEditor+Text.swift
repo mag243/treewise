@@ -10,12 +10,12 @@ extension CommandEditor {
     }
 
     private static let keywords = [
-        Keyword(token: "{folder}", title: "Folder's Name"),
-        Keyword(token: "{folder:path}", title: "Folder's Path"),
-        Keyword(token: "{selection}", title: "Selected Items' Names"),
-        Keyword(token: "{selection:path}", title: "Selected Items' Paths"),
-        Keyword(token: "{repo}", title: "Repository's Name"),
-        Keyword(token: "{repo:path}", title: "Repository's Path"),
+        Keyword(token: "{folder}", title: "Folder’s Name"),
+        Keyword(token: "{folder:path}", title: "Folder’s Path"),
+        Keyword(token: "{selection}", title: "Selected Items’ Names"),
+        Keyword(token: "{selection:path}", title: "Selected Items’ Paths"),
+        Keyword(token: "{repo}", title: "Repository’s Name"),
+        Keyword(token: "{repo:path}", title: "Repository’s Path"),
         Keyword(token: "{date}", title: "Date"),
         Keyword(token: "{year}", title: "Year"),
     ]
@@ -53,13 +53,13 @@ extension CommandEditor {
     static func text(for problem: CommandText.Problem) -> String {
         switch problem {
         case .unknownKeyword(let written):
-            String(localized: "\(written) isn't a keyword. Choose one from Insert Keyword.")
+            String(localized: "\(written) isn’t a keyword. Choose one from Insert Keyword.")
         case .invalidFormat(let written):
-            String(localized: "\(written) doesn't take this format.")
+            String(localized: "\(written) doesn’t take this format.")
         case .keywordInQuotes(let written):
             String(localized: "Treewise quotes \(written) itself. Take away the quotes around it.")
         case .unclosedQuote:
-            String(localized: "A quote isn't closed.")
+            String(localized: "A quote isn’t closed.")
         }
     }
 

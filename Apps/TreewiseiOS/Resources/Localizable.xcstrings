@@ -237,7 +237,7 @@
         }
       }
     },
-    "A proposed name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not." : {
+    "A suggested name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1958,7 +1958,7 @@
         }
       }
     },
-    "Make Folder" : {
+    "Create Folder" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1974,7 +1974,7 @@
         }
       }
     },
-    "Makes %lld folders." : {
+    "Creates %lld folders." : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -2000,13 +2000,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Makes %lld folder."
+                  "value" : "Creates %lld folder."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Makes %lld folders."
+                  "value" : "Creates %lld folders."
                 }
               }
             }
@@ -2493,7 +2493,7 @@
         }
       }
     },
-    "No proposal." : {
+    "No suggestion." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2509,7 +2509,7 @@
         }
       }
     },
-    "No proposal. Type a name." : {
+    "No suggestion. Type a name." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2671,7 +2671,7 @@
         }
       }
     },
-    "On an iPad, a cloud drive's app may not keep a hidden folder, so Treewise makes a folder named Treewise.Settings you can see in the drive. A Mac that syncs this drive later uses it too." : {
+    "On an iPad, a cloud drive’s app may not keep a hidden folder, so Treewise creates a folder named Treewise.Settings you can see in the drive. A Mac that syncs this drive later uses it too." : {
       "extractionState" : "stale",
       "localizations" : {
         "de" : {
@@ -2688,7 +2688,7 @@
         }
       }
     },
-    "On an iPad, a cloud drive's app may not keep a hidden folder, so Treewise makes a folder named treewise.settings you can see in the drive. A Mac that syncs this drive later uses it too." : {
+    "On an iPad, a cloud drive’s app may not keep a hidden folder, so Treewise creates a folder named treewise.settings you can see in the drive. A Mac that syncs this drive later uses it too." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4061,7 +4061,7 @@
         }
       }
     },
-    "Tap a folder to rename it. Its menu makes a folder inside, moves or deletes it." : {
+    "Tap a folder to rename it. Its menu creates a folder inside, moves or deletes it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4109,7 +4109,7 @@
         }
       }
     },
-    "The drive renamed Treewise's folder, so this device does not sync in it." : {
+    "The drive renamed Treewise’s folder, so this device does not sync in it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4333,7 +4333,7 @@
         }
       }
     },
-    "Turn a drive off to keep Treewise's settings out of it on this device. Your files stay as they are." : {
+    "Turn a drive off to keep Treewise’s settings out of it on this device. Your files stay as they are." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

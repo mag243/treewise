@@ -164,7 +164,7 @@ extension UIReviewTests {
         let overview = app.windows.matching(NSPredicate(format: "title BEGINSWITH 'Suggest Names'"))
             .firstMatch
         XCTAssertTrue(overview.waitForExistence(timeout: Self.timeout), "the overview opens")
-        let change = overview.links["Change"].firstMatch
+        let change = overview.links["Edit…"].firstMatch
         guard change.waitForExistence(timeout: Self.timeout) else {
             return XCTFail("the paid add-on's pattern can be changed")
         }
@@ -199,7 +199,7 @@ extension UIReviewTests {
     /// (ADR 0156).
     @MainActor
     private func reviewPatternCompletion(in overview: XCUIElement, appearance: String?) {
-        let change = overview.links["Change"].firstMatch
+        let change = overview.links["Edit…"].firstMatch
         guard change.waitForExistence(timeout: Self.timeout) else {
             return XCTFail("the add-on's pattern can be changed")
         }

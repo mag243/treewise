@@ -110,7 +110,7 @@ private struct SavedPatternEditor: View {
                 Text("Pattern")
             } footer: {
                 if let problem = NameTemplate.problemInForm(of: text) {
-                    Text(NameReviewText.text(for: problem)).foregroundStyle(.red)
+                    Text(NameReviewText.text(for: problem)).foregroundStyle(.orange)
                 }
             }
         }

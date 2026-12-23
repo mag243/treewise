@@ -34,7 +34,7 @@ struct TemplateEditor: View {
                     }
                 } footer: {
                     Text(
-                        "Tap a folder to rename it. Its menu makes a folder inside, moves or deletes it."
+                        "Tap a folder to rename it. Its menu creates a folder inside, moves or deletes it."
                     )
                 }
             }

@@ -49,7 +49,7 @@ final class NameReviewAddOnsView: NSObject {
         toggle.font = .preferredFont(forTextStyle: .callout)
         reading.style = .spinning
         reading.controlSize = .small
-        readingText.font = .preferredFont(forTextStyle: .caption1)
+        readingText.font = TextStyle.small
         readingText.textColor = .secondaryLabelColor
         let top = NSStackView()
         top.setViews([toggle], in: .leading)

@@ -130,7 +130,7 @@ public enum SmartFilingReportText {
             parts.append(
                 String(
                     localized:
-                        "In \(sure) of \(report.folders.count) folders Treewise proposes by itself; tried on these documents it names the right folder and year for \(share) in 100.",
+                        "In \(sure) of \(report.folders.count) folders Treewise suggests by itself; tried on these documents it names the right folder and year for \(share) in 100.",
                     bundle: .module))
         }
         return parts.joined(separator: " ")
@@ -206,7 +206,7 @@ public enum SmartFilingReportText {
     /// What a folder's documents get when they are new.
     public static func sureness(_ folder: SmartFilingReport.Folder) -> String {
         switch folder.sureness {
-        case .ofOne: String(localized: "Proposes by itself", bundle: .module)
+        case .ofOne: String(localized: "Suggests by itself", bundle: .module)
         case .ofOneOfThree: String(localized: "To choose from", bundle: .module)
         case .ofNone: String(localized: "Only when asked", bundle: .module)
         }

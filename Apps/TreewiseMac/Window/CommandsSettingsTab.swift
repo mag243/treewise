@@ -21,7 +21,7 @@ final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTabl
     private lazy var editor = CommandEditor(settings: settings)
     private let terminalNote = SettingsList.note("")
     private lazy var remove = ActionButton(
-        title: String(localized: "Remove Command"), symbol: "minus"
+        title: String(localized: "Delete Command"), symbol: "minus"
     ) { [weak self] in self?.removeSelected() }
     private lazy var makeDefault = SettingsForm.button("Make Default") { [weak self] in
         guard let self, let selected else { return }
@@ -53,8 +53,8 @@ final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTabl
                     "Each runs in a new window of the terminal chosen in Other Apps, in the folder, as Open in Terminal does. ✓ marks the default, which ⌥⌃⌘T runs. They show under Commands in the context menu and the File menu."
             ))
         let stack = NSStackView(views: [
-            SettingsList.heading(String(localized: "Commands")), note, list(), buttons(),
-            editor.makeView(), terminalNote,
+            SettingsList.heading(String(localized: "Commands")), list(), buttons(),
+            editor.makeView(), note, terminalNote,
         ])
         stack.orientation = .vertical
         stack.alignment = .leading
@@ -118,7 +118,7 @@ final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTabl
             terminal.map {
                 String(
                     localized:
-                        "\($0) can't run a command it is given. Choose Terminal or iTerm in Other Apps to use these."
+                        "\($0) can’t run a command it is given. Choose Terminal or iTerm in Other Apps to use these."
                 )
             } ?? ""
         terminalNote.isHidden = terminal == nil
@@ -166,7 +166,7 @@ final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTabl
         name.lineBreakMode = .byTruncatingTail
         name.widthAnchor.constraint(equalToConstant: Self.nameWidth).isActive = true
         let line = NSTextField(labelWithString: command.command)
-        line.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+        line.font = TextStyle.pattern
         line.textColor = .secondaryLabelColor
         line.lineBreakMode = .byTruncatingTail
         line.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)

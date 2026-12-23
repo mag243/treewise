@@ -69,7 +69,7 @@ enum SmartFilingMenu {
         if let dismiss {
             menu.addItem(
                 ClosureMenuItem(
-                    String(localized: "Don't Propose for This File"), handler: dismiss))
+                    String(localized: "Don’t Suggest for This File"), handler: dismiss))
         }
         return menu
     }

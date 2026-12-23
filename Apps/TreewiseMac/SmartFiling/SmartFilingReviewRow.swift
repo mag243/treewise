@@ -151,7 +151,7 @@ extension SmartFilingReviewRow {
         guard let problem = problem(of: entry) else { return line }
         // Below the name, in its colour, so it reads without the pointer on the field.
         let text = NSTextField(wrappingLabelWithString: problem)
-        text.font = .preferredFont(forTextStyle: .caption1)
+        text.font = TextStyle.small
         text.textColor = Tint.problem
         text.setAccessibilityIdentifier("smartFilingReviewProblem")
         return stacked(text, below: line, under: field, indent: problemIndent)

@@ -90,7 +90,7 @@ enum CommandApproval {
         alert.addButton(withTitle: String(localized: "Cancel"))
         alert.addButton(
             withTitle: standing == .new
-                ? String(localized: "Remove Command…") : String(localized: "Restore Previous"))
+                ? String(localized: "Delete Command…") : String(localized: "Restore Previous"))
         return alert
     }
 }

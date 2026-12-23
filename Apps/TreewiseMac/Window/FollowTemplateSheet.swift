@@ -6,7 +6,7 @@ import TreewiseUI
 /// which keep their own, what it lacks, and the folders beside it that fit too.
 @MainActor
 enum FollowTemplateSheet {
-    private static let width: CGFloat = 480
+    private static let width = SheetLayout.width
 
     /// Opens the sheet for `folder` and `template` on `window`.
     static func present(
@@ -60,7 +60,7 @@ enum FollowTemplateSheet {
         let cancel = ClosureButton(title: String(localized: "Cancel")) { end(false) }
         let stack = SheetLayout.column(
             views + [
-                note(String(localized: "No files are renamed.")),
+                SheetLayout.note(String(localized: "No files are renamed.")),
                 SheetLayout.buttonRow(cancel: cancel, confirm: follow),
             ])
         stack.widthAnchor.constraint(equalToConstant: width).isActive = true
@@ -78,17 +78,19 @@ enum FollowTemplateSheet {
             SheetLayout.title(
                 String(
                     localized: "Let “\(model.folder.name)” follow “\(model.template.name)”?")),
-            note(effect(of: model)),
+            SheetLayout.note(effect(of: model)),
         ]
         if !model.lacking.isEmpty {
             let names = model.lacking.map { "“\($0.joined(separator: " › "))”" }
                 .formatted(.list(type: .and))
             views.append(
-                note(String(localized: "It does not have \(names). No folder is made.")))
+                SheetLayout.note(
+                    String(localized: "It does not have \(names). No folder is created.")))
         }
         if let followed = model.followed {
             views.append(
-                note(String(localized: "It follows “\(followed.name)” now, and stops doing so.")))
+                SheetLayout.note(
+                    String(localized: "It follows “\(followed.name)” now, and stops doing so.")))
         }
         return views
     }
@@ -129,12 +131,5 @@ enum FollowTemplateSheet {
         parts.append(
             String(localized: "When the template’s patterns change, this folder changes along."))
         return parts.joined(separator: " ")
-    }
-
-    private static func note(_ text: String) -> NSTextField {
-        let note = NSTextField(wrappingLabelWithString: text)
-        note.textColor = .secondaryLabelColor
-        note.preferredMaxLayoutWidth = width - 2 * SheetLayout.margin
-        return note
     }
 }

@@ -32,8 +32,7 @@ final class AcknowledgementsWindow: NSObject {
         if let text = scroll.documentView as? NSTextView {
             text.isEditable = false
             text.textContainerInset = Self.inset
-            text.font = .monospacedSystemFont(
-                ofSize: NSFont.smallSystemFontSize, weight: .regular)
+            text.font = TextStyle.pattern
             text.string = Self.text()
             text.setAccessibilityIdentifier("acknowledgements")
         }

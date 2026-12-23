@@ -14,7 +14,7 @@ final class LinkButton: NSButton {
             string: title,
             attributes: [
                 .foregroundColor: NSColor.linkColor,
-                .font: NSFont.preferredFont(forTextStyle: .caption1),
+                .font: TextStyle.small,
             ])
         setAccessibilityRole(.link)
         setAccessibilityLabel(title)

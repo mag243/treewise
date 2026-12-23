@@ -37,7 +37,7 @@ struct SaveTemplateSheet: View {
                         }
                     }
                 } else if let problem {
-                    Section { Text(problem).foregroundStyle(.red) }
+                    Section { Text(problem).foregroundStyle(.orange) }
                 }
             }
             .reportsSheetHeight()

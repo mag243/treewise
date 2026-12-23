@@ -29,7 +29,7 @@ extension LaunchTests {
         XCTAssertTrue(create.appeared(timeout: Self.launchTimeout), "the sheet shows")
         create.click()
         XCTAssertTrue(
-            window.staticTexts["Made 2 folders."].appeared(timeout: Self.launchTimeout),
+            window.staticTexts["Created 2 folders."].appeared(timeout: Self.launchTimeout),
             "the template filled the year")
 
         XCTAssertTrue(

@@ -180,7 +180,7 @@ final class AddOnCardView: NSView {
         let color = AddOnCardStyle.color(of: card.tone)
         label.textColor = color
         label.font = .systemFont(
-            ofSize: NSFont.preferredFont(forTextStyle: .caption1).pointSize, weight: .semibold)
+            ofSize: NSFont.smallSystemFontSize, weight: .semibold)
         return AddOnCardStyle.pill(label, color: color)
     }
 
@@ -273,7 +273,7 @@ final class AddOnCardView: NSView {
 
     private static func caption(_ text: String) -> NSTextField {
         let label = NSTextField(labelWithString: text)
-        label.font = .preferredFont(forTextStyle: .caption1)
+        label.font = TextStyle.small
         label.textColor = .secondaryLabelColor
         label.lineBreakMode = .byTruncatingTail
         return label
@@ -283,7 +283,7 @@ final class AddOnCardView: NSView {
     private static func purpose(of module: AddOnDescription) -> String {
         switch module.kind {
         case .names where module.names.neededContent.isEmpty:
-            String(localized: "Suggests file names in the folder's pattern")
+            String(localized: "Suggests file names in the folder’s pattern")
         case .names:
             String(localized: "Suggests file names based on what a file contains")
         case .smartFiling:

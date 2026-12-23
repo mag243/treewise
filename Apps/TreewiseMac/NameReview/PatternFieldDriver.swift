@@ -25,7 +25,7 @@ final class PatternFieldDriver: NSObject, NSTextFieldDelegate {
         field = SelectionKeepingField(string: text)
         self.marks = marks
         super.init()
-        field.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+        field.font = TextStyle.pattern
         field.delegate = self
         field.lastSelection = NSRange(location: (text as NSString).length, length: 0)
         field.mark(marks(text))

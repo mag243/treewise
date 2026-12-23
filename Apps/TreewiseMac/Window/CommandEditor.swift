@@ -63,16 +63,16 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         command.onEndEditing = { [weak self] in self?.commit() }
         for field in [folderNames, fileNames] {
             field.delegate = self
-            field.font = .monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+            field.font = TextStyle.pattern
         }
         folderNames.setAccessibilityLabel(String(localized: "Folder names"))
         fileNames.setAccessibilityLabel(String(localized: "File names"))
         for label in [nameProblem, problem, scopeProblem] {
-            label.font = .preferredFont(forTextStyle: .caption1)
+            label.font = TextStyle.small
             label.textColor = Tint.problem
         }
         for label in [missing, outside] {
-            label.font = .preferredFont(forTextStyle: .caption1)
+            label.font = TextStyle.small
             label.textColor = .secondaryLabelColor
         }
         outside.lineBreakMode = .byTruncatingMiddle
@@ -180,7 +180,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
         case .new, .approved:
             outside.stringValue = String(
                 localized: "Added outside this Mac. Treewise asks before it runs.")
-            settle.title = String(localized: "Remove Command")
+            settle.title = String(localized: "Delete Command")
         }
     }
 
@@ -231,7 +231,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
             programs.first.map {
                 String(
                     localized:
-                        "\($0) isn't found on this Mac. The command is left out of the menus.")
+                        "\($0) isn’t found on this Mac. The command is left out of the menus.")
             } ?? ""
         show(missing, !programs.isEmpty)
     }

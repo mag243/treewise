@@ -41,7 +41,7 @@ struct GeneralSettings: View {
                     )
                     if showsDrives {
                         Text(
-                            "Turn a drive off to keep Treewise's settings out of it on this device. Your files stay as they are."
+                            "Turn a drive off to keep Treewise’s settings out of it on this device. Your files stay as they are."
                         )
                     }
                 }
@@ -73,12 +73,12 @@ struct GeneralSettings: View {
             presenting: starting
         ) { drive in
             Button("Cancel", role: .cancel) {}
-            Button("Make Folder") {
+            Button("Create Folder") {
                 Task { await IPadSync.startHere(drive.folder, settings: settings) }
             }
         } message: { _ in
             Text(
-                "On an iPad, a cloud drive's app may not keep a hidden folder, so Treewise makes a folder named treewise.settings you can see in the drive. A Mac that syncs this drive later uses it too."
+                "On an iPad, a cloud drive’s app may not keep a hidden folder, so Treewise creates a folder named treewise.settings you can see in the drive. A Mac that syncs this drive later uses it too."
             )
         }
         .sheet(isPresented: $isReviewing) {
@@ -132,7 +132,7 @@ struct GeneralSettings: View {
                 Button("Start Syncing from This iPad") { starting = drive }
                     .buttonStyle(.borderless)
             case .renamed:
-                Text("The drive renamed Treewise's folder, so this device does not sync in it.")
+                Text("The drive renamed Treewise’s folder, so this device does not sync in it.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

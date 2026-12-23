@@ -18,7 +18,8 @@ extension LaunchTests {
         let create = window.sheets.firstMatch.buttons["Create Folders"]
         XCTAssertTrue(create.appeared(timeout: Self.launchTimeout))
         create.click()
-        XCTAssertTrue(window.staticTexts["Made 3 folders."].appeared(timeout: Self.launchTimeout))
+        XCTAssertTrue(
+            window.staticTexts["Created 3 folders."].appeared(timeout: Self.launchTimeout))
         window.tables.staticTexts["Documents"].doubleClick()
         let made = window.tables.staticTexts[Self.client]
         XCTAssertTrue(made.appeared(timeout: Self.launchTimeout))

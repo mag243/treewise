@@ -27,7 +27,7 @@ final class HistoryCommitCell: NSTableCellView {
                 titleField.font ?? .systemFont(ofSize: NSFont.systemFontSize),
                 toHaveTrait: .italicFontMask)
         }
-        let detailField = Self.label(detail, font: .systemFont(ofSize: NSFont.smallSystemFontSize))
+        let detailField = Self.label(detail, font: TextStyle.small)
         detailField.textColor = .secondaryLabelColor
         textField = titleField
         self.detailField = detailField
@@ -45,7 +45,7 @@ final class HistoryCommitCell: NSTableCellView {
     /// A line of its own, such as a rename's band or "Reading older commits…".
     init(note: String) {
         super.init(frame: .zero)
-        let field = Self.label(note, font: .systemFont(ofSize: NSFont.smallSystemFontSize))
+        let field = Self.label(note, font: TextStyle.small)
         field.textColor = .secondaryLabelColor
         textField = field
         place(field)

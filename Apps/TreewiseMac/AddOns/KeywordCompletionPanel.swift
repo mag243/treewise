@@ -158,7 +158,7 @@ final class KeywordCompletionPanel: NSPanel, NSTableViewDataSource, NSTableViewD
     /// The row's keyword in the colour the field gives that keyword as it is, so a row to
     /// choose a format, `{date:…}`, is not marked as a problem.
     private func token(of row: KeywordCompletion.Row) -> NSAttributedString {
-        let font = NSFont.monospacedSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+        let font = TextStyle.pattern
         let token = NSMutableAttributedString(string: row.shown, attributes: [.font: font])
         if let color = marks(Self.plain(of: row)).first?.color {
             token.addAttribute(

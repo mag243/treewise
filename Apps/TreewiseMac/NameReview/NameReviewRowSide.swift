@@ -141,7 +141,7 @@ extension NameReviewRowSide {
         let skip = NSPopUpButton(frame: .zero, pullsDown: true)
         skip.isBordered = false
         skip.controlSize = .small
-        skip.font = .preferredFont(forTextStyle: .caption1)
+        skip.font = TextStyle.small
         let menu = NSMenu()
         menu.addItem(withTitle: String(localized: "Skip"), action: nil, keyEquivalent: "")
         menu.addItem(ClosureMenuItem(String(localized: "Skip")) { model.skip(id) })

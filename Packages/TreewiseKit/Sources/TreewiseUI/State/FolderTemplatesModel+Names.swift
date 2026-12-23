@@ -25,7 +25,7 @@ extension FolderTemplatesModel {
             ?? newAddOn
         names.patterns[addOn] = text
         let changed = names
-        await edit(id, named: "Change Name Pattern", undoManager: undoManager) { tree in
+        await edit(id, named: "Edit Name Pattern", undoManager: undoManager) { tree in
             (tree.settingNames(changed, at: path), path)
         }
         return nil

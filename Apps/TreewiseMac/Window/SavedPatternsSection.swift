@@ -19,7 +19,7 @@ final class SavedPatternsSection: NSObject, NSTableViewDataSource, NSTableViewDe
     private let editor: SavedPatternEditor
     private var contextMenu: SettingsListMenu?
     private lazy var remove = ActionButton(
-        title: String(localized: "Remove Pattern"), symbol: "minus"
+        title: String(localized: "Delete Pattern"), symbol: "minus"
     ) { [weak self] in self?.removeSelected() }
     private lazy var makeDefault = SettingsForm.button("Make Default") { [weak self] in
         guard let self, let selected else { return }
@@ -233,7 +233,7 @@ private final class SavedPatternEditor: NSObject, NSTextFieldDelegate {
         pattern.onChange = { [weak self] in self?.typed($0) }
         pattern.onSubmit = { [weak self] in self?.commit() }
         pattern.onEndEditing = { [weak self] in self?.commit() }
-        problem.font = .preferredFont(forTextStyle: .caption1)
+        problem.font = TextStyle.small
         problem.textColor = Tint.problem
     }
 

@@ -29,7 +29,7 @@ enum SmartFilingReviewSheet {
 /// The sheet's view: the groups in a list that scrolls, and the buttons.
 @MainActor
 final class SmartFilingReviewController: NSViewController {
-    private static let width: CGFloat = 640
+    private static let width = SheetLayout.wideWidth
     private static let listHeight: CGFloat = 340
     private static var innerWidth: CGFloat { width - 2 * SheetLayout.margin }
 
@@ -57,11 +57,11 @@ final class SmartFilingReviewController: NSViewController {
     required init?(coder: NSCoder) { nil }
 
     override func loadView() {
-        let title = SheetLayout.title(String(localized: "File \(model.entries.count) files"))
+        let title = SheetLayout.title(String(localized: "File \(model.entries.count) Files"))
         let note = SettingsList.note(
             String(
                 localized:
-                    "Each file goes to the folder Treewise guesses for it, under the name by that folder's pattern. Change a folder or a name, or leave a file out."
+                    "Each file goes to the folder Treewise suggests for it, under the name by that folder’s pattern. Change a folder or a name, or leave a file out."
             ), width: Self.innerWidth)
         table.addTableColumn(NSTableColumn(identifier: .init("file")))
         table.selectionHighlightStyle = .none

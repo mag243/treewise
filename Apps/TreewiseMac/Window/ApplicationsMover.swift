@@ -33,7 +33,7 @@ enum ApplicationsMover {
                 "Treewise can keep itself up to date only from the Applications folder. Afterwards you can move this copy to the Trash."
         )
         alert.addButton(withTitle: String(localized: "Move to Applications"))
-        alert.addButton(withTitle: String(localized: "Don't Move"))
+        alert.addButton(withTitle: String(localized: "Don’t Move"))
         alert.showsSuppressionButton = true
         let answer = alert.runModal()
         if alert.suppressionButton?.state == .on {

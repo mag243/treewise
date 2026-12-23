@@ -46,9 +46,9 @@ final class AddOnPatternEditor: NSStackView {
         pattern.field.setAccessibilityLabel(String(localized: "Pattern"))
         pattern.field.widthAnchor.constraint(equalToConstant: Self.fieldWidth).isActive = true
         done.controlSize = .small
-        problem.font = .preferredFont(forTextStyle: .caption1)
+        problem.font = TextStyle.small
         problem.textColor = Tint.problem
-        hint.font = .preferredFont(forTextStyle: .caption1)
+        hint.font = TextStyle.small
         hint.textColor = .secondaryLabelColor
         hint.preferredMaxLayoutWidth = Self.fieldWidth
         hint.setAccessibilityIdentifier("patternHint")
@@ -72,8 +72,7 @@ final class AddOnPatternEditor: NSStackView {
                 pattern.insert(token)
             }
             button.controlSize = .small
-            button.font = .monospacedSystemFont(
-                ofSize: NSFont.smallSystemFontSize, weight: .regular)
+            button.font = TextStyle.pattern
             buttons.append(button)
         }
         let model = model

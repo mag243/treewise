@@ -122,7 +122,7 @@ final class AddOnBlock: NSStackView {
             labelWithString: model.followedTemplateName(for: id).map {
                 String(localized: "from template “\($0)”")
             } ?? NameReviewText.origin(of: module))
-        origin.font = .preferredFont(forTextStyle: .caption1)
+        origin.font = TextStyle.small
         origin.textColor = module.origin == .user ? .controlAccentColor : .secondaryLabelColor
         views.append(origin)
         views += licenceViews(module)
@@ -139,7 +139,7 @@ final class AddOnBlock: NSStackView {
             return notTriedViews(module.id)
         case .trial(let days):
             let text = NSTextField(labelWithString: LicenceText.state(.trial(daysLeft: days)))
-            text.font = .preferredFont(forTextStyle: .caption1)
+            text.font = TextStyle.small
             text.textColor = .secondaryLabelColor
             return [text]
         case .unlicensed:
@@ -148,7 +148,7 @@ final class AddOnBlock: NSStackView {
                     ?? NSImage())
             lock.contentTintColor = Tint.problem
             let text = NSTextField(labelWithString: LicenceText.state(.unlicensed))
-            text.font = .preferredFont(forTextStyle: .caption1)
+            text.font = TextStyle.small
             text.textColor = Tint.problem
             var views: [NSView] = [lock, text]
             if module.description.purchaseURL != nil {
@@ -168,7 +168,7 @@ final class AddOnBlock: NSStackView {
     /// An add-on never tried: the offer to try it, and the way to a licence (ADR 0088).
     private func notTriedViews(_ id: String) -> [NSView] {
         let text = NSTextField(labelWithString: LicenceText.state(.notTried))
-        text.font = .preferredFont(forTextStyle: .caption1)
+        text.font = TextStyle.small
         text.textColor = .secondaryLabelColor
         return [
             text,
@@ -195,7 +195,7 @@ final class AddOnBlock: NSStackView {
             views.append(savedPatterns(module, title: nil))
         }
         if module.isOn, !isEditing {
-            views.append(LinkButton(String(localized: "Change")) { [actions] in actions.edit(id) })
+            views.append(LinkButton(String(localized: "Edit…")) { [actions] in actions.edit(id) })
         }
         return views
     }

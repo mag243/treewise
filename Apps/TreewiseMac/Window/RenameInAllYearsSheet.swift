@@ -119,12 +119,13 @@ private final class RenameInAllYearsSheetController: NSViewController, NSTextFie
         case show(FileItem.ID)
     }
 
-    private static let width: CGFloat = 520
+    private static let width = SheetLayout.width
     private static let listHeight: CGFloat = 200
 
     private let model: RenameInAllYearsModel
     private let name = NSTextField()
     private let rows = NSStackView()
+    private lazy var all = CheckAllBox { [weak self] in self?.setAll($0) }
     /// A checkbox for each template corrected along, on by default (ADR 0141).
     private lazy var templateBoxes: [NSButton] = model.templates.map { template in
         let box = NSButton(
@@ -149,9 +150,8 @@ private final class RenameInAllYearsSheetController: NSViewController, NSTextFie
     required init?(coder: NSCoder) { nil }
 
     override func loadView() {
-        let title = NSTextField(
-            labelWithString: String(localized: "Rename “\(model.oldName)” in All Years"))
-        title.font = .preferredFont(forTextStyle: .headline)
+        let title = SheetLayout.title(
+            String(localized: "Rename “\(model.oldName)” in All Years"))
         name.stringValue = model.newName
         name.delegate = self
         name.setAccessibilityIdentifier("renameInAllYearsName")
@@ -165,7 +165,7 @@ private final class RenameInAllYearsSheetController: NSViewController, NSTextFie
         rename.setAccessibilityIdentifier("renameInAllYearsRename")
         let buttons = SheetLayout.buttonRow(cancel: cancel, confirm: rename)
         let list = listView()
-        let stack = SheetLayout.column([title, nameRow, list] + templateBoxes + [buttons])
+        let stack = SheetLayout.column([title, nameRow, all, list] + templateBoxes + [buttons])
         stack.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
         for view in [list, buttons] {
             view.widthAnchor.constraint(
@@ -226,6 +226,11 @@ private final class RenameInAllYearsSheetController: NSViewController, NSTextFie
         update()
     }
 
+    private func setAll(_ isOn: Bool) {
+        model.excluded = isOn ? [] : Set(model.plan.renames.map(\.item))
+        update()
+    }
+
     private func update() {
         let unchanged = model.trimmedName == model.oldName
         rows.setViews(model.plan.entries.map { unchanged ? place($0.place) : row($0) }, in: .top)
@@ -238,6 +243,10 @@ private final class RenameInAllYearsSheetController: NSViewController, NSTextFie
         rename.title =
             unchanged ? String(localized: "Rename") : String(localized: "Rename \(count) Folders")
         rename.isEnabled = model.canRename
+        // Until a new name is typed there is nothing to check.
+        let renamed = unchanged ? 0 : model.plan.renames.count
+        all.title = String(localized: "All \(renamed) folders")
+        all.show(count, of: renamed)
     }
 
     /// A year's folder while the name is still the old one: where it is, nothing more.

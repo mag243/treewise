@@ -90,7 +90,7 @@ enum AddOnCardStyle {
                     "This add-on is in beta and not open to everyone yet. It works only with a licence key for it."
             )
         let note = NSTextField(wrappingLabelWithString: text)
-        note.font = .preferredFont(forTextStyle: .caption1)
+        note.font = TextStyle.small
         note.textColor = .secondaryLabelColor
         note.preferredMaxLayoutWidth = width
         return note
@@ -146,7 +146,7 @@ final class LegendView: NSView {
         var x: CGFloat = 0
         let labels = kinds.map { _, name in
             let label = NSTextField(labelWithString: name)
-            label.font = .preferredFont(forTextStyle: .caption2)
+            label.font = TextStyle.small
             label.textColor = .secondaryLabelColor
             return label
         }
@@ -286,7 +286,7 @@ final class FieldChip: NSView {
     }
 
     private static func text(of field: RecognizedField, color: NSColor) -> NSAttributedString {
-        let size = NSFont.preferredFont(forTextStyle: .caption1).pointSize
+        let size = NSFont.smallSystemFontSize
         let text = NSMutableAttributedString(
             string: field.token,
             attributes: [

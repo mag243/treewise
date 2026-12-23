@@ -255,7 +255,7 @@ final class TemplatesSettingsTab: NSViewController, NSTableViewDataSource, NSTab
             labelWithString: template.hasYear
                 ? String(localized: "\(folders) folders · {year}")
                 : String(localized: "\(folders) folders"))
-        count.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        count.font = TextStyle.small
         count.textColor = .secondaryLabelColor
         let line = NSStackView(views: [name, count])
         line.alignment = .firstBaseline

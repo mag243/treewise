@@ -147,7 +147,7 @@ final class NameReviewRowView: NSView {
             view = nameField.field
         case .name(let name):
             newName.attributedStringValue = marked(name, dateFromFile: look.dateFromFile)
-            newName.textColor = look.isConflicting ? .systemRed : .labelColor
+            newName.textColor = look.isConflicting ? Tint.problem : .labelColor
             view = newName
         case .empty(let words):
             newName.attributedStringValue = NSAttributedString(

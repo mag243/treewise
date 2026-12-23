@@ -79,14 +79,14 @@ final class AboutPanel: NSObject {
         NSAttributedString(
             string: string,
             attributes: [
-                .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+                .font: TextStyle.small,
                 .foregroundColor: color,
             ])
     }
 
     private static func link(_ title: String, to address: String) -> NSAttributedString {
         var attributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+            .font: TextStyle.small
         ]
         if let url = URL(string: address) { attributes[.link] = url }
         return NSAttributedString(string: title, attributes: attributes)

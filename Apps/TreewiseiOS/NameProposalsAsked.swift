@@ -29,7 +29,7 @@ final class NameProposalsAsked {
             let model = await browser.makeNameProposals(
                 for: item, host: NameServices.moduleHost, store: NameServices.folderSettings)
         else {
-            answer([], note: String(localized: "No proposal."))
+            answer([], note: String(localized: "No suggestion."))
             return
         }
         self.model = model
@@ -71,6 +71,6 @@ final class NameProposalsAsked {
     private static func note(for entry: NameProposalSession.Entry?) -> String {
         if entry?.isOutOfScope == true { return String(localized: "Not for these add-ons.") }
         if entry?.restsFitting == true { return String(localized: "This name already fits.") }
-        return String(localized: "No proposal.")
+        return String(localized: "No suggestion.")
     }
 }

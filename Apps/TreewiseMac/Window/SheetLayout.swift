@@ -8,6 +8,9 @@ enum SheetLayout {
     static let margin: CGFloat = 20
     /// The room between a sheet's parts.
     static let spacing: CGFloat = 12
+    /// A sheet's width; `wideWidth` for one with a table of several columns.
+    static let width: CGFloat = 480
+    static let wideWidth: CGFloat = 640
     static let insets = NSEdgeInsets(top: margin, left: margin, bottom: margin, right: margin)
 
     /// A column of `views`, with the margin around it and the spacing between them.
@@ -29,16 +32,22 @@ enum SheetLayout {
         return title
     }
 
-    /// The buttons at a sheet's foot: `leading` at the start, then Cancel, on Escape, and
-    /// the default button, on Return, at the end, as macOS places them.
-    static func buttonRow(leading: [NSView] = [], cancel: NSButton?, confirm: NSButton)
-        -> NSStackView
-    {
+    /// Explaining text in a sheet of `width`: small and grey, as every note (ADR 0200).
+    static func note(_ text: String, width: CGFloat = width) -> NSTextField {
+        SettingsList.note(text, width: width - 2 * margin)
+    }
+
+    /// The buttons at a sheet's foot: `leading`, which leave the sheet open, at the start;
+    /// at the end `other`, a second choice, then Cancel, on Escape, and the default button,
+    /// on Return (ADR 0200).
+    static func buttonRow(
+        leading: [NSView] = [], other: NSButton? = nil, cancel: NSButton?, confirm: NSButton
+    ) -> NSStackView {
         cancel?.keyEquivalent = "\u{1b}"
         confirm.keyEquivalent = "\r"
         let row = NSStackView()
         row.setViews(leading, in: .leading)
-        row.setViews([cancel, confirm].compactMap { $0 }, in: .trailing)
+        row.setViews([other, cancel, confirm].compactMap { $0 }, in: .trailing)
         return row
     }
 }

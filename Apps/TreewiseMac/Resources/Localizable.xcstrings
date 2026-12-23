@@ -1,7 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ Can't Run Commands" : {
+    "%@ Can’t Run Commands" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -72,7 +72,7 @@
         }
       }
     },
-    "%@ can't run a command it is given. Choose Terminal or iTerm in Other Apps to use these." : {
+    "%@ can’t run a command it is given. Choose Terminal or iTerm in Other Apps to use these." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -88,7 +88,7 @@
         }
       }
     },
-    "%@ doesn't take this format." : {
+    "%@ doesn’t take this format." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -164,7 +164,7 @@
         }
       }
     },
-    "%@ isn't a keyword. Choose one from Insert Keyword." : {
+    "%@ isn’t a keyword. Choose one from Insert Keyword." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -180,7 +180,7 @@
         }
       }
     },
-    "%@ isn't found on this Mac. The command is left out of the menus." : {
+    "%@ isn’t found on this Mac. The command is left out of the menus." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -794,7 +794,7 @@
         }
       }
     },
-    "%lld folders. {year} stands for the year, so the template makes any year’s folders." : {
+    "%lld folders. {year} stands for the year, so the template creates any year’s folders." : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -820,13 +820,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld folder. {year} stands for the year, so the template makes any year’s folders."
+                  "value" : "%lld folder. {year} stands for the year, so the template creates any year’s folders."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "%lld folders. {year} stands for the year, so the template makes any year’s folders."
+                  "value" : "%lld folders. {year} stands for the year, so the template creates any year’s folders."
                 }
               }
             }
@@ -1058,7 +1058,7 @@
         }
       }
     },
-    "A new PDF, .txt or .md file in a watched folder is read, and when Treewise is sure where it belongs, a guess is ready there. Nothing is moved until you file it." : {
+    "A new PDF, .txt or .md file in a watched folder is read, and when Treewise is sure where it belongs, a suggestion is ready there. Nothing is moved until you file it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1106,7 +1106,7 @@
         }
       }
     },
-    "A proposed name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not." : {
+    "A suggested name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1122,7 +1122,7 @@
         }
       }
     },
-    "A quote isn't closed." : {
+    "A quote isn’t closed." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2366,7 +2366,7 @@
         }
       }
     },
-    "Can't read the sync file of %@, so changes made there don't arrive here." : {
+    "Can’t read the sync file of %@, so changes made there don’t arrive here." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2398,23 +2398,23 @@
         }
       }
     },
-    "Change" : {
+    "Edit…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ändern"
+            "value" : "Bearbeiten …"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wijzig"
+            "value" : "Wijzig…"
           }
         }
       }
     },
-    "Change Folders…" : {
+    "Edit Folders…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2491,22 +2491,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Door een ander apparaat vervangen wijzigingen"
-          }
-        }
-      }
-    },
-    "Change…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ändern …"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wijzig…"
           }
         }
       }
@@ -3463,7 +3447,7 @@
         }
       }
     },
-    "Don't Move" : {
+    "Don’t Move" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3479,23 +3463,7 @@
         }
       }
     },
-    "Don't Propose for This File" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für diese Datei nichts vorschlagen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen voorstel voor dit bestand"
-          }
-        }
-      }
-    },
-    "Don't propose for this file" : {
+    "Don’t Suggest for This File" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3707,7 +3675,7 @@
         }
       }
     },
-    "Each file goes to the folder Treewise guesses for it, under the name by that folder's pattern. Change a folder or a name, or leave a file out." : {
+    "Each file goes to the folder Treewise suggests for it, under the name by that folder’s pattern. Change a folder or a name, or leave a file out." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3799,22 +3767,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wijzig bewaarde patronen…"
-          }
-        }
-      }
-    },
-    "Edit…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bearbeiten …"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wijzig…"
           }
         }
       }
@@ -4089,64 +4041,6 @@
         }
       }
     },
-    "File %lld files" : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Datei ablegen"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Dateien ablegen"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "File %lld file"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "File %lld files"
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Berg %lld bestand op"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Berg %lld bestanden op"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "File names" : {
       "localizations" : {
         "de" : {
@@ -4372,7 +4266,7 @@
         }
       }
     },
-    "Folder's Name" : {
+    "Folder’s Name" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4388,7 +4282,7 @@
         }
       }
     },
-    "Folder's Path" : {
+    "Folder’s Path" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4823,7 +4717,7 @@
         }
       }
     },
-    "Git isn't installed on this Mac. It comes with Apple's Command Line Tools." : {
+    "Git isn’t installed on this Mac. It comes with Apple’s Command Line Tools." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5293,7 +5187,7 @@
         }
       }
     },
-    "It does not have %@. No folder is made." : {
+    "It does not have %@. No folder is created." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5844,7 +5738,7 @@
         }
       }
     },
-    "Made %lld folders." : {
+    "Created %lld folders." : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -5870,13 +5764,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Made %lld folder."
+                  "value" : "Created %lld folder."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Made %lld folders."
+                  "value" : "Created %lld folders."
                 }
               }
             }
@@ -5934,7 +5828,7 @@
         }
       }
     },
-    "Make something new in this folder" : {
+    "Create something new in this folder" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5950,7 +5844,7 @@
         }
       }
     },
-    "Makes %lld folders." : {
+    "Creates %lld folders." : {
       "localizations" : {
         "de" : {
           "variations" : {
@@ -5976,13 +5870,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Makes %lld folder."
+                  "value" : "Creates %lld folder."
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "Makes %lld folders."
+                  "value" : "Creates %lld folders."
                 }
               }
             }
@@ -6721,7 +6615,7 @@
         }
       }
     },
-    "No proposal." : {
+    "No suggestion." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6737,7 +6631,7 @@
         }
       }
     },
-    "No proposal. Type a name." : {
+    "No suggestion. Type a name." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -6785,7 +6679,7 @@
         }
       }
     },
-    "Not syncing in %@: the drive renamed Treewise's folder." : {
+    "Not syncing in %@: the drive renamed Treewise’s folder." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7465,7 +7359,7 @@
         }
       }
     },
-    "Propose by Itself" : {
+    "Suggest by Itself" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7818,7 +7712,7 @@
         }
       }
     },
-    "Remove Command" : {
+    "Delete Command" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7834,7 +7728,7 @@
         }
       }
     },
-    "Remove Command…" : {
+    "Delete Command…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7882,7 +7776,7 @@
         }
       }
     },
-    "Remove Pattern" : {
+    "Delete Pattern" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8269,7 +8163,7 @@
         }
       }
     },
-    "Repository's Name" : {
+    "Repository’s Name" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8285,7 +8179,7 @@
         }
       }
     },
-    "Repository's Path" : {
+    "Repository’s Path" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8826,7 +8720,7 @@
         }
       }
     },
-    "Selected Items' Names" : {
+    "Selected Items’ Names" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -8842,7 +8736,7 @@
         }
       }
     },
-    "Selected Items' Paths" : {
+    "Selected Items’ Paths" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -9747,7 +9641,7 @@
         }
       }
     },
-    "Suggests file names in the folder's pattern" : {
+    "Suggests file names in the folder’s pattern" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10669,7 +10563,7 @@
         }
       }
     },
-    "Treewise couldn't be set to show files" : {
+    "Treewise couldn’t be set to show files" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10765,7 +10659,7 @@
         }
       }
     },
-    "Treewise proposes these folders and those below them. To learn what belongs where, it reads the names there and the most recent documents of each folder, on this Mac, and keeps what it found, not their text. Nothing is sent anywhere." : {
+    "Treewise suggests these folders and those below them. To learn what belongs where, it reads the names there and the most recent documents of each folder, on this Mac, and keeps what it found, not their text. Nothing is sent anywhere." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -10813,7 +10707,7 @@
         }
       }
     },
-    "Treewise reads the documents in the folders ticked here to learn what belongs where. Of each document it keeps the words it uses, not its text, and only on the Mac that read it. Your other Macs with Smart Filing learn from this folder too." : {
+    "Treewise reads the documents in the folders checked here to learn what belongs where. Of each document it keeps the words it uses, not its text, and only on the Mac that read it. Your other Macs with Smart Filing learn from this folder too." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11333,7 +11227,7 @@
         }
       }
     },
-    "What Treewise learned from “%@”" : {
+    "What Treewise Learned from “%@”" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11836,7 +11730,7 @@
         }
       }
     },
-    "macOS didn't keep the setting, so Finder goes on showing files." : {
+    "macOS didn’t keep the setting, so Finder goes on showing files." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {

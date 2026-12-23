@@ -17,7 +17,7 @@ enum NewerPatternVersion {
         icon.contentTintColor = .secondaryLabelColor
         let notice = NSTextField(
             labelWithString: String(localized: "“\(pattern.name)” has a newer version:"))
-        notice.font = .preferredFont(forTextStyle: .caption1)
+        notice.font = TextStyle.small
         let text = NSTextField(labelWithAttributedString: PatternText.coloured(pattern.text))
         text.lineBreakMode = .byTruncatingTail
         let useIt = LinkButton(String(localized: "Use It")) {

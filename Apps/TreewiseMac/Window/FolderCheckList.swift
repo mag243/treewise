@@ -23,8 +23,7 @@ final class FolderCheckList: NSStackView {
     private(set) var checked: Set<FileItem.ID>
     private let ids: [FileItem.ID]
     private var boxes: [FileItem.ID: NSButton] = [:]
-    private lazy var all = NSButton(
-        checkboxWithTitle: "", target: self, action: #selector(allChanged))
+    private lazy var all = CheckAllBox { [weak self] in self?.setAll($0) }
 
     /// A list of `rows` with `checked` on; `allTitle` is the title of the one for all.
     init(_ rows: [Row], checked: Set<FileItem.ID>, allTitle: String) {
@@ -36,8 +35,6 @@ final class FolderCheckList: NSStackView {
         spacing = SheetLayout.spacing / 2
         if rows.count > 1 {
             all.title = allTitle
-            all.allowsMixedState = true
-            all.setAccessibilityIdentifier("checkAllFolders")
             addArrangedSubview(all)
             all.leadingAnchor.constraint(equalTo: leadingAnchor, constant: Self.inset).isActive =
                 true
@@ -59,6 +56,10 @@ final class FolderCheckList: NSStackView {
         list.edgeInsets = NSEdgeInsets(
             top: Self.inset / 2, left: Self.inset, bottom: Self.inset / 2, right: Self.inset)
         list.translatesAutoresizingMaskIntoConstraints = false
+        for line in list.arrangedSubviews {
+            line.widthAnchor.constraint(equalTo: list.widthAnchor, constant: -2 * Self.inset)
+                .isActive = true
+        }
         let document = FlippedView()
         document.translatesAutoresizingMaskIntoConstraints = false
         document.addSubview(list)
@@ -91,14 +92,17 @@ final class FolderCheckList: NSStackView {
             label.toolTip = detail.string
             views.append(label)
         }
-        let line = NSStackView(views: views)
+        // The detail stands at the row's end, so names and details are two columns (ADR 0200).
+        let line = NSStackView()
+        line.setViews([box], in: .leading)
+        line.setViews(Array(views.dropFirst()), in: .trailing)
         line.heightAnchor.constraint(equalToConstant: Self.rowHeight).isActive = true
         return line
     }
 
     private func update() {
         for (id, box) in boxes { box.state = checked.contains(id) ? .on : .off }
-        all.state = checked.isEmpty ? .off : checked.count == ids.count ? .on : .mixed
+        all.show(checked.count, of: ids.count)
     }
 
     @objc private func changed(_ box: NSButton) {
@@ -108,9 +112,8 @@ final class FolderCheckList: NSStackView {
         onChange(checked)
     }
 
-    /// A click checks every folder, unless every one is checked already.
-    @objc private func allChanged() {
-        checked = checked.count == ids.count ? [] : Set(ids)
+    private func setAll(_ isOn: Bool) {
+        checked = isOn ? Set(ids) : []
         update()
         onChange(checked)
     }
@@ -118,12 +121,13 @@ final class FolderCheckList: NSStackView {
 
 extension FolderCheckList.Row {
     /// Grey text after a folder's name.
+    @MainActor
     static func note(_ text: String) -> NSAttributedString {
         NSAttributedString(
             string: text,
             attributes: [
                 .foregroundColor: NSColor.secondaryLabelColor,
-                .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+                .font: TextStyle.small,
             ])
     }
 }

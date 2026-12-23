@@ -127,7 +127,7 @@ enum FolderTemplateSheet {
             await FolderTemplatesService.bar(for: browser).offer(
                 templateID, in: made.folder)
         }
-        let message = String(localized: "Made \(outcome.madeCount) folders.")
+        let message = String(localized: "Created \(outcome.madeCount) folders.")
         browser.statusMessage = message
         Task {
             try? await Task.sleep(for: messageDuration)
@@ -152,7 +152,7 @@ enum FolderTemplateSheet {
 /// The sheet's view: its fields, the tree and the buttons, following the model.
 @MainActor
 private final class FolderTemplateSheetController: NSViewController, NSTextFieldDelegate {
-    private static let width: CGFloat = 470
+    private static let width = SheetLayout.width
     private static let treeHeight: CGFloat = 220
     private static let fieldWidth: CGFloat = 64
     private static let years = 1900...2099
@@ -164,7 +164,7 @@ private final class FolderTemplateSheetController: NSViewController, NSTextField
     var finish: (Bool) -> Void = { _ in }
 
     private let tree = TemplateTreeList(height: treeHeight)
-    private let summary = NSTextField(wrappingLabelWithString: "")
+    private let summary = SheetLayout.note("")
     private let year = NSTextField()
     private let yearStepper = NSStepper()
     private let number = NSTextField()
@@ -193,8 +193,7 @@ private final class FolderTemplateSheetController: NSViewController, NSTextField
     required init?(coder: NSCoder) { nil }
 
     override func loadView() {
-        let title = NSTextField(labelWithString: making.title)
-        title.font = .preferredFont(forTextStyle: .headline)
+        let title = SheetLayout.title(making.title)
         var views: [NSView] = [title]
         views += model.fields.map(row(for:))
         views += [tree, summary, offerRow(), buttons()]
@@ -207,7 +206,6 @@ private final class FolderTemplateSheetController: NSViewController, NSTextField
         stack.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
         tree.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -2 * SheetLayout.margin)
             .isActive = true
-        summary.preferredMaxLayoutWidth = Self.width - 2 * SheetLayout.margin
         view = stack
         update()
     }
@@ -310,7 +308,7 @@ private final class FolderTemplateSheetController: NSViewController, NSTextField
             summary.stringValue = String(localized: "Every folder is already there.")
             summary.textColor = .secondaryLabelColor
         } else {
-            summary.stringValue = String(localized: "Makes \(model.toMakeCount) folders.")
+            summary.stringValue = String(localized: "Creates \(model.toMakeCount) folders.")
             summary.textColor = .secondaryLabelColor
         }
     }

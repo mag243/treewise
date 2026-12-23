@@ -10,9 +10,7 @@ enum PatternText {
         let text = NSMutableAttributedString(
             string: pattern,
             attributes: [
-                .font: NSFont.monospacedSystemFont(
-                    ofSize: NSFont.preferredFont(forTextStyle: .caption1).pointSize,
-                    weight: .regular)
+                .font: TextStyle.pattern
             ])
         for mark in FieldColors.marks(inPattern: pattern) {
             text.addAttribute(.backgroundColor, value: mark.color, range: mark.range)
