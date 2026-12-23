@@ -134,6 +134,9 @@ section[id] { scroll-margin-top: 16px; }
 /* The git badges as the app draws them: a dot, a ring and a diamond, each in its colour. */
 :root { --git-mod: #d97a00; --git-new: #1f9a4a; --git-con: #d93a30; }
 @media (prefers-color-scheme: dark) { :root { --git-mod: #f0a030; --git-new: #43c46f; --git-con: #ff5a4f; } }
+/* The mark of a folder's name pattern, in the app's grey. */
+:root { --mark: #7d7d7d; }
+@media (prefers-color-scheme: dark) { :root { --mark: #b5b5b5; } }
 .badge { width: 14px; height: 14px; vertical-align: -2px; margin-right: 6px; }
 .dim { opacity: .45; }
 h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
@@ -283,6 +286,19 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
     </table>
     </div>
     <p class="small">The date in a proposal is the date a photo was taken or a PDF was made, when the file holds one, otherwise the older of its created and modified dates; the overview marks it, so you can check it. The extension is never part of a pattern. Everything runs on your device, without the internet.</p>
+
+    <h3 id="pattern-mark">Folders with a name pattern <span class="tag">Mac only</span></h3>
+    <p class="small"><svg class="badge" viewBox="0 0 14 14" role="img" aria-label="A small grey square with two lines"><rect x="1" y="1" width="12" height="12" rx="2.9" fill="var(--mark)"/><path fill="var(--paper)" d="M3.4 4.36h7.2v1.92H3.4zM3.4 7.96h4.56v1.92H3.4z"/></svg>A small grey mark on a folder’s icon says that Treewise keeps a name pattern for that folder.</p>
+    <div class="wrap">
+    <table class="grid">
+      <thead><tr><th scope="col">To</th><th scope="col">Do this</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">See the pattern</th><td>Point at the icon, or select the folder and look in the details pane</td></tr>
+        <tr><th scope="row">Give a folder a pattern</th><td>Use Suggest Names there: once you rename files with a pattern, or choose Save Folder Settings, the folder keeps it</td></tr>
+        <tr><th scope="row">Hide the marks</th><td>Turn off Show a mark on folders with a name pattern in Settings › General; the patterns stay</td></tr>
+      </tbody>
+    </table>
+    </div>
   </section>
 
   <section id="fields">
@@ -464,7 +480,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
       </tbody>
     </table>
     </div>
-    <p class="small">The folders in the sidebar show the same badges, and a repository’s top folder has a small git mark at the end of its row. The Git column is off at first: right-click a column heading and choose Git. Sorting on it puts conflicts first, then the other changes.</p>
+    <p class="small">The folders in the sidebar show the same badges, and a repository’s top folder has a small git mark at the end of its row. The Git column is off at first: right-click a column heading and choose Git. Sorting on it puts conflicts first, then the other changes. Point at an icon with a badge to read what it means.</p>
 
     <h3>The branch in the status bar</h3>
     <div class="wrap">
