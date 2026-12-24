@@ -5,13 +5,14 @@ import XCTest
 
     /// Words on the Mac that lose their end, where nothing says what is left out.
     extension UIReviewChecks {
-        /// What a checkbox takes beside its title.
-        private static let checkboxRoom: CGFloat = 18
+        /// What a checkbox takes beside its title, and what a small one takes.
+        private static let checkboxRoom: CGFloat = 22
+        private static let smallCheckboxRoom: CGFloat = 18
         /// How much wider than its room a text may measure before it counts as cut.
         private static let wordsSlack: CGFloat = 3
-        /// The least height of a control with its text in the system's size; a lower one is a
-        /// small control.
-        private static let regularHeight: CGFloat = 16
+        /// The least height of a checkbox with its text in the system's size; a lower one is a
+        /// small control. XCTest gives a checkbox 18 points and a small one 16.
+        private static let regularHeight: CGFloat = 17
 
         static func cutWords(_ placed: [Placed]) -> [UIReviewFinding] {
             cutCheckboxes(placed) + cutSentences(placed)
@@ -27,7 +28,9 @@ import XCTest
                 else { return nil }
                 let isSmall = box.frame.height < regularHeight
                 let size = isSmall ? NSFont.smallSystemFontSize : NSFont.systemFontSize
-                let needs = width(of: box.title, size: size) + checkboxRoom
+                let needs =
+                    width(of: box.title, size: size)
+                    + (isSmall ? smallCheckboxRoom : checkboxRoom)
                 guard needs > box.frame.width + wordsSlack else { return nil }
                 return finding(
                     "cutCheckbox", box, "needs \(Int(needs)) in \(Int(box.frame.width))")
