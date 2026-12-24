@@ -86,8 +86,8 @@ extension FileTableCoordinator {
             self?.actions?.focus()
         }
         scrollView.hasVerticalScroller = true
-        scrollView.hasHorizontalScroller = true
         scrollView.autohidesScrollers = true
+        scrollView.hasHorizontalScroller = true
         scrollView.postsFrameChangedNotifications = true
         resizing = NotificationCenter.default.addObserver(
             forName: NSView.frameDidChangeNotification, object: scrollView, queue: .main

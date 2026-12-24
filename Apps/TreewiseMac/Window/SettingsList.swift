@@ -10,6 +10,24 @@ enum SettingsList {
     /// margins.
     static let width = SettingsWindow.paneSize.width - 2 * SettingsForm.margin
 
+    /// The room between a cell's text and its sides.
+    private static let cellPadding: CGFloat = 2
+
+    /// A table's cell with `field` in the middle of its height, which a field alone fills
+    /// from the top, against the row above or the headers.
+    static func cell(_ field: NSTextField) -> NSTableCellView {
+        let cell = NSTableCellView()
+        field.translatesAutoresizingMaskIntoConstraints = false
+        cell.addSubview(field)
+        cell.textField = field
+        NSLayoutConstraint.activate([
+            field.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+            field.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: cellPadding),
+            field.trailingAnchor.constraint(equalTo: cell.trailingAnchor, constant: -cellPadding),
+        ])
+        return cell
+    }
+
     /// `table`, or an outline, in its scroll view; a sheet gives its own width. A table of
     /// more than one column keeps its header, which says what each is (ADR 0200).
     static func scroll(
@@ -20,7 +38,6 @@ enum SettingsList {
         let scroll = NSScrollView()
         scroll.documentView = table
         scroll.hasVerticalScroller = true
-        // On a Mac that always shows scroll bars, only where there is something to scroll.
         scroll.autohidesScrollers = true
         scroll.borderType = .bezelBorder
         NSLayoutConstraint.activate([

@@ -136,8 +136,8 @@ final class HistoryDiffView: NSView {
         text.setAccessibilityIdentifier("historyDiff")
         scroll.documentView = text
         scroll.hasVerticalScroller = true
-        scroll.hasHorizontalScroller = true
         scroll.autohidesScrollers = true
+        scroll.hasHorizontalScroller = true
         scroll.borderType = .noBorder
     }
 

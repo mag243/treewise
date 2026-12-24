@@ -85,6 +85,12 @@ custom_rules:
     match_kinds: [comment, doccomment]
     message: "Comments describe the code as it is now; history belongs in git."
     severity: error
+  empty_scroller:
+    name: "Scroll bar with nothing to scroll"
+    message: "Set autohidesScrollers on the line after hasVerticalScroller: a Mac that always shows scroll bars shows an empty one otherwise (ADR 0200)."
+    regex: 'hasVerticalScroller = true\n(?!\s*(\w+\.)?autohidesScrollers = true)'
+    included: "Apps/TreewiseMac/.*\\.swift"
+    severity: error
   small_text_style:
     name: "Small text style"
     included: "Apps/TreewiseMac/.*\\.swift"

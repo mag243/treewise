@@ -75,6 +75,7 @@ final class RecognitionWindow: NSWindowController, NSWindowDelegate, NSTableView
         let sourceScroll = NSScrollView()
         sourceScroll.documentView = source
         sourceScroll.hasVerticalScroller = true
+        sourceScroll.autohidesScrollers = true
         sourceScroll.drawsBackground = false
         // The buttons belong to the words, so they stand under those; the source list runs
         // down to the window's bottom, as a sidebar does.

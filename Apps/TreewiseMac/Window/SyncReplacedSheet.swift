@@ -27,24 +27,7 @@ final class SyncReplacedSheet: NSViewController {
         let title = NSTextField(
             labelWithString: String(localized: "Changes Replaced by Another Device"))
         title.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
-        rows.orientation = .vertical
-        rows.alignment = .leading
-        rows.spacing = Self.spacing
-        let scroll = NSScrollView()
-        scroll.hasVerticalScroller = true
-        scroll.drawsBackground = false
-        let document = FlippedView()
-        document.translatesAutoresizingMaskIntoConstraints = false
-        rows.translatesAutoresizingMaskIntoConstraints = false
-        document.addSubview(rows)
-        scroll.documentView = document
-        NSLayoutConstraint.activate([
-            rows.leadingAnchor.constraint(equalTo: document.leadingAnchor),
-            rows.trailingAnchor.constraint(equalTo: document.trailingAnchor),
-            rows.topAnchor.constraint(equalTo: document.topAnchor),
-            rows.bottomAnchor.constraint(equalTo: document.bottomAnchor),
-            document.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
-        ])
+        let scroll = scrollingRows()
         let kept = NSTextField(labelWithString: String(localized: "Kept for 30 days on this Mac."))
         kept.textColor = .secondaryLabelColor
         let clear = NSButton(
@@ -64,6 +47,30 @@ final class SyncReplacedSheet: NSViewController {
         stack.setFrameSize(Self.size)
         view = stack
         Observing.follow(self) { $0.update() }
+    }
+
+    /// The rows, which scroll when there are more than show.
+    private func scrollingRows() -> NSScrollView {
+        rows.orientation = .vertical
+        rows.alignment = .leading
+        rows.spacing = Self.spacing
+        let scroll = NSScrollView()
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.drawsBackground = false
+        let document = FlippedView()
+        document.translatesAutoresizingMaskIntoConstraints = false
+        rows.translatesAutoresizingMaskIntoConstraints = false
+        document.addSubview(rows)
+        scroll.documentView = document
+        NSLayoutConstraint.activate([
+            rows.leadingAnchor.constraint(equalTo: document.leadingAnchor),
+            rows.trailingAnchor.constraint(equalTo: document.trailingAnchor),
+            rows.topAnchor.constraint(equalTo: document.topAnchor),
+            rows.bottomAnchor.constraint(equalTo: document.bottomAnchor),
+            document.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
+        ])
+        return scroll
     }
 
     private func update() {

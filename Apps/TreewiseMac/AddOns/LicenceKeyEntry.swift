@@ -83,6 +83,7 @@ private final class LicenceKeySheet: NSViewController, NSTextViewDelegate {
         let scroll = NSScrollView()
         scroll.documentView = key
         scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
         scroll.borderType = .bezelBorder
         NSLayoutConstraint.activate([
             scroll.heightAnchor.constraint(equalToConstant: Self.fieldHeight),

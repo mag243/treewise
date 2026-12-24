@@ -59,6 +59,7 @@ final class NameReviewResultView: NSView, NSTableViewDataSource, NSTableViewDele
         let scroll = NSScrollView()
         scroll.documentView = table
         scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
         scroll.setContentHuggingPriority(.defaultLow, for: .vertical)
         return scroll
     }

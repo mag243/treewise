@@ -89,6 +89,7 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
         let scroll = NSScrollView()
         scroll.documentView = table
         scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
         scroll.borderType = .bezelBorder
         scroll.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
         scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: Self.leastTableHeight)
@@ -220,7 +221,7 @@ final class RecognitionWordsPane: NSObject, NSTableViewDataSource, NSTableViewDe
         field.identifier = identifier
         field.isEditable = row == rowCount
         field.tag = row
-        return field
+        return SettingsList.cell(field)
     }
 
     private func text(at row: Int, column: NSUserInterfaceItemIdentifier) -> String {

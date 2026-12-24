@@ -39,6 +39,7 @@ final class TemplateTreeList: NSScrollView, NSTableViewDataSource, NSTableViewDe
         table.setAccessibilityIdentifier("templateTree")
         documentView = table
         hasVerticalScroller = true
+        autohidesScrollers = true
         borderType = .bezelBorder
         translatesAutoresizingMaskIntoConstraints = false
         heightAnchor.constraint(equalToConstant: height).isActive = true

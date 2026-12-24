@@ -48,7 +48,6 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     private static let mostRows = 9
     /// The list's border, above and below its rows.
     private static let border: CGFloat = 1
-    private static let cellPadding: CGFloat = 2
     private static let remarkSpacing: CGFloat = 8
     private static let symbolSize: CGFloat = 16
     private static let scorePadding: CGFloat = 16
@@ -216,22 +215,6 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
             label.stringValue = confused?.text ?? ""
             label.toolTip = confused?.way
         }
-        return centred(label)
-    }
-
-    /// A cell with `label` in the middle of its height, which a label alone fills from the top.
-    private func centred(_ label: NSTextField) -> NSView {
-        let cell = NSTableCellView()
-        label.translatesAutoresizingMaskIntoConstraints = false
-        cell.addSubview(label)
-        cell.textField = label
-        NSLayoutConstraint.activate([
-            label.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-            label.leadingAnchor.constraint(
-                equalTo: cell.leadingAnchor, constant: Self.cellPadding),
-            label.trailingAnchor.constraint(
-                equalTo: cell.trailingAnchor, constant: -Self.cellPadding),
-        ])
-        return cell
+        return SettingsList.cell(label)
     }
 }
