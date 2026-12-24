@@ -108,7 +108,7 @@ enum UIReviewChecks {
         found += twiceInARow(leaves)
         found += shortColumns(lists)
         #if canImport(AppKit)
-            found += windowEnds(leaves, lists: lists, window: window.frame)
+            found += cutWords(placed) + windowEnds(leaves, lists: lists, window: window.frame)
         #endif
         if isSettingsPane {
             found += notSpanning(lists, window: window.frame)
