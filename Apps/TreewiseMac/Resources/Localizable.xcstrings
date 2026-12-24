@@ -5631,6 +5631,22 @@
         }
       }
     },
+    "Go to Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehe zum Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ga naar map"
+          }
+        }
+      }
+    },
     "Go to Folder shows the folders you opened last." : {
       "localizations" : {
         "de" : {
@@ -5643,6 +5659,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ga naar map toont de mappen die je het laatst hebt geopend."
+          }
+        }
+      }
+    },
+    "Go to Folder…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehe zum Ordner …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ga naar map…"
           }
         }
       }
@@ -7419,6 +7451,22 @@
         }
       }
     },
+    "No folder for “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Ordner für „%@“"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen map voor ‘%@’"
+          }
+        }
+      }
+    },
     "No folders are missing" : {
       "localizations" : {
         "de" : {
@@ -7988,6 +8036,22 @@
         }
       }
     },
+    "Other Folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere mappen"
+          }
+        }
+      }
+    },
     "Other Folder…" : {
       "localizations" : {
         "de" : {
@@ -8547,6 +8611,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Testversies ontvangen?"
+          }
+        }
+      }
+    },
+    "Recent" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt geöffnet"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
           }
         }
       }

@@ -8,9 +8,10 @@ the smallest, is in the commits.
 
 ## [1.7.0]
 
-Search that finds files in subfolders too, one name pattern for a folder in every year, and a calmer, more consistent look.
+Any folder a few letters away, search that finds files in subfolders too, one name pattern for a folder in every year, and a calmer, more consistent look.
 
 ### New
+- **Go to Folder:** press ⇧⌘G and type a piece of a name, as “invoices 26”. Your recent folders come first, then the others on your Mac, in the cloud and on other drives. Return opens the folder, ⌘Return opens it in a new tab.
 - **Search in subfolders:** click in the search field and turn on Subfolders. Every result shows the folder it is in. Right-click one and choose Show in Enclosing Folder to go there; Back returns to your results.
 - **Search by kind, date and size,** in one folder or with its subfolders, with or without text.
 - **Search words in any order:** “invoice 2025” also finds “2025-03 Invoice Acme”, and “*.pdf” finds every PDF.

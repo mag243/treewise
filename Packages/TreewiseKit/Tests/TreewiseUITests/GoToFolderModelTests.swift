@@ -1,0 +1,125 @@
+import Testing
+import TreewiseCore
+import TreewiseUI
+
+/// What Go to Folder lists while pieces of a name are typed (ADR 0205).
+@MainActor
+@Suite struct GoToFolderModelTests {
+    /// Finds what it holds; a test with a gate lets it answer when it wants.
+    private struct Finder: FolderFinding {
+        var folders: [FileItem.ID] = []
+        func folders(matching query: FolderQuery) async -> [FileItem.ID] {
+            folders.filter {
+                query.isSearched(in: String($0.rawValue.split(separator: "/").last ?? ""))
+            }
+        }
+    }
+
+    private static let recent: [FileItem.ID] = [
+        "/Home/Customers/Acme", "/Home/2026/Invoices", "/Home/Downloads",
+    ]
+    private static let others: [FileItem.ID] = [
+        "/Home/2025/Invoices", "/Home/2026/Invoices", "/Home/Projects/Acme launch",
+    ]
+
+    private func model(
+        recent: [FileItem.ID] = Self.recent, others: [FileItem.ID] = Self.others,
+        gone: Set<FileItem.ID> = [], shown: FileItem.ID = "/Home/Downloads"
+    ) -> GoToFolderModel {
+        GoToFolderModel(
+            recent: recent, shown: shown, finder: Finder(folders: others), delay: .zero,
+            names: { $0.rawValue.split(separator: "/").map(String.init) },
+            resolve: { $0 == "~/Downloads" ? "/Home/Downloads" : "/nowhere" },
+            isFolder: { !gone.contains($0) && $0 != "/nowhere" })
+    }
+
+    private func ids(_ model: GoToFolderModel) -> [FileItem.ID] { model.rows.map(\.id) }
+
+    @Test func beforeTypingTheRecentFoldersShowWithoutTheOneOpen() {
+        let model = model()
+        #expect(ids(model) == ["/Home/Customers/Acme", "/Home/2026/Invoices"])
+        #expect(model.rows.allSatisfy { $0.group == .recent })
+        #expect(model.marked == nil, "Return takes no folder by chance")
+    }
+
+    @Test func recentFoldersComeFirstThenTheOthersEachOnce() async {
+        let model = model()
+        model.text = "invoices"
+        await model.settled()
+        #expect(ids(model) == ["/Home/2026/Invoices", "/Home/2025/Invoices"])
+        #expect(model.rows.map(\.group) == [.recent, .other])
+        #expect(model.markedRow?.id == "/Home/2026/Invoices")
+    }
+
+    @Test func everyPieceHasToFitTheOthersToo() async {
+        let model = model(recent: [])
+        model.text = "26 invoices"
+        await model.settled()
+        #expect(ids(model) == ["/Home/2026/Invoices"])
+    }
+
+    @Test func aRowSaysItsNameAndWhereItIs() throws {
+        let row = try #require(model().rows.first)
+        #expect(row.name == "Acme")
+        #expect(row.above == ["Home", "Customers"])
+    }
+
+    @Test func theArrowsGoRoundAndAMarkStaysOnItsFolder() async {
+        let model = model()
+        model.text = "acme"
+        #expect(model.marked == 0)
+        await model.settled()
+        #expect(model.rows.count == 2)
+        model.moveMark(by: 1)
+        #expect(model.markedRow?.id == "/Home/Projects/Acme launch")
+        model.moveMark(by: 1)
+        #expect(model.marked == 0)
+        model.moveMark(by: -1)
+        #expect(model.marked == 1)
+    }
+
+    @Test func anArrowMarksTheFirstRecentFolderBeforeTyping() {
+        let model = model()
+        model.moveMark(by: 1)
+        #expect(model.markedRow?.id == "/Home/Customers/Acme")
+    }
+
+    @Test func nothingFoundIsSaidOnlyOnceTheSearchEnded() async {
+        let model = model()
+        model.text = "zzz"
+        #expect(!model.foundNothing)
+        await model.settled()
+        #expect(model.foundNothing)
+        #expect(model.markedRow == nil)
+        model.text = ""
+        #expect(!model.foundNothing)
+    }
+
+    @Test func aRecentFolderThatIsGoneIsLeftOut() async {
+        let model = model(gone: ["/Home/Customers/Acme"])
+        await model.leaveOutGone()
+        #expect(ids(model) == ["/Home/2026/Invoices"])
+    }
+
+    @Test func aPathShowsTheFolderItNames() async {
+        let model = model()
+        model.text = "~/Downloads"
+        await model.settled()
+        #expect(ids(model) == ["/Home/Downloads"])
+        #expect(model.rows.map(\.group) == [.path])
+        model.text = "/not/there"
+        await model.settled()
+        #expect(model.foundNothing)
+    }
+
+    @Test func manyRecentFoldersLeaveRoomForOthers() async {
+        let recent = (1...20).map { FileItem.ID("/Home/\($0)/Invoices") }
+        let model = model(
+            recent: recent, others: (21...40).map { FileItem.ID("/Home/\($0)/Invoices") })
+        #expect(model.rows.count == GoToFolderModel.mostRows)
+        model.text = "invoices"
+        await model.settled()
+        #expect(model.rows.count == GoToFolderModel.mostRows)
+        #expect(model.rows.filter { $0.group == .other }.count == GoToFolderModel.leastOthers)
+    }
+}

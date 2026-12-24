@@ -1,4 +1,5 @@
 import Foundation
+import TreewiseCore
 import TreewiseFileSystem
 import TreewiseModuleXPC
 import TreewiseUI
@@ -26,6 +27,16 @@ enum AppServices {
     /// the details pane (ADR 0153); made for each, so a git installed since is used.
     static var gitHistory: GitHistoryReader { GitHistoryReader() }
     static var gitWatcher: GitStatusReader { GitStatusReader() }
+    /// Finds folders for Go to Folder (ADR 0205): through Spotlight, or by looking where the
+    /// app is confined to folders Spotlight does not know.
+    static let folderFinder: any FolderFinding = {
+        if let boundary = LaunchOptions.boundary { return WalkedFolders(roots: boundary) }
+        let reader = LocalFileSystem(locations: LaunchOptions.locations)
+        return SpotlightFolders(locations: LaunchOptions.locations) {
+            let locations = (try? await reader.locations()) ?? []
+            return locations.filter { $0.kind == .cloud }.map(\.id.rawValue)
+        }
+    }()
     static let updater = AppUpdater()
     static let windows = WindowTabs()
     /// One connection to the add-ons' service, for every review and template.
