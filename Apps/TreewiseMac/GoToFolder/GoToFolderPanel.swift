@@ -25,22 +25,18 @@ final class GoToFolderPanel: NSPanel, NSTextFieldDelegate, NSWindowDelegate {
         if #available(macOS 26, *) { return 40 }
         return 0
     }()
-    private static let listInset: CGFloat = 10
-    private static let listBottom: CGFloat = 12
 
     private let model: GoToFolderModel
     /// Called with the folder chosen and whether it opens in a new tab.
     private let open: (FileItem.ID, Bool) -> Void
     private let field = NSTextField()
-    private let list = NSStackView()
-    private var rowViews: [GoToFolderRowView] = []
-    private var shownRows: [GoToFolderModel.Row]?
-    private var shownQuery: FolderQuery?
+    private let list: GoToFolderList
     private var checking: Task<Void, Never>?
 
     init(model: GoToFolderModel, open: @escaping (FileItem.ID, Bool) -> Void) {
         self.model = model
         self.open = open
+        list = GoToFolderList(model: model)
         super.init(
             contentRect: NSRect(x: 0, y: 0, width: Self.widest, height: Self.fieldHeight),
             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -78,7 +74,11 @@ final class GoToFolderPanel: NSPanel, NSTextFieldDelegate, NSWindowDelegate {
             min(Self.widest, window.frame.width - 2 * Self.sideRoom) + 2 * Self.shadowRoom
         contentView?.widthAnchor.constraint(equalToConstant: width).isActive = true
         window.addChildWindow(self, ordered: .above)
-        Observing.follow(self) { $0.showRows() }
+        list.onChange = { [weak self] in self?.place() }
+        list.onClick = { [weak self] row, event in
+            self?.go(to: row.id, inTab: event?.modifierFlags.contains(.command) == true)
+        }
+        list.follow()
         makeKeyAndOrderFront(nil)
         makeFirstResponder(field)
         checking = Task { [model] in await model.leaveOutGone() }
@@ -119,12 +119,6 @@ final class GoToFolderPanel: NSPanel, NSTextFieldDelegate, NSWindowDelegate {
         top.edgeInsets = NSEdgeInsets(
             top: 0, left: Self.fieldInset, bottom: 0, right: Self.fieldInset)
         top.heightAnchor.constraint(equalToConstant: Self.fieldHeight).isActive = true
-        list.orientation = .vertical
-        list.alignment = .leading
-        list.spacing = 0
-        list.edgeInsets = NSEdgeInsets(
-            top: 0, left: Self.listInset, bottom: Self.listBottom, right: Self.listInset)
-        list.setAccessibilityIdentifier("goToFolderList")
         let whole = NSStackView(views: [top, list])
         whole.orientation = .vertical
         whole.alignment = .leading
@@ -133,47 +127,6 @@ final class GoToFolderPanel: NSPanel, NSTextFieldDelegate, NSWindowDelegate {
             part.widthAnchor.constraint(equalTo: whole.widthAnchor).isActive = true
         }
         return whole
-    }
-
-    /// Follows the model.
-    private func showRows() {
-        let (rows, marked) = (model.rows, model.marked)
-        if rows != shownRows || model.query != shownQuery || model.foundNothing {
-            shownRows = rows
-            shownQuery = model.query
-            rebuild(rows)
-        }
-        for (index, view) in rowViews.enumerated() { view.isMarked = index == marked }
-    }
-
-    private func rebuild(_ rows: [GoToFolderModel.Row]) {
-        rowViews = rows.enumerated().map { index, row in
-            GoToFolderRowView(row: row, query: model.query) { [weak self] inTab in
-                guard let self, model.rows.indices.contains(index) else { return }
-                go(to: model.rows[index].id, inTab: inTab)
-            }
-        }
-        var views: [NSView] = []
-        var group: GoToFolderModel.Group?
-        for (row, view) in zip(rows, rowViews) {
-            if row.group != group, let heading = GoToFolderHeading(row.group) {
-                views.append(heading)
-            }
-            group = row.group
-            views.append(view)
-        }
-        if model.foundNothing {
-            let typed = ShortName.text(model.text.trimmingCharacters(in: .whitespaces))
-            views = [GoToFolderHeading(text: String(localized: "No folder for “\(typed)”"))]
-        }
-        list.setViews(views, in: .top)
-        list.isHidden = views.isEmpty
-        for view in views {
-            view.widthAnchor.constraint(
-                equalTo: list.widthAnchor, constant: -2 * Self.listInset
-            ).isActive = true
-        }
-        place()
     }
 
     /// As high as its contents, from the same place down, in the middle of its window.

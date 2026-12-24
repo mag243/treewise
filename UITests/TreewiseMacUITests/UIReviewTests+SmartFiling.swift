@@ -256,19 +256,17 @@ extension UIReviewTests {
         review(window, as: "smart-filing-review-moved", appearance: appearance)
     }
 
-    /// Chooses `folder` in the panel on `window`, by its path.
+    /// Chooses `folder` in the sheet on `window`, by its path.
     @MainActor
     private func choose(_ folder: URL, in window: XCUIElement, _ app: XCUIApplication) {
-        let choose = window.sheets.buttons["Choose"]
-        XCTAssertTrue(choose.waitForExistence(timeout: Self.timeout), "the panel opens")
-        app.typeKey("g", modifierFlags: [.command, .shift])
-        // A path typed before Go to Folder is there opens it again by its first slash, and
-        // it then lies over Choose.
-        let path = app.textFields["PathTextField"]
-        XCTAssertTrue(path.waitForExistence(timeout: Self.timeout), "Go to Folder opens")
-        app.typeText(folder.path + "\r")
-        XCTAssertTrue(path.waitForNonExistence(timeout: Self.timeout), "Go to Folder closes")
-        press(choose)
+        let field = window.sheets.searchFields["folderChooserField"]
+        XCTAssertTrue(field.waitForExistence(timeout: Self.timeout), "the sheet opens")
+        press(field)
+        app.typeText(folder.path)
+        let row = window.sheets.buttons["goToFolderRow"].firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: Self.timeout), "the path is found")
+        app.typeKey(.return, modifierFlags: [])
+        XCTAssertTrue(field.waitForNonExistence(timeout: Self.timeout), "it is chosen")
     }
 
     /// A second place to learn from, with many folders and names as long as a user's own.

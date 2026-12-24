@@ -115,9 +115,16 @@ final class PaneController: NSViewController {
         caption.isHidden = !browser.layout.isSplit
         caption.show(folder: content.folder?.name ?? "", isActive: isFocused)
         let counts = statusText(items: items, content: content)
+        let note = isFocused ? browser.transferNote : nil
+        let said = isFocused ? browser.statusMessage ?? note.map(TransferNoteText.text) : nil
         statusBar.show(
-            counts: isFocused ? browser.statusMessage ?? counts : counts,
+            counts: said ?? counts,
             mode: browser.viewMode(of: paneIndex))
+        statusBar.show(
+            note: note,
+            goTo: { [browser, paneIndex] folder in
+                Task { await browser.navigate(pane: paneIndex, to: folder) }
+            }, undo: { SharedUndo.manager.undo() })
         statusBar.show(branch: browser.gitRepositoryStatus(of: tab))
     }
 

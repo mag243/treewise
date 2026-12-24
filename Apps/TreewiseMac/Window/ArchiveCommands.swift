@@ -20,23 +20,13 @@ struct ArchiveCommands {
     }
 
     private func askWhereToExtract(_ archive: FileItem, startingAt parent: FileItem.ID) {
-        let panel = NSOpenPanel()
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.canCreateDirectories = true
-        panel.allowsMultipleSelection = false
-        panel.directoryURL = parent.diskURL
-        panel.prompt = String(localized: "Extract")
-        panel.message = String(localized: "Choose where to extract “\(archive.name)”.")
-        let finish: (NSApplication.ModalResponse) -> Void = { [browser, undoManager] response in
-            guard response == .OK, let folder = panel.url else { return }
-            let destination = FileItem.ID(folder.standardizedFileURL.path)
-            Task { await browser.extractSelection(to: destination, undoManager: undoManager) }
-        }
-        if let window = NSApp.keyWindow {
-            panel.beginSheetModal(for: window, completionHandler: finish)
-        } else {
-            panel.begin(completionHandler: finish)
+        guard let window = NSApp.keyWindow else { return }
+        let name = ShortName.text(archive.name, most: ShortName.mostInTitle)
+        FolderChooser(
+            title: String(localized: "Extract “\(name)”"), titleHelp: archive.name,
+            button: String(localized: "Extract"), saysTo: true, start: parent
+        ).present(on: window) { [browser, undoManager] folder in
+            Task { await browser.extractSelection(to: folder, undoManager: undoManager) }
         }
     }
 

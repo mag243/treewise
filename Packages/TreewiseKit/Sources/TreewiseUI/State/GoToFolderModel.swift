@@ -93,6 +93,11 @@ public final class GoToFolderModel {
         self.marked = (marked + step + rows.count) % rows.count
     }
 
+    /// Marks the row of `id`, as a click does where a second one opens it.
+    public func mark(_ id: FileItem.ID) {
+        marked = rows.firstIndex { $0.id == id }
+    }
+
     /// Leaves out the recent folders that are gone, as they are found out.
     public func leaveOutGone() async {
         for id in recent where await !isFolder(id) {

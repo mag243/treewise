@@ -852,6 +852,122 @@
         }
       }
     },
+    "%lld items copied to “%@”." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Objekt in „%2$@“ kopiert."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Objekte in „%2$@“ kopiert."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld item copied to “%2$@”."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld items copied to “%2$@”."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld onderdeel gekopieerd naar ‘%2$@’."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld onderdelen gekopieerd naar ‘%2$@’."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld items moved to “%@”." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Objekt in „%2$@“ bewegt."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld Objekte in „%2$@“ bewegt."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld item moved to “%2$@”."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld items moved to “%2$@”."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld onderdeel verplaatst naar ‘%2$@’."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld onderdelen verplaatst naar ‘%2$@’."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld items renamed" : {
       "localizations" : {
         "de" : {
@@ -886,6 +1002,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld van %2$lld goedgekeurd"
+          }
+        }
+      }
+    },
+    "%lld of %lld checked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld markiert"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld checked"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld van %2$lld aangevinkt"
           }
         }
       }
@@ -1140,6 +1278,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Een bestandsbeheerder die werkt als Windows Verkenner, gemaakt voor de Mac."
+          }
+        }
+      }
+    },
+    "A folder cannot go into itself" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Ordner kann nicht in sich selbst"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een map kan niet in zichzelf"
           }
         }
       }
@@ -3044,6 +3198,70 @@
         }
       }
     },
+    "Choose Where New Windows Open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle, wo neue Fenster öffnen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies waar nieuwe vensters openen"
+          }
+        }
+      }
+    },
+    "Choose a Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner auswählen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een map"
+          }
+        }
+      }
+    },
+    "Choose a Folder to Learn From" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner zum Lernen auswählen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een map om van te leren"
+          }
+        }
+      }
+    },
+    "Choose a Folder to Watch" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner zum Beobachten auswählen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies een map om te volgen"
+          }
+        }
+      }
+    },
     "Choose a Format" : {
       "localizations" : {
         "de" : {
@@ -3174,6 +3392,7 @@
       }
     },
     "Choose where to extract “%@”." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3460,6 +3679,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kopieer"
+          }
+        }
+      }
+    },
+    "Copy %lld Items" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Objekt kopieren"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Objekte kopieren"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kopieer %lld onderdeel"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kopieer %lld onderdelen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Copy %lld Item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Copy %lld Items"
+                }
+              }
+            }
           }
         }
       }
@@ -4683,6 +4960,22 @@
         }
       }
     },
+    "Extract “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ entpacken"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pak ‘%@’ uit"
+          }
+        }
+      }
+    },
     "Favorites" : {
       "comment" : "Sidebar section",
       "localizations" : {
@@ -5486,6 +5779,22 @@
         }
       }
     },
+    "From “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus „%@“"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uit ‘%@’"
+          }
+        }
+      }
+    },
     "From: %@" : {
       "localizations" : {
         "de" : {
@@ -5675,6 +5984,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ga naar map…"
+          }
+        }
+      }
+    },
+    "Go to “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehe zu „%@“"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ga naar ‘%@’"
           }
         }
       }
@@ -6850,6 +7175,64 @@
         }
       }
     },
+    "Move %lld Items" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Objekt bewegen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Objekte bewegen"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Verplaats %lld onderdeel"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Verplaats %lld onderdelen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld Item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Move %lld Items"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Move Down" : {
       "localizations" : {
         "de" : {
@@ -7483,6 +7866,22 @@
         }
       }
     },
+    "No folders in here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier sind keine Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier staan geen mappen"
+          }
+        }
+      }
+    },
     "No other folder follows it." : {
       "localizations" : {
         "de" : {
@@ -7608,6 +8007,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nog niet geprobeerd"
+          }
+        }
+      }
+    },
+    "Nothing is checked" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts ist markiert"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is niets aangevinkt"
           }
         }
       }
@@ -8290,6 +8705,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pauzeer"
+          }
+        }
+      }
+    },
+    "Places" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orte"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plaatsen"
           }
         }
       }
@@ -11581,6 +12012,22 @@
         }
       }
     },
+    "They are here already: choose where to" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie sind schon hier: Wähle ein Ziel"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ze staan hier al: kies waarheen"
+          }
+        }
+      }
+    },
     "This Folder" : {
       "localizations" : {
         "de" : {
@@ -11838,6 +12285,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vensters naast elkaar"
+          }
+        }
+      }
+    },
+    "To" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naar"
           }
         }
       }
@@ -12825,6 +13288,22 @@
         }
       }
     },
+    "What goes along" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was mitkommt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat er meegaat"
+          }
+        }
+      }
+    },
     "What to look for" : {
       "localizations" : {
         "de" : {
@@ -12902,6 +13381,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verandert een patroon in het sjabloon, dan verandert deze map mee."
+          }
+        }
+      }
+    },
+    "Where to" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wohin"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waarheen"
           }
         }
       }
@@ -13413,6 +13908,22 @@
         }
       }
     },
+    "to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nach %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "naar %@"
+          }
+        }
+      }
+    },
     "untitled folder" : {
       "localizations" : {
         "de" : {
@@ -13525,6 +14036,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’ kan geen naam van een map zijn."
+          }
+        }
+      }
+    },
+    "“%@” copied to “%@”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ in „%2$@“ kopiert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” copied to “%2$@”."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’ gekopieerd naar ‘%2$@’."
           }
         }
       }
@@ -13666,6 +14199,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’ is er al"
+          }
+        }
+      }
+    },
+    "“%@” moved to “%@”." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ in „%2$@“ bewegt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” moved to “%2$@”."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’ verplaatst naar ‘%2$@’."
           }
         }
       }

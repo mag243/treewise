@@ -14,12 +14,13 @@ public struct KeptSheetSize {
     }
 
     /// The size to open with: the one kept, no larger than `most`, which the screen has room
-    /// for, and never smaller than `least`, which the contents need.
-    public func opening(least: CGSize, most: CGSize) -> CGSize {
-        guard let kept else { return least }
+    /// for, and never smaller than `least`, which the contents need. The first time it is
+    /// `first`, or else `least`.
+    public func opening(least: CGSize, most: CGSize, first: CGSize? = nil) -> CGSize {
+        guard let size = kept ?? first else { return least }
         return CGSize(
-            width: max(least.width, min(kept.width, most.width)),
-            height: max(least.height, min(kept.height, most.height)))
+            width: max(least.width, min(size.width, most.width)),
+            height: max(least.height, min(size.height, most.height)))
     }
 
     /// Keeps `size` for the next time.

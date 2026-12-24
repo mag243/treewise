@@ -12,6 +12,8 @@ Any folder a few letters away, search that finds files in subfolders too, one na
 
 ### New
 - **Go to Folder:** press ⇧⌘G and type a piece of a name, as “invoices 26”. Your recent folders come first, then the others on your Mac, in the cloud and on other drives. Return opens the folder, ⌘Return opens it in a new tab.
+- **Move to and Copy to show what goes along and where to,** side by side. Check more or less before you go on, find the folder by typing, and press Return. You stay in your folder, with Go to and Undo at the bottom of the window.
+- **Choose a folder in Treewise itself** when you extract an archive, set where new windows open, or set up Smart Filing.
 - **Search in subfolders:** click in the search field and turn on Subfolders. Every result shows the folder it is in. Right-click one and choose Show in Enclosing Folder to go there; Back returns to your results.
 - **Search by kind, date and size,** in one folder or with its subfolders, with or without text.
 - **Search words in any order:** “invoice 2025” also finds “2025-03 Invoice Acme”, and “*.pdf” finds every PDF.

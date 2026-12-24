@@ -31,6 +31,15 @@ import TreewiseUI
         #expect(size.opening(least: least, most: low).height == 400)
     }
 
+    @Test func aSheetWithASizeToStartWithOpensInItUntilResized() {
+        let first = CGSize(width: 780, height: 900)
+        #expect(
+            size.opening(least: least, most: most, first: first) == CGSize(width: 780, height: 800))
+        size.keep(CGSize(width: 600, height: 500))
+        #expect(
+            size.opening(least: least, most: most, first: first) == CGSize(width: 600, height: 500))
+    }
+
     @Test func eachSheetKeepsItsOwn() {
         size.keep(CGSize(width: 700, height: 650))
         let other = KeptSheetSize(key: "folders", store: store)

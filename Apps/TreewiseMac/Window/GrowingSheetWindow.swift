@@ -12,13 +12,26 @@ final class GrowingSheetWindow: NSWindow, NSWindowDelegate {
     ///   - controller: the sheet's contents.
     ///   - key: the setting its size is kept under.
     ///   - parent: the window the sheet will hang on, which says how much room there is.
-    convenience init(_ controller: NSViewController, keptAs key: String, on parent: NSWindow) {
+    ///   - first: the size it opens with the first time, where `parent` has the room;
+    ///     without one it opens as small as its contents allow.
+    ///   - least: the least size, for contents that cut long names short; otherwise what the
+    ///     contents ask.
+    convenience init(
+        _ controller: NSViewController, keptAs key: String, on parent: NSWindow,
+        first: CGSize? = nil, least: CGSize? = nil
+    ) {
         self.init(contentViewController: controller)
         styleMask.insert(.resizable)
         let kept = KeptSheetSize(key: key, store: LaunchOptions.settingsStore)
         self.kept = kept
         setContentSize(
-            kept.opening(least: controller.view.fittingSize, most: Self.room(below: parent)))
+            kept.opening(
+                least: least ?? controller.view.fittingSize, most: Self.room(below: parent),
+                first: first.map {
+                    let room = parent.contentLayoutRect.size
+                    return CGSize(
+                        width: min($0.width, room.width), height: min($0.height, room.height))
+                }))
         delegate = self
     }
 

@@ -17,6 +17,9 @@ final class PaneStatusBar: NSStackView {
     private let counts = NSTextField(labelWithString: "")
     private let branchSymbol = NSImageView()
     private let branch = NSTextField(labelWithString: "")
+    /// Go to and Undo after what was moved or copied (ADR 0204).
+    private let noteButtons = NSStackView()
+    private var note: TransferNote?
     private let viewButtons: NSSegmentedControl
     private let choose: (ViewMode) -> Void
 
@@ -40,7 +43,9 @@ final class PaneStatusBar: NSStackView {
         viewButtons.setAccessibilityLabel(String(localized: "View"))
         viewButtons.setContentHuggingPriority(.required, for: .horizontal)
         setUpBranch()
-        setViews([branchSymbol, branch, counts], in: .leading)
+        noteButtons.isHidden = true
+        noteButtons.setAccessibilityIdentifier("transferNote")
+        setViews([branchSymbol, branch, counts, noteButtons], in: .leading)
         setCustomSpacing(Self.branchSpacing, after: branchSymbol)
         setCustomSpacing(Self.afterBranch, after: branch)
         setViews([viewButtons], in: .trailing)
@@ -56,6 +61,22 @@ final class PaneStatusBar: NSStackView {
     func show(counts text: String, mode: ViewMode) {
         if counts.stringValue != text { counts.stringValue = text }
         viewButtons.selectedSegment = Self.modes.firstIndex(of: mode) ?? 0
+    }
+
+    /// Shows the way to where items went, and back; `nil` hides it.
+    func show(
+        note: TransferNote?, goTo: @escaping @MainActor (FileItem.ID) -> Void,
+        undo: @escaping @MainActor () -> Void
+    ) {
+        guard note != self.note else { return }
+        self.note = note
+        noteButtons.isHidden = note == nil
+        guard let note else { return noteButtons.setViews([], in: .leading) }
+        let buttons = [
+            LinkButton(TransferNoteText.goTo(note)) { goTo(note.folder) },
+            LinkButton(String(localized: "Undo"), run: undo),
+        ]
+        noteButtons.setViews(buttons, in: .leading)
     }
 
     /// Shows the branch of the repository the folder is in; `nil` hides it.

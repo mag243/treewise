@@ -3,7 +3,7 @@ import TreewiseCore
 import TreewiseUI
 
 /// A folder in Go to Folder's list: its icon, its name, and where it is small below that,
-/// with the pieces typed marked in both. A click opens it, with ⌘ in a new tab.
+/// with the pieces typed marked in both. What a click does is for its list to say.
 @MainActor
 final class GoToFolderRowView: NSView {
     private static let height: CGFloat = 46
@@ -14,7 +14,7 @@ final class GoToFolderRowView: NSView {
     private static let nameSize: CGFloat = 14
     private static let separator = " ▸ "
 
-    private let open: (Bool) -> Void
+    private let click: (NSEvent?) -> Void
     private let returnKey = NSTextField(labelWithString: "↩")
 
     /// Whether Return opens this folder.
@@ -27,8 +27,8 @@ final class GoToFolderRowView: NSView {
         }
     }
 
-    init(row: GoToFolderModel.Row, query: FolderQuery, open: @escaping (Bool) -> Void) {
-        self.open = open
+    init(row: GoToFolderModel.Row, query: FolderQuery, click: @escaping (NSEvent?) -> Void) {
+        self.click = click
         super.init(frame: .zero)
         let place = row.above.joined(separator: Self.separator)
         let icon = NSImageView(image: FolderIcon.image(for: row.id))
@@ -102,7 +102,7 @@ final class GoToFolderRowView: NSView {
 
     override func mouseUp(with event: NSEvent) {
         guard bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
-        open(event.modifierFlags.contains(.command))
+        click(event)
     }
 
     /// The click is the row's own and does not go to its labels.
@@ -111,7 +111,7 @@ final class GoToFolderRowView: NSView {
     }
 
     override func accessibilityPerformPress() -> Bool {
-        open(false)
+        click(nil)
         return true
     }
 }

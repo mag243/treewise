@@ -26,7 +26,9 @@ enum SmartFilingMenu {
     static func askForFolder(
         on window: NSWindow, then choose: @escaping @MainActor (SmartFilingDestination) -> Void
     ) {
-        SmartFilingService.chooseFolder(on: window) { choose(SmartFilingDestination(chosen: $0)) }
+        SmartFilingService.chooseFolder(String(localized: "Choose a Folder"), on: window) {
+            choose(SmartFilingDestination(chosen: $0))
+        }
     }
 
     private static func make(

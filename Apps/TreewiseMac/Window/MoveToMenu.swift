@@ -16,6 +16,7 @@ enum MoveToMenu {
         _ mode: TransferMode, browser: BrowserState, undoManager: UndoManager?
     ) -> NSMenuItem {
         let item = NSMenuItem(title: title(of: mode), action: nil, keyEquivalent: "")
+        item.setAccessibilityIdentifier(mode == .move ? "moveTo" : "copyTo")
         let menu = NSMenu(title: item.title)
         menu.items = entries(mode, browser: browser, undoManager: undoManager)
         item.submenu = menu
@@ -37,14 +38,14 @@ enum MoveToMenu {
             }
         }
         let recent = browser.settings.recentTargets.folders.filter(isFolder)
+        let chooseFolder = ClosureMenuItem(
+            String(localized: "Choose Folder…"), enabled: enabled
+        ) { choose(mode, from: browser, undoManager: undoManager) }
+        chooseFolder.setAccessibilityIdentifier("chooseFolder")
         let groups: [[NSMenuItem]] = [
             recent.map { folderItem(name(of: $0), $0, enabled: enabled, send: send) },
             browser.favorites.map { folderItem($0.name, $0.id, enabled: enabled, send: send) },
-            [
-                ClosureMenuItem(String(localized: "Choose Folder…"), enabled: enabled) {
-                    choose(mode, from: browser, send: send)
-                }
-            ],
+            [chooseFolder],
         ].filter { !$0.isEmpty }
         // A menu item belongs to one menu once, so each gap gets its own separator.
         return groups.enumerated().flatMap { index, group in
@@ -83,28 +84,18 @@ enum MoveToMenu {
         FileManager.default.displayName(atPath: id.rawValue)
     }
 
-    /// Choose Folder…: a folder picker starting at the folder shown, as a sheet of the
-    /// window in front.
+    /// Choose Folder…: what goes along and where to, as a sheet of the window in front
+    /// (ADR 0204).
     private static func choose(
-        _ mode: TransferMode, from browser: BrowserState,
-        send: @escaping (FileItem.ID) -> Void
+        _ mode: TransferMode, from browser: BrowserState, undoManager: UndoManager?
     ) {
-        let panel = NSOpenPanel()
-        panel.canChooseFiles = false
-        panel.canChooseDirectories = true
-        panel.allowsMultipleSelection = false
-        panel.canCreateDirectories = true
-        panel.prompt = mode == .move ? String(localized: "Move") : String(localized: "Copy")
-        panel.directoryURL = URL(
-            fileURLWithPath: browser.layout.focusedPane.activeTab.folder.rawValue)
-        let chosen = { (response: NSApplication.ModalResponse) in
-            guard response == .OK, let url = panel.url else { return }
-            send(FileItem.ID(url.standardizedFileURL.path))
-        }
-        if let window = NSApp.keyWindow {
-            panel.beginSheetModal(for: window, completionHandler: chosen)
-        } else {
-            chosen(panel.runModal())
+        guard let window = NSApp.keyWindow else { return }
+        FolderChooser.send(mode, from: browser, on: window) { items, folder in
+            Task {
+                await browser.send(
+                    items, to: folder, mode: mode, resolver: AlertConflictResolver.make(),
+                    undoManager: undoManager)
+            }
         }
     }
 }

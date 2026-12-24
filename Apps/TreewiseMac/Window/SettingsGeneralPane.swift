@@ -94,6 +94,7 @@ final class SettingsGeneralPane: NSViewController {
         form.row("Double-click opens folders in:", placement)
         startFolder.textColor = .secondaryLabelColor
         let choose = SettingsForm.button("Choose…") { [weak self] in self?.chooseStartFolder() }
+        choose.setAccessibilityIdentifier("chooseStartFolder")
         form.row("New windows open at:", Self.line([startFolder, choose, homeButton]))
         form.row("Recent folders:", clearRecent)
         form.note(
@@ -239,16 +240,11 @@ final class SettingsGeneralPane: NSViewController {
     /// Asks for a folder; one outside the folders Treewise may use is refused (ADR 0019).
     private func chooseStartFolder() {
         guard let window = view.window else { return }
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.directoryURL = LaunchOptions.homeFolder
-        panel.beginSheetModal(for: window) { [weak self] response in
-            guard response == .OK, let url = panel.url else { return }
-            let id = FileItem.ID(url.standardizedFileURL.path)
-            // After the panel's sheet has gone, so a refusal can show as a sheet of its own.
-            Task { @MainActor in self?.useStartFolder(id, in: window) }
-        }
+        FolderChooser(
+            title: String(localized: "Choose Where New Windows Open"),
+            button: String(localized: "Choose"),
+            start: settings.startFolder ?? FileItem.ID(LaunchOptions.homeFolder.path)
+        ).present(on: window) { [weak self] in self?.useStartFolder($0, in: window) }
     }
 
     private func useStartFolder(_ id: FileItem.ID, in window: NSWindow) {

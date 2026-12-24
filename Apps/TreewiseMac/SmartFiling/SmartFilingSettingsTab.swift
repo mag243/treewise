@@ -119,7 +119,9 @@ final class SmartFilingSettingsTab: NSViewController {
 
     private func addLearned() {
         guard let window = view.window else { return }
-        SmartFilingService.chooseFolder(on: window) { [weak self] folder in
+        SmartFilingService.chooseFolder(
+            String(localized: "Choose a Folder to Learn From"), on: window
+        ) { [weak self] folder in
             guard let self else { return }
             switch keeper.overlap(of: folder) {
             case .inside(let outer)?: refuse(outer, on: window)
@@ -193,7 +195,9 @@ final class SmartFilingSettingsTab: NSViewController {
 
     private func addWatched() {
         guard let window = view.window else { return }
-        SmartFilingService.chooseFolder(on: window) { [weak self] folder in
+        SmartFilingService.chooseFolder(
+            String(localized: "Choose a Folder to Watch"), on: window
+        ) { [weak self] folder in
             guard let self, let window = view.window else { return }
             let known = keeper.watched.first { $0.path == folder.rawValue }
             SmartFilingWatchSheet.present(

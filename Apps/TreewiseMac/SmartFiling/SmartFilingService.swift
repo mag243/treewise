@@ -85,21 +85,14 @@ final class SmartFilingService {
         if result != nil { refresh() }
     }
 
-    /// Asks for a folder in macOS's own panel, as a sheet on `window`.
+    /// Asks for a folder, as a sheet on `window` with `title` (ADR 0204).
     static func chooseFolder(
-        on window: NSWindow, then choose: @escaping @MainActor (FileItem.ID) -> Void
+        _ title: String, on window: NSWindow,
+        then choose: @escaping @MainActor (FileItem.ID) -> Void
     ) {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = true
-        panel.canChooseFiles = false
-        panel.canCreateDirectories = true
-        panel.directoryURL = LaunchOptions.homeFolder
-        panel.prompt = String(localized: "Choose")
-        panel.beginSheetModal(for: window) { response in
-            guard response == .OK, let url = panel.url else { return }
-            let id = FileItem.ID(url.standardizedFileURL.path)
-            // After the panel's sheet has gone, so what follows can show as a sheet itself.
-            DispatchQueue.main.async { MainActor.assumeIsolated { choose(id) } }
-        }
+        FolderChooser(
+            title: title, button: String(localized: "Choose"),
+            start: FileItem.ID(LaunchOptions.homeFolder.path)
+        ).present(on: window, then: choose)
     }
 }
