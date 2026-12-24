@@ -14,7 +14,6 @@ import TreewiseUI
 final class SavedPatternsMenu: NSButton {
     /// The space between the button and the menu below it.
     private static let menuGap: CGFloat = 4
-    private static let chevronSize: CGFloat = 8
     /// The space between a pattern's name and its text.
     private static let separator = "   "
 
@@ -49,7 +48,8 @@ final class SavedPatternsMenu: NSButton {
         controlSize = .small
         font = TextStyle.small
         image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)
-        symbolConfiguration = .init(pointSize: Self.chevronSize, weight: .semibold)
+        // At this scale the title keeps the line of the button beside it.
+        symbolConfiguration = NSImage.SymbolConfiguration(scale: .small)
         imagePosition = .imageTrailing
         target = self
         action = #selector(showMenu)

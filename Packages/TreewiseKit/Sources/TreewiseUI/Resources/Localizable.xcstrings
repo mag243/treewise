@@ -1039,24 +1039,6 @@
             }
           }
         },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld map heeft te weinig documenten om van te leren."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld mappen hebben te weinig documenten om van te leren."
-                }
-              }
-            }
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1070,6 +1052,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld folders have too few documents to learn from."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld map heeft te weinig documenten om van te leren."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mappen hebben te weinig documenten om van te leren."
                 }
               }
             }
@@ -5185,6 +5185,7 @@
       }
     },
     "Treewise mixed up %@ and %@ for %lld documents." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "variations" : {

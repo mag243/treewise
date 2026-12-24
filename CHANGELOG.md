@@ -22,7 +22,8 @@ Search that finds files in subfolders too, one name pattern for a folder in ever
 
 ### Improved
 - **The same look everywhere:** buttons stand where you expect them, explanations are easier to tell apart, and a problem is always orange.
-- **Clearer words:** one word for one thing, and longer lists have one checkbox for all.
+- **Suggest Names puts the pattern first:** over the whole width, and you edit it where it stands. A long pattern goes on a second line.
+- **Clearer and shorter texts,** and longer lists have one checkbox for all.
 
 ### Fixed
 - Settings ▸ Commands points at the right tab for choosing your terminal.

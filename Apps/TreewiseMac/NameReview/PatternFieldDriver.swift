@@ -99,7 +99,7 @@ final class SelectionKeepingField: MarkingTextField {
             usesSingleLineMode = !growsWithText
             cell?.wraps = growsWithText
             cell?.isScrollable = !growsWithText
-            lineBreakMode = growsWithText ? .byCharWrapping : .byClipping
+            lineBreakMode = growsWithText ? .byWordWrapping : .byClipping
             setContentHuggingPriority(.defaultLow, for: .horizontal)
             setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
             invalidateIntrinsicContentSize()

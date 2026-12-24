@@ -117,6 +117,28 @@ import TreewiseModuleInterface
         #expect(meaning?.contains("Of the 9 documents in “A”") == true)
     }
 
+    @Test func theFoldersThatAskForALookComeFirst() {
+        func folder(_ name: String, _ right: Int, of asked: Int) -> SmartFilingReport.Folder {
+            .init(folders: [name], documents: 9, asked: asked, right: right, sureness: .ofNone)
+        }
+        let report = SmartFilingReport(
+            folders: [
+                folder("All", 9, of: 9), folder("Few", 0, of: 0), folder("Half", 4, of: 8),
+                folder("Most", 6, of: 8), folder("10", 0, of: 5), folder("2", 0, of: 5),
+            ],
+            mixups: [
+                .init(folders: ["Half"], takenFor: ["Most"], documents: 1),
+                .init(folders: ["Half"], takenFor: ["All"], documents: 3),
+            ], copies: [])
+        let folders = SmartFilingReportText.worstFirst(report)
+        #expect(folders.map { $0.folders[0] } == ["2", "10", "Half", "Most", "All", "Few"])
+        let names = SmartFilingFolderNames(of: folders.map(\.folders), below: "/Docs")
+        #expect(
+            SmartFilingReportText.confusedWith(folders[2], in: report, names: names)?.text
+                == "All (3)")
+        #expect(SmartFilingReportText.confusedWith(folders[3], in: report, names: names) == nil)
+    }
+
     /// The report has to fit a screen, however many folders there are and however long
     /// their names.
     @Test func theReportNamesAFewFoldersAndCountsMore() {
@@ -132,7 +154,7 @@ import TreewiseModuleInterface
             return SmartFilingReportText.remarks(of: learned)
         }
         let named = remarks(1).first { $0.text.hasPrefix("Too few") }
-        #expect(named?.text.contains("…") == true)
+        #expect(named?.text.contains(" … ") == true)
         #expect(named?.fullNames == "1 \(long)", "the tooltip has it whole")
         #expect(
             remarks(4).contains {
@@ -148,7 +170,7 @@ import TreewiseModuleInterface
                 $0.setReads(["Private"], false)
             })
         #expect(remarks.compactMap(\.copies) == [["Accountant"]])
-        #expect(remarks.count == 3)
+        #expect(remarks.count == 2, "what is mixed up is in the list")
     }
 
     @Test func aFolderOfAnotherDeviceNamesIt() {

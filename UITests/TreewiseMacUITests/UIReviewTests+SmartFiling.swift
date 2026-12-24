@@ -69,7 +69,7 @@ extension UIReviewTests {
         learn(from: root.appendingPathComponent("Papers"), in: window, app, appearance)
         learn(
             from: root.appendingPathComponent(Self.longName), in: window, app, appearance,
-            as: "smart-filing-report-many")
+            as: "-many")
         watch(root.appendingPathComponent("Inbox"), in: window, app, appearance)
         pointInsideAndAbove(root, in: window, app, appearance)
         app.typeKey("w", modifierFlags: .command)
@@ -108,7 +108,7 @@ extension UIReviewTests {
     @MainActor
     private func learn(
         from folder: URL, in window: XCUIElement, _ app: XCUIApplication, _ appearance: String?,
-        as name: String = "smart-filing-report"
+        as variant: String = ""
     ) {
         press(window.buttons["Add Folder to Learn From"])
         choose(folder, in: window, app)
@@ -116,7 +116,7 @@ extension UIReviewTests {
         XCTAssertTrue(read.waitForExistence(timeout: Self.timeout), "what will be read shows")
         XCTAssertTrue(read.becameHittable(timeout: Self.timeout), "the documents are counted")
         settleScreen()
-        review(window, as: "smart-filing-learn", appearance: appearance)
+        review(window, as: "smart-filing-learn" + variant, appearance: appearance)
         press(read)
         // The folders pointed at before are read already, so this one is chosen first.
         let row = window.tables.staticTexts[folder.lastPathComponent]
@@ -136,7 +136,7 @@ extension UIReviewTests {
         XCTAssertTrue(
             window.sheets.tables["smartFilingReportFolders"].exists, "it lists every folder")
         settleScreen()
-        review(window, as: name, appearance: appearance)
+        review(window, as: "smart-filing-report" + variant, appearance: appearance)
         press(done)
         XCTAssertTrue(done.waitForNonExistence(timeout: Self.timeout), "the report closes")
     }
@@ -270,6 +270,24 @@ extension UIReviewTests {
         press(choose)
     }
 
+    /// A second place to learn from, with many folders and names as long as a user's own.
+    private func seedManyFolders(_ write: (_ text: String, _ path: String) throws -> Void) throws {
+        for folder in 1...Self.manyFolders {
+            for number in 0..<Self.documentsInEachOfMany {
+                let text = Self.letter(folder % Self.themes.count, number, year: Self.thisYear)
+                try write(
+                    text, "\(Self.longName)/\(folder) \(Self.longSubject)/Letter \(number).txt")
+            }
+        }
+        // Two folders of one name, told apart by the one above.
+        for (theme, customer) in ["Acme", "Globex"].enumerated() {
+            for number in 0..<Self.documentsInEachOfMany {
+                let text = Self.letter(theme, number, year: Self.thisYear)
+                try write(text, "\(Self.longName)/\(customer)/Invoices/\(number).txt")
+            }
+        }
+    }
+
     /// Folders that are in order in two years, a folder of copies, and an inbox with three
     /// letters that belong in them, two of which get one name, and one that does not.
     private func seedSmartFiling() throws {
@@ -292,13 +310,7 @@ extension UIReviewTests {
                 }
             }
         }
-        for folder in 1...Self.manyFolders {
-            for number in 0..<Self.documentsInEachOfMany {
-                let text = Self.letter(folder % Self.themes.count, number, year: Self.thisYear)
-                try write(
-                    text, to: "\(Self.longName)/\(folder) \(Self.longSubject)/Letter \(number).txt")
-            }
-        }
+        try seedManyFolders(write)
         try write(Self.letter(0, 3, year: 2028), to: "Inbox/letter 1.txt")
         try write(Self.letter(1, 4, year: 2028), to: "Inbox/letter 2.txt")
         try write(Self.letter(0, 3, year: 2028), to: "Inbox/letter 3.txt")

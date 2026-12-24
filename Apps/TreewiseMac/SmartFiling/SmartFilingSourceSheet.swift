@@ -32,7 +32,10 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
     NSTableViewDataSource, NSTableViewDelegate
 {
     private static let width = SheetLayout.width
-    private static let listHeight: CGFloat = 230
+    /// Nine rows whole, between the list's borders.
+    private static let listHeight: CGFloat = 9 * 24 + 2
+    /// What a checkbox takes beside its title, more than a label does.
+    private static let titleSlack: CGFloat = 10
     private static var innerWidth: CGFloat { width - 2 * SheetLayout.margin }
 
     private let model: SmartFilingSourceModel
@@ -44,6 +47,7 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
 
     private let table = NSTableView()
     private var lines: [SmartFilingSelection.Line] = []
+    private lazy var folderNames = SmartFilingFolderNames(of: [], below: model.folder.rawValue)
     /// Every folder but those that go with one left out above them.
     private var choosable: [SmartFilingSelection.Line] { lines.filter { !$0.isLeftOutAbove } }
     private lazy var all = CheckAllBox { [weak self] in self?.setAll($0) }
@@ -78,12 +82,6 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         let more = LinkButton(String(localized: "More About This…")) {
             SmartFilingService.showMoreAbout()
         }
-        let hint = SettingsList.note(
-            String(
-                localized:
-                    "{year} and {month} stand for every year and month."
-            ),
-            width: Self.innerWidth)
         let buttons = SheetLayout.buttonRow(
             leading: [spinner],
             cancel: ClosureButton(title: String(localized: "Cancel")) { [weak self] in
@@ -96,7 +94,7 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         spinner.isDisplayedWhenStopped = false
         spinner.startAnimation(nil)
         let stack = SheetLayout.column([
-            title, leave, more, all, list(), hint, choices(), yearsNote, buttons,
+            title, leave, more, all, list(), choices(), yearsNote, buttons,
         ])
         stack.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
         view = stack
@@ -161,6 +159,8 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         guard found != lines else { return }
         let isSameList = found.map(\.folder) == lines.map(\.folder)
         lines = found
+        folderNames = SmartFilingFolderNames(
+            of: found.map(\.folder), below: model.folder.rawValue)
         all.title = String(localized: "All \(choosable.count) folders")
         all.show(choosable.count(where: \.isRead), of: choosable.count)
         if isSameList {
@@ -182,18 +182,14 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         -> NSView?
     {
         let line = lines[row]
-        let name = SmartFilingReportText.name(line.folder, below: model.folder.rawValue)
-        let box = ClosureCheckbox(title: name) { [model] in model.setReads(line.folder, $0) }
+        let name = folderNames.name(of: line.folder)
+        let box = ClosureCheckbox(title: "") { [model] in model.setReads(line.folder, $0) }
         box.state = line.isRead ? .on : .off
         box.isEnabled = !line.isLeftOutAbove
-        box.lineBreakMode = .byTruncatingMiddle
-        box.toolTip = name
-        box.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        box.toolTip = name.way
         let count = NSTextField(
             labelWithString: String(localized: "\(line.documents) documents"))
         count.textColor = .secondaryLabelColor
-        let row = NSStackView()
-        row.setViews([box], in: .leading)
         var trailing: [NSView] = [count]
         if model.source.copies.contains(line.folder) {
             let tag = NSTextField(labelWithString: String(localized: "looks like copies"))
@@ -201,6 +197,15 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
             tag.font = TextStyle.small
             trailing.insert(tag, at: 0)
         }
+        let row = NSStackView()
+        let taken = trailing.reduce(box.fittingSize.width) {
+            $0 + $1.fittingSize.width + row.spacing
+        }
+        let color: NSColor = box.isEnabled ? .labelColor : .disabledControlTextColor
+        box.attributedTitle = FolderNameText.text(
+            name, width: table.bounds.width - taken - Self.titleSlack, color: color)
+        box.setAccessibilityLabel(name.above.map { "\(name.own), \($0)" } ?? name.own)
+        row.setViews([box], in: .leading)
         row.setViews(trailing, in: .trailing)
         return row
     }

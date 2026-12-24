@@ -32,12 +32,6 @@
             }
         }
 
-        /// The font a line of this height is in: the lists' own, or the small one of a note.
-        static func font(ofLine height: CGFloat) -> NSFont {
-            height < NSLayoutManager().defaultLineHeight(for: listFont)
-                ? .systemFont(ofSize: NSFont.smallSystemFontSize) : listFont
-        }
-
         /// A scroll bar beside a list whose rows all show, with nothing to scroll to; the
         /// headers then stop short of the list's end too.
         private static func emptyScroller(_ list: any XCUIElementSnapshot) -> [UIReviewFinding] {

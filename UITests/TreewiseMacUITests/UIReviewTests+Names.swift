@@ -73,14 +73,13 @@ extension UIReviewTests {
         review(overview, as: "names-contents-notice", appearance: appearance)
         press(turnOff)
         XCTAssertTrue(
-            Self.named("Advanced File Name Patterns", in: overview)
-                .waitForNonExistence(timeout: Self.timeout),
-            "Turn Off takes the add-on out of the overview")
+            overview.sheets.firstMatch.waitForNonExistence(timeout: Self.timeout),
+            "the notice closes")
         settleScreen()
         review(overview, as: "names-after-turn-off", appearance: appearance)
         XCTAssertTrue(
-            Self.named("File Name Patterns", in: overview).waitForExistence(timeout: Self.timeout),
-            "File Name Patterns makes the proposals")
+            overview.buttons["patternEdit"].firstMatch.waitForExistence(timeout: Self.timeout),
+            "the standard add-on's pattern makes the proposals")
         press(overview.buttons["Cancel"].firstMatch)
         XCTAssertTrue(overview.waitForNonExistence(timeout: Self.timeout), "the overview closes")
         turnOnAgain("Advanced File Name Patterns", in: app, appearance: appearance)
@@ -120,8 +119,10 @@ extension UIReviewTests {
             .firstMatch
         XCTAssertTrue(overview.waitForExistence(timeout: Self.timeout), "the overview opens")
         XCTAssertTrue(
-            Self.named(addOn, in: overview).waitForExistence(timeout: Self.timeout),
-            "\(addOn) makes the proposals again")
+            overview.buttons["patternEdit"].firstMatch.waitForExistence(timeout: Self.timeout),
+            "a pattern makes the proposals again")
+        XCTAssertFalse(
+            overview.links["Try \(addOn)"].exists, "\(addOn) is there, so it is not offered")
         XCTAssertFalse(overview.sheets.firstMatch.exists, "the notice does not come back")
         settleScreen()
         review(overview, as: "names-turned-on-again", appearance: appearance)
@@ -132,15 +133,6 @@ extension UIReviewTests {
     private static func isOn(_ toggle: XCUIElement) -> Bool {
         if let number = toggle.value as? NSNumber { return number.boolValue }
         return (toggle.value as? String) == "1"
-    }
-
-    /// The first element in `window` whose label, title or text is `name`, as a
-    /// checkbox's title.
-    @MainActor
-    private static func named(_ name: String, in window: XCUIElement) -> XCUIElement {
-        window.descendants(matching: .any).matching(
-            NSPredicate(format: "label == %@ OR title == %@ OR value == %@", name, name, name)
-        ).firstMatch
     }
 
     /// The pattern editor of the add-on that makes names once every trial runs: Advanced
@@ -184,7 +176,7 @@ extension UIReviewTests {
         // Longer than the window is wide: it goes on the next line, whole.
         let height = field.frame.height
         field.typeText(
-            "{date:yyyy.MM.dd} {sender} - {kind} {number} - {subject}[ ({person})][ - {text}] <signed|draft|final> for the archive of the association"
+            "{date:yyyy.MM.dd} {sender} - {kind} {number} - {subject}[ - {text}] <signed|draft|final> for the archive of the association"
         )
         XCTAssertTrue(
             XCUIApplication().eventually { field.frame.height > height },

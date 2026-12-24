@@ -11,6 +11,9 @@ final class NameReviewAddOnsView: NSObject {
     private static let padding: CGFloat = 12
     private static let verticalPadding: CGFloat = 8
     private static let blockSpacing: CGFloat = 8
+    /// The room around the patterns inside their scroll view, which would cut off the ring
+    /// around the field being typed in.
+    private static let ringRoom: CGFloat = 5
 
     private let model: NameReviewModel
     /// The app's licences, for Enter Licence Key… (ADR 0071).
@@ -35,11 +38,11 @@ final class NameReviewAddOnsView: NSObject {
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.edgeInsets = NSEdgeInsets(
-            top: Self.verticalPadding, left: Self.padding, bottom: Self.verticalPadding,
-            right: Self.padding)
+            top: Self.verticalPadding - Self.ringRoom, left: Self.padding - Self.ringRoom,
+            bottom: Self.verticalPadding - Self.ringRoom, right: Self.padding - Self.ringRoom)
         stack.setViews([list], in: .leading)
         list.widthAnchor.constraint(
-            equalTo: stack.widthAnchor, constant: -Self.padding * 2
+            equalTo: stack.widthAnchor, constant: -2 * (Self.padding - Self.ringRoom)
         ).isActive = true
         Observing.follow(self) { $0.update() }
         return stack
@@ -59,10 +62,13 @@ final class NameReviewAddOnsView: NSObject {
         height.priority = .defaultHigh
         NSLayoutConstraint.activate([
             document.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
-            content.leadingAnchor.constraint(equalTo: document.leadingAnchor),
-            content.trailingAnchor.constraint(equalTo: document.trailingAnchor),
-            content.topAnchor.constraint(equalTo: document.topAnchor),
-            content.bottomAnchor.constraint(equalTo: document.bottomAnchor),
+            content.leadingAnchor.constraint(
+                equalTo: document.leadingAnchor, constant: Self.ringRoom),
+            content.trailingAnchor.constraint(
+                equalTo: document.trailingAnchor, constant: -Self.ringRoom),
+            content.topAnchor.constraint(equalTo: document.topAnchor, constant: Self.ringRoom),
+            content.bottomAnchor.constraint(
+                equalTo: document.bottomAnchor, constant: -Self.ringRoom),
             scroll.heightAnchor.constraint(lessThanOrEqualToConstant: Self.listMaximumHeight),
             height,
         ])

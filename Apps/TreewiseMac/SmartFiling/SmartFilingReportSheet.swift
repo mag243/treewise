@@ -44,24 +44,26 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     }
 
     private static let width = SheetLayout.width
-    /// The most the list is high; with fewer folders it is as high as its rows.
-    private static let mostListHeight: CGFloat = 260
+    /// The most folders the list shows at once, whole; with fewer it is as high as its rows.
+    private static let mostRows = 9
     /// The list's border, above and below its rows.
     private static let border: CGFloat = 1
     private static let cellPadding: CGFloat = 2
     private static let remarkSpacing: CGFloat = 8
     private static let symbolSize: CGFloat = 16
     private static let scorePadding: CGFloat = 16
+    private static let confusedWidth: CGFloat = 156
     private static var innerWidth: CGFloat { width - 2 * SheetLayout.margin }
 
     /// The list's columns.
     private enum Column: String, CaseIterable {
-        case folder, score
+        case folder, score, confused
 
         var title: String {
             switch self {
             case .folder: String(localized: "Folder")
             case .score: String(localized: "Correct")
+            case .confused: String(localized: "Confused with")
             }
         }
     }
@@ -69,11 +71,19 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     private let learned: SmartFilingKeeper.Learned
     var finish: (Ending) -> Void = { _ in }
     private let table = NSTableView()
+    /// The folders, those that ask for a look first.
+    private let folders: [SmartFilingReport.Folder]
+    private let names: SmartFilingFolderNames
+    /// The width the folders' names were last shortened to.
+    private var shownWidth: CGFloat = 0
     private lazy var scroll = SettingsList.scroll(
         table, width: Self.innerWidth, height: listHeight, hasHeader: true)
 
     init(learned: SmartFilingKeeper.Learned) {
         self.learned = learned
+        folders = learned.knowledge?.report.map(SmartFilingReportText.worstFirst) ?? []
+        names = SmartFilingFolderNames(
+            of: folders.map(\.folders), below: learned.folder.path)
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -83,11 +93,8 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     private var listHeight: CGFloat {
         let row = table.rowHeight + table.intercellSpacing.height
         let header = table.headerView?.frame.height ?? 0
-        return min(
-            header + CGFloat(folders.count) * row + 2 * Self.border, Self.mostListHeight)
+        return header + CGFloat(min(folders.count, Self.mostRows)) * row + 2 * Self.border
     }
-
-    private var folders: [SmartFilingReport.Folder] { learned.knowledge?.report?.folders ?? [] }
 
     override func loadView() {
         let folder = ShortName.text(
@@ -143,15 +150,19 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     }
 
     /// The score takes the width its words need, in any language, and the folder the rest.
+    /// What a folder is confused with has a column only where there is such a folder.
     private func setUpList() {
-        for column in Column.allCases {
+        let hasMixups = learned.knowledge?.report?.mixups.isEmpty == false
+        for column in Column.allCases where column != .confused || hasMixups {
             let made = NSTableColumn(identifier: .init(column.rawValue))
             made.title = column.title
             table.addTableColumn(made)
-            guard column == .score else { continue }
-            made.headerCell.alignment = .right
-            made.width = made.headerCell.cellSize.width + Self.scorePadding
+            guard column != .folder else { continue }
             made.resizingMask = []
+            if column == .score { made.headerCell.alignment = .right }
+            made.width =
+                column == .confused
+                ? Self.confusedWidth : made.headerCell.cellSize.width + Self.scorePadding
         }
         table.columnAutoresizingStyle = .firstColumnOnlyAutoresizingStyle
         table.allowsColumnReordering = false
@@ -166,6 +177,11 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     override func viewDidLayout() {
         super.viewDidLayout()
         table.sizeToFit()
+        // The names are shortened to the width the column has only now.
+        let width = table.tableColumns.first?.width ?? 0
+        guard width != shownWidth else { return }
+        shownWidth = width
+        table.reloadData()
     }
 
     func numberOfRows(in tableView: NSTableView) -> Int { folders.count }
@@ -178,15 +194,27 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
         guard let column = tableColumn.flatMap({ Column(rawValue: $0.identifier.rawValue) })
         else { return nil }
         let folder = folders[row]
-        let root = learned.folder.path
-        let name = SmartFilingReportText.name(folder.folders, below: root)
-        let label = NSTextField(
-            labelWithString: column == .folder ? name : SmartFilingReportText.score(folder) ?? "–")
+        let name = names.name(of: folder.folders)
+        let label = NSTextField(labelWithString: "")
         label.lineBreakMode = .byTruncatingMiddle
-        label.toolTip = SmartFilingReportText.meaning(ofScoreOf: folder, below: root) ?? name
-        if column == .score {
+        label.toolTip =
+            SmartFilingReportText.meaning(ofScoreOf: folder, below: learned.folder.path)
+            ?? name.way
+        switch column {
+        case .folder:
+            label.attributedStringValue = FolderNameText.text(
+                name, width: tableColumn?.width ?? 0)
+            label.toolTip = name.way
+        case .score:
+            label.stringValue = SmartFilingReportText.score(folder) ?? "–"
             label.alignment = .right
             label.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        case .confused:
+            let confused = learned.knowledge?.report.flatMap {
+                SmartFilingReportText.confusedWith(folder, in: $0, names: names)
+            }
+            label.stringValue = confused?.text ?? ""
+            label.toolTip = confused?.way
         }
         return centred(label)
     }

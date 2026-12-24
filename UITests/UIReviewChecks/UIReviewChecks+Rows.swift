@@ -53,9 +53,12 @@ extension UIReviewChecks {
             return texts.lazy.compactMap { text -> UIReviewFinding? in
                 guard let words = text.value as? String, !words.isEmpty else { return nil }
                 let needs = (words as NSString).size(
-                    withAttributes: [.font: font(ofLine: text.frame.height)]
+                    withAttributes: [.font: listFont]
                 ).width
-                guard needs > text.frame.width + cutSlack else { return nil }
+                guard needs > text.frame.width + cutSlack,
+                    text.frame.height < 2 * lowestLine + cutSlack,
+                    !fitsSmall(words, in: text.frame.width)
+                else { return nil }
                 // The room after it: up to the next thing in the row, a text, an image or a
                 // button such as a mark or an eject button, or the row's end.
                 let next = rowThings(in: row).map(\.frame.minX)
@@ -145,9 +148,19 @@ extension UIReviewChecks {
     }
 }
 
-#if canImport(UIKit)
-    extension UIReviewChecks {
-        /// The iPad's lists have one font for their rows.
-        static func font(ofLine height: CGFloat) -> UIFont { listFont }
+extension UIReviewChecks {
+    /// How much wider than a note's words its frame may be.
+    private static let smallSlack: CGFloat = 22
+
+    /// Whether a frame just holds `words` in the small font of a row's second line, so they
+    /// show whole though they would not in the list's own font.
+    static func fitsSmall(_ words: String, in width: CGFloat) -> Bool {
+        #if canImport(AppKit)
+            let font = NSFont.systemFont(ofSize: NSFont.smallSystemFontSize)
+            let needs = (words as NSString).size(withAttributes: [.font: font]).width
+            return needs <= width + tolerance && width - needs <= smallSlack
+        #else
+            return false
+        #endif
     }
-#endif
+}

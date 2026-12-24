@@ -57,6 +57,7 @@ final class AddOnBlock: NSStackView {
         editButton.font = TextStyle.small
         editButton.setAccessibilityIdentifier("patternEdit")
         row.spacing = Self.rowSpacing
+        row.alignment = .firstBaseline
         row.setViews([pattern, editButton, patterns], in: .leading)
         for view in [row, caption] {
             addArrangedSubview(view)

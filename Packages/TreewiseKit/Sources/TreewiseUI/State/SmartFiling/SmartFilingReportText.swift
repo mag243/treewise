@@ -25,10 +25,10 @@ public enum SmartFilingReportText {
     /// Out of how many the report counts documents placed right.
     private static let outOf = 100.0
     private static let separator = " · "
-    /// The most pairs of folders mixed up the report tells of, the worst first, and the most
-    /// folders it names in a sentence: the report has to fit a screen.
-    private static let mostMixups = 3
+    /// The most folders a sentence names: the report has to fit a screen.
     private static let mostNamed = 3
+    /// The most characters of a folder's name in the column beside another's.
+    private static let mostInColumn = 22
 
     /// A folder below the one pointed at, its year and its month as marks; the folder itself
     /// by its name.
@@ -153,8 +153,7 @@ public enum SmartFilingReportText {
             bundle: .module)
     }
 
-    /// What asks for a look: copies left out, folders that read alike, folders with too
-    /// little in them, and what could not be read.
+    /// What asks for a look: copies left out, folders with too little in them, and what could not be read.
     public static func remarks(of learned: SmartFilingKeeper.Learned) -> [Remark] {
         let (source, root) = (learned.folder.source, learned.folder.path)
         var remarks = source.copies.intersection(source.leftOut)
@@ -168,16 +167,12 @@ public enum SmartFilingReportText {
                         bundle: .module), copies: folder, names: [name])
             }
         let report = learned.knowledge?.report
-        remarks += (report?.mixups ?? []).prefix(mostMixups).map {
-            let names = [name($0.folders, below: root), name($0.takenFor, below: root)]
-            return Remark(
-                text: String(
-                    localized:
-                        "Treewise mixed up \(ShortName.text(names[0])) and \(ShortName.text(names[1])) for \($0.documents) documents.",
-                    bundle: .module), names: names)
-        }
         let few = (report?.folders ?? []).filter { $0.asked == 0 }
-        if !few.isEmpty { remarks.append(tooFew(few.map { name($0.folders, below: root) })) }
+        if !few.isEmpty {
+            let names = SmartFilingFolderNames(
+                of: (report?.folders ?? []).map(\.folders), below: root)
+            remarks.append(tooFew(few.map { names.name(of: $0.folders).own }))
+        }
         return remarks + notRead(of: learned).map { Remark(text: $0) }
     }
 
@@ -229,6 +224,33 @@ public enum SmartFilingReportText {
                     bundle: .module))
         }
         return lines
+    }
+
+    /// The folders of a report, those with the most documents placed wrong for their number
+    /// first, as they ask for a look, and those with too few to tell last.
+    public static func worstFirst(_ report: SmartFilingReport) -> [SmartFilingReport.Folder] {
+        func share(_ folder: SmartFilingReport.Folder) -> Double {
+            folder.asked == 0 ? 2 : Double(folder.right) / Double(folder.asked)
+        }
+        return report.folders.sorted { first, second in
+            let (one, other) = (share(first), share(second))
+            guard one == other else { return one < other }
+            return first.folders.joined(separator: "/")
+                .localizedStandardCompare(second.folders.joined(separator: "/"))
+                == .orderedAscending
+        }
+    }
+
+    /// The folder most of a folder's misplaced documents were taken to belong in, and how
+    /// many: `Insurance (6)`; nil where there is none.
+    public static func confusedWith(
+        _ folder: SmartFilingReport.Folder, in report: SmartFilingReport,
+        names: SmartFilingFolderNames
+    ) -> (text: String, way: String)? {
+        let own = report.mixups.filter { $0.folders == folder.folders }
+        guard let most = own.max(by: { $0.documents < $1.documents }) else { return nil }
+        let name = names.name(of: most.takenFor)
+        return ("\(ShortName.text(name.own, most: mostInColumn)) (\(most.documents))", name.way)
     }
 
     /// How many of a folder's documents Treewise put there when it practised; nil where there
