@@ -3,6 +3,34 @@
     <channel>
         <title>Treewise</title>
         <item>
+            <title>1.7.0</title>
+            <pubDate>Thu, 24 Dec 2026 08:00:59 +0100</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>2026.1224.075802</sparkle:version>
+            <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[One name pattern for a folder in every year, and a calmer, more consistent look.
+
+### New
+- **One name pattern for every year:** folders made from a template follow its name patterns. Change a pattern in the template, and it counts for every year at once. A folder that needs its own keeps its own.
+- **See and edit name patterns in a template,** in Settings ▸ Templates.
+- **Save a pattern to the template from Suggest Names,** or go back to the template’s. For folders without a template, Treewise offers the same folder in your other years.
+- **Let existing folders follow a template:** right-click a folder and choose Folder Structure ▸ Follow Template, for one folder or for all that fit.
+- **Insert Field** beside every pattern shows what a pattern can hold.
+
+### Improved
+- **The same look everywhere:** buttons stand where you expect them, explanations are easier to tell apart, and a problem is always orange.
+- **Clearer words:** one word for one thing, and longer lists have one checkbox for all.
+
+### Fixed
+- Settings ▸ Commands points at the right tab for choosing your terminal.
+
+### On the iPad and the iPhone
+- **Folders follow the name patterns of their template,** as on the Mac.
+]]></description>
+            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.7.0-beta.1/Treewise-1.7.0-2026.1224.075802.zip" length="11153506" type="application/octet-stream" sparkle:edSignature="+g7ybbSCa8KmjltVjcOPL8cyWh0bPsFs5NkqofQae+8oWQQ0cjielgNWnaOYxFU25/pf5EZOce0C5PVAIRC8AQ=="/>
+        </item>
+        <item>
             <title>1.6.0</title>
             <pubDate>Wed, 23 Dec 2026 14:52:18 +0100</pubDate>
             <sparkle:version>2026.1223.145001</sparkle:version>
