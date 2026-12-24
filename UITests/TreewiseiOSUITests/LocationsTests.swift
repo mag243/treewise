@@ -12,10 +12,10 @@ final class LocationsTests: XCTestCase {
     }
 
     @MainActor
-    func testTheStartSaysOneTopFolderIsEnough() {
+    func testTheStartSaysADriveOpensEveryFolderInIt() {
         let app = launch(state: UUID().uuidString, fixture: false)
         let hint = app.staticTexts.containing(
-            NSPredicate(format: "label CONTAINS 'everything below it comes along'")
+            NSPredicate(format: "label CONTAINS 'to open every folder in it'")
         ).firstMatch
         XCTAssertTrue(hint.waitForExistence(timeout: Self.timeout), "the start says it")
         XCTAssertTrue(app.buttons["Add Location"].firstMatch.exists)
