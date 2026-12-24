@@ -99,9 +99,7 @@ final class RecognitionWindow: NSWindowController, NSWindowDelegate, NSTableView
         let importButton = SettingsForm.button("Import…") { [weak self] in self?.importList() }
         let done = SettingsForm.button("Done") { [weak self] in self?.close() }
         done.keyEquivalent = "\r"
-        let row = NSStackView()
-        row.setViews([importButton, export], in: .leading)
-        row.setViews([done], in: .trailing)
+        let row = SheetLayout.endToEnd([importButton, export], [done])
         row.edgeInsets = NSEdgeInsets(
             top: Self.margin, left: Self.margin, bottom: Self.margin, right: Self.margin)
         return row

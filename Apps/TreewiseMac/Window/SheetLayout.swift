@@ -46,9 +46,17 @@ enum SheetLayout {
     ) -> NSStackView {
         cancel?.keyEquivalent = "\u{1b}"
         confirm.keyEquivalent = "\r"
-        let row = NSStackView()
-        row.setViews(leading, in: .leading)
-        row.setViews([other, cancel, confirm].compactMap { $0 }, in: .trailing)
+        return endToEnd(leading, [other, cancel, confirm].compactMap { $0 })
+    }
+
+    /// A row with `leading` at its start and `trailing` at its end. A spacer between them
+    /// takes the room, as a stack view's own areas leave open where the first ones stand.
+    static func endToEnd(_ leading: [NSView], _ trailing: [NSView]) -> NSStackView {
+        let spacer = NSView()
+        spacer.setContentHuggingPriority(.defaultLow - 1, for: .horizontal)
+        spacer.setContentCompressionResistancePriority(.defaultLow - 1, for: .horizontal)
+        let row = NSStackView(views: leading + [spacer] + trailing)
+        row.distribution = .fill
         return row
     }
 }
