@@ -108,6 +108,7 @@ final class PaneTableView: NSTableView, NSMenuItemValidation {
     /// A right-click on a row outside the selection selects that row first, as
     /// in Finder; a click on empty space clears the selection.
     override func menu(for event: NSEvent) -> NSMenu? {
+        PaneFocus.take(self)
         let row = self.row(at: convert(event.locationInWindow, from: nil))
         if row >= 0, !selectedRowIndexes.contains(row) {
             selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)

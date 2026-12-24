@@ -27,8 +27,8 @@ enum TestVersions {
 
     /// This version as About says it: `1.7.0`, or `1.7.0 beta 2` for a test version.
     static var version: String {
-        let version = info("CFBundleShortVersionString") ?? ""
-        return info(numberKey).map { "\(version) \(channel) \($0)" } ?? version
+        TestVersionName.text(
+            version: info("CFBundleShortVersionString") ?? "", number: info(numberKey))
     }
 
     /// The copies of the settings, beside Treewise's own folder.

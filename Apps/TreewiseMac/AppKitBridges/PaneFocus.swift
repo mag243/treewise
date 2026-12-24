@@ -15,4 +15,13 @@ enum PaneFocus {
         else { return }
         window.makeFirstResponder(view)
     }
+
+    /// Gives `view` the focus on a right-click in it, as a click does: also from the search
+    /// field, so its bar goes. A name being edited in it stays with its editor.
+    static func take(_ view: NSView) {
+        guard let window = view.window,
+            (window.firstResponder as? NSView)?.isDescendant(of: view) != true
+        else { return }
+        window.makeFirstResponder(view)
+    }
 }

@@ -42,7 +42,8 @@ extension LaunchTests {
         XCTAssertTrue(
             list.staticTexts["Photo Acme.jpg"].appeared(timeout: Self.launchTimeout),
             "the folder shows all it holds")
-        XCTAssertFalse(window.checkBoxes["searchSubfolders"].exists, "without the search")
+        XCTAssertTrue(
+            app.eventually { !window.checkBoxes["searchSubfolders"].exists }, "without the search")
 
         app.typeKey("[", modifierFlags: .command)
         XCTAssertTrue(app.eventually { !list.staticTexts["Photo Acme.jpg"].exists })

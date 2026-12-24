@@ -1,5 +1,6 @@
 import AppKit
 import Sparkle
+import TreewiseCore
 
 /// Sparkle's updater (ADR 0032). It starts only in an unconfined Release
 /// build (`LaunchOptions.isUnconfinedRelease`), so a development build never
@@ -18,12 +19,13 @@ final class AppUpdater: NSObject, NSMenuItemValidation {
     let isRunning: Bool
 
     private let channels = UpdateChannels()
+    private let names = UpdateNames()
     private let controller: SPUStandardUpdaterController
 
     override init() {
         isRunning = LaunchOptions.isUnconfinedRelease
         controller = SPUStandardUpdaterController(
-            startingUpdater: false, updaterDelegate: channels, userDriverDelegate: nil)
+            startingUpdater: false, updaterDelegate: channels, userDriverDelegate: names)
         super.init()
         guard isRunning else { return }
         controller.startUpdater()
@@ -45,5 +47,28 @@ final class AppUpdater: NSObject, NSMenuItemValidation {
 private final class UpdateChannels: NSObject, SPUUpdaterDelegate {
     func allowedChannels(for updater: SPUUpdater) -> Set<String> {
         MainActor.assumeIsolated { TestVersions.receives ? [TestVersions.channel] : [] }
+    }
+}
+
+/// Names the versions in Sparkle's windows as About does, so a test version, the next one
+/// and the release can be told apart (ADR 0201).
+private final class UpdateNames: NSObject, SPUStandardUserDriverDelegate, SUVersionDisplay {
+    func standardUserDriverRequestsVersionDisplayer() -> (any SUVersionDisplay)? { self }
+
+    func formatUpdateVersion(
+        fromUpdate update: SUAppcastItem,
+        andBundleDisplayVersion bundleVersion: AutoreleasingUnsafeMutablePointer<NSString>,
+        withBundleVersion build: String
+    ) -> String {
+        bundleVersion.pointee = MainActor.assumeIsolated { TestVersions.version } as NSString
+        return TestVersionName.text(
+            version: update.displayVersionString,
+            download: update.fileURL?.absoluteString ?? "")
+    }
+
+    func formatBundleDisplayVersion(
+        _ version: String, withBundleVersion build: String, matchingUpdate: SUAppcastItem?
+    ) -> String {
+        MainActor.assumeIsolated { TestVersions.version }
     }
 }

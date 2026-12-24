@@ -8,9 +8,12 @@ the smallest, is in the commits.
 
 ## [1.7.0]
 
-One name pattern for a folder in every year, and a calmer, more consistent look.
+Search that finds files in subfolders too, one name pattern for a folder in every year, and a calmer, more consistent look.
 
 ### New
+- **Search in subfolders:** click in the search field and turn on Subfolders. Every result shows the folder it is in. Right-click one and choose Show in Enclosing Folder to go there; Back returns to your results.
+- **Search by kind, date and size,** in one folder or with its subfolders, with or without text.
+- **Search words in any order:** “invoice 2025” also finds “2025-03 Invoice Acme”, and “*.pdf” finds every PDF.
 - **One name pattern for every year:** folders made from a template follow its name patterns. Change a pattern in the template, and it counts for every year at once. A folder that needs its own keeps its own.
 - **See and edit name patterns in a template,** in Settings ▸ Templates.
 - **Save a pattern to the template from Suggest Names,** or go back to the template’s. For folders without a template, Treewise offers the same folder in your other years.
@@ -23,9 +26,11 @@ One name pattern for a folder in every year, and a calmer, more consistent look.
 
 ### Fixed
 - Settings ▸ Commands points at the right tab for choosing your terminal.
+- A search that finds nothing no longer makes Treewise offer to fill a folder that is not empty.
 
 ### On the iPad and the iPhone
 - **Folders follow the name patterns of their template,** as on the Mac.
+- **Search words in any order,** and with “*”. Back returns to your search.
 
 ## [1.6.0] - 2026-12-23
 

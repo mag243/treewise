@@ -27,6 +27,8 @@ extension FileTableCoordinator {
     func fitColumns() {
         guard let table, let chosenColumns else { return }
         showColumns(chosenColumns, in: table)
+        // A half added to a split window gets its width after its columns.
+        if columnsGiveWay { fitNameColumn(in: table) }
     }
 
     /// Shows the columns `layout` shows that fit beside the name and hides the others, and

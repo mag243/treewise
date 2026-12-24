@@ -6,6 +6,9 @@
 # in the item as on screen.
 browser-icons | outsideParent | *  # the item's frame leaves out its name, which shows whole
 browser-split | outsideParent | *  # the right half's icons: the item's frame leaves out its name, which shows whole
+search-icons-en | outsideParent | *  # the item's frame leaves out its name, which shows whole
+search-icons-nl | outsideParent | *  # the item's frame leaves out its name, which shows whole
+search-icons-de | outsideParent | *  # the item's frame leaves out its name, which shows whole
 # The overview's drag handles sit a point past their list's side, which does not show.
 names-overview | listMargin | image "drag"  # a point, not visible
 names-add-ons | listMargin | image "drag"  # a point, not visible

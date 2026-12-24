@@ -12,6 +12,13 @@ final class SearchBar: NSStackView {
     /// The width below which the filters go on a row of their own.
     private static let oneRowWidth: CGFloat = 600
 
+    /// A filter that is on stands out by weight too, not by colour alone.
+    private static let chosenFont = NSFont.systemFont(
+        ofSize: NSFont.smallSystemFontSize, weight: .semibold)
+    /// The height of the row with Clear and Stop, also while neither shows, so the list
+    /// does not move when they come.
+    private static let rowHeight: CGFloat = 20
+
     private let browser: BrowserState
     private var tab: TabModel.ID?
     private lazy var subfolders = SettingsForm.checkbox("Subfolders") { [weak self] includes in
@@ -69,6 +76,7 @@ final class SearchBar: NSStackView {
                 equalTo: widthAnchor, constant: -2 * Self.sidePadding
             ).isActive = true
         }
+        first.heightAnchor.constraint(greaterThanOrEqualToConstant: Self.rowHeight).isActive = true
         arrange(inTwoRows: true)
         setAccessibilityIdentifier("searchBar")
         isHidden = true
@@ -130,6 +138,10 @@ final class SearchBar: NSStackView {
         _ value: Value?, among values: [Value], in popUp: NSPopUpButton
     ) {
         popUp.selectItem(at: value.flatMap(values.firstIndex(of:)).map { $0 + 1 } ?? 0)
-        popUp.bezelColor = value == nil ? nil : .controlAccentColor
+        for item in popUp.itemArray { item.attributedTitle = nil }
+        guard value != nil, let chosen = popUp.selectedItem else { return }
+        chosen.attributedTitle = NSAttributedString(
+            string: chosen.title,
+            attributes: [.foregroundColor: NSColor.controlAccentColor, .font: Self.chosenFont])
     }
 }

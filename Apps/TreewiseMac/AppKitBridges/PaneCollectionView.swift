@@ -91,6 +91,7 @@ final class PaneCollectionView: NSCollectionView, NSMenuItemValidation {
     /// A right-click on a tile outside the selection selects that tile first,
     /// as in Finder; a click on empty space clears the selection.
     override func menu(for event: NSEvent) -> NSMenu? {
+        PaneFocus.take(self)
         let index = tile(at: event)
         if let index, !selectionIndexPaths.contains(IndexPath(item: index, section: 0)) {
             selectionIndexPaths = [IndexPath(item: index, section: 0)]
