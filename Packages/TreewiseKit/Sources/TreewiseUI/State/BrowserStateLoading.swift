@@ -34,6 +34,7 @@ extension BrowserState {
             guard latestLoads[tab] == number, layout.tab(tab)?.folder == folder else { return }
             var content = content(of: tab)
             let present = Set(items.map(\.id))
+            if content.readFolder != folder { recordRecent(folder) }
             content.readFolder = folder
             content.folder = folderItem
             let isChanged = Set(content.items) != Set(items)
@@ -53,6 +54,15 @@ extension BrowserState {
             await recover(tab, folder: folder, from: error)
         }
         updateWatches()
+    }
+
+    /// Keeps `folder`, which a tab shows from now on, for Go to Folder (ADR 0205), which only
+    /// the Mac has; a folder in an archive is reached through its archive.
+    private func recordRecent(_ folder: FileItem.ID) {
+        #if os(macOS)
+            guard ArchivePath(folder) == nil else { return }
+            settings.recentFolders.record(folder)
+        #endif
     }
 
     /// Marks a tab's reading as noticed once it has gone on for `readingNoticeDelay`,

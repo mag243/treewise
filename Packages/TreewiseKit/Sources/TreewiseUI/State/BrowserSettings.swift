@@ -22,6 +22,7 @@ public final class BrowserSettings {
         static let lastSession = "lastSession"
         static let favoriteFolders = "favoriteFolders"
         static let recentTargets = "recentTargets"
+        static let recentFolders = "recentFolders"
         static let sidebarWidth = "sidebarWidth"
         static let tableColumns = "tableColumns"
         static let terminalApp = "terminalApp"
@@ -255,6 +256,14 @@ public final class BrowserSettings {
         }
     }
 
+    /// The folders a window showed last, this Mac's own (ADR 0205).
+    public var recentFolders: RecentFolders {
+        didSet {
+            let folders = recentFolders.folders.map(\.rawValue)
+            store.setSetting(folders.isEmpty ? nil : Self.json(folders), for: Key.recentFolders)
+        }
+    }
+
     /// The sidebar width the user last dragged to, for a new window (ADR 0093); nil before
     /// a drag.
     public var sidebarWidth: Double? {
@@ -315,6 +324,7 @@ public final class BrowserSettings {
         favoriteFolders = Self.folders(at: Key.favoriteFolders, in: store)
         recentTargets = RecentTargets(
             folders: Self.folders(at: Key.recentTargets, in: store) ?? [])
+        recentFolders = RecentFolders(folders: Self.folders(at: Key.recentFolders, in: store) ?? [])
         sidebarWidth = store.setting(Key.sidebarWidth).flatMap(Double.init)
         tableColumns =
             Self.decoded(TableColumnLayout.self, at: Key.tableColumns, in: store)
