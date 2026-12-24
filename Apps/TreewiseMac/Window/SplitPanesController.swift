@@ -13,6 +13,7 @@ final class SplitPanesController: NSViewController, NSSplitViewDelegate {
     private static let positionTolerance = 0.005
 
     private let browser: BrowserState
+    private let model: WindowModel
     private let splitView = NSSplitView()
     private var halves: [PaneController] = []
     /// Whether a new right half waits for the window's width to take its share of it.
@@ -21,8 +22,9 @@ final class SplitPanesController: NSViewController, NSSplitViewDelegate {
     private lazy var splitWidth = splitView.widthAnchor.constraint(
         greaterThanOrEqualToConstant: 2 * Self.minimumHalfWidth + splitView.dividerThickness)
 
-    init(browser: BrowserState) {
+    init(browser: BrowserState, model: WindowModel) {
         self.browser = browser
+        self.model = model
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -52,7 +54,7 @@ final class SplitPanesController: NSViewController, NSSplitViewDelegate {
     }
 
     private func addHalf() {
-        let half = PaneController(browser: browser, paneIndex: halves.count)
+        let half = PaneController(browser: browser, model: model, paneIndex: halves.count)
         addChild(half)
         halves.append(half)
         splitView.addArrangedSubview(half.view)

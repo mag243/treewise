@@ -68,7 +68,7 @@ final class BrowserContentController: NSViewController {
     /// The folder, in one half or two (ADR 0154), and the details pane at its right when
     /// shown.
     private func folderRow() -> NSView {
-        let halves = SplitPanesController(browser: browser)
+        let halves = SplitPanesController(browser: browser, model: model)
         addChild(halves)
         let pane = halves.view
         pane.setContentHuggingPriority(.defaultLow, for: .horizontal)

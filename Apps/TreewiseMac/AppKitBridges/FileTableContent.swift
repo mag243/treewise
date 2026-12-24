@@ -43,6 +43,9 @@ struct FileTableContent {
     var folder: FileItem?
     var items: [FileItem]
     var selection: Set<FileItem.ID>
+    /// The folder searched, while the items are results from it and below it, whose folders
+    /// show in a column of their own (ADR 0202).
+    var searchedFolder: FileItem.ID?
     var sort: ItemSort
     /// Which columns beside the name show (ADR 0127).
     var columns: TableColumnLayout

@@ -18,6 +18,8 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
     var chosenColumns: TableColumnLayout?
     /// Whether they give way, as in a half of a split window.
     var columnsGiveWay = false
+    /// The folder searched, while the list shows results (ADR 0202).
+    private(set) var searchedFolder: FileItem.ID?
     /// Fits the columns again when the list's width changes.
     var resizing: NSObjectProtocol?
     /// Renames items in place, in the name's field.
@@ -81,8 +83,9 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
         defer { isApplyingState = false }
         let itemsChanged = items != view.items
         if itemsChanged || cutItems != view.cutItems
-            || showsExtensions != view.showsExtensions
+            || showsExtensions != view.showsExtensions || searchedFolder != view.searchedFolder
         {
+            searchedFolder = view.searchedFolder
             items = view.items
             cutItems = view.cutItems
             showsExtensions = view.showsExtensions
@@ -168,6 +171,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
                 identifier, column: column, alignment: column == .size ? .right : .left)
         let item = items[row]
         cell.textField?.stringValue = text(of: item, in: column)
+        cell.toolTip = column == .folder ? cell.textField?.stringValue : nil
         cell.alphaValue = cutItems.contains(item.id) ? Tint.cut : 1
         (cell as? GitStateCell)?.state = gitStates[item.id]
         if column == .name {
@@ -239,6 +243,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
     private func text(of item: FileItem, in column: FileTableColumn) -> String {
         switch column {
         case .name: shownName(of: item)
+        case .folder: place(of: item)
         case .dateModified: formats.date(of: item)
         case .dateCreated: formats.date(item.created)
         case .dateAdded: formats.date(item.added)

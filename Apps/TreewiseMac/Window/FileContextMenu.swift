@@ -85,6 +85,14 @@ struct FileContextMenu {
             shown.append(
                 open("Open on Other Side", symbol: "rectangle.split.2x1", items, in: .otherPane))
         }
+        if items.count == 1,
+            browser.content(of: browser.layout.focusedPane.activeTabID).showsResults
+        {
+            shown.append(
+                item("Show in Enclosing Folder", symbol: "arrow.turn.left.up") {
+                    await browser.showInFolder(items[0], pane: paneIndex)
+                })
+        }
         if items.allSatisfy(\.isEjectable) {
             shown.append(
                 ClosureMenuItem(String(localized: "Eject"), symbol: "eject") {

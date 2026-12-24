@@ -199,7 +199,7 @@ UIREVIEW_PREVIEW_DIR="$BUILD_DIR/ui-review-preview"
 uireview_more_tests() {
   case "$1" in
     settings) echo testRecognitionLanguages testTestVersions ;;
-    browser) echo testFileMenu ;;
+    browser) echo testFileMenu testSearch ;;
     names) echo testNameRows testKeptSpelling testLargeFolder ;;
     templates) echo testTemplatePatterns ;;
   esac

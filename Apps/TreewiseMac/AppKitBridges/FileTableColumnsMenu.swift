@@ -34,12 +34,20 @@ extension FileTableCoordinator {
     func showColumns(_ layout: TableColumnLayout, in table: NSTableView) {
         chosenColumns = layout
         let visible = Double(table.enclosingScrollView?.contentView.bounds.width ?? 0)
+        let spacing = Double(table.intercellSpacing.width)
+        let place = table.tableColumn(withIdentifier: FileTableColumn.folder.identifier)
+        // A result's folder matters more than its other columns, so they give way to it.
+        let isPlaced = searchedFolder != nil
+        let placeRoom = isPlaced ? Double(place?.width ?? 0) + spacing : 0
         let fitted =
-            columnsGiveWay && visible > 0
-            ? layout.fitted(
-                into: visible - Self.nameRoom, spacing: Double(table.intercellSpacing.width))
+            (columnsGiveWay || isPlaced) && visible > 0
+            ? layout.fitted(into: visible - Self.nameRoom - placeRoom, spacing: spacing)
             : layout
         var changed = false
+        if let place, place.isHidden == isPlaced {
+            place.isHidden = !isPlaced
+            changed = true
+        }
         for column in FileTableColumn.allCases {
             guard let folderColumn = column.folderColumn,
                 let tableColumn = table.tableColumn(withIdentifier: column.identifier)

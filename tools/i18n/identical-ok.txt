@@ -52,3 +52,9 @@ GitHub
 
 # The same word in German.
 Beta
+
+# Kinds of files, the same words in Dutch and German.
+Audio
+PDF
+Spreadsheet
+Video

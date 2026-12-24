@@ -912,6 +912,173 @@
         }
       }
     },
+    "%lld results" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ergebnis"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ergebnisse"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld resultaat"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld resultaten"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld result"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld results"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld results, still looking…" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ergebnis, Suche läuft …"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ergebnisse, Suche läuft …"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld resultaat, nog aan het zoeken…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld resultaten, nog aan het zoeken…"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld result, still looking…"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld results, still looking…"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "1 to 10 MB" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 bis 10 MB"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 tot 10 MB"
+          }
+        }
+      }
+    },
+    "10 to 100 MB" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 bis 100 MB"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 tot 100 MB"
+          }
+        }
+      }
+    },
+    "100 MB to 1 GB" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100 MB bis 1 GB"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100 MB tot 1 GB"
+          }
+        }
+      }
+    },
     "7z File" : {
       "localizations" : {
         "de" : {
@@ -2071,6 +2238,57 @@
         }
       }
     },
+    "Any Date" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Datum"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke datum"
+          }
+        }
+      }
+    },
+    "Any Kind" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Art"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke soort"
+          }
+        }
+      }
+    },
+    "Any Size" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Größe"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke grootte"
+          }
+        }
+      }
+    },
     "Applies to:" : {
       "localizations" : {
         "de" : {
@@ -2196,6 +2414,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Er blijft minstens één add-on aan in nieuwe mappen"
+          }
+        }
+      }
+    },
+    "Audio" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
           }
         }
       }
@@ -3613,6 +3848,23 @@
         }
       }
     },
+    "Document" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokument"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Document"
+          }
+        }
+      }
+    },
     "Documents are read in %@." : {
       "localizations" : {
         "de" : {
@@ -4384,6 +4636,7 @@
       }
     },
     "Folder" : {
+      "comment" : "List column\nSearch filter",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5258,6 +5511,23 @@
         }
       }
     },
+    "Image" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bild"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afbeelding"
+          }
+        }
+      }
+    },
     "Import…" : {
       "localizations" : {
         "de" : {
@@ -5737,6 +6007,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laatste wijzigingen"
+          }
+        }
+      }
+    },
+    "Last Month" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Monat"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorige maand"
+          }
+        }
+      }
+    },
+    "Last Week" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Woche"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorige week"
+          }
+        }
+      }
+    },
+    "Last Year" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Jahr"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorig jaar"
           }
         }
       }
@@ -7282,6 +7603,23 @@
         }
       }
     },
+    "Over 1 GB" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über 1 GB"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meer dan 1 GB"
+          }
+        }
+      }
+    },
     "Own pattern stays: %@" : {
       "localizations" : {
         "de" : {
@@ -7294,6 +7632,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Eigen patroon blijft: %@"
+          }
+        }
+      }
+    },
+    "PDF" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF"
           }
         }
       }
@@ -8867,6 +9222,22 @@
         }
       }
     },
+    "Search Subfolders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Unterordnern suchen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoek in submappen"
+          }
+        }
+      }
+    },
     "Select All" : {
       "localizations" : {
         "de" : {
@@ -9317,6 +9688,22 @@
         }
       }
     },
+    "Show in Enclosing Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im übergeordneten Ordner anzeigen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon in bovenliggende map"
+          }
+        }
+      }
+    },
     "Show in Finder" : {
       "localizations" : {
         "de" : {
@@ -9611,6 +9998,23 @@
         }
       }
     },
+    "Spreadsheet" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tabelle"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spreadsheet"
+          }
+        }
+      }
+    },
     "Stop" : {
       "comment" : "Conflict dialog button",
       "localizations" : {
@@ -9688,6 +10092,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Losse spaties weggehaald"
+          }
+        }
+      }
+    },
+    "Subfolders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unterordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Submappen"
           }
         }
       }
@@ -10095,6 +10515,64 @@
         }
       }
     },
+    "The first %lld results" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Das erste Ergebnis"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die ersten %lld Ergebnisse"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Het eerste resultaat"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "De eerste %lld resultaten"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The first result"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The first %lld results"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "The folder cannot be read." : {
       "localizations" : {
         "de" : {
@@ -10484,6 +10962,22 @@
         }
       }
     },
+    "This Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze map"
+          }
+        }
+      }
+    },
     "This Mac" : {
       "comment" : "Sidebar row that holds the volumes",
       "localizations" : {
@@ -10513,6 +11007,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deze Mac kende:\n%@"
+          }
+        }
+      }
+    },
+    "This Month" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Monat"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze maand"
+          }
+        }
+      }
+    },
+    "This Week" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Woche"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze week"
+          }
+        }
+      }
+    },
+    "This Year" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Jahr"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit jaar"
           }
         }
       }
@@ -10690,6 +11235,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Om een naam in te vullen, leest het de eerste pagina's van een pdf: de datum, de afzender, het soort document en het nummer. Een factuur bewaard als „scan0042.pdf” wordt „2026.03.14 Acme - Factuur 2026-0113.pdf”."
+          }
+        }
+      }
+    },
+    "Today" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heute"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vandaag"
           }
         }
       }
@@ -11198,6 +11760,23 @@
         }
       }
     },
+    "Under 1 MB" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter 1 MB"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minder dan 1 MB"
+          }
+        }
+      }
+    },
     "Undo" : {
       "localizations" : {
         "de" : {
@@ -11360,6 +11939,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gebruikt door %@, dat uit staat. Je woorden blijven bewaard."
+          }
+        }
+      }
+    },
+    "Video" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Video"
           }
         }
       }
@@ -11745,6 +12341,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jaren:"
+          }
+        }
+      }
+    },
+    "Yesterday" : {
+      "comment" : "Search filter",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gisteren"
           }
         }
       }

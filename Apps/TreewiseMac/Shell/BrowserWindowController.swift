@@ -18,7 +18,8 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
     /// What the window's own views share with it.
     let model = WindowModel()
     private let request: TabRequest?
-    private let toolbarItems: BrowserToolbar
+    let toolbarItems: BrowserToolbar
+    private var searchFieldFollowing: NSKeyValueObservation?
     private var lastSnapshot: WindowSnapshot?
     /// The sidebar's width as chosen, kept with the window (ADR 0093); a sidebar that gives
     /// way to a narrower window keeps it for when there is room again.
@@ -54,6 +55,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
         window.contentMinSize = NSSize(
             width: WindowWidths.windowMinimum, height: Self.minimumHeight)
         window.setContentSize(LaunchOptions.windowSize ?? Self.defaultSize)
+        searchFieldFollowing = followSearchField(in: window)
         Observing.follow(self) { $0.update() }
     }
 
@@ -241,4 +243,7 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate {
 final class WindowModel {
     /// Whether the address bar is a field to type a path in.
     var isEditingAddress = false
+    /// Whether the user is in the search field or the search bar, which shows the bar even
+    /// with nothing asked yet (ADR 0202).
+    var isInSearchField = false
 }

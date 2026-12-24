@@ -5,12 +5,13 @@ import TreewiseUI
 /// The list's columns, in order; which of them beside the name show is the user's choice
 /// (ADR 0127).
 enum FileTableColumn: String, CaseIterable {
-    case name, dateModified, dateCreated, dateAdded, size, kind, git
+    case name, folder, dateModified, dateCreated, dateAdded, size, kind, git
 
-    /// The column the user shows or hides; `nil` for the name, which always shows.
+    /// The column the user shows or hides; `nil` for the name, which always shows, and the
+    /// folder, which shows for a search's results (ADR 0202).
     var folderColumn: FolderColumn? {
         switch self {
-        case .name: nil
+        case .name, .folder: nil
         case .dateModified: .dateModified
         case .dateCreated: .dateCreated
         case .dateAdded: .dateAdded
@@ -27,6 +28,7 @@ enum FileTableColumn: String, CaseIterable {
     var sortColumn: SortColumn {
         switch self {
         case .name: .name
+        case .folder: .folder
         case .dateModified: .dateModified
         case .dateCreated: .dateCreated
         case .dateAdded: .dateAdded
@@ -40,6 +42,7 @@ enum FileTableColumn: String, CaseIterable {
     var title: String {
         switch self {
         case .name: String(localized: "Name", comment: "List column")
+        case .folder: String(localized: "Folder", comment: "List column")
         case .dateModified: String(localized: "Date Modified", comment: "List column")
         case .dateCreated: String(localized: "Date Created", comment: "List column")
         case .dateAdded: String(localized: "Date Added", comment: "List column")
@@ -53,6 +56,7 @@ enum FileTableColumn: String, CaseIterable {
     var initialWidth: CGFloat {
         switch self {
         case .name: 280
+        case .folder: 180
         case .dateModified, .dateCreated, .dateAdded: 170
         case .size: 80
         case .kind: 150
@@ -65,6 +69,7 @@ enum FileTableColumn: String, CaseIterable {
     var minimumWidth: CGFloat {
         switch self {
         case .name: 120
+        case .folder: 80
         case .dateModified, .dateCreated, .dateAdded: 110
         case .size: 60
         case .kind: 80
@@ -76,6 +81,7 @@ enum FileTableColumn: String, CaseIterable {
         self =
             switch column {
             case .name: .name
+            case .folder: .folder
             case .dateModified: .dateModified
             case .dateCreated: .dateCreated
             case .dateAdded: .dateAdded

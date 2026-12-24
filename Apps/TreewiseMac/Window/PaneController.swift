@@ -13,7 +13,17 @@ final class PaneController: NSViewController {
 
     let browser: BrowserState
     private let folderArea = NSView()
-    private let message = NSTextField(wrappingLabelWithString: "")
+    let message = NSTextField(wrappingLabelWithString: "")
+    /// Searches the subfolders too, where the folder shown has nothing (ADR 0202).
+    private(set) lazy var lookBelow = SettingsForm.button("Search Subfolders") { [weak self] in
+        guard let self, let pane = browser.layout.pane(at: paneIndex) else { return }
+        browser.setSearchesSubfolders(true, in: pane.activeTabID)
+    }
+    private(set) lazy var messageRows = NSStackView(views: [message, lookBelow])
+    /// What the window's views share, such as whether the user is in the search field.
+    let model: WindowModel
+    private(set) lazy var searchBar = SearchBar(browser: browser)
+    let searchLine = PaneController.separator()
     private lazy var statusBar = PaneStatusBar { [weak self] mode in
         guard let self else { return }
         browser.focusPane(paneIndex)
@@ -37,8 +47,9 @@ final class PaneController: NSViewController {
     /// The pane this half shows: 0, or 1 for the right half of a split (ADR 0154).
     let paneIndex: Int
 
-    init(browser: BrowserState, paneIndex: Int) {
+    init(browser: BrowserState, model: WindowModel, paneIndex: Int) {
         self.browser = browser
+        self.model = model
         self.paneIndex = paneIndex
         super.init(nibName: nil, bundle: nil)
     }
@@ -52,8 +63,10 @@ final class PaneController: NSViewController {
     override func loadView() {
         message.alignment = .center
         message.isSelectable = false
+        messageRows.orientation = .vertical
         let rows = NSStackView(views: [
-            caption, templateBar, smartFilingBar, folderArea, Self.separator(), statusBar,
+            caption, searchBar, searchLine, templateBar, smartFilingBar, folderArea,
+            Self.separator(), statusBar,
         ])
         rows.orientation = .vertical
         rows.spacing = 0
@@ -66,7 +79,7 @@ final class PaneController: NSViewController {
         }
         folderArea.setContentHuggingPriority(.defaultLow, for: .vertical)
         // Above any other wish for height in the half, so a bar never stretches by chance.
-        for bar in [templateBar, smartFilingBar, statusBar] as [NSStackView] {
+        for bar in [searchBar, templateBar, smartFilingBar, statusBar] as [NSStackView] {
             bar.setHuggingPriority(Self.barHugging, for: .vertical)
         }
         view = rows
@@ -94,8 +107,10 @@ final class PaneController: NSViewController {
         if view.window != nil { followDownloads(of: items.filter(\.isOnlyOnline).map(\.id)) }
         showFolder(content: content, items: items, tab: tab)
         showMessage(content: content, isEmpty: items.isEmpty)
-        templateBar.follow(folder: content.folder, items: items)
+        // A search that finds nothing does not make the folder empty.
+        templateBar.follow(folder: content.search.isActive ? nil : content.folder, items: items)
         let isFocused = browser.layout.focusedPaneIndex == paneIndex
+        followSearch(of: tab, results: items.count, isFocused: isFocused)
         follow(selected: items.filter { content.selection.contains($0.id) }, isFocused: isFocused)
         caption.isHidden = !browser.layout.isSplit
         caption.show(folder: content.folder?.name ?? "", isActive: isFocused)
@@ -125,13 +140,17 @@ final class PaneController: NSViewController {
             })
         let folderPatterns = folderPatterns(of: items)
         let smartFiling = content.folder.map(smartFiling(in:)) ?? [:]
+        // Results are of many folders, so a drop beside them has no one place to go.
+        let folder = content.showsResults ? nil : content.folder
         switch browser.viewMode(of: paneIndex) {
         case .list:
             show(listView)
             list.update(
                 with: FileTableContent(
-                    folder: content.folder, items: items, selection: content.selection,
-                    sort: browser.sort(of: paneIndex), columns: browser.settings.tableColumns,
+                    folder: folder, items: items, selection: content.selection,
+                    searchedFolder: content.showsResults ? content.folder?.id : nil,
+                    sort: browser.shownSort(of: tab, pane: paneIndex),
+                    columns: browser.settings.tableColumns,
                     isActive: isActive, cutItems: cutItems,
                     renameRequest: renameRequest, revealRequest: revealRequest,
                     downloads: downloads, gitStates: gitStates,
@@ -143,7 +162,7 @@ final class PaneController: NSViewController {
             show(gridView)
             grid.update(
                 with: FileGridContent(
-                    folder: content.folder, items: items, selection: content.selection,
+                    folder: folder, items: items, selection: content.selection,
                     isActive: isActive, cutItems: cutItems, renameRequest: renameRequest,
                     revealRequest: revealRequest, downloads: downloads, gitStates: gitStates,
                     folderPatterns: folderPatterns, smartFiling: smartFiling,
@@ -166,7 +185,7 @@ final class PaneController: NSViewController {
     private func show(_ folderView: NSView) {
         guard folderView.superview !== folderArea else { return }
         for subview in folderArea.subviews { subview.removeFromSuperview() }
-        for subview in [folderView, message] {
+        for subview in [folderView, messageRows] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             folderArea.addSubview(subview)
         }
@@ -176,11 +195,11 @@ final class PaneController: NSViewController {
             folderView.trailingAnchor.constraint(equalTo: folderArea.trailingAnchor),
             folderView.topAnchor.constraint(equalTo: folderArea.topAnchor),
             folderView.bottomAnchor.constraint(equalTo: folderArea.bottomAnchor),
-            message.centerXAnchor.constraint(equalTo: folderArea.centerXAnchor),
-            message.centerYAnchor.constraint(equalTo: folderArea.centerYAnchor),
-            message.leadingAnchor.constraint(
+            messageRows.centerXAnchor.constraint(equalTo: folderArea.centerXAnchor),
+            messageRows.centerYAnchor.constraint(equalTo: folderArea.centerYAnchor),
+            messageRows.leadingAnchor.constraint(
                 greaterThanOrEqualTo: folderArea.leadingAnchor, constant: padding),
-            message.trailingAnchor.constraint(
+            messageRows.trailingAnchor.constraint(
                 lessThanOrEqualTo: folderArea.trailingAnchor, constant: -padding),
         ])
     }
@@ -191,14 +210,12 @@ final class PaneController: NSViewController {
         if let failure = content.failure {
             message.stringValue = FailureMessage.text(for: failure, locale: .autoupdatingCurrent)
             message.textColor = .labelColor
-            message.isHidden = false
-        } else if isEmpty && content.folder != nil {
-            message.stringValue = ListPlaceholder.text(
-                query: content.query, locale: .autoupdatingCurrent)
-            message.textColor = .secondaryLabelColor
-            message.isHidden = false
+            messageRows.isHidden = false
+            lookBelow.isHidden = true
+        } else if isEmpty && content.folder != nil && !content.isSearching {
+            showNothingFound(content: content)
         } else {
-            message.isHidden = true
+            messageRows.isHidden = true
         }
     }
 
@@ -214,6 +231,7 @@ final class PaneController: NSViewController {
             itemCount: items.count, selectedCount: content.selection.count,
             selectedSize: selected.compactMap(\.size).reduce(0, +),
             availableCapacity: content.availableCapacity, locale: .autoupdatingCurrent)
+        if let place = place(ofSelected: selected, content: content) { return line + " · " + place }
         let ready =
             content.folder.map { SmartFilingService.shared.keeper.readyCount(in: $0.id) } ?? 0
         return ready > 0 ? line + " · " + SmartFilingText.ready(ready) : line
@@ -262,7 +280,7 @@ final class PaneController: NSViewController {
         update()
     }
 
-    private static func separator() -> NSView {
+    static func separator() -> NSView {
         let box = NSBox()
         box.boxType = .separator
         return box

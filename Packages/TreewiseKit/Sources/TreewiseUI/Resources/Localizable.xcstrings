@@ -1214,24 +1214,6 @@
             }
           }
         },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "In %lld ander document staat niets wat Treewise kan lezen. Daarmee kon het niet oefenen."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "In %lld andere documenten staat niets wat Treewise kan lezen. Daarmee kon het niet oefenen."
-                }
-              }
-            }
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -1245,6 +1227,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld other documents say nothing Treewise can read, so it did not practise with them."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld ander document staat niets wat Treewise kan lezen. Daarmee kon het niet oefenen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld andere documenten staat niets wat Treewise kan lezen. Daarmee kon het niet oefenen."
                 }
               }
             }
@@ -3093,6 +3093,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen resultaten voor ‘%@’"
+          }
+        }
+      }
+    },
+    "No results for “%@” with these filters" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Ergebnisse für „%@“ mit diesen Filtern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen resultaten voor ‘%@’ met deze filters"
+          }
+        }
+      }
+    },
+    "No results with these filters" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Ergebnisse mit diesen Filtern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen resultaten met deze filters"
           }
         }
       }

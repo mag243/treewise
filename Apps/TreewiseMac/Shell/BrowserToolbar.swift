@@ -100,4 +100,14 @@ final class BrowserToolbar: NSObject, NSToolbarDelegate, NSSearchFieldDelegate {
         let tab = browser.layout.focusedPane.activeTabID
         browser.setQuery(searchField.stringValue, in: tab)
     }
+
+    /// Escape takes away the filters with the text (ADR 0202); the field does the rest.
+    func control(
+        _ control: NSControl, textView: NSTextView, doCommandBy selector: Selector
+    ) -> Bool {
+        if selector == #selector(NSResponder.cancelOperation(_:)) {
+            browser.clearSearch(in: browser.layout.focusedPane.activeTabID)
+        }
+        return false
+    }
 }
