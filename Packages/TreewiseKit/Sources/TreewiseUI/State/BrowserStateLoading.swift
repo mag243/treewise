@@ -34,7 +34,10 @@ extension BrowserState {
             guard latestLoads[tab] == number, layout.tab(tab)?.folder == folder else { return }
             var content = content(of: tab)
             let present = Set(items.map(\.id))
-            if content.readFolder != folder { recordRecent(folder) }
+            if content.readFolder != folder {
+                recordRecent(folder)
+                transferNote = nil
+            }
             content.readFolder = folder
             content.folder = folderItem
             let isChanged = Set(content.items) != Set(items)

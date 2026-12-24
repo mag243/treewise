@@ -55,6 +55,8 @@ public final class BrowserState {
     /// A short message the focused pane's status bar shows in place of its counts, as
     /// `Made 14 folders.` after New Folders from Template (ADR 0095); nil shows the counts.
     public var statusMessage: String?
+    /// What was last moved or copied to a folder that is not shown (ADR 0204).
+    public internal(set) var transferNote: TransferNote?
     /// An item the list should start renaming, such as a new folder; the
     /// list sets it back to `nil` when it starts.
     public var renameRequest: FileItem.ID?

@@ -109,20 +109,6 @@ extension BrowserState {
         return TransferPlanner.pasteMode(of: items, onto: target, cut: cut)
     }
 
-    /// Copies or moves the selection into `folder`, such as the folder of the
-    /// other window: Copy and Move to Other Window (ADR 0037). The drag rules
-    /// decide whether it may go there, as for a drop with ⌥ or ⌘.
-    public func send(
-        selectionTo folder: FileItem.ID, mode: TransferMode, resolver: any ConflictResolving,
-        undoManager: UndoManager?
-    ) async {
-        let items = selectedItems
-        guard !items.isEmpty, let target = try? await fileSystem.item(at: folder) else { return }
-        await drop(
-            items, onto: target, modifiers: mode == .copy ? .option : .command,
-            resolver: resolver, undoManager: undoManager)
-    }
-
     /// Stops the running transfer after the item in progress; a partial copy
     /// of that item is removed, what was done before stays done and undoable.
     public func cancelOperation() {
@@ -285,6 +271,7 @@ extension BrowserState {
         if layout.focusedPane.activeTab.folder == folder { selectInFocusedTab(result?.items ?? []) }
         if let result, !result.items.isEmpty {
             settings.recentTargets.record(target: folder, sources: items.compactMap(\.parentID))
+            await noteTransfer(of: result.items, to: folder, mode: mode)
         }
         return result != nil
     }
@@ -330,6 +317,7 @@ extension BrowserState {
         _ operation: (any FileOperating) async throws -> OperationResult
     ) async -> OperationResult? {
         guard let operations else { return nil }
+        transferNote = nil
         do {
             let result = try await operation(operations)
             failure = nil

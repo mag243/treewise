@@ -18,6 +18,7 @@ extension BrowserState {
     ) {
         guard let undoManager else { return }
         undoManager.registerUndo(withTarget: self) { browser in
+            browser.transferNote = nil
             let inverse = Task { @MainActor in
                 let redo = await browser.performUndo(record.value)
                 await alongside?.undo()
