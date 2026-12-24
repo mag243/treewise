@@ -80,7 +80,7 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         let leave = SettingsList.note(
             String(
                 localized:
-                    "Choose the folders Treewise may read. It keeps the words, not the documents, and only on this Mac."
+                    "Choose the folders Treewise may read."
             ), width: Self.innerWidth)
         let more = LinkButton(String(localized: "More About This…")) {
             SmartFilingService.showMoreAbout()

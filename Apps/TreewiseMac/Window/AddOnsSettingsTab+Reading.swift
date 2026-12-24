@@ -74,7 +74,7 @@ extension AddOnsSettingsTab {
     func showCache() {
         let kept = String(
             localized:
-                "Saves dates, senders and numbers, so each file is read only once. The text is not saved."
+                "Saves dates, senders and numbers, so each file is read only once."
         )
         let files = cachedFiles ?? 0
         let count =

@@ -58,3 +58,4 @@ Audio
 PDF
 Spreadsheet
 Video
+Privacy…

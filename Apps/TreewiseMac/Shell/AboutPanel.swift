@@ -9,7 +9,8 @@ final class AboutPanel: NSObject {
 
     private nonisolated static let website = "https://treewise.m-domain.me/"
     private nonisolated static let source = "https://github.com/mag243/treewise"
-    private nonisolated static let privacy = "https://treewise.m-domain.me/privacy.html"
+    /// The page that says what Treewise and its add-ons read, keep and send.
+    nonisolated static let privacy = "https://treewise.m-domain.me/privacy.html"
     private nonisolated static let licence = "https://github.com/mag243/treewise/blob/main/LICENSE"
     /// The room between the credits' parts, in points.
     private static let partSpacing: CGFloat = 10

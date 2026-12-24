@@ -31,11 +31,11 @@ enum ContentsNoticeAlert {
             localized:
                 "To fill in a name, it reads the first pages of a PDF: the date, the sender, the kind of document and its number. An invoice saved as “scan0042.pdf” becomes “2026.03.14 Acme - Invoice 2026-0113.pdf”."
         )
-        let stays = String(
+        let turnedOff = String(
             localized:
-                "The text stays on this Mac. Turned off, names come only from other file names in the folder."
+                "Turned off, names come only from other file names in the folder."
         )
-        alert.informativeText = reads + "\n\n" + stays
+        alert.informativeText = reads + "\n\n" + turnedOff
         alert.addButton(withTitle: String(localized: "Keep On"))
         alert.addButton(withTitle: String(localized: "Turn Off"))
         alert.window.identifier = NSUserInterfaceItemIdentifier("contentsNotice")

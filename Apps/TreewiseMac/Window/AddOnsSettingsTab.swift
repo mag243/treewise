@@ -172,10 +172,7 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
         let notes = NSStackView(views: [
             SettingsList.note(
                 String(localized: "Drag to set which add-on goes first."), width: room),
-            SettingsList.note(
-                String(
-                    localized: "Add-ons cannot reach the internet. Your files stay on this Mac."),
-                width: room),
+            offlineLine(),
         ])
         notes.orientation = .vertical
         notes.alignment = .leading
@@ -187,6 +184,20 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
         bottom.spacing = Self.spacing
         bottom.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
         return bottom
+    }
+
+    /// The one place in the app that says add-ons stay offline, with the page that says what
+    /// each reads and keeps.
+    private func offlineLine() -> NSView {
+        let line = NSStackView(views: [
+            SettingsList.note(String(localized: "Add-ons cannot reach the internet.")),
+            LinkButton(String(localized: "Privacy…")) {
+                if let page = URL(string: AboutPanel.privacy) { NSWorkspace.shared.open(page) }
+            },
+        ])
+        line.alignment = .firstBaseline
+        line.spacing = Self.spacing
+        return line
     }
 
     private func update() {

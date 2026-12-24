@@ -58,7 +58,7 @@ final class SmartFilingSettingsTab: NSViewController {
                 buttons: [report, changeLearned],
                 note: String(
                     localized:
-                        "Treewise reads documents in these folders to learn what belongs where. It keeps the words they use, not the documents. What it learns stays on this Mac."
+                        "Treewise reads documents in these folders to learn what belongs where."
                 )),
             room.view,
             watched.section(

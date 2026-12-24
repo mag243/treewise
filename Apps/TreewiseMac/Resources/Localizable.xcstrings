@@ -1698,7 +1698,24 @@
         }
       }
     },
+    "Add-ons cannot reach the internet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add-ons haben keinen Zugriff auf das Internet."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add-ons kunnen niet op internet."
+          }
+        }
+      }
+    },
     "Add-ons cannot reach the internet. Your files stay on this Mac." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -3107,7 +3124,24 @@
         }
       }
     },
+    "Choose the folders Treewise may read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle die Ordner, die Treewise lesen darf."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kies de mappen die Treewise mag lezen."
+          }
+        }
+      }
+    },
     "Choose the folders Treewise may read. It keeps the words, not the documents, and only on this Mac." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -5593,6 +5627,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ga naar adres"
+          }
+        }
+      }
+    },
+    "Go to Folder shows the folders you opened last." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Gehe zum Ordner“ zeigt die Ordner, die du zuletzt geöffnet hast."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ga naar map toont de mappen die je het laatst hebt geopend."
           }
         }
       }
@@ -8229,6 +8279,22 @@
         }
       }
     },
+    "Privacy…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenschutz …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy…"
+          }
+        }
+      }
+    },
     "Put a separator such as “ - ” between {%@} and {%@}, or Treewise can’t tell where one ends." : {
       "localizations" : {
         "de" : {
@@ -8481,6 +8547,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Testversies ontvangen?"
+          }
+        }
+      }
+    },
+    "Recent folders:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Ordner:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recente mappen:"
           }
         }
       }
@@ -9576,7 +9658,24 @@
         }
       }
     },
+    "Saves dates, senders and numbers, so each file is read only once." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sichert Daten, Absender und Nummern, damit jede Datei nur einmal gelesen wird."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaart datums, afzenders en nummers, zodat elk bestand maar één keer wordt gelezen."
+          }
+        }
+      }
+    },
     "Saves dates, senders and numbers, so each file is read only once. The text is not saved." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11305,6 +11404,7 @@
       }
     },
     "The text stays on this Mac. Turned off, names come only from other file names in the folder." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -11926,7 +12026,24 @@
         }
       }
     },
+    "Treewise reads documents in these folders to learn what belongs where." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise liest Dokumente in diesen Ordnern, um zu lernen, was wohin gehört."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise leest documenten in deze mappen om te leren wat waar hoort."
+          }
+        }
+      }
+    },
     "Treewise reads documents in these folders to learn what belongs where. It keeps the words they use, not the documents. What it learns stays on this Mac." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -12214,6 +12331,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zet vanzelf weer aan als macOS het uitzet"
+          }
+        }
+      }
+    },
+    "Turned off, names come only from other file names in the folder." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeschaltet kommen Namen nur aus den anderen Dateinamen im Ordner."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Staat dit uit, dan komen namen alleen uit de andere bestandsnamen in de map."
           }
         }
       }

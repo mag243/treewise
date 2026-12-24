@@ -28,6 +28,9 @@ final class SettingsGeneralPane: NSViewController {
     private lazy var homeButton = SettingsForm.button("Home") { [settings] in
         settings.startFolder = nil
     }
+    private lazy var clearRecent = SettingsForm.button("Clear") { [settings] in
+        settings.recentFolders.clear()
+    }
     private lazy var hiddenFiles = SettingsForm.checkbox("Show hidden files") { [settings] in
         settings.showsHiddenFiles = $0
     }
@@ -92,6 +95,9 @@ final class SettingsGeneralPane: NSViewController {
         startFolder.textColor = .secondaryLabelColor
         let choose = SettingsForm.button("Choose…") { [weak self] in self?.chooseStartFolder() }
         form.row("New windows open at:", Self.line([startFolder, choose, homeButton]))
+        form.row("Recent folders:", clearRecent)
+        form.note(
+            "Go to Folder shows the folders you opened last.", width: SettingsForm.noteWidth)
         form.group()
         form.row(nil, hiddenFiles)
         form.row(nil, extensions)
@@ -129,6 +135,7 @@ final class SettingsGeneralPane: NSViewController {
         placement.selectItem(at: Self.placements.firstIndex(of: settings.doubleClickOpensIn) ?? 0)
         startFolder.stringValue = startFolderName
         homeButton.isEnabled = settings.startFolder != nil
+        clearRecent.isEnabled = !settings.recentFolders.folders.isEmpty
         hiddenFiles.state = settings.showsHiddenFiles ? .on : .off
         extensions.state = settings.showsExtensions ? .on : .off
         expandsSidebar.state = settings.expandsSidebarToOpenFolder ? .on : .off
