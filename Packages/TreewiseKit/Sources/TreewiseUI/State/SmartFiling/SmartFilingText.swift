@@ -48,7 +48,8 @@ public enum SmartFilingText {
         }
         guard destination.documents > 0 else { return nil }
         return String(
-            localized: "Reads like \(destination.documents) documents there.", bundle: .module)
+            localized: "Looks like \(destination.documents) documents in that folder.",
+            bundle: .module)
     }
 
     // MARK: - The bar
@@ -140,7 +141,8 @@ public enum SmartFilingText {
     @MainActor
     public static func detail(several review: SmartFilingReviewModel) -> String {
         guard review.onlyFolder == nil else {
-            return String(localized: "Each gets its name by the pattern there.", bundle: .module)
+            return String(
+                localized: "Each file is renamed to match the folder it goes to.", bundle: .module)
         }
         let files = review.entries.count
         let placed = placed(in: review)
@@ -178,6 +180,6 @@ public enum SmartFilingText {
 
     /// How many files of a folder can be filed, for the status bar.
     public static func ready(_ count: Int) -> String {
-        String(localized: "\(count) can be filed", bundle: .module)
+        String(localized: "\(count) files have a suggestion", bundle: .module)
     }
 }

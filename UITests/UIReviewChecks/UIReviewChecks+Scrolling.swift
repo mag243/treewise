@@ -1,0 +1,62 @@
+import XCTest
+
+/// Checks of how a Mac's list scrolls (ADR 0103), which shows on a Mac that always shows its
+/// scroll bars, as one with a mouse does.
+extension UIReviewChecks {
+    /// The highest a table's row of headers is.
+    private static let highestHeader: CGFloat = 32
+
+    /// What a list's scrolling shows amiss.
+    static func scrolling(_ lists: [any XCUIElementSnapshot]) -> [UIReviewFinding] {
+        lists.flatMap { emptyScroller($0) + rowUnderHeader($0) }
+    }
+
+    /// A scroll bar beside a list whose rows all show, with nothing to scroll to; the
+    /// headers then stop short of the list's end too.
+    private static func emptyScroller(_ list: any XCUIElementSnapshot) -> [UIReviewFinding] {
+        let isTable = list.children.contains { [.table, .outline].contains($0.elementType) }
+        let bar = list.children.first {
+            $0.elementType == .scrollBar && $0.frame.height > $0.frame.width
+        }
+        guard isTable, let bar else { return [] }
+        let rows = rows(in: list)
+        let (top, bottom) = (rows.map(\.frame.minY).min(), rows.map(\.frame.maxY).max())
+        let needed = (bottom ?? 0) - (top ?? 0) + (header(of: list)?.height ?? 0)
+        guard needed <= list.frame.height else { return [] }
+        return [
+            finding(
+                "emptyScroller", bar,
+                "its list needs \(needed) of the \(list.frame.height) it has")
+        ]
+    }
+
+    /// A first row partly under the headers, as a list that opens scrolled.
+    private static func rowUnderHeader(_ list: any XCUIElementSnapshot) -> [UIReviewFinding] {
+        guard let header = header(of: list),
+            let first = rows(in: list).min(by: { $0.frame.minY < $1.frame.minY })
+        else { return [] }
+        let under = header.maxY - first.frame.minY
+        guard under > tolerance, under < first.frame.height else { return [] }
+        return [finding("rowUnderHeader", first, "\(under) of it under the headers")]
+    }
+
+    /// The frame of a table's row of headers, at the top of its list.
+    private static func header(of list: any XCUIElementSnapshot) -> CGRect? {
+        descendants(of: list).first {
+            $0.elementType == .button && $0.frame.height <= highestHeader
+                && abs($0.frame.minY - list.frame.minY) <= 2 * tolerance
+        }?.frame
+    }
+
+    private static func rows(in list: any XCUIElementSnapshot) -> [any XCUIElementSnapshot] {
+        descendants(of: list).filter {
+            [.tableRow, .outlineRow].contains($0.elementType) && !$0.frame.isEmpty
+        }
+    }
+
+    private static func descendants(of element: any XCUIElementSnapshot)
+        -> [any XCUIElementSnapshot]
+    {
+        element.children + element.children.flatMap(descendants)
+    }
+}

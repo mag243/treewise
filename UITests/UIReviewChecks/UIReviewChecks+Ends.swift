@@ -11,12 +11,13 @@ extension UIReviewChecks {
     /// The most room after the last button of a window's bottom row: about two margins.
     static let bottomRowEnd: CGFloat = 2 * settingsMargin
 
-    /// What a Mac window's bottom shows amiss: its row of buttons and its sidebar.
+    /// What a Mac window shows amiss at its ends: its row of buttons, its sidebar and how its
+    /// lists scroll.
     static func windowEnds(
         _ leaves: [Placed], lists: [any XCUIElementSnapshot], window: CGRect
     ) -> [UIReviewFinding] {
         bottomRowShort(leaves, window: window) + bottomRowLow(leaves, window: window)
-            + sidebarShort(lists, window: window)
+            + sidebarShort(lists, window: window) + scrolling(lists)
     }
 
     /// The most a Settings window is high: a pane of 640 points under the title and the

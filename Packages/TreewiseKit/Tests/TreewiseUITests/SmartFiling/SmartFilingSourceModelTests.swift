@@ -131,20 +131,33 @@ import TreewiseModuleInterface
     @Test func aFolderOfAnotherDeviceNamesIt() {
         let folder = learned { _ in }
         #expect(
-            SmartFilingReportText.line(of: folder, on: "Studio").hasSuffix("pointed at on Laptop"))
+            SmartFilingReportText.line(of: folder, on: "Studio").hasSuffix("added on Laptop"))
         #expect(!SmartFilingReportText.line(of: folder, on: "Laptop").contains("Laptop"))
     }
 
-    /// What is kept is said as Treewise's, not as the folder's size (ADR 0192).
-    @Test func aFolderSaysWhatIsKeptOfIt() {
+    /// What is kept of a folder says nothing to the user, but while making room (ADR 0192).
+    @Test func aFolderSaysWhatIsKeptOnlyToMakeRoom() {
         var folder = learned { _ in }
         folder.kept = 2_000_000
-        #expect(SmartFilingReportText.line(of: folder, on: "Laptop").contains("2 MB kept"))
+        #expect(!SmartFilingReportText.line(of: folder, on: "Laptop").contains("2 MB"))
+        #expect(
+            SmartFilingReportText.line(of: folder, on: "Laptop", showsSize: true)
+                .hasSuffix("2 MB"))
+    }
+
+    @Test func aWatchedFolderSaysWhichFilesGetASuggestion() {
+        var folder = WatchedFolder(path: "/Inbox", since: .now)
+        #expect(
+            SmartFilingReportText.line(of: folder) == "New files in this folder get a suggestion")
+        folder.includesFilesThere = true
+        #expect(
+            SmartFilingReportText.line(of: folder)
+                == "New files and files already in this folder get a suggestion")
     }
 
     @Test func theRoomSaysWhatIsKeptOfTheLimit() {
         #expect(
-            SmartFilingReportText.room(kept: 38_000_000) == "Treewise keeps 38 MB of at most")
+            SmartFilingReportText.room(kept: 38_000_000) == "Storage used: 38 MB. Limit:")
         #expect(SmartFilingReportText.limit(100_000_000) == "100 MB")
     }
 }

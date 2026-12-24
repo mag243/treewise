@@ -25,8 +25,6 @@ enum SmartFilingWatchSheet {
 @MainActor
 private final class SmartFilingWatchController: NSViewController {
     private static let width = SheetLayout.width
-    private static let noteIndent: CGFloat = 20
-    private static let noteSpacing: CGFloat = 3
     private static var innerWidth: CGFloat { width - 2 * SheetLayout.margin }
 
     private var folder: WatchedFolder
@@ -35,7 +33,7 @@ private final class SmartFilingWatchController: NSViewController {
     var finish: (WatchedFolder?) -> Void = { _ in }
 
     private lazy var there = ClosureCheckbox(
-        title: String(localized: "Also the files already there")
+        title: String(localized: "Also suggest folders for the files already here")
     ) { [weak self] in self?.folder.includesFilesThere = $0 }
 
     init(folder: WatchedFolder, isNew: Bool) {
@@ -49,7 +47,7 @@ private final class SmartFilingWatchController: NSViewController {
 
     /// Says how many files are there, once they are counted.
     func showCount(_ count: Int) {
-        there.title = String(localized: "Also the \(count) files already there")
+        there.title = String(localized: "Also suggest folders for the \(count) files already here")
     }
 
     override func loadView() {
@@ -58,42 +56,20 @@ private final class SmartFilingWatchController: NSViewController {
         let leave = SettingsList.note(
             String(
                 localized:
-                    "Treewise reads each new PDF, .txt and .md file here to see where it belongs. Nothing is moved until you file it."
+                    "When a new PDF, .txt or .md file arrives here, Treewise suggests where it belongs. Nothing is moved until you choose File."
             ), width: Self.innerWidth)
         let more = LinkButton(String(localized: "More About This…")) {
             SmartFilingService.showMoreAbout()
         }
         there.state = folder.includesFilesThere ? .on : .off
-        let stack = SheetLayout.column(
-            [title, leave, more, SettingsList.subheading(String(localized: "Suggest by Itself"))]
-                + sureness()
-                + [
-                    SettingsList.subheading(String(localized: "Which Files")),
-                    noted(
-                        there, String(localized: "Without this, only files added from now on.")),
-                    buttons(),
-                ])
+        let few = ClosureCheckbox(
+            title: String(
+                localized: "If Treewise is not certain, let me choose from a few folders")
+        ) { [weak self] in self?.folder.proposesOneOfThree = $0 }
+        few.state = folder.proposesOneOfThree ? .on : .off
+        let stack = SheetLayout.column([title, leave, more, few, there, buttons()])
         stack.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
         view = stack
-    }
-
-    /// When Treewise proposes unasked: always when sure of one folder, and if the user wants
-    /// when sure of one of three.
-    private func sureness() -> [NSView] {
-        let one = ClosureCheckbox(title: String(localized: "When sure of one folder")) { _ in }
-        one.state = .on
-        one.isEnabled = false
-        let three = ClosureCheckbox(
-            title: String(localized: "Also to choose from a few folders")
-        ) { [weak self] in self?.folder.proposesOneOfThree = $0 }
-        three.state = folder.proposesOneOfThree ? .on : .off
-        return [
-            noted(
-                one,
-                String(localized: "Right at least 95 times in 100, by what your folders showed.")),
-            noted(
-                three, String(localized: "With a lighter mark; you choose the folder.")),
-        ]
     }
 
     private func buttons() -> NSView {
@@ -109,17 +85,5 @@ private final class SmartFilingWatchController: NSViewController {
         let row = SheetLayout.buttonRow(cancel: cancel, confirm: confirm)
         row.widthAnchor.constraint(equalToConstant: Self.innerWidth).isActive = true
         return row
-    }
-
-    /// A checkbox with a note under it, in line with its title.
-    private func noted(_ box: NSButton, _ text: String) -> NSView {
-        let note = SettingsList.note(text, width: Self.innerWidth - Self.noteIndent)
-        let row = NSStackView(views: [note])
-        row.edgeInsets = NSEdgeInsets(top: 0, left: Self.noteIndent, bottom: 0, right: 0)
-        let stack = NSStackView(views: [box, row])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = Self.noteSpacing
-        return stack
     }
 }

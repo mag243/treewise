@@ -57,7 +57,7 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
         var title: String {
             switch self {
             case .folder: String(localized: "Folder")
-            case .score: String(localized: "Right Folder Picked")
+            case .score: String(localized: "Correct")
             }
         }
     }

@@ -210,6 +210,9 @@ final class UIReviewTests: XCTestCase {
                 "-TreewiseRoot", root.path, "-ApplePersistenceIgnoreState", "YES",
                 // A command as if it came through sync, for Settings › Commands (ADR 0155).
                 "-TreewiseSyncedCommand", "Lazygit: lazygit",
+                // Scroll bars that always show, as with a mouse, whatever this Mac has: they
+                // take room, and show where nothing scrolls.
+                "-AppleShowScrollBars", "Always",
             ] + (appearance.map { ["-TreewiseAppearance", $0] } ?? []) + more
         app.launch()
         XCTAssertTrue(

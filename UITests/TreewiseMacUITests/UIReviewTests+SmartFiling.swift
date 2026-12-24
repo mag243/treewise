@@ -10,6 +10,9 @@ extension UIReviewTests {
     /// The year under way is half full, so its series has numbers left to give.
     private static let documentsThisYear = 6
     private static let thisYear = 2028
+    /// The folders of a second place to learn from: more than its report's list shows.
+    private static let manyFolders = 14
+    private static let documentsInEachOfMany = 4
     /// A pattern without a number, so two letters of one day get one name and clash.
     private static let salaryPattern = "Payslip {date:yyyy-MM-dd}"
     private static let salaryFolderID = "uireview-salary"
@@ -60,6 +63,9 @@ extension UIReviewTests {
         open("Smart Filing", in: window)
         review(window, as: "smart-filing-empty", appearance: appearance, isSettingsPane: true)
         learn(from: root.appendingPathComponent("Papers"), in: window, app, appearance)
+        learn(
+            from: root.appendingPathComponent("Archive"), in: window, app, appearance,
+            as: "smart-filing-report-many")
         watch(root.appendingPathComponent("Inbox"), in: window, app, appearance)
         pointInsideAndAbove(root, in: window, app, appearance)
         app.typeKey("w", modifierFlags: .command)
@@ -97,7 +103,8 @@ extension UIReviewTests {
     /// Points at a folder to learn from, reads it, and looks at the report.
     @MainActor
     private func learn(
-        from folder: URL, in window: XCUIElement, _ app: XCUIApplication, _ appearance: String?
+        from folder: URL, in window: XCUIElement, _ app: XCUIApplication, _ appearance: String?,
+        as name: String = "smart-filing-report"
     ) {
         press(window.buttons["Add Folder to Learn From"])
         choose(folder, in: window, app)
@@ -121,7 +128,7 @@ extension UIReviewTests {
         XCTAssertTrue(
             window.sheets.tables["smartFilingReportFolders"].exists, "it lists every folder")
         settleScreen()
-        review(window, as: "smart-filing-report", appearance: appearance)
+        review(window, as: name, appearance: appearance)
         press(done)
         XCTAssertTrue(done.waitForNonExistence(timeout: Self.timeout), "the report closes")
     }
@@ -275,6 +282,12 @@ extension UIReviewTests {
                         try write(text, to: "Papers/Accountant/Copy \(year) \(number).txt")
                     }
                 }
+            }
+        }
+        for folder in 1...Self.manyFolders {
+            for number in 0..<Self.documentsInEachOfMany {
+                let text = Self.letter(folder % Self.themes.count, number, year: Self.thisYear)
+                try write(text, to: "Archive/Subject \(folder)/Letter \(number).txt")
             }
         }
         try write(Self.letter(0, 3, year: 2028), to: "Inbox/letter 1.txt")

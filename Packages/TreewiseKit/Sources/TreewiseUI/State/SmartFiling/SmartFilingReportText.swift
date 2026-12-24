@@ -27,9 +27,12 @@ public enum SmartFilingReportText {
 
     // MARK: - In Settings
 
-    /// The line under a folder in Settings: how far reading is, or what was read. `device` is
-    /// this Mac's name; another that pointed at the folder is named.
-    public static func line(of learned: SmartFilingKeeper.Learned, on device: String) -> String {
+    /// The line under a folder in Settings: how far reading is, or what was learned from it.
+    /// `device` is this Mac's name; another that added the folder is named. `showsSize` says
+    /// what is kept of it, for making room (ADR 0192).
+    public static func line(
+        of learned: SmartFilingKeeper.Learned, on device: String, showsSize: Bool = false
+    ) -> String {
         switch learned.status {
         case .waiting: return String(localized: "Waiting to be read", bundle: .module)
         case .reading(let done, let total):
@@ -38,29 +41,23 @@ public enum SmartFilingReportText {
         case .ready: break
         }
         let source = learned.folder.source
-        var parts = [years(source.years)]
-        if let report = learned.knowledge?.report {
-            parts.append(
-                String(localized: "\(report.folders.count) kinds of folders", bundle: .module))
-        }
-        let read = learned.knowledge?.files.count ?? 0
-        parts.append(String(localized: "\(read) documents read", bundle: .module))
-        if !source.leftOut.isEmpty {
-            parts.append(
-                String(localized: "\(source.leftOut.count) folders left out", bundle: .module))
-        }
+        // Those without any text taught it nothing.
+        let read = (learned.knowledge?.files.count ?? 0) - (learned.knowledge?.silent.count ?? 0)
+        var parts = [
+            String(
+                localized: "Learned from \(max(read, 0)) documents of \(years(source.years))",
+                bundle: .module)
+        ]
         if let other = source.device, other != device {
-            parts.append(String(localized: "pointed at on \(other)", bundle: .module))
+            parts.append(String(localized: "added on \(other)", bundle: .module))
         }
-        if learned.kept > 0 {
-            parts.append(String(localized: "\(size(learned.kept)) kept", bundle: .module))
-        }
+        if showsSize, learned.kept > 0 { parts.append(size(learned.kept)) }
         return parts.joined(separator: separator)
     }
 
     /// The words before the limit's menu below the folders (ADR 0192).
     public static func room(kept: Int) -> String {
-        String(localized: "Treewise keeps \(size(kept)) of at most", bundle: .module)
+        String(localized: "Storage used: \(size(kept)). Limit:", bundle: .module)
     }
 
     /// A limit as its menu says it.
@@ -70,16 +67,13 @@ public enum SmartFilingReportText {
         ItemSizeFormatter.bytes(Int64(bytes), locale: .current)
     }
 
-    /// The line under a watched folder: which files count, and how sure Treewise must be.
+    /// The line under a watched folder: which files get a suggestion.
     public static func line(of watched: WatchedFolder) -> String {
-        [
-            watched.includesFilesThere
-                ? String(localized: "also files already there", bundle: .module)
-                : String(localized: "new files", bundle: .module),
-            watched.proposesOneOfThree
-                ? String(localized: "sure of one folder, or to choose from", bundle: .module)
-                : String(localized: "sure of one folder", bundle: .module),
-        ].joined(separator: separator)
+        watched.includesFilesThere
+            ? String(
+                localized: "New files and files already in this folder get a suggestion",
+                bundle: .module)
+            : String(localized: "New files in this folder get a suggestion", bundle: .module)
     }
 
     /// A number of years, all for nil.
@@ -164,7 +158,7 @@ public enum SmartFilingReportText {
             Remark(
                 text: String(
                     localized:
-                        "\(name($0.folders, below: root)) and \(name($0.takenFor, below: root)) read alike: \($0.documents) documents were taken for the other.",
+                        "Treewise mixed up \(name($0.folders, below: root)) and \(name($0.takenFor, below: root)) for \($0.documents) documents.",
                     bundle: .module), copies: nil)
         }
         let few = (report?.folders ?? []).filter { $0.asked == 0 }
@@ -186,7 +180,7 @@ public enum SmartFilingReportText {
             lines.append(
                 String(
                     localized:
-                        "\(silent) other documents say nothing Treewise can read, so it did not practise with them.",
+                        "Treewise could not read any text in \(silent) documents and skipped them.",
                     bundle: .module))
         }
         guard let tree = learned.tree else { return lines }

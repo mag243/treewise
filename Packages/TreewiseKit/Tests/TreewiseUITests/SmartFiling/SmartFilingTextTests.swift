@@ -47,7 +47,7 @@ import TreewiseModuleInterface
         #expect(english == "3 documents from Acme are there.")
         #expect(
             SmartFilingText.reason(destination(["A"]), sender: "Acme")
-                == "Reads like 12 documents there.")
+                == "Looks like 12 documents in that folder.")
         #expect(
             SmartFilingText.reason(SmartFilingDestination(chosen: "/Docs"), sender: "Acme") == nil)
     }

@@ -58,7 +58,7 @@ final class SmartFilingSettingsTab: NSViewController {
                 buttons: [report, changeLearned],
                 note: String(
                     localized:
-                        "Treewise suggests these folders and those below them. To learn what belongs where, it reads the names there and the most recent documents of each folder, on this Mac, and keeps what it found, not their text. Nothing is sent anywhere."
+                        "Treewise reads documents in these folders to learn what belongs where. It keeps the words they use, not the documents. What it learns stays on this Mac."
                 )),
             room.view,
             watched.section(
@@ -66,7 +66,7 @@ final class SmartFilingSettingsTab: NSViewController {
                 buttons: [changeWatched],
                 note: String(
                     localized:
-                        "A new PDF, .txt or .md file in a watched folder is read, and when Treewise is sure where it belongs, a suggestion is ready there. Nothing is moved until you file it."
+                        "When a new PDF, .txt or .md file arrives in one of these folders, Treewise suggests where it belongs. Nothing is moved until you choose File."
                 )),
             more,
         ])
@@ -87,7 +87,8 @@ final class SmartFilingSettingsTab: NSViewController {
                 let isProblem = if case .failed = learned.status { true } else { false }
                 return SmartFilingFolderList.Row(
                     id: learned.id, path: learned.folder.path,
-                    detail: SmartFilingReportText.line(of: learned, on: device),
+                    detail: SmartFilingReportText.line(
+                        of: learned, on: device, showsSize: isLargestFirst),
                     isProblem: isProblem)
             })
         watched.show(
