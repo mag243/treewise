@@ -33,6 +33,28 @@ enum SettingsList {
     static func scroll(
         _ table: NSTableView, width: CGFloat = width, height: CGFloat, hasHeader: Bool = false
     ) -> NSScrollView {
+        let scroll = plainScroll(table, hasHeader: hasHeader)
+        NSLayoutConstraint.activate([
+            scroll.widthAnchor.constraint(equalToConstant: width),
+            scroll.heightAnchor.constraint(equalToConstant: height),
+        ])
+        return scroll
+    }
+
+    /// The same for a sheet that can be made larger, which gives the width: at least
+    /// `height` high, and at most `most`, where the rows end.
+    static func growingScroll(
+        _ table: NSTableView, height: CGFloat, most: CGFloat? = nil, hasHeader: Bool = false
+    ) -> NSScrollView {
+        let scroll = plainScroll(table, hasHeader: hasHeader)
+        scroll.heightAnchor.constraint(greaterThanOrEqualToConstant: height).isActive = true
+        if let most {
+            scroll.heightAnchor.constraint(lessThanOrEqualToConstant: most).isActive = true
+        }
+        return scroll
+    }
+
+    private static func plainScroll(_ table: NSTableView, hasHeader: Bool) -> NSScrollView {
         if !hasHeader { table.headerView = nil }
         table.style = .fullWidth
         let scroll = NSScrollView()
@@ -40,10 +62,6 @@ enum SettingsList {
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
         scroll.borderType = .bezelBorder
-        NSLayoutConstraint.activate([
-            scroll.widthAnchor.constraint(equalToConstant: width),
-            scroll.heightAnchor.constraint(equalToConstant: height),
-        ])
         return scroll
     }
 

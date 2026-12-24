@@ -72,6 +72,7 @@ extension UIReviewTests {
             as: "-many")
         watch(root.appendingPathComponent("Inbox"), in: window, app, appearance)
         pointInsideAndAbove(root, in: window, app, appearance)
+        resizeSmartFilingSheets(in: window)
         app.typeKey("w", modifierFlags: .command)
         reviewSmartFilingBars(in: app, appearance: appearance)
         reviewFolderDetails(in: app, appearance: appearance)

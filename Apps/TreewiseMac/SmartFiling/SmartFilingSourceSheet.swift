@@ -12,7 +12,8 @@ enum SmartFilingSourceSheet {
     ) {
         let sheet = SmartFilingSourceController(
             model: model, isFull: model.isNew && keeper.keptInAll >= keeper.limit)
-        let sheetWindow = NSWindow(contentViewController: sheet)
+        let sheetWindow = GrowingSheetWindow(
+            sheet, keptAs: "smartFilingFoldersSize", on: window)
         let loading = Task { await model.load(from: keeper) }
         sheet.finish = { [weak window, weak sheetWindow] learns in
             guard let window, let sheetWindow else { return }
@@ -31,7 +32,7 @@ enum SmartFilingSourceSheet {
 private final class SmartFilingSourceController: NSViewController, NSTextFieldDelegate,
     NSTableViewDataSource, NSTableViewDelegate
 {
-    private static let width = SheetLayout.width
+    private static let width = SheetLayout.listWidth
     /// Nine rows whole, between the list's borders.
     private static let listHeight: CGFloat = 9 * 24 + 2
     /// What a checkbox takes beside its title, more than a label does.
@@ -47,6 +48,8 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
 
     private let table = NSTableView()
     private var lines: [SmartFilingSelection.Line] = []
+    /// The width the folders' names were last shortened to.
+    private var shownWidth: CGFloat = 0
     private lazy var folderNames = SmartFilingFolderNames(of: [], below: model.folder.rawValue)
     /// Every folder but those that go with one left out above them.
     private var choosable: [SmartFilingSelection.Line] { lines.filter { !$0.isLeftOutAbove } }
@@ -87,17 +90,15 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
             cancel: ClosureButton(title: String(localized: "Cancel")) { [weak self] in
                 self?.finish(false)
             }, confirm: read)
-        buttons.widthAnchor.constraint(equalToConstant: Self.innerWidth).isActive = true
         read.setAccessibilityIdentifier("smartFilingRead")
         spinner.style = .spinning
         spinner.controlSize = .small
         spinner.isDisplayedWhenStopped = false
         spinner.startAnimation(nil)
-        let stack = SheetLayout.column([
-            title, leave, more, all, list(), choices(), yearsNote, buttons,
-        ])
-        stack.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
-        view = stack
+        let (list, choices) = (list(), choices())
+        view = SheetLayout.growing(
+            [title, leave, more, all, list, choices, yearsNote, buttons],
+            full: [list, choices, buttons])
         Observing.follow(self) { $0.update() }
     }
 
@@ -108,7 +109,15 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         table.delegate = self
         table.setAccessibilityLabel(String(localized: "Folders to read"))
         table.setAccessibilityIdentifier("smartFilingFolders")
-        return SettingsList.scroll(table, width: Self.innerWidth, height: Self.listHeight)
+        return SettingsList.growingScroll(table, height: Self.listHeight)
+    }
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        // The names are shortened to the width the list has.
+        guard table.bounds.width != shownWidth else { return }
+        shownWidth = table.bounds.width
+        table.reloadData()
     }
 
     private func choices() -> NSView {
@@ -120,7 +129,6 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         let form = SettingsForm(labelWidth: nil)
         form.row("Also leave out folders named:", names)
         form.row("Years:", years)
-        form.grid.widthAnchor.constraint(equalToConstant: Self.innerWidth).isActive = true
         names.trailingAnchor.constraint(equalTo: form.grid.trailingAnchor).isActive = true
         return form.grid
     }

@@ -13,7 +13,10 @@ enum SmartFilingReportSheet {
     ) {
         guard let learned = keeper.learned.first(where: { $0.id == id }) else { return }
         let sheet = SmartFilingReportController(learned: learned)
-        let sheetWindow = NSWindow(contentViewController: sheet)
+        let sheetWindow =
+            sheet.hasList
+            ? GrowingSheetWindow(sheet, keptAs: "smartFilingReportSize", on: window)
+            : NSWindow(contentViewController: sheet)
         sheet.finish = { [weak window, weak sheetWindow] ending in
             guard let window, let sheetWindow else { return }
             window.endSheet(sheetWindow)
@@ -43,7 +46,7 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
         case include([String])
     }
 
-    private static let width = SheetLayout.width
+    private static let width = SheetLayout.listWidth
     /// The most folders the list shows at once, whole; with fewer it is as high as its rows.
     private static let mostRows = 9
     /// The list's border, above and below its rows.
@@ -75,8 +78,11 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     private let names: SmartFilingFolderNames
     /// The width the folders' names were last shortened to.
     private var shownWidth: CGFloat = 0
-    private lazy var scroll = SettingsList.scroll(
-        table, width: Self.innerWidth, height: listHeight, hasHeader: true)
+    private lazy var scroll = SettingsList.growingScroll(
+        table, height: listHeight(of: min(folders.count, Self.mostRows)),
+        most: listHeight(of: folders.count), hasHeader: true)
+    /// Whether there are folders to list, which a larger sheet has room for.
+    var hasList: Bool { !folders.isEmpty }
 
     init(learned: SmartFilingKeeper.Learned) {
         self.learned = learned
@@ -89,10 +95,10 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    private var listHeight: CGFloat {
+    private func listHeight(of rows: Int) -> CGFloat {
         let row = table.rowHeight + table.intercellSpacing.height
         let header = table.headerView?.frame.height ?? 0
-        return header + CGFloat(min(folders.count, Self.mostRows)) * row + 2 * Self.border
+        return header + CGFloat(rows) * row + 2 * Self.border
     }
 
     override func loadView() {
@@ -112,13 +118,11 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
             self?.finish(.done)
         }
         let buttons = SheetLayout.buttonRow(leading: [change], cancel: nil, confirm: done)
-        buttons.widthAnchor.constraint(equalToConstant: Self.innerWidth).isActive = true
-        let stack = SheetLayout.column(
+        let stack = SheetLayout.growing(
             [title, summary] + SmartFilingReportText.remarks(of: learned).map(row(for:))
-                + [scroll, buttons])
-        stack.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
+                + [scroll, buttons], full: [scroll, buttons])
         view = stack
-        scroll.isHidden = folders.isEmpty
+        scroll.isHidden = !hasList
     }
 
     /// Escape closes the report, which has nothing to cancel.
@@ -175,6 +179,10 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
 
     override func viewDidLayout() {
         super.viewDidLayout()
+        // What the sheet is wider than at first is for both columns with folders' names.
+        let wider = max(0, scroll.frame.width - Self.innerWidth)
+        table.tableColumn(withIdentifier: .init(Column.confused.rawValue))?.width =
+            Self.confusedWidth + (wider / 2).rounded()
         table.sizeToFit()
         // The names are shortened to the width the column has only now.
         let width = table.tableColumns.first?.width ?? 0

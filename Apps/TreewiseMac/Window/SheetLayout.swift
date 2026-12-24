@@ -12,6 +12,8 @@ enum SheetLayout {
     /// window, which the Settings window is too narrow for.
     static let width: CGFloat = 480
     static let wideWidth: CGFloat = 640
+    /// The width a sheet with a list of folders opens with over Settings, the least it has.
+    static let listWidth: CGFloat = 560
     static let insets = NSEdgeInsets(top: margin, left: margin, bottom: margin, right: margin)
 
     /// A column of `views`, with the margin around it and the spacing between them.
@@ -21,6 +23,21 @@ enum SheetLayout {
         stack.alignment = .leading
         stack.spacing = spacing
         stack.edgeInsets = insets
+        return stack
+    }
+
+    /// The column of a sheet that can be made larger, at least `width` wide: `full` are as
+    /// wide as it allows, and what has no height of its own, as a list, gets the height.
+    static func growing(
+        _ views: [NSView], full: [NSView], width: CGFloat = listWidth
+    ) -> NSStackView {
+        let stack = column(views)
+        stack.distribution = .fill
+        stack.widthAnchor.constraint(greaterThanOrEqualToConstant: width).isActive = true
+        for view in full {
+            view.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -2 * margin)
+                .isActive = true
+        }
         return stack
     }
 
@@ -57,6 +74,8 @@ enum SheetLayout {
         spacer.setContentCompressionResistancePriority(.defaultLow - 1, for: .horizontal)
         let row = NSStackView(views: leading + [spacer] + trailing)
         row.distribution = .fill
+        // A sheet made larger leaves the row as high as its buttons.
+        row.setHuggingPriority(.defaultHigh, for: .vertical)
         return row
     }
 }
