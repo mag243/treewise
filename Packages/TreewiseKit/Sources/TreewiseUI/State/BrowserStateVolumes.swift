@@ -2,10 +2,13 @@ import TreewiseCore
 
 extension BrowserState {
     /// Whether the focused pane's folder takes new items: paste and New
-    /// Folder. This Mac lists the volumes and takes nothing (ADR 0044).
+    /// Folder. This Mac lists the volumes and takes nothing (ADR 0044), and results from
+    /// several folders are no one place to add to (ADR 0202).
     public var canAddItems: Bool {
         let tab = layout.focusedPane.activeTab
-        return content(of: tab.id).folder?.acceptsItems ?? (tab.folder != .computer)
+        let content = content(of: tab.id)
+        guard !content.showsResults else { return false }
+        return content.folder?.acceptsItems ?? (tab.folder != .computer)
     }
 
     /// Moves every tab showing `volume` or a folder on it to This Mac, so

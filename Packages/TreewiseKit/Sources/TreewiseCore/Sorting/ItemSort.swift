@@ -16,6 +16,8 @@ public enum SortColumn: String, Sendable, Hashable, CaseIterable {
     case kind
     /// The item's state in its git repository, as the Git column shows it (ADR 0149).
     case git
+    /// The folder a search's result is in (ADR 0202).
+    case folder
 }
 
 /// How the list is sorted: folders always first, then by a column, ties by
@@ -81,6 +83,9 @@ public struct ItemSort: Sendable, Hashable {
             kinds.string(for: first).localizedStandardCompare(kinds.string(for: second))
         case .git:
             .orderedSame
+        case .folder:
+            (first.parentID?.rawValue ?? "").localizedStandardCompare(
+                second.parentID?.rawValue ?? "")
         }
     }
 

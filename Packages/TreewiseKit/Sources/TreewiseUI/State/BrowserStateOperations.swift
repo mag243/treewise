@@ -89,7 +89,7 @@ extension BrowserState {
     /// Moves the items on the clipboard into the focused pane's folder, also
     /// when they were copied, and empties the clipboard: ⌥⌘V (ADR 0022).
     public func moveHere(resolver: any ConflictResolving, undoManager: UndoManager?) async {
-        guard let clipboard else { return }
+        guard let clipboard, canAddItems else { return }
         let folder = layout.focusedPane.activeTab.folder
         let done = await transfer(
             clipboard.items, to: folder,
@@ -203,6 +203,7 @@ extension BrowserState {
         }
         if let renamed = result?.items.first {
             await relocateFavorites([(item.id, renamed.id)])
+            replaceResult(item.id, with: renamed)
         }
         selectInFocusedTab(result?.items ?? [])
     }
@@ -227,6 +228,7 @@ extension BrowserState {
             { try await $0.moveToTrash(ids) })
         guard trashed != nil else { return }
         clipboard = clipboard?.removing(Set(ids))
+        removeResults(Set(ids))
         moveTabs(awayFrom: items)
         await reloadShownFolders()
     }
@@ -272,6 +274,7 @@ extension BrowserState {
             }
         }
         if mode == .move, let result {
+            removeResults(Set(items.map(\.id)).subtracting(result.items.map(\.id)))
             clipboard = clipboard?.removing(
                 Set(items.map(\.id)).subtracting(result.items.map(\.id)))
             // A stopped move has fewer results, and then which went where is unknown.

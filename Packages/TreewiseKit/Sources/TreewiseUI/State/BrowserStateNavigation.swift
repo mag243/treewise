@@ -8,12 +8,12 @@ extension BrowserState {
 
     /// Shows the previous folder of a pane's active tab.
     public func goBack(pane: Int) async {
-        await changeActiveTab(of: pane) { $0.history.goBack() }
+        await changeActiveTab(of: pane, returning: true) { $0.history.goBack() }
     }
 
     /// Shows the next folder of a pane's active tab.
     public func goForward(pane: Int) async {
-        await changeActiveTab(of: pane) { $0.history.goForward() }
+        await changeActiveTab(of: pane, returning: true) { $0.history.goForward() }
     }
 
     /// Shows the folder that contains the one a pane's active tab shows.
@@ -147,13 +147,20 @@ extension BrowserState {
         }
     }
 
-    private func changeActiveTab(of pane: Int, _ change: (inout TabModel) -> Void) async {
+    /// Changes the folder of a pane's active tab. `returning` to a folder left with a search
+    /// takes up that search with its results; a folder opened anew shows all it holds.
+    private func changeActiveTab(
+        of pane: Int, returning: Bool = false, _ change: (inout TabModel) -> Void
+    ) async {
         guard layout.focusPane(at: pane) else { return }
         let tab = layout.focusedPane.activeTabID
         let before = layout.focusedPane.activeTab.folder
         layout.updateFocusedPane { $0.updateActiveTab(change) }
         guard layout.focusedPane.activeTab.folder != before else { return }
-        contents[tab] = TabContent()
+        stopSearch(in: tab)
+        rememberSearch(of: tab, in: before)
+        let left = takeLeftSearch(of: tab)
+        contents[tab] = returning ? left ?? TabContent() : TabContent()
         await load(tab)
     }
 }

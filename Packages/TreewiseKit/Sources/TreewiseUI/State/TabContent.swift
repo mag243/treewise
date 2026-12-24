@@ -15,8 +15,24 @@ public struct TabContent: Sendable, Equatable {
     public internal(set) var items: [FileItem] = []
     /// The selected items.
     public internal(set) var selection: Set<FileItem.ID> = []
-    /// The search text for the current folder; empty shows everything.
-    public internal(set) var query = ""
+    /// What the tab searches for; nothing shows everything.
+    public internal(set) var search = SearchCriteria()
+    /// The search text.
+    public var query: String { search.text }
+    /// Whether the search looks in the folders below too (ADR 0202).
+    var includesSubfolders = false
+    /// What the search found in the folder and below it, in no particular order.
+    public internal(set) var results: [FileItem] = []
+    /// Whether the folders below are still being looked through.
+    public internal(set) var isSearching = false
+    /// Whether there is more to be found than is shown.
+    public internal(set) var isCutShort = false
+    /// Whether the search looked at hidden items.
+    var searchedHidden = false
+    /// Whether the tab shows results from the folders below, not one folder's items.
+    public var showsResults: Bool { includesSubfolders && search.isActive }
+    /// What the list has to show: the results, or the folder's items.
+    var listed: [FileItem] { showsResults ? results : items }
     /// Why the folder could not be read, if it could not.
     public internal(set) var failure: FileSystemError?
     /// The free space on the folder's volume, for the status bar.

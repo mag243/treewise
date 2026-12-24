@@ -16,8 +16,10 @@ extension BrowserState {
     /// Reads the folder a tab shows. When the folder is gone, the tab moves to
     /// the nearest folder that is left. Only the tab's latest reading shows:
     /// an earlier one that ends later read an older state, such as a large
-    /// archive's listing that began before a change to it ended.
-    func load(_ tab: TabModel.ID) async {
+    /// archive's listing that began before a change to it ended. A search in the subfolders
+    /// is done again; for a change the watcher reports, only when the folder's items changed
+    /// and none is under way, so a folder that keeps changing does not keep it from ending.
+    func load(_ tab: TabModel.ID, isReported: Bool = false) async {
         guard let folder = layout.tab(tab)?.folder else { return }
         let number = (latestLoads[tab] ?? 0) + 1
         latestLoads[tab] = number
@@ -34,8 +36,10 @@ extension BrowserState {
             let present = Set(items.map(\.id))
             content.readFolder = folder
             content.folder = folderItem
+            let isChanged = Set(content.items) != Set(items)
             content.items = items
-            content.selection = content.selection.intersection(present)
+            content.selection = content.selection.intersection(
+                present.union(content.showsResults ? content.results.map(\.id) : []))
             let awaited = takeAwaitedSelection(of: tab, in: folder, among: items)
             if !awaited.isEmpty { content.selection = Set(awaited) }
             content.failure = nil
@@ -43,6 +47,7 @@ extension BrowserState {
             content.availableCapacity = capacity
             contents[tab] = content
             if let first = awaited.first { revealRequest = first }
+            if !isReported || (isChanged && !content.isSearching) { searchSubfolders(in: tab) }
         } catch {
             guard latestLoads[tab] == number, layout.tab(tab)?.folder == folder else { return }
             await recover(tab, folder: folder, from: error)
@@ -77,6 +82,7 @@ extension BrowserState {
     /// while paused.
     func updateWatches() {
         releaseArchivesNoLongerShown()
+        endSearchesOfClosedTabs()
         guard !isStopped, !isWatchingPaused else { return }
         let shown = Dictionary(
             layout.panes.map { ($0.activeTabID, $0.activeTab.folder) }
@@ -90,7 +96,7 @@ extension BrowserState {
             let task = Task { [weak self] in
                 for await _ in changes {
                     guard let self else { return }
-                    await load(tab)
+                    await load(tab, isReported: true)
                 }
             }
             let gitFollowing = gitStatus.map { model in Task { await model.follow(folder) } }
@@ -109,7 +115,8 @@ extension BrowserState {
             return
         }
         var content = TabContent()
-        content.query = self.content(of: tab).query
+        content.search = self.content(of: tab).search
+        content.includesSubfolders = self.content(of: tab).includesSubfolders
         content.failure = failure
         content.readFolder = folder
         contents[tab] = content
@@ -130,6 +137,7 @@ extension BrowserState {
         isStopped = true
         for watch in watches.values { watch.cancel() }
         watches = [:]
+        for tab in searches.keys { stopSearch(in: tab) }
         locationsWatch?.cancel()
         locationsWatch = nil
     }

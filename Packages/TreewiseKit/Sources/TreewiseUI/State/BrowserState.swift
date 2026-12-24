@@ -94,6 +94,10 @@ public final class BrowserState {
     @ObservationIgnored var watches: [TabModel.ID: Watch] = [:]
     /// The number of each tab's latest reading; only that reading may show.
     @ObservationIgnored var latestLoads: [TabModel.ID: Int] = [:]
+    /// The searches through the folders below that are under way (ADR 0202).
+    @ObservationIgnored var searches: [TabModel.ID: Task<Void, Never>] = [:]
+    /// The searches each tab left by going to another folder, for Back and Forward.
+    @ObservationIgnored var leftSearches: [TabModel.ID: [FileItem.ID: TabContent]] = [:]
     /// The items to select in a tab once the folder it opened is read (ADR 0177).
     @ObservationIgnored var awaitedSelections: [TabModel.ID: AwaitedSelection] = [:]
     /// How long a tab reads a folder it opened before it says it is reading, so a folder
@@ -203,14 +207,19 @@ public final class BrowserState {
     /// A tab's items as the list shows them: filtered by its search text and sorted.
     public func visibleItems(of tab: TabModel.ID) -> [FileItem] {
         let content = content(of: tab)
-        let shown =
-            settings.showsHiddenFiles ? content.items : content.items.filter { !$0.isHidden }
-        let matching =
-            content.query.isEmpty
-            ? shown
-            : shown.filter { $0.name.localizedCaseInsensitiveContains(content.query) }
+        let listed = content.listed
+        let shown = settings.showsHiddenFiles ? listed : listed.filter { !$0.isHidden }
+        let matching: [FileItem]
+        if content.search.isActive && !content.showsResults {
+            let matcher = SearchMatcher(content.search, now: .now, calendar: .current)
+            matching = shown.filter(matcher.matches)
+        } else {
+            matching = shown
+        }
         let pane = layout.panes.firstIndex { $0.tab(tab) != nil } ?? layout.focusedPaneIndex
-        return sort(of: pane).sorted(matching, kinds: kinds) { gitState(of: $0, in: tab) }
+        return shownSort(of: tab, pane: pane).sorted(matching, kinds: kinds) {
+            gitState(of: $0, in: tab)
+        }
     }
 
     /// The containers inside a folder, by name, for the sidebar tree, with
@@ -239,7 +248,8 @@ public final class BrowserState {
     /// its search hides, so a new folder that does not match the search is still renamed.
     public var renameTarget: FileItem? {
         guard let request = renameRequest else { return nil }
-        return content(of: layout.focusedPane.activeTabID).items.first { $0.id == request }
+        let content = content(of: layout.focusedPane.activeTabID)
+        return (content.items + content.results).first { $0.id == request }
     }
 
     /// The changes to a folder's entries, as the list follows them, for the sidebar tree to
@@ -276,13 +286,8 @@ public final class BrowserState {
 
     /// Replaces a tab's selection, keeping only items the tab shows.
     public func setSelection(_ ids: Set<FileItem.ID>, in tab: TabModel.ID) {
-        let shown = Set(content(of: tab).items.map(\.id))
+        let shown = Set(content(of: tab).listed.map(\.id))
         contents[tab, default: TabContent()].selection = ids.intersection(shown)
-    }
-
-    /// Sets the search text of a tab.
-    public func setQuery(_ query: String, in tab: TabModel.ID) {
-        contents[tab, default: TabContent()].query = query
     }
 
     /// Whether the folder a pane's active tab shows has an enclosing folder.

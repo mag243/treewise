@@ -10,6 +10,7 @@ public final class BrowserSettings {
     private enum Key {
         static let showsHiddenFiles = "showsHiddenFiles"
         static let showsExtensions = "showsExtensions"
+        static let searchesSubfolders = "searchesSubfolders"
         static let expandsSidebarToOpenFolder = "expandsSidebarToOpenFolder"
         static let rowDensity = "rowDensity"
         static let fileIconLook = "fileIconLook"
@@ -54,6 +55,10 @@ public final class BrowserSettings {
     /// Whether lists and the sidebar show hidden items.
     public var showsHiddenFiles: Bool {
         didSet { store.setSetting(String(showsHiddenFiles), for: Key.showsHiddenFiles) }
+    }
+    /// Whether a search looks in the folders below the one shown too (ADR 0202).
+    public var searchesSubfolders: Bool {
+        didSet { store.setSetting(String(searchesSubfolders), for: Key.searchesSubfolders) }
     }
     /// Whether names show their extension (`DisplayName`).
     public var showsExtensions: Bool {
@@ -286,6 +291,7 @@ public final class BrowserSettings {
     public init(store: any SettingsStoring) {
         self.store = store
         showsHiddenFiles = store.setting(Key.showsHiddenFiles) == "true"
+        searchesSubfolders = store.setting(Key.searchesSubfolders) == "true"
         showsExtensions = store.setting(Key.showsExtensions) != "false"
         expandsSidebarToOpenFolder = store.setting(Key.expandsSidebarToOpenFolder) != "false"
         rowDensity = Self.choice(at: Key.rowDensity, in: store) ?? .medium
