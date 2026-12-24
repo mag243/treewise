@@ -164,8 +164,9 @@ public final class ScriptedModuleHost: AddOnHosting {
 
     /// How long answers are held at most. A caller that keeps enough requests open never
     /// meets it; one that asks one at a time then gets its answers, and fails its test
-    /// on the count instead of hanging.
-    public static let longestHold = Duration.seconds(10)
+    /// on the count instead of hanging. Far longer than a busy runner takes to get round to
+    /// the caller, tens of seconds while every suite runs at once.
+    public static let longestHold = Duration.seconds(300)
 
     /// Holds each answer back until `count` requests are open at once, or until all
     /// `total` requests have arrived; so a test sees how many the caller keeps open.
