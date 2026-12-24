@@ -24,7 +24,6 @@ final class NameReviewController: NSViewController {
         title: String(localized: "Approve Repairs")
     ) { [weak self] in self?.model.approveRepairs() }
     /// What add-ons see, at the foot (ADR 0057, ADR 0090).
-    private let note = NSTextField(labelWithString: "")
     private lazy var panelView = panel.makeView(width: Self.panelWidth)
     private let panelLine = NSBox()
     private lazy var previewButton = ClosureButton(title: "") { [weak self] in
@@ -103,10 +102,6 @@ final class NameReviewController: NSViewController {
 
     private func footer() -> NSView {
         summary.textColor = .secondaryLabelColor
-        note.font = TextStyle.small
-        note.textColor = .tertiaryLabelColor
-        note.lineBreakMode = .byTruncatingTail
-        note.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let model = model
         let approveAll = ClosureButton(title: String(localized: "Approve All")) {
             model.approveAll()
@@ -118,7 +113,7 @@ final class NameReviewController: NSViewController {
         rename.keyEquivalentModifierMask = .command
         rename.bezelColor = .controlAccentColor
         let row = NSStackView()
-        row.setViews([summary, note], in: .leading)
+        row.setViews([summary], in: .leading)
         row.setViews([previewButton, approveRepairs, approveAll, cancel, rename], in: .trailing)
         row.edgeInsets = NSEdgeInsets(
             top: Self.footerPadding, left: Self.footerPadding, bottom: Self.footerPadding,
@@ -138,15 +133,6 @@ final class NameReviewController: NSViewController {
         }
         let approved = model.session?.approvedRenames.count ?? 0
         summary.stringValue = String(localized: "\(approved) of \(model.rows.count) approved")
-        note.stringValue =
-            model.readsYearBefore
-            ? String(
-                localized:
-                    "Add-ons see only the names of files they handle, here and in the same folder a year before, and cannot reach the internet."
-            )
-            : String(
-                localized: "Add-ons see only files they handle, and cannot reach the internet.")
-        note.toolTip = note.stringValue
         // With nothing approved the button keeps a changed pattern instead (ADR 0176).
         let keepsSettings = model.offersKeepingSettings
         if keepsSettings {

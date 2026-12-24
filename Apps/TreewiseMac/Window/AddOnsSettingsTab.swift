@@ -164,17 +164,24 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
         return reading + [bottomRow()]
     }
 
-    /// The note on turning off and dragging, beside Enter Licence Key….
+    /// The notes on dragging and on what add-ons cannot do, beside Enter Licence Key….
     private func bottomRow() -> NSView {
         enterKey.setContentCompressionResistancePriority(.required, for: .horizontal)
         enterKey.setContentHuggingPriority(.required, for: .horizontal)
-        let note = SettingsList.note(
-            String(
-                localized:
-                    "Drag to set which add-on goes first."
-            ), width: Self.width - enterKey.fittingSize.width - Self.spacing)
+        let room = Self.width - enterKey.fittingSize.width - Self.spacing
+        let notes = NSStackView(views: [
+            SettingsList.note(
+                String(localized: "Drag to set which add-on goes first."), width: room),
+            SettingsList.note(
+                String(
+                    localized: "Add-ons cannot reach the internet. Your files stay on this Mac."),
+                width: room),
+        ])
+        notes.orientation = .vertical
+        notes.alignment = .leading
+        notes.spacing = Self.wordSpacing
         let bottom = NSStackView()
-        bottom.setViews([note], in: .leading)
+        bottom.setViews([notes], in: .leading)
         bottom.setViews([enterKey], in: .trailing)
         bottom.alignment = .centerY
         bottom.spacing = Self.spacing

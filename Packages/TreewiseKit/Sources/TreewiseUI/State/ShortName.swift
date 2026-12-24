@@ -21,6 +21,17 @@ public enum ShortName {
         return byWords(name, fits: fits) ?? byCharacters(name, fits: fits)
     }
 
+    /// An old and a new name that stand side by side in `room`, as `width` measures: a name
+    /// that needs less than half leaves the rest to the other.
+    public static func pair(
+        _ old: String, _ new: String, room: Double, width: (String) -> Double
+    ) -> (old: String, new: String) {
+        let most = max(room / 2, room - width(new))
+        let shortOld = text(old) { width($0) <= most }
+        let left = room - width(shortOld)
+        return (shortOld, text(new) { width($0) <= left })
+    }
+
     /// The first words and the last with a gap between them, as many as fit, the start and
     /// the end in turn; nil when not even one of each fits.
     private static func byWords(_ name: String, fits: (String) -> Bool) -> String? {

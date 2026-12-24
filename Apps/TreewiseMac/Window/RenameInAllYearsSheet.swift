@@ -259,12 +259,16 @@ private final class RenameInAllYearsSheetController: NSViewController, NSTextFie
         let label = model.label(of: entry.place)
         switch entry.outcome {
         case .renamed:
+            let title = RenameRowTitle(
+                label: label, old: entry.place.name, new: model.trimmedName)
             let box = NSButton(
-                checkboxWithTitle: "\(label)   \(entry.place.name)  →  \(model.trimmedName)",
+                checkboxWithTitle: title.short(in: Self.width - 2 * SheetLayout.margin),
                 target: self, action: #selector(checkChanged))
             box.identifier = NSUserInterfaceItemIdentifier(entry.place.folder.rawValue)
             box.state = model.excluded.contains(entry.place.folder) ? .off : .on
-            return truncating(box)
+            box.toolTip = title.whole
+            box.setAccessibilityLabel(title.whole)
+            return box
         case .alreadyNamed:
             return greyed(
                 "\(label)   \(entry.place.name)   "
@@ -290,11 +294,10 @@ private final class RenameInAllYearsSheetController: NSViewController, NSTextFie
 
     /// `control` cut short in the middle when its text is wider than the list, so a long
     /// name keeps its start and end and never widens the sheet.
-    private func truncating<Control: NSControl>(_ control: Control) -> Control {
+    private func truncating(_ control: NSTextField) -> NSTextField {
         control.lineBreakMode = .byTruncatingMiddle
-        control.cell?.lineBreakMode = .byTruncatingMiddle
         control.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        control.toolTip = (control as? NSButton)?.title ?? (control as? NSTextField)?.stringValue
+        control.toolTip = control.stringValue
         return control
     }
 }
