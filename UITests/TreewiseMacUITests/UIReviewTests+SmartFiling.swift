@@ -13,6 +13,10 @@ extension UIReviewTests {
     /// The folders of a second place to learn from: more than its report's list shows.
     private static let manyFolders = 14
     private static let documentsInEachOfMany = 4
+    /// Names as long as a user's own may be, which every title and question has to take.
+    private static let longName =
+        "Correspondence with the Housing Association and the Municipality"
+    private static let longSubject = "Letters and agreements about the maintenance of the building"
     /// A pattern without a number, so two letters of one day get one name and clash.
     private static let salaryPattern = "Payslip {date:yyyy-MM-dd}"
     private static let salaryFolderID = "uireview-salary"
@@ -64,7 +68,7 @@ extension UIReviewTests {
         review(window, as: "smart-filing-empty", appearance: appearance, isSettingsPane: true)
         learn(from: root.appendingPathComponent("Papers"), in: window, app, appearance)
         learn(
-            from: root.appendingPathComponent("Archive"), in: window, app, appearance,
+            from: root.appendingPathComponent(Self.longName), in: window, app, appearance,
             as: "smart-filing-report-many")
         watch(root.appendingPathComponent("Inbox"), in: window, app, appearance)
         pointInsideAndAbove(root, in: window, app, appearance)
@@ -114,6 +118,10 @@ extension UIReviewTests {
         settleScreen()
         review(window, as: "smart-filing-learn", appearance: appearance)
         press(read)
+        // The folders pointed at before are read already, so this one is chosen first.
+        let row = window.tables.staticTexts[folder.lastPathComponent]
+        XCTAssertTrue(row.waitForExistence(timeout: Self.timeout), "the folder is listed")
+        if !window.sheets.firstMatch.exists { press(row) }
         let report = window.buttons["Report…"]
         let isRead = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "enabled == true"), object: report)
@@ -168,7 +176,7 @@ extension UIReviewTests {
         XCTAssertTrue(watch.waitForExistence(timeout: Self.timeout), "what is proposed shows")
         press(
             window.sheets.checkBoxes.matching(
-                NSPredicate(format: "title BEGINSWITH 'Also the'")
+                NSPredicate(format: "title BEGINSWITH 'Also suggest'")
             ).firstMatch)
         settleScreen()
         review(window, as: "smart-filing-watch", appearance: appearance)
@@ -287,7 +295,8 @@ extension UIReviewTests {
         for folder in 1...Self.manyFolders {
             for number in 0..<Self.documentsInEachOfMany {
                 let text = Self.letter(folder % Self.themes.count, number, year: Self.thisYear)
-                try write(text, to: "Archive/Subject \(folder)/Letter \(number).txt")
+                try write(
+                    text, to: "\(Self.longName)/\(folder) \(Self.longSubject)/Letter \(number).txt")
             }
         }
         try write(Self.letter(0, 3, year: 2028), to: "Inbox/letter 1.txt")

@@ -77,14 +77,14 @@ private struct NamesSettings: View {
                 Text("Names")
             } footer: {
                 Text(
-                    "A suggested name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not."
+                    "Marks suggested names with an e-mail address, phone, bank account or card number."
                 )
             }
             Section {
                 Button("Clear Folder Settings…", role: .destructive) { isAskingToClear = true }
             } footer: {
                 Text(
-                    "For each folder you suggest names in, Treewise keeps which add-ons are on and their patterns. Those of a folder not seen for 30 days go by themselves."
+                    "Treewise remembers each folder’s pattern and add-ons, and forgets a folder that is gone for 30 days."
                 )
             }
         }
@@ -99,7 +99,7 @@ private struct NamesSettings: View {
             }
         } message: {
             Text(
-                "Each folder starts again with the add-ons that are on in new folders, and its pattern is recognized again. Saved patterns stay."
+                "Every folder loses its own pattern and add-on choices. Saved patterns stay."
             )
         }
     }

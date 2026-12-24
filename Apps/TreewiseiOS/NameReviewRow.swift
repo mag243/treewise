@@ -101,7 +101,7 @@ struct NameReviewRow: View {
 
     /// What the proposal says while there is none.
     private var emptyText: String {
-        if entry.isOutOfScope { return String(localized: "Not for these add-ons. Stays as it is.") }
+        if entry.isOutOfScope { return String(localized: "No add-on can name this file.") }
         return model.readingCount > 0
             ? String(localized: "Reading the file…")
             : String(localized: "No suggestion. Type a name.")

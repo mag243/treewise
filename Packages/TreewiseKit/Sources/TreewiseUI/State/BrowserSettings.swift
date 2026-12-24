@@ -41,7 +41,6 @@ public final class BrowserSettings {
         static let personalDataInNames = "personalDataInNames"
         static let offersMissingFolders = "offersMissingFolders"
         static let showsNameReviewPanel = "nameReviewShowsPanel"
-        static let showsNameReviewAddOns = "nameReviewAddOnsOpen"
         static let showedContentsNotice = "showedContentsNotice"
         static let syncsSettings = "syncsSettings"
         static let syncLeavesOut = "syncLeavesOut"
@@ -224,10 +223,6 @@ public final class BrowserSettings {
     public var showsNameReviewPanel: Bool {
         didSet { store.setSetting(String(showsNameReviewPanel), for: Key.showsNameReviewPanel) }
     }
-    /// Whether the name review shows its add-ons open, after the first review of a folder.
-    public var showsNameReviewAddOns: Bool {
-        didSet { store.setSetting(String(showsNameReviewAddOns), for: Key.showsNameReviewAddOns) }
-    }
     /// Whether this Mac told the user that an add-on reads documents' text (ADR 0161);
     /// kept here and never synced, as each Mac reads its own files.
     public var showedContentsNotice: Bool {
@@ -303,7 +298,6 @@ public final class BrowserSettings {
         showsGitStatus = store.setting(Key.showsGitStatus) != "false"
         marksNamePatterns = store.setting(Key.marksNamePatterns) != "false"
         showsNameReviewPanel = Self.isOn(store.setting(Key.showsNameReviewPanel))
-        showsNameReviewAddOns = Self.isOn(store.setting(Key.showsNameReviewAddOns))
         terminalApp = store.setting(Key.terminalApp)
         checksSpellingWhileTyping = store.setting(Key.checksSpellingWhileTyping) == "true"
         savedPatterns = Self.storedPatterns(in: store)

@@ -44,7 +44,11 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     }
 
     private static let width = SheetLayout.width
-    private static let listHeight: CGFloat = 200
+    /// The most the list is high; with fewer folders it is as high as its rows.
+    private static let mostListHeight: CGFloat = 260
+    /// The list's border, above and below its rows.
+    private static let border: CGFloat = 1
+    private static let cellPadding: CGFloat = 2
     private static let remarkSpacing: CGFloat = 8
     private static let symbolSize: CGFloat = 16
     private static let scorePadding: CGFloat = 16
@@ -66,7 +70,7 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     var finish: (Ending) -> Void = { _ in }
     private let table = NSTableView()
     private lazy var scroll = SettingsList.scroll(
-        table, width: Self.innerWidth, height: Self.listHeight, hasHeader: true)
+        table, width: Self.innerWidth, height: listHeight, hasHeader: true)
 
     init(learned: SmartFilingKeeper.Learned) {
         self.learned = learned
@@ -76,12 +80,21 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
+    private var listHeight: CGFloat {
+        let row = table.rowHeight + table.intercellSpacing.height
+        let header = table.headerView?.frame.height ?? 0
+        return min(
+            header + CGFloat(folders.count) * row + 2 * Self.border, Self.mostListHeight)
+    }
+
     private var folders: [SmartFilingReport.Folder] { learned.knowledge?.report?.folders ?? [] }
 
     override func loadView() {
-        let folder = (learned.folder.path as NSString).lastPathComponent
+        let folder = ShortName.text(
+            (learned.folder.path as NSString).lastPathComponent, most: ShortName.mostInTitle)
         let title = SheetLayout.title(
             String(localized: "What Treewise Learned from “\(folder)”"))
+        title.toolTip = (learned.folder.path as NSString).lastPathComponent
         let summary = NSTextField(
             wrappingLabelWithString: SmartFilingReportText.summary(of: learned))
         summary.preferredMaxLayoutWidth = Self.innerWidth
@@ -121,6 +134,7 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
             Self.symbolSize + Self.remarkSpacing
             + (include.map { $0.fittingSize.width + Self.remarkSpacing } ?? 0)
         let text = NSTextField(wrappingLabelWithString: remark.text)
+        text.toolTip = remark.fullNames
         text.preferredMaxLayoutWidth = Self.innerWidth - used
         let row = NSStackView(views: [symbol, text] + [include].compactMap { $0 })
         row.alignment = .firstBaseline
@@ -174,6 +188,22 @@ private final class SmartFilingReportController: NSViewController, NSTableViewDa
             label.alignment = .right
             label.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
         }
-        return label
+        return centred(label)
+    }
+
+    /// A cell with `label` in the middle of its height, which a label alone fills from the top.
+    private func centred(_ label: NSTextField) -> NSView {
+        let cell = NSTableCellView()
+        label.translatesAutoresizingMaskIntoConstraints = false
+        cell.addSubview(label)
+        cell.textField = label
+        NSLayoutConstraint.activate([
+            label.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+            label.leadingAnchor.constraint(
+                equalTo: cell.leadingAnchor, constant: Self.cellPadding),
+            label.trailingAnchor.constraint(
+                equalTo: cell.trailingAnchor, constant: -Self.cellPadding),
+        ])
+        return cell
     }
 }

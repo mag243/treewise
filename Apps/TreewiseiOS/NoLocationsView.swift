@@ -22,11 +22,11 @@ struct NoLocationsView: View {
             Group {
                 if DeviceKind.isPhone {
                     Text(
-                        "Treewise shows the folders you give it. Add the top of iCloud Drive, On My iPhone or a drive: everything below it comes along, so once is enough."
+                        "Add iCloud Drive, On My iPhone or another drive to open every folder in it."
                     )
                 } else {
                     Text(
-                        "Treewise shows the folders you give it. Add the top of iCloud Drive, On My iPad or a drive: everything below it comes along, so once is enough."
+                        "Add iCloud Drive, On My iPad or another drive to open every folder in it."
                     )
                 }
             }

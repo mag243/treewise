@@ -143,7 +143,7 @@ final class SmartFilingBarView: AccentBar {
                 AttributedString(localized: "Treewise has no folders to learn from yet."))
             reason.stringValue = String(
                 localized:
-                    "Point at the folders your documents go to, and it learns what belongs where."
+                    "Choose the folders where you keep your documents."
             )
             settings.isHidden = false
         } else {

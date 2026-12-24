@@ -26,8 +26,8 @@ import TreewiseTestSupport
         let overlap = harness.keeper.overlap(of: id("Docs/2025/Salary"))
         #expect(overlap == .inside(harness.keeper.learned[0].folder))
         #expect(
-            overlap.map(SmartFilingOverlapText.message)
-                == "Treewise already learns from it, through “Docs”.")
+            SmartFilingOverlapText.message(harness.keeper.learned[0].folder).detail
+                == "It is part of “Docs”.")
     }
 
     @Test func aFolderAboveOneLearnedFromOffersToReplaceIt() async {
@@ -37,8 +37,11 @@ import TreewiseTestSupport
         let overlap = harness.keeper.overlap(of: harness.docs)
         #expect(overlap == .above([harness.keeper.learned[0].folder]))
         #expect(
-            overlap.map { SmartFilingOverlapText.question($0, folder: harness.docs) }
-                == "“Docs” holds “2025”, which Treewise learns from. Replace it with “Docs”?")
+            SmartFilingOverlapText.question(
+                harness.keeper.learned.map(\.folder), folder: harness.docs)
+                == .init(
+                    title: "Learn from “Docs” instead?",
+                    detail: "It contains “2025”, which Treewise already learns from."))
     }
 
     @Test func aFolderBesideOneLearnedFromIsNoOverlap() async {
@@ -65,9 +68,9 @@ import TreewiseTestSupport
             await harness.keeper.learn(from: id(path), harness.keeper.newSource)
         }
         await harness.keeper.settle()
-        let overlap = harness.keeper.overlap(of: harness.docs)
         #expect(
-            overlap.map { SmartFilingOverlapText.question($0, folder: harness.docs) }
-                == "“Docs” holds 2 folders Treewise learns from. Replace them with “Docs”?")
+            SmartFilingOverlapText.question(
+                harness.keeper.learned.map(\.folder), folder: harness.docs
+            ).detail == "It contains 2 folders Treewise already learns from.")
     }
 }

@@ -76,7 +76,7 @@ extension SmartFilingReviewRow {
                 String(localized: "Choose a folder for these files"))
         case .unknownHead:
             return Self.head(
-                String(localized: "Treewise does not know – these stay where they are"))
+                String(localized: "No suggestion: these stay where they are"))
         case .folderHead(let destination, let entries, let pattern, let withoutPattern):
             return Self.folderHead(
                 destination, entries, pattern: pattern, withoutPattern: withoutPattern,

@@ -52,7 +52,7 @@ final class TemplatesSettingsTab: NSViewController, NSTableViewDataSource, NSTab
         let hint = SettingsList.note(
             String(
                 localized:
-                    "Save a folder’s structure with Save Folder Structure as Template… on the folder. Double-click a name to rename it."
+                    "To add a template, right-click a folder and choose Folder Structure ▸ Save as Template."
             ))
         problem.textColor = Tint.problem
         problem.preferredMaxLayoutWidth = SettingsList.width
@@ -86,7 +86,7 @@ final class TemplatesSettingsTab: NSViewController, NSTableViewDataSource, NSTab
         offersMissing.setAccessibilityIdentifier("offersMissingFolders")
         missingForm.row("Missing folders:", offersMissing)
         missingForm.note(
-            "A year’s folder offers, in a bar, the folders of the year before it lacks. Add Missing Folders… on the folder offers them too.",
+            "Offers to add folders that last year’s folder has and this year’s does not.",
             width: SettingsForm.noteWidth)
         return missingForm.grid
     }

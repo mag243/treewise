@@ -66,12 +66,14 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
     required init?(coder: NSCoder) { nil }
 
     override func loadView() {
-        let folder = (model.folder.rawValue as NSString).lastPathComponent
+        let folder = ShortName.text(
+            (model.folder.rawValue as NSString).lastPathComponent, most: ShortName.mostInTitle)
         let title = SheetLayout.title(String(localized: "Learn from “\(folder)”"))
+        title.toolTip = (model.folder.rawValue as NSString).lastPathComponent
         let leave = SettingsList.note(
             String(
                 localized:
-                    "Treewise reads the documents in the folders checked here to learn what belongs where. Of each document it keeps the words it uses, not its text, and only on the Mac that read it. Your other Macs with Smart Filing learn from this folder too."
+                    "Choose the folders Treewise may read. It keeps the words, not the documents, and only on this Mac."
             ), width: Self.innerWidth)
         let more = LinkButton(String(localized: "More About This…")) {
             SmartFilingService.showMoreAbout()
@@ -79,7 +81,7 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         let hint = SettingsList.note(
             String(
                 localized:
-                    "A folder in every year or month is one line, with {year} for the year and {month} for the month."
+                    "{year} and {month} stand for every year and month."
             ),
             width: Self.innerWidth)
         let buttons = SheetLayout.buttonRow(

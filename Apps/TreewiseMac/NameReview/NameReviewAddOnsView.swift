@@ -3,29 +3,22 @@ import TreewiseCore
 import TreewiseModuleInterface
 import TreewiseUI
 
-/// The add-ons and their patterns at the top of the overview, which close to one line.
+/// The patterns the names are made with, at the top of the overview (ADR 0203): one for each
+/// add-on that is on, in practice one. Add-ons are turned on and off in Settings › Add-ons.
 @MainActor
 final class NameReviewAddOnsView: NSObject {
-    private static let visibleInSummary = 2
     private static let listMaximumHeight: CGFloat = 132
     private static let padding: CGFloat = 12
     private static let verticalPadding: CGFloat = 8
-    private static let spacing: CGFloat = 6
-    private static let blockSpacing: CGFloat = 5
+    private static let blockSpacing: CGFloat = 8
 
     private let model: NameReviewModel
     /// The app's licences, for Enter Licence Key… (ADR 0071).
     private let licences: LicenceKeeper?
     private let stack = NSStackView()
-    private lazy var toggle = ClosureButton(title: "") { [weak self] in self?.toggleOpen() }
-    private let reading = NSProgressIndicator()
-    private let readingText = NSTextField(labelWithString: "")
     private let blocks = NSStackView()
     private lazy var list = scrolling(blocks)
     private var shownBlocks: [String: AddOnBlock] = [:]
-    /// Whether the user opened or closed the header in this review, and which.
-    private var wasToggled = false
-    private var isOpenNow = false
     /// The add-on whose pattern is being edited.
     private var editing: String?
 
@@ -35,40 +28,19 @@ final class NameReviewAddOnsView: NSObject {
         super.init()
     }
 
-    private var isOpen: Bool {
-        wasToggled ? isOpenNow : (model.isFirstReview || Self.storedOpen)
-    }
-
-    private static var storedOpen: Bool {
-        AppServices.settings.showsNameReviewAddOns
-    }
-
     func makeView() -> NSView {
-        toggle.isBordered = false
-        toggle.imagePosition = .imageLeading
-        toggle.font = .preferredFont(forTextStyle: .callout)
-        reading.style = .spinning
-        reading.controlSize = .small
-        readingText.font = TextStyle.small
-        readingText.textColor = .secondaryLabelColor
-        let top = NSStackView()
-        top.setViews([toggle], in: .leading)
-        top.setViews([reading, readingText], in: .trailing)
         blocks.orientation = .vertical
         blocks.alignment = .leading
         blocks.spacing = Self.blockSpacing
         stack.orientation = .vertical
         stack.alignment = .leading
-        stack.spacing = Self.spacing
         stack.edgeInsets = NSEdgeInsets(
             top: Self.verticalPadding, left: Self.padding, bottom: Self.verticalPadding,
             right: Self.padding)
-        stack.setViews([top, list], in: .leading)
-        for view in [top, list] {
-            view.widthAnchor.constraint(
-                equalTo: stack.widthAnchor, constant: -Self.padding * 2
-            ).isActive = true
-        }
+        stack.setViews([list], in: .leading)
+        list.widthAnchor.constraint(
+            equalTo: stack.widthAnchor, constant: -Self.padding * 2
+        ).isActive = true
         Observing.follow(self) { $0.update() }
         return stack
     }
@@ -98,41 +70,24 @@ final class NameReviewAddOnsView: NSObject {
     }
 
     private func update() {
-        let isOpen = isOpen
-        let title = title(isOpen: isOpen)
-        toggle.title = title
-        toggle.setAccessibilityLabel(title)
-        toggle.image = NSImage(
-            systemSymbolName: isOpen ? "chevron.down" : "chevron.right",
-            accessibilityDescription: nil)
-        toggle.isEnabled = !(isOpen && mustStayOpen)
-        let count = model.readingCount
-        reading.isHidden = count == 0
-        readingText.isHidden = count == 0
-        if count > 0 {
-            reading.startAnimation(nil)
-            readingText.stringValue = String(localized: "Reading \(count) files…")
-        } else {
-            reading.stopAnimation(nil)
-        }
-        list.isHidden = !isOpen
-        if isOpen { showBlocks() }
-    }
-
-    private func showBlocks() {
         var shown: [NSView] = []
-        for module in model.modules {
+        for module in model.modules where module.isOn {
             let block = shownBlocks[module.id] ?? makeBlock(for: module.id)
             shownBlocks[module.id] = block
-            block.show(module, isEditing: editing == module.id)
+            block.show(module, isEditing: editing == module.id, isFirst: shown.isEmpty)
             shown.append(block)
         }
+        let patterns = shown
         // Only where a pattern holds a field no add-on that is on fills (ADR 0159).
         if model.mayLeaveOutUnfilledFields || model.leavesOutUnfilledFields {
             leaveOut.state = model.leavesOutUnfilledFields ? .on : .off
             shown.append(leaveOut)
         }
-        if blocks.arrangedSubviews != shown { blocks.setViews(shown, in: .leading) }
+        guard blocks.arrangedSubviews != shown else { return }
+        blocks.setViews(shown, in: .leading)
+        for block in patterns {
+            block.widthAnchor.constraint(equalTo: blocks.widthAnchor).isActive = true
+        }
     }
 
     /// The folder's choice to leave out the fields no add-on that is on fills.
@@ -156,31 +111,6 @@ final class NameReviewAddOnsView: NSObject {
     private func edit(_ id: String?) {
         editing = id
         update()
-    }
-
-    private func toggleOpen() {
-        let open = !isOpen
-        wasToggled = true
-        isOpenNow = open
-        AppServices.settings.showsNameReviewAddOns = open
-        if !open { editing = nil }
-        update()
-    }
-
-    private var mustStayOpen: Bool {
-        guard let editing else { return false }
-        return model.modules.first { $0.id == editing }?.templateProblem != nil
-    }
-
-    private func title(isOpen: Bool) -> String {
-        guard !isOpen else { return String(localized: "Add-ons and their patterns") }
-        let on = model.modules.filter(\.isOn)
-        var names = on.prefix(Self.visibleInSummary).map { module in
-            module.origin == .user
-                ? "\(NameReviewText.name(of: module)) •" : NameReviewText.name(of: module)
-        }.joined(separator: ", ")
-        if on.count > Self.visibleInSummary { names += " +\(on.count - Self.visibleInSummary)" }
-        return String(localized: "Add-ons: \(names)")
     }
 
     // MARK: - Saving a pattern and entering a key

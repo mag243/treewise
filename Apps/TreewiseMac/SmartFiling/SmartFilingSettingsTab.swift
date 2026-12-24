@@ -122,7 +122,7 @@ final class SmartFilingSettingsTab: NSViewController {
         SmartFilingService.chooseFolder(on: window) { [weak self] folder in
             guard let self else { return }
             switch keeper.overlap(of: folder) {
-            case .inside(let outer)?: refuse(.inside(outer), on: window)
+            case .inside(let outer)?: refuse(outer, on: window)
             case .above(let inner)?: offerToReplace(inner, with: folder, on: window)
             case nil:
                 // One that is on the list already shows as it is.
@@ -136,9 +136,11 @@ final class SmartFilingSettingsTab: NSViewController {
     }
 
     /// A folder inside one learned from is read already (ADR 0187).
-    private func refuse(_ overlap: SmartFilingOverlap, on window: NSWindow) {
+    private func refuse(_ outer: SmartFilingFolder, on window: NSWindow) {
         let alert = NSAlert()
-        alert.messageText = SmartFilingOverlapText.message(overlap)
+        let words = SmartFilingOverlapText.message(outer)
+        alert.messageText = words.title
+        alert.informativeText = words.detail
         alert.addButton(withTitle: String(localized: "OK"))
         alert.beginSheetModal(for: window)
     }
@@ -148,7 +150,9 @@ final class SmartFilingSettingsTab: NSViewController {
         _ inner: [SmartFilingFolder], with folder: FileItem.ID, on window: NSWindow
     ) {
         let alert = NSAlert()
-        alert.messageText = SmartFilingOverlapText.question(.above(inner), folder: folder)
+        let words = SmartFilingOverlapText.question(inner, folder: folder)
+        alert.messageText = words.title
+        alert.informativeText = words.detail
         alert.addButton(withTitle: String(localized: "Replace"))
         alert.addButton(withTitle: String(localized: "Cancel"))
         alert.beginSheetModal(for: window) { [weak self] response in

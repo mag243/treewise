@@ -37,7 +37,7 @@ struct GeneralSettings: View {
             } footer: {
                 VStack(alignment: .leading, spacing: Self.footSpacing) {
                     Text(
-                        "Folder settings, saved patterns and templates are kept in a hidden .treewise.settings folder in iCloud Drive, Dropbox and your other cloud drives, so your Macs and your other devices have them too."
+                        "Keeps your patterns, templates and folder settings the same on all your devices, through a hidden folder on your cloud drives."
                     )
                     if showsDrives {
                         Text(

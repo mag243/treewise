@@ -98,7 +98,7 @@ final class CommandEditor: NSObject, NSTextFieldDelegate {
             SettingsList.note(
                 String(
                     localized:
-                        "Shown when every selected item matches; with nothing selected, the folder shown. * is any characters; several patterns are divided by commas."
+                        "Show the command only for these names, such as *.pdf, *.txt."
                 ), width: Self.noteWidth))
         form.grid.widthAnchor.constraint(equalToConstant: SettingsList.width).isActive = true
         grid = form.grid

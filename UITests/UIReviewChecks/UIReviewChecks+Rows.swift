@@ -52,7 +52,9 @@ extension UIReviewChecks {
             let texts = rowTexts(in: row)
             return texts.lazy.compactMap { text -> UIReviewFinding? in
                 guard let words = text.value as? String, !words.isEmpty else { return nil }
-                let needs = (words as NSString).size(withAttributes: [.font: listFont]).width
+                let needs = (words as NSString).size(
+                    withAttributes: [.font: font(ofLine: text.frame.height)]
+                ).width
                 guard needs > text.frame.width + cutSlack else { return nil }
                 // The room after it: up to the next thing in the row, a text, an image or a
                 // button such as a mark or an eject button, or the row's end.
@@ -142,3 +144,10 @@ extension UIReviewChecks {
         return found
     }
 }
+
+#if canImport(UIKit)
+    extension UIReviewChecks {
+        /// The iPad's lists have one font for their rows.
+        static func font(ofLine height: CGFloat) -> UIFont { listFont }
+    }
+#endif

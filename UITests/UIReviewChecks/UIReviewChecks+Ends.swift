@@ -16,8 +16,13 @@ extension UIReviewChecks {
     static func windowEnds(
         _ leaves: [Placed], lists: [any XCUIElementSnapshot], window: CGRect
     ) -> [UIReviewFinding] {
-        bottomRowShort(leaves, window: window) + bottomRowLow(leaves, window: window)
-            + sidebarShort(lists, window: window) + scrolling(lists)
+        #if canImport(AppKit)
+            let scrolled = scrolling(lists)
+        #else
+            let scrolled: [UIReviewFinding] = []
+        #endif
+        return bottomRowShort(leaves, window: window) + bottomRowLow(leaves, window: window)
+            + sidebarShort(lists, window: window) + scrolled
     }
 
     /// The most a Settings window is high: a pane of 640 points under the title and the

@@ -18,7 +18,8 @@ extension UIReviewTests {
             "Salary has a pattern of its own")
         goUp(to: "Accountant", in: app)
         reviewDetails(
-            of: "Accountant", saying: "Left out of learning: its documents look like copies",
+            of: "Accountant",
+            saying: "Treewise does not learn from this folder: its documents look like copies",
             in: window, appearance)
         XCTAssertFalse(
             window.groups["Details"].staticTexts["Name pattern"].exists,

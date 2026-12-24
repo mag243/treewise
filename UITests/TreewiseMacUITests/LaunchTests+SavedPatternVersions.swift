@@ -47,13 +47,9 @@ extension LaunchTests {
         XCTAssertTrue(app.eventually { !notice.exists }, "taken, it is offered no more")
     }
 
-    /// Opens the add-ons header and the pattern menu of the free module.
+    /// Opens the pattern menu of the free module.
     @MainActor
     private func openPatternMenu(in review: XCUIElement) {
-        let header = review.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons'"))
-            .firstMatch
-        XCTAssertTrue(header.appeared(timeout: Self.launchTimeout), "the header shows")
-        if header.label.hasPrefix("Add-ons:") { header.click() }
         let menu = review.buttons.matching(
             NSPredicate(format: "label == 'Patterns'")
         ).firstMatch

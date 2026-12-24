@@ -87,10 +87,11 @@ public enum NameReviewText {
     public static func text(for problem: NameTemplate.Problem) -> String {
         switch problem {
         case .nothingRequired:
-            String(localized: "A pattern needs something that is not optional", bundle: .module)
+            String(localized: "Not everything in a pattern can be optional", bundle: .module)
         case .unbalancedBraces: String(localized: "Every { needs its }", bundle: .module)
         case .unbalancedBrackets: String(localized: "Every [ needs its ]", bundle: .module)
-        case .nestedOptionalParts: String(localized: "Optional parts cannot nest", bundle: .module)
+        case .nestedOptionalParts:
+            String(localized: "An optional part cannot be inside another", bundle: .module)
         case .unbalancedAngleBrackets: String(localized: "Every < needs its >", bundle: .module)
         case .emptyAlternative:
             String(localized: "A choice between < and > has an empty part", bundle: .module)

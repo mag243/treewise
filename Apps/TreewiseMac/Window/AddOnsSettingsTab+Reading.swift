@@ -19,7 +19,7 @@ extension AddOnsSettingsTab {
             note: SettingsList.note(
                 String(
                     localized:
-                        "For an add-on that learns from last year, as in Administration/2025/Tax beside Administration/2026/Tax. Only names are read."
+                        "Uses last year’s names, as in 2025/Tax, to suggest names in 2026/Tax."
                 )), control: yearBefore)
         cacheRow = readingRow(
             title: String(localized: "What add-ons found in contents"), note: cacheNote,
@@ -74,7 +74,7 @@ extension AddOnsSettingsTab {
     func showCache() {
         let kept = String(
             localized:
-                "Kept on this Mac so a file is read once: dates, senders and numbers, never the text."
+                "Saves dates, senders and numbers, so each file is read only once. The text is not saved."
         )
         let files = cachedFiles ?? 0
         let count =

@@ -27,7 +27,7 @@ extension UIReviewTests {
         app.go(to: "Documents/Letters", timeout: Self.timeout)
         let overview = openOverview(in: app)
         // Every name fits; an `a` in front of the pattern makes every file need a name.
-        let change = overview.links["Edit…"].firstMatch
+        let change = overview.buttons["patternEdit"].firstMatch
         XCTAssertTrue(change.waitForExistence(timeout: Self.timeout), "the pattern can change")
         press(change)
         let field = overview.textFields.firstMatch

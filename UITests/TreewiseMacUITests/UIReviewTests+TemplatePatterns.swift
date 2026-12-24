@@ -87,11 +87,7 @@ extension UIReviewTests {
     @MainActor
     private func askBeforeKeeping(in app: XCUIApplication, as name: String, appearance: String?) {
         let overview = openOverview(in: app)
-        // The header closes to one line once the folder has its add-ons.
-        let header = overview.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons:'"))
-            .firstMatch
-        if header.waitForExistence(timeout: 2) { press(header) }
-        let change = overview.links["Edit…"].firstMatch
+        let change = overview.buttons["patternEdit"].firstMatch
         XCTAssertTrue(change.waitForExistence(timeout: Self.timeout), "the pattern can change")
         press(change)
         let pattern = overview.textFields.firstMatch

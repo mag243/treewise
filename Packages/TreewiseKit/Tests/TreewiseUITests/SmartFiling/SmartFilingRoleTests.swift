@@ -48,14 +48,16 @@ import TreewiseTestSupport
     @Test func aFolderLeftOutSaysSoWithThoseInIt() async throws {
         try harness.root.makeFolder("Docs/2025/Tax/Old")
         await learn { $0.leftOut = [["{year}", "Tax"]] }
-        #expect(lines("Docs/2025/Tax") == ["Left out of learning"])
-        #expect(lines("Docs/2025/Tax/Old") == ["Left out of learning"])
+        #expect(lines("Docs/2025/Tax") == ["Treewise does not learn from this folder"])
+        #expect(lines("Docs/2025/Tax/Old") == ["Treewise does not learn from this folder"])
     }
 
     @Test func copiesLeftOutSayWhy() async {
         await learn { $0.found(copies: [["{year}", "Tax"]]) }
         #expect(
-            lines("Docs/2025/Tax") == ["Left out of learning: its documents look like copies"])
+            lines("Docs/2025/Tax") == [
+                "Treewise does not learn from this folder: its documents look like copies"
+            ])
     }
 
     @Test func aYearTooOldToBeReadIsNotSaidToBeLearnedFrom() async throws {

@@ -50,7 +50,7 @@ final class CommandsSettingsTab: NSViewController, NSTableViewDataSource, NSTabl
         let note = SettingsList.note(
             String(
                 localized:
-                    "Each runs in a new window of the terminal chosen in Other Apps, in the folder, as Open in Terminal does. ✓ marks the default, which ⌥⌃⌘T runs. They show under Commands in the context menu and the File menu."
+                    "Commands run in your terminal, in the folder shown. ⌥⌃⌘T runs the one with ✓."
             ))
         let stack = NSStackView(views: [
             SettingsList.heading(String(localized: "Commands")), list(), buttons(),

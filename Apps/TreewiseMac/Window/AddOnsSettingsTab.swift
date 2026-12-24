@@ -171,7 +171,7 @@ final class AddOnsSettingsTab: NSViewController, NSTableViewDataSource, NSTableV
         let note = SettingsList.note(
             String(
                 localized:
-                    "An add-on that is off is offered in no folder. Drag to set the order for folders without their own."
+                    "Drag to set which add-on goes first."
             ), width: Self.width - enterKey.fittingSize.width - Self.spacing)
         let bottom = NSStackView()
         bottom.setViews([note], in: .leading)

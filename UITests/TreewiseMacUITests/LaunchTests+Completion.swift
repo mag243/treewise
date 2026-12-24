@@ -97,11 +97,7 @@ extension LaunchTests {
         _ = try makeHolidayFolder()
         let app = try launchApp()
         let review = try openReview(of: Self.oddName, in: app)
-        let header = review.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons'"))
-            .firstMatch
-        XCTAssertTrue(header.appeared(timeout: Self.launchTimeout))
-        if header.label.hasPrefix("Add-ons:") { header.click() }
-        let change = review.links["Edit…"].firstMatch
+        let change = review.buttons["patternEdit"].firstMatch
         XCTAssertTrue(change.appeared(timeout: Self.launchTimeout))
         change.click()
         let field = review.textFields.firstMatch

@@ -33,7 +33,7 @@ enum ContentsNoticeAlert {
         )
         let stays = String(
             localized:
-                "The text stays on this Mac, and only the values it found are kept. With it off, names are suggested from the names of the other files in the folder only."
+                "The text stays on this Mac. Turned off, names come only from other file names in the folder."
         )
         alert.informativeText = reads + "\n\n" + stays
         alert.addButton(withTitle: String(localized: "Keep On"))

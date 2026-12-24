@@ -112,7 +112,7 @@ final class HistoryDiffView: NSView {
         if model.selection == .uncommitted {
             title.stringValue = String(localized: "Uncommitted changes")
             byline.stringValue = String(
-                localized: "What \(model.subject.name) holds on disk against the last commit")
+                localized: "Changes since the last commit")
         } else if let commit {
             title.stringValue = commit.message
             byline.stringValue = HistoryText.byline(of: commit)

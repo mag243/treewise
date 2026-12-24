@@ -101,9 +101,6 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(
             review.outlines.staticTexts["Payment reminder.pdf"].waitForExistence(
                 timeout: Self.timeout))
-        let header = review.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons:'"))
-            .firstMatch
-        if header.waitForExistence(timeout: Self.timeout) { header.click() }
         // The list gets the whole width, so the proposed names show in full.
         let hidePreview = review.buttons["Hide Preview"]
         if hidePreview.exists { hidePreview.click() }

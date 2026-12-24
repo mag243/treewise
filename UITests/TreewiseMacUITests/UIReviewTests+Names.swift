@@ -36,13 +36,6 @@ extension UIReviewTests {
         XCTAssertTrue(
             overview.buttons["approveRepairs"].waitForExistence(timeout: Self.timeout),
             "a repair shows Approve Repairs")
-        let header = overview.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons:'"))
-            .firstMatch
-        if header.waitForExistence(timeout: Self.timeout) {
-            press(header)
-            settleScreen()
-            review(overview, as: "names-add-ons", appearance: appearance)
-        }
         reviewPatternCompletion(in: overview, appearance: appearance)
         press(overview.buttons["Cancel"].firstMatch)
         XCTAssertTrue(overview.waitForNonExistence(timeout: Self.timeout), "the overview closes")
@@ -67,12 +60,7 @@ extension UIReviewTests {
         let overview = app.windows.matching(NSPredicate(format: "title BEGINSWITH 'Suggest Names'"))
             .firstMatch
         XCTAssertTrue(overview.waitForExistence(timeout: Self.timeout), "the overview opens")
-        let tryIt = overview.links["Try for 14 Days"].firstMatch
-        if !tryIt.waitForExistence(timeout: Self.timeout) {
-            press(
-                overview.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons:'"))
-                    .firstMatch)
-        }
+        let tryIt = overview.links["Try Advanced File Name Patterns"].firstMatch
         guard tryIt.waitForExistence(timeout: Self.timeout) else {
             return XCTFail("the overview offers the paid add-on's trial")
         }
@@ -165,7 +153,7 @@ extension UIReviewTests {
         let overview = app.windows.matching(NSPredicate(format: "title BEGINSWITH 'Suggest Names'"))
             .firstMatch
         XCTAssertTrue(overview.waitForExistence(timeout: Self.timeout), "the overview opens")
-        let change = overview.links["Edit…"].firstMatch
+        let change = overview.buttons["patternEdit"].firstMatch
         guard change.waitForExistence(timeout: Self.timeout) else {
             return XCTFail("the paid add-on's pattern can be changed")
         }
@@ -193,6 +181,21 @@ extension UIReviewTests {
         settleScreen()
         review(overview, as: "names-pattern-hint", appearance: appearance)
         field.typeKey("a", modifierFlags: .command)
+        // Longer than the window is wide: it goes on the next line, whole.
+        let height = field.frame.height
+        field.typeText(
+            "{date:yyyy.MM.dd} {sender} - {kind} {number} - {subject}[ ({person})][ - {text}] <signed|draft|final> for the archive of the association"
+        )
+        XCTAssertTrue(
+            XCUIApplication().eventually { field.frame.height > height },
+            "the field grows with a long pattern")
+        settleScreen()
+        review(overview, as: "names-pattern-long", appearance: appearance)
+        press(overview.buttons["patternDone"])
+        settleScreen()
+        review(overview, as: "names-pattern-long-shown", appearance: appearance)
+        press(overview.buttons["patternEdit"])
+        field.typeKey("a", modifierFlags: .command)
         field.typeText(original)
     }
 
@@ -200,7 +203,7 @@ extension UIReviewTests {
     /// (ADR 0156).
     @MainActor
     private func reviewPatternCompletion(in overview: XCUIElement, appearance: String?) {
-        let change = overview.links["Edit…"].firstMatch
+        let change = overview.buttons["patternEdit"].firstMatch
         guard change.waitForExistence(timeout: Self.timeout) else {
             return XCTFail("the add-on's pattern can be changed")
         }

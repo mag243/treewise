@@ -49,7 +49,7 @@ final class SavedPatternsSection: NSObject, NSTableViewDataSource, NSTableViewDe
         let note = SettingsList.note(
             String(
                 localized:
-                    "The default is offered to a folder without a pattern of its own. A folder keeps the version of a pattern it uses, and is offered a newer one."
+                    "Folders without their own pattern get the default. Change a pattern, and folders that use it are offered the new version."
             ))
         let stack = NSStackView(views: [header, list(), buttons(), editor.makeView(), note])
         stack.orientation = .vertical

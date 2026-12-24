@@ -67,7 +67,7 @@ extension CommandEditor {
     static func text(for problem: CommandScope.Problem) -> String {
         switch problem {
         case .nothingTicked:
-            String(localized: "Check Folders, Files or both, or the command shows nowhere.")
+            String(localized: "Choose Folders, Files or both.")
         case .emptyPattern:
             String(localized: "A name pattern is empty. Use * for every name.")
         }

@@ -238,6 +238,7 @@
       }
     },
     "A suggested name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -410,6 +411,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg een map toe met Voeg toe aan Favorieten in het menu ervan, of sleep hem hierheen."
+          }
+        }
+      }
+    },
+    "Add iCloud Drive, On My iPad or another drive to open every folder in it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge iCloud Drive, Auf meinem iPad oder ein anderes Laufwerk hinzu, um jeden Ordner darin zu öffnen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg iCloud Drive, Op mijn iPad of een andere drive toe om elke map erin te openen."
+          }
+        }
+      }
+    },
+    "Add iCloud Drive, On My iPhone or another drive to open every folder in it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge iCloud Drive, Auf meinem iPhone oder ein anderes Laufwerk hinzu, um jeden Ordner darin zu öffnen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg iCloud Drive, Op mijn iPhone of een andere drive toe om elke map erin te openen."
           }
         }
       }
@@ -973,6 +1006,22 @@
         }
       }
     },
+    "Create Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner erstellen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak map"
+          }
+        }
+      }
+    },
     "Create Folders" : {
       "localizations" : {
         "de" : {
@@ -985,6 +1034,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maak mappen"
+          }
+        }
+      }
+    },
+    "Creates %lld folders." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Legt %lld Ordner an."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Legt %lld Ordner an."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Creates %lld folder."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Creates %lld folders."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maakt %lld map."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Maakt %lld mappen."
+                }
+              }
+            }
           }
         }
       }
@@ -1294,6 +1401,7 @@
       }
     },
     "Each folder starts again with the add-ons that are on in new folders, and its pattern is recognized again. Saved patterns stay." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1369,6 +1477,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alle mappen zijn er al."
+          }
+        }
+      }
+    },
+    "Every folder loses its own pattern and add-on choices. Saved patterns stay." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Ordner verliert sein eigenes Muster und seine Add-on-Auswahl. Gesicherte Muster bleiben."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke map raakt zijn eigen patroon en keuze van add-ons kwijt. Bewaarde patronen blijven."
           }
         }
       }
@@ -1487,6 +1611,7 @@
       }
     },
     "Folder settings, saved patterns and templates are kept in a hidden .treewise.settings folder in iCloud Drive, Dropbox and your other cloud drives, so your Macs and your other devices have them too." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1519,6 +1644,7 @@
       }
     },
     "For each folder you suggest names in, Treewise keeps which add-ons are on and their patterns. Those of a folder not seen for 30 days go by themselves." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1701,6 +1827,22 @@
         }
       }
     },
+    "Give the folder a name you recognize, such as Dropbox. Only Treewise shows it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib dem Ordner einen Namen, den du erkennst, etwa Dropbox. Nur Treewise zeigt ihn."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geef de map een naam die je herkent, zoals Dropbox. Alleen Treewise toont die."
+          }
+        }
+      }
+    },
     "Go" : {
       "localizations" : {
         "de" : {
@@ -1846,6 +1988,22 @@
         }
       }
     },
+    "Keeps your patterns, templates and folder settings the same on all your devices, through a hidden folder on your cloud drives." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hält deine Muster, Vorlagen und Ordnereinstellungen auf allen Geräten gleich, über einen versteckten Ordner auf deinen Cloud-Laufwerken."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houdt je patronen, sjablonen en mapinstellingen op al je apparaten gelijk, via een verborgen map op je clouddrives."
+          }
+        }
+      }
+    },
     "Kept for 30 days on this device." : {
       "localizations" : {
         "de" : {
@@ -1942,76 +2100,18 @@
         }
       }
     },
-    "Create Folder" : {
+    "Marks suggested names with an e-mail address, phone, bank account or card number." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ordner erstellen"
+            "value" : "Markiert vorgeschlagene Namen mit E-Mail-Adresse, Telefon-, Konto- oder Kartennummer."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maak map"
-          }
-        }
-      }
-    },
-    "Creates %lld folders." : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Legt %lld Ordner an."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Legt %lld Ordner an."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Creates %lld folder."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Creates %lld folders."
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Maakt %lld map."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Maakt %lld mappen."
-                }
-              }
-            }
+            "value" : "Markeert voorgestelde namen met een e-mailadres of een telefoon-, rekening- of kaartnummer."
           }
         }
       }
@@ -2445,6 +2545,22 @@
         }
       }
     },
+    "No add-on can name this file." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Add-on kann diese Datei benennen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen add-on kan dit bestand een naam geven."
+          }
+        }
+      }
+    },
     "No file chosen" : {
       "localizations" : {
         "de" : {
@@ -2477,6 +2593,22 @@
         }
       }
     },
+    "No room in this width" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Platz in dieser Breite"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen ruimte in deze breedte"
+          }
+        }
+      }
+    },
     "No suggestion." : {
       "localizations" : {
         "de" : {
@@ -2505,22 +2637,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen voorstel. Typ een naam."
-          }
-        }
-      }
-    },
-    "No room in this width" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein Platz in dieser Breite"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen ruimte in deze breedte"
           }
         }
       }
@@ -2574,6 +2690,7 @@
       }
     },
     "Not for these add-ons. Stays as it is." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2941,6 +3058,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Patroon"
+          }
+        }
+      }
+    },
+    "Patterns" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muster"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patronen"
           }
         }
       }
@@ -4237,7 +4370,24 @@
         }
       }
     },
+    "Treewise remembers each folder’s pattern and add-ons, and forgets a folder that is gone for 30 days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise merkt sich Muster und Add-ons jedes Ordners und vergisst einen Ordner, der 30 Tage weg ist."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Treewise onthoudt het patroon en de add-ons van elke map, en vergeet een map die 30 dagen weg is."
+          }
+        }
+      }
+    },
     "Treewise shows the folders you give it. Add the top of iCloud Drive, On My iPad or a drive: everything below it comes along, so once is enough." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4254,6 +4404,7 @@
       }
     },
     "Treewise shows the folders you give it. Add the top of iCloud Drive, On My iPhone or a drive: everything below it comes along, so once is enough." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4270,6 +4421,7 @@
       }
     },
     "Treewise shows this name instead of the folder’s, which keeps its own. iPadOS doesn’t tell Treewise which app a cloud folder belongs to, so name it after the app, such as Dropbox." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4667,22 +4819,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "‘%@’ is er al"
-          }
-        }
-      }
-    },
-    "Patterns" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muster"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Patronen"
           }
         }
       }

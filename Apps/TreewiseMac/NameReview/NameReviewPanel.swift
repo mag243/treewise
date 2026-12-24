@@ -78,7 +78,7 @@ final class NameReviewPanel: NSObject {
         views += gaps(of: entry)
         views += entry.personalData.map { warning(NameReviewText.text(for: $0)) }
         if entry.isOutOfScope {
-            views.append(caption(String(localized: "Not for these add-ons. Stays as it is.")))
+            views.append(caption(String(localized: "No add-on can name this file.")))
         }
         switch entry.currentDateSource {
         case .fileSystem:

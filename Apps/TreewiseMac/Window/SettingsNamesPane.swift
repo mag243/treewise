@@ -30,7 +30,7 @@ final class SettingsNamesPane: NSViewController {
         let form = SettingsForm()
         form.row("Names with personal data:", personalData)
         form.note(
-            "A suggested name with an e-mail address, phone number, bank account or payment card number is marked. A name you type is not.",
+            "Marks suggested names with an e-mail address, phone, bank account or card number.",
             width: SettingsForm.noteWidth)
         form.group()
         let clear = SettingsForm.button("Clear Folder Settings…") { [weak self] in
@@ -38,7 +38,7 @@ final class SettingsNamesPane: NSViewController {
         }
         form.row("Folder settings:", clear)
         form.note(
-            "For each folder you suggest names in, Treewise keeps which add-ons are on and their patterns. Those of a folder not seen for 30 days go by themselves.",
+            "Treewise remembers each folder’s pattern and add-ons, and forgets a folder that is gone for 30 days.",
             width: SettingsForm.noteWidth)
         let stack = NSStackView(views: [patterns.makeView(), recognition.makeView(), form.grid])
         stack.orientation = .vertical
@@ -79,7 +79,7 @@ final class SettingsNamesPane: NSViewController {
         alert.messageText = String(localized: "Clear the settings of every folder?")
         alert.informativeText = String(
             localized:
-                "Each folder starts again with the add-ons that are on in new folders, and its pattern is recognized again. Saved patterns stay."
+                "Every folder loses its own pattern and add-on choices. Saved patterns stay."
         )
         // Smart Filing has a tab of its own, which this leaves alone (ADR 0188).
         if SmartFilingService.shared.keeper.isWorking {

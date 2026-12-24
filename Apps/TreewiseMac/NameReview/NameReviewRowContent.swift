@@ -53,7 +53,7 @@ extension NameReviewRowContent {
     /// What stands where `entry` has no name proposed.
     @MainActor
     static func emptyText(_ entry: NameProposalSession.Entry, model: NameReviewModel) -> String {
-        if entry.isOutOfScope { return String(localized: "Not for these add-ons. Stays as it is.") }
+        if entry.isOutOfScope { return String(localized: "No add-on can name this file.") }
         return model.readingCount > 0
             ? String(localized: "Reading the file…")
             : String(localized: "No suggestion. Type a name.")

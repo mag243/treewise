@@ -6,7 +6,6 @@ import TreewiseUI
 /// this folder uses, in the colours of its fields, with Use It and Keep Mine (ADR 0068).
 @MainActor
 enum NewerPatternVersion {
-    private static let indent: CGFloat = 24
     private static let spacing: CGFloat = 8
 
     static func view(model: NameReviewModel, pattern: SavedPattern, moduleID: String) -> NSView {
@@ -28,7 +27,6 @@ enum NewerPatternVersion {
         }
         let line = NSStackView(views: [icon, notice, text, useIt, keep])
         line.spacing = spacing
-        line.edgeInsets = NSEdgeInsets(top: 0, left: indent, bottom: 0, right: 0)
         return line
     }
 }

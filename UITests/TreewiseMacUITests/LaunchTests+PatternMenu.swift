@@ -9,10 +9,6 @@ extension LaunchTests {
         try writePhoto(to: folder.appendingPathComponent("2026.08.17 Holiday - Pier.heic"))
         let app = try launchApp()
         let review = try openReview(of: Self.oddName, in: app)
-        let header = review.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons'"))
-            .firstMatch
-        XCTAssertTrue(header.appeared(timeout: Self.launchTimeout), "the header shows")
-        if header.label.hasPrefix("Add-ons:") { header.click() }
         let menu = review.buttons.matching(
             NSPredicate(format: "label == 'Patterns'")
         ).firstMatch

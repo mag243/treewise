@@ -97,7 +97,7 @@ import TreewiseModuleInterface
         func folder(_ sureness: SmartFilingSureness) -> SmartFilingReport.Folder {
             .init(folders: ["A"], documents: 9, asked: 9, right: 8, sureness: sureness)
         }
-        #expect(summary(of: [folder(.ofNone)]).contains("not reliable enough"))
+        #expect(summary(of: [folder(.ofNone)]).contains("not enough for automatic"))
         #expect(summary(of: [folder(.ofNone), folder(.ofOne)]).contains("get a suggestion"))
         #expect(summary(of: [folder(.ofOneOfThree)]).contains("a few folders to choose from"))
     }
@@ -115,6 +115,29 @@ import TreewiseModuleInterface
         #expect(SmartFilingReportText.score(folder) == "7 of 9")
         let meaning = SmartFilingReportText.meaning(ofScoreOf: folder, below: "/Users/me/Docs")
         #expect(meaning?.contains("Of the 9 documents in “A”") == true)
+    }
+
+    /// The report has to fit a screen, however many folders there are and however long
+    /// their names.
+    @Test func theReportNamesAFewFoldersAndCountsMore() {
+        let long = "Letters and agreements about the maintenance of the building"
+        func remarks(_ count: Int) -> [SmartFilingReportText.Remark] {
+            var learned = learned { _ in }
+            learned.knowledge?.report = SmartFilingReport(
+                folders: (1...count).map {
+                    .init(
+                        folders: ["\($0) \(long)"], documents: 1, asked: 0, right: 0,
+                        sureness: .ofNone)
+                }, mixups: [], copies: [])
+            return SmartFilingReportText.remarks(of: learned)
+        }
+        let named = remarks(1).first { $0.text.hasPrefix("Too few") }
+        #expect(named?.text.contains("…") == true)
+        #expect(named?.fullNames == "1 \(long)", "the tooltip has it whole")
+        #expect(
+            remarks(4).contains {
+                $0.text == "4 folders have too few documents to learn from."
+            })
     }
 
     /// Only a folder left out for its copies can be included from the report.

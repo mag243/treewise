@@ -196,11 +196,6 @@ extension LaunchTests {
         let review = app.windows.matching(NSPredicate(format: "title BEGINSWITH 'Suggest Names'"))
             .firstMatch
         XCTAssertTrue(review.appeared(timeout: Self.launchTimeout), "the overview opens")
-        let header = review.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons'"))
-            .firstMatch
-        XCTAssertTrue(header.appeared(timeout: Self.launchTimeout), "the header shows")
-        if header.label.hasPrefix("Add-ons:") { header.click() }
-
         let menu = review.buttons.matching(
             NSPredicate(format: "label == 'Patterns'")
         ).firstMatch
@@ -262,15 +257,10 @@ extension LaunchTests {
         return review
     }
 
-    /// Changes the free module's pattern in the overview's add-ons header.
+    /// Changes the free module's pattern at the top of the overview.
     @MainActor
     func usePattern(_ pattern: String, in review: XCUIElement) {
-        // The header closes to one line, `Add-ons: …`, once the folder has its add-ons.
-        let header = review.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add-ons'"))
-            .firstMatch
-        XCTAssertTrue(header.appeared(timeout: Self.launchTimeout), "the header shows")
-        if header.label.hasPrefix("Add-ons:") { header.click() }
-        let change = review.links["Edit…"].firstMatch
+        let change = review.buttons["patternEdit"].firstMatch
         XCTAssertTrue(change.appeared(timeout: Self.launchTimeout), "the pattern shows")
         change.click()
         let field = review.textFields.firstMatch

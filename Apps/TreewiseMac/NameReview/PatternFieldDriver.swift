@@ -47,6 +47,7 @@ final class PatternFieldDriver: NSObject, NSTextFieldDelegate {
             editor.selectedRange = NSRange(location: (text as NSString).length, length: 0)
         }
         field.mark(marks(text))
+        field.fitText()
     }
 
     /// Completes `keywords` under `{` as the field is typed in; they are read each time the
@@ -61,11 +62,13 @@ final class PatternFieldDriver: NSObject, NSTextFieldDelegate {
     func insert(_ token: String) {
         field.insert(token)
         field.mark(marks(field.stringValue))
+        field.fitText()
         onChange(field.stringValue)
     }
 
     func controlTextDidChange(_ notification: Notification) {
         field.mark(marks(field.stringValue))
+        field.fitText()
         if let editor = field.currentEditor() as? NSTextView { completer?.textChanged(in: editor) }
         onChange(field.stringValue)
     }
@@ -89,6 +92,37 @@ final class PatternFieldDriver: NSObject, NSTextFieldDelegate {
 /// a button beside it is clicked.
 final class SelectionKeepingField: MarkingTextField {
     var lastSelection = NSRange(location: 0, length: 0)
+    /// Whether a text too long for the field goes on the next line and the field grows,
+    /// instead of scrolling out of sight.
+    var growsWithText = false {
+        didSet {
+            usesSingleLineMode = !growsWithText
+            cell?.wraps = growsWithText
+            cell?.isScrollable = !growsWithText
+            lineBreakMode = growsWithText ? .byCharWrapping : .byClipping
+            setContentHuggingPriority(.defaultLow, for: .horizontal)
+            setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+            invalidateIntrinsicContentSize()
+        }
+    }
+
+    override var intrinsicContentSize: NSSize {
+        guard growsWithText, let cell, bounds.width > 0 else { return super.intrinsicContentSize }
+        let room = NSRect(x: 0, y: 0, width: bounds.width, height: .greatestFiniteMagnitude)
+        return NSSize(
+            width: NSView.noIntrinsicMetric, height: cell.cellSize(forBounds: room).height)
+    }
+
+    override func setFrameSize(_ newSize: NSSize) {
+        let isOther = newSize.width != frame.width
+        super.setFrameSize(newSize)
+        if growsWithText, isOther { invalidateIntrinsicContentSize() }
+    }
+
+    /// Takes the height the text needs now, as after each change of it.
+    func fitText() {
+        if growsWithText { invalidateIntrinsicContentSize() }
+    }
 
     @objc func textViewDidChangeSelection(_ notification: Notification) {
         if let editor = notification.object as? NSTextView {

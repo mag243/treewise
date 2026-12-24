@@ -61,7 +61,7 @@ final class SmartFilingReviewController: NSViewController {
         let note = SettingsList.note(
             String(
                 localized:
-                    "Each file goes to the folder Treewise suggests for it, under the name by that folder’s pattern. Change a folder or a name, or leave a file out."
+                    "Check the folder and name of each file. Uncheck a file to leave it where it is."
             ), width: Self.innerWidth)
         table.addTableColumn(NSTableColumn(identifier: .init("file")))
         table.selectionHighlightStyle = .none

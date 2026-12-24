@@ -64,10 +64,12 @@ public enum SmartFilingRoleText {
         case .leftOut(asCopies: true):
             lines.append(
                 String(
-                    localized: "Left out of learning: its documents look like copies",
+                    localized:
+                        "Treewise does not learn from this folder: its documents look like copies",
                     bundle: .module))
         case .leftOut(asCopies: false):
-            lines.append(String(localized: "Left out of learning", bundle: .module))
+            lines.append(
+                String(localized: "Treewise does not learn from this folder", bundle: .module))
         case nil: break
         }
         return lines

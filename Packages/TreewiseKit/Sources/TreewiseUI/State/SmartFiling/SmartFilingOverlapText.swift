@@ -1,33 +1,45 @@
 import Foundation
 import TreewiseCore
+import TreewiseFileSystem
 
 /// The words for a folder inside or above one Treewise learns from.
 public enum SmartFilingOverlapText {
+    /// What a question says: the question itself and what it is about. A folder is named once.
+    public struct Words: Equatable, Sendable {
+        /// The question, or what is refused.
+        public let title: String
+        /// Why it is asked.
+        public let detail: String
+    }
+
     /// Why a folder inside one learned from is refused.
-    public static func message(_ overlap: SmartFilingOverlap) -> String {
-        guard case .inside(let outer) = overlap else { return "" }
-        return String(
-            localized: "Treewise already learns from it, through “\(name(outer.path))”.",
-            bundle: .module)
+    public static func message(_ outer: SmartFilingFolder) -> Words {
+        Words(
+            title: String(localized: "Treewise already learns from this folder", bundle: .module),
+            detail: String(localized: "It is part of “\(name(outer.path))”.", bundle: .module))
     }
 
     /// Whether `folder` is to replace those inside it learned from.
-    public static func question(_ overlap: SmartFilingOverlap, folder: FileItem.ID) -> String {
-        guard case .above(let inner) = overlap else { return "" }
-        let outer = name(folder.rawValue)
+    public static func question(_ inner: [SmartFilingFolder], folder: FileItem.ID) -> Words {
+        let title = String(
+            localized: "Learn from “\(name(folder.rawValue))” instead?", bundle: .module)
         guard inner.count == 1, let only = inner.first else {
-            return String(
-                localized:
-                    "“\(outer)” holds \(inner.count) folders Treewise learns from. Replace them with “\(outer)”?",
-                bundle: .module)
+            return Words(
+                title: title,
+                detail: String(
+                    localized:
+                        "It contains \(inner.count) folders Treewise already learns from.",
+                    bundle: .module))
         }
-        return String(
-            localized:
-                "“\(outer)” holds “\(name(only.path))”, which Treewise learns from. Replace it with “\(outer)”?",
-            bundle: .module)
+        return Words(
+            title: title,
+            detail: String(
+                localized: "It contains “\(name(only.path))”, which Treewise already learns from.",
+                bundle: .module))
     }
 
     private static func name(_ path: String) -> String {
-        ProposedName.shownName(fromDisk: (path as NSString).lastPathComponent)
+        ShortName.text(
+            ProposedName.shownName(fromDisk: (path as NSString).lastPathComponent))
     }
 }

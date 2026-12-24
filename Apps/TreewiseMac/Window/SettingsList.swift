@@ -20,6 +20,8 @@ enum SettingsList {
         let scroll = NSScrollView()
         scroll.documentView = table
         scroll.hasVerticalScroller = true
+        // On a Mac that always shows scroll bars, only where there is something to scroll.
+        scroll.autohidesScrollers = true
         scroll.borderType = .bezelBorder
         NSLayoutConstraint.activate([
             scroll.widthAnchor.constraint(equalToConstant: width),

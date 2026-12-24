@@ -2,18 +2,18 @@ import AppKit
 import TreewiseCore
 import TreewiseUI
 
-/// The editor of an add-on's pattern in the overview's header: the pattern's field with
-/// Insert Field for those the add-on and Treewise fill, the way back to the add-on's own pattern, and Done, kept until the pattern can be read.
+/// The editor of a pattern at the top of the overview, in the pattern's own place (ADR 0203):
+/// a field over the whole width that grows with a long pattern, with Insert Field for those
+/// the add-on and Treewise fill, and Done, kept until the pattern can be read. Below it what
+/// is wrong with the pattern.
 @MainActor
 final class AddOnPatternEditor: NSStackView {
-    private static let indent: CGFloat = 140
     private static let spacing: CGFloat = 4
-    private static let fieldWidth: CGFloat = 420
+    private static let rowSpacing: CGFloat = 8
 
     private let moduleID: String
     private let model: NameReviewModel
     private let pattern: PatternFieldDriver
-    private let buttons = NSStackView()
     private let problem = NSTextField(labelWithString: "")
     /// Where two text fields run together, which the pattern allows but no repair can tell
     /// apart (ADR 0170).
@@ -41,20 +41,23 @@ final class AddOnPatternEditor: NSStackView {
         orientation = .vertical
         alignment = .leading
         spacing = Self.spacing
-        edgeInsets = NSEdgeInsets(top: 0, left: Self.indent, bottom: 0, right: 0)
         pattern.onChange = { text in Task { await model.setTemplate(id, to: text) } }
         pattern.onSubmit = { [weak self] in self?.finish() }
         pattern.field.setAccessibilityLabel(String(localized: "Pattern"))
-        pattern.field.widthAnchor.constraint(equalToConstant: Self.fieldWidth).isActive = true
+        pattern.field.growsWithText = true
         done.controlSize = .small
+        done.setAccessibilityIdentifier("patternDone")
         problem.font = TextStyle.small
         problem.textColor = Tint.problem
         hint.font = TextStyle.small
         hint.textColor = .secondaryLabelColor
-        hint.preferredMaxLayoutWidth = Self.fieldWidth
+        hint.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         hint.setAccessibilityIdentifier("patternHint")
-        addArrangedSubview(NSStackView(views: [pattern.field, insert]))
-        addArrangedSubview(buttons)
+        let row = NSStackView(views: [pattern.field, insert, done])
+        row.spacing = Self.rowSpacing
+        row.alignment = .top
+        addArrangedSubview(row)
+        row.widthAnchor.constraint(equalTo: widthAnchor).isActive = true
         addArrangedSubview(problem)
         addArrangedSubview(hint)
         show(module)
@@ -65,18 +68,6 @@ final class AddOnPatternEditor: NSStackView {
 
     /// Shows what the add-on fills, and the problem of the pattern typed.
     func show(_ module: NameReviewModule) {
-        let model = model
-        let id = module.id
-        let reset = LinkButton(
-            module.description.takesTheDefaultModulesPart
-                ? String(localized: "Recognize Again") : String(localized: "Use Default")
-        ) { [weak self] in
-            Task {
-                await model.resetTemplate(id)
-                self?.showDraft(model.modules.first { $0.id == id }?.templateText ?? "")
-            }
-        }
-        buttons.setViews([reset, done], in: .leading)
         done.isEnabled = module.templateProblem == nil
         problem.stringValue = module.templateProblem.map(NameReviewText.text(for:)) ?? ""
         problem.isHidden = module.templateProblem == nil
@@ -91,10 +82,9 @@ final class AddOnPatternEditor: NSStackView {
         hint.isHidden = together == nil
     }
 
-    /// Puts `text` in the field, as a saved or found pattern was taken.
-    func showDraft(_ text: String) {
-        pattern.field.stringValue = text
-        pattern.field.mark(FieldColors.marks(inPattern: text))
+    /// Puts the keyboard in the field.
+    func takeFocus() {
+        window?.makeFirstResponder(pattern.field)
     }
 
     /// Closes the editor, unless its pattern cannot be read yet.

@@ -51,8 +51,10 @@ private final class SmartFilingWatchController: NSViewController {
     }
 
     override func loadView() {
-        let name = (folder.path as NSString).lastPathComponent
+        let name = ShortName.text(
+            (folder.path as NSString).lastPathComponent, most: ShortName.mostInTitle)
         let title = SheetLayout.title(String(localized: "Watch “\(name)”"))
+        title.toolTip = (folder.path as NSString).lastPathComponent
         let leave = SettingsList.note(
             String(
                 localized:

@@ -176,7 +176,7 @@ final class SettingsGeneralPane: NSViewController {
     private func addSyncRows(to form: SettingsForm) {
         form.row("Sync:", syncs)
         form.note(
-            "Folder settings, saved patterns and templates are kept in a hidden .treewise.settings folder in iCloud Drive, Dropbox and your other cloud drives, so your other Macs and your iPad have them too.",
+            "Keeps your patterns, templates and folder settings the same on all your devices, through a hidden folder on your cloud drives.",
             width: SettingsForm.noteWidth)
         replacedRow = form.row(nil, replacedLine)
         renamedNote.textColor = .secondaryLabelColor

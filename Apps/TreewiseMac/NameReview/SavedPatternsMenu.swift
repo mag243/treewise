@@ -28,6 +28,10 @@ final class SavedPatternsMenu: NSButton {
     var template: () -> (pattern: TemplatePattern?, saveTo: String?) = { (nil, nil) }
     var useTemplate: () -> Void = {}
     var saveToTemplate: () -> Void = {}
+    /// Whether going back to the add-on's own pattern recognizes it in the folder again.
+    var recognizes: () -> Bool = { true }
+    /// Goes back to the add-on's own pattern; nil where the menu has no such pattern.
+    var reset: (() -> Void)?
     var toUpdate: () -> String? = { nil }
     var update: () -> Void = {}
     var save: () -> Void = {}
@@ -82,6 +86,10 @@ final class SavedPatternsMenu: NSButton {
 
     private func addSavingItems(to menu: NSMenu) {
         menu.addItem(.separator())
+        if reset != nil {
+            menu.addItem(
+                action(recognizes() ? "Recognize Again" : "Use Default", #selector(resetChosen)))
+        }
         if let name = toUpdate() {
             menu.addItem(action("Update “\(name)”", #selector(updateChosen)))
             menu.addItem(action("Save as New Pattern…", #selector(saveChosen)))
@@ -190,6 +198,8 @@ final class SavedPatternsMenu: NSButton {
     @objc private func useChosen(_ item: NSMenuItem) {
         if let id = item.representedObject as? String { use(id) }
     }
+
+    @objc private func resetChosen() { reset?() }
 
     @objc private func saveChosen() { save() }
 

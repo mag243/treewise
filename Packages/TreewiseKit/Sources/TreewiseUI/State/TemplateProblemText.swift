@@ -23,7 +23,7 @@ public enum TemplateProblemText {
                 bundle: .module)
         case .invalidFormat(let name):
             String(
-                localized: "“\(name)” holds a field with a format it does not take.",
+                localized: "“\(name)” has a field with a format that does not work.",
                 bundle: .module)
         case .numberBelowTop:
             String(

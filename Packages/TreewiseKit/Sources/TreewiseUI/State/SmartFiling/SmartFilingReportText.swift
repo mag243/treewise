@@ -11,11 +11,24 @@ public enum SmartFilingReportText {
         public let text: String
         /// The folder of copies that can be ticked all the same, nil for any other remark.
         public let copies: [String]?
+        /// The names shortened in the text, whole, for its tooltip; nil where none is.
+        public let fullNames: String?
+
+        init(text: String, copies: [String]? = nil, names: [String] = []) {
+            self.text = text
+            self.copies = copies
+            let isShortened = names.contains { ShortName.text($0) != $0 }
+            fullNames = isShortened ? names.joined(separator: "\n") : nil
+        }
     }
 
     /// Out of how many the report counts documents placed right.
     private static let outOf = 100.0
     private static let separator = " · "
+    /// The most pairs of folders mixed up the report tells of, the worst first, and the most
+    /// folders it names in a sentence: the report has to fit a screen.
+    private static let mostMixups = 3
+    private static let mostNamed = 3
 
     /// A folder below the one pointed at, its year and its month as marks; the folder itself
     /// by its name.
@@ -136,7 +149,7 @@ public enum SmartFilingReportText {
         }
         return String(
             localized:
-                "That is not reliable enough to suggest a folder for new files automatically. You can still ask for a suggestion yourself.",
+                "That is not enough for automatic suggestions. You can still ask for one.",
             bundle: .module)
     }
 
@@ -150,27 +163,37 @@ public enum SmartFilingReportText {
             .map { name, folder in
                 Remark(
                     text: String(
-                        localized: "\(name) is left out: its documents look like copies.",
-                        bundle: .module), copies: folder)
+                        localized:
+                            "\(ShortName.text(name)) is left out: its documents look like copies.",
+                        bundle: .module), copies: folder, names: [name])
             }
         let report = learned.knowledge?.report
-        remarks += (report?.mixups ?? []).map {
-            Remark(
+        remarks += (report?.mixups ?? []).prefix(mostMixups).map {
+            let names = [name($0.folders, below: root), name($0.takenFor, below: root)]
+            return Remark(
                 text: String(
                     localized:
-                        "Treewise mixed up \(name($0.folders, below: root)) and \(name($0.takenFor, below: root)) for \($0.documents) documents.",
-                    bundle: .module), copies: nil)
+                        "Treewise mixed up \(ShortName.text(names[0])) and \(ShortName.text(names[1])) for \($0.documents) documents.",
+                    bundle: .module), names: names)
         }
         let few = (report?.folders ?? []).filter { $0.asked == 0 }
-        if !few.isEmpty {
-            let names = few.map { name($0.folders, below: root) }.formatted(.list(type: .and))
-            remarks.append(
-                Remark(
-                    text: String(
-                        localized: "Too few documents to learn from: \(names).",
-                        bundle: .module), copies: nil))
+        if !few.isEmpty { remarks.append(tooFew(few.map { name($0.folders, below: root) })) }
+        return remarks + notRead(of: learned).map { Remark(text: $0) }
+    }
+
+    /// The folders with too little to learn from: by name, or how many there are, as the
+    /// list has them all.
+    private static func tooFew(_ names: [String]) -> Remark {
+        guard names.count <= mostNamed else {
+            return Remark(
+                text: String(
+                    localized: "\(names.count) folders have too few documents to learn from.",
+                    bundle: .module))
         }
-        return remarks + notRead(of: learned).map { Remark(text: $0, copies: nil) }
+        let short = names.map { ShortName.text($0) }.formatted(.list(type: .and))
+        return Remark(
+            text: String(localized: "Too few documents to learn from: \(short).", bundle: .module),
+            names: names)
     }
 
     private static func notRead(of learned: SmartFilingKeeper.Learned) -> [String] {

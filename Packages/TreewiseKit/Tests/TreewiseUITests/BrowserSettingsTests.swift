@@ -39,25 +39,21 @@ import TreewiseUI
         #expect(BrowserSettings(store: store).fileIconLook == .pageWithLabel)
     }
 
-    @Test func showsTheNameReviewsPanelsUntilClosed() {
+    @Test func showsTheNameReviewsPanelUntilClosed() {
         let store = MemorySettingsStore()
         let settings = BrowserSettings(store: store)
         #expect(settings.showsNameReviewPanel)
-        #expect(settings.showsNameReviewAddOns)
         settings.showsNameReviewPanel = false
-        settings.showsNameReviewAddOns = false
         #expect(!BrowserSettings(store: store).showsNameReviewPanel)
-        #expect(!BrowserSettings(store: store).showsNameReviewAddOns)
     }
 
-    /// The panels' choices were kept as booleans, which a store reads as `0` and `1`.
+    /// The panel's choice was kept as a boolean, which a store reads as `0` and `1`.
     @Test func readsAPanelClosedAsZeroAsClosed() {
         let store = MemorySettingsStore()
         store.setSetting("0", for: "nameReviewShowsPanel")
-        store.setSetting("1", for: "nameReviewAddOnsOpen")
-        let settings = BrowserSettings(store: store)
-        #expect(!settings.showsNameReviewPanel)
-        #expect(settings.showsNameReviewAddOns)
+        #expect(!BrowserSettings(store: store).showsNameReviewPanel)
+        store.setSetting("1", for: "nameReviewShowsPanel")
+        #expect(BrowserSettings(store: store).showsNameReviewPanel)
     }
 
     @Test func checksSpellingInNamesOnlyWhenAsked() {

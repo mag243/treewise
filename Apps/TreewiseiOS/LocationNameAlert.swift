@@ -37,7 +37,7 @@ struct LocationNameAlert: ViewModifier {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text(
-                    "Treewise shows this name instead of the folder’s, which keeps its own. iPadOS doesn’t tell Treewise which app a cloud folder belongs to, so name it after the app, such as Dropbox."
+                    "Give the folder a name you recognize, such as Dropbox. Only Treewise shows it."
                 )
             }
     }

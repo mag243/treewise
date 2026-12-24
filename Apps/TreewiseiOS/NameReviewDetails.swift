@@ -24,7 +24,7 @@ struct NameReviewDetails: View {
                     ForEach(messages(for: entry), id: \.self) { warning($0) }
                     gaps(of: entry)
                     if entry.isOutOfScope {
-                        caption(String(localized: "Not for these add-ons. Stays as it is."))
+                        caption(String(localized: "No add-on can name this file."))
                     }
                     ForEach(source(of: entry), id: \.self) { caption($0) }
                     if !model.neighbours.isEmpty { neighbours }
