@@ -22,6 +22,8 @@ git-list | overlap | image ""  # the badge belongs on the icon
 git-icons | overlap | image ""  # the badge belongs on the icon
 git-details | overlap | image ""  # the badge belongs on the icon
 # So does the mark of a folder's name pattern, at the icon's bottom right (ADR 0195).
+# And the mark of a folder that follows a template, in the same place (ADR 0206).
+templates-details-made-from | overlap | image ""  # the mark belongs on the icon
 smart-filing-details-salary | overlap | image ""  # the mark belongs on the icon
 settings-template-pattern | overlap | image "folder"  # the mark belongs on the icon
 settings-template-pattern-edited | overlap | image "folder"  # the mark belongs on the icon

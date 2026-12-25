@@ -45,7 +45,8 @@ extension NSButton {
     /// Shows or hides the button and keeps its room, for one that has nothing true to say yet.
     func showsInItsRoom(_ shows: Bool) {
         alphaValue = shows ? 1 : 0
-        setAccessibilityElement(shows)
+        // A button's cell is what VoiceOver finds, not the button.
+        cell?.setAccessibilityElement(shows)
         isEnabled = shows
     }
 }
