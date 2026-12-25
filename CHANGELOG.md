@@ -21,6 +21,7 @@ Any folder a few letters away, search that finds files in subfolders too, one na
 - **See and edit name patterns in a template,** in Settings ▸ Templates.
 - **Save a pattern to the template from Suggest Names,** or go back to the template’s. For folders without a template, Treewise offers the same folder in your other years.
 - **Let existing folders follow a template:** right-click a folder and choose Folder Structure ▸ Follow Template, for one folder or for all that fit.
+- **A mark on folders that follow a template,** as on those with a name pattern. Point at it to read which template. Turn it off in Settings ▸ General.
 - **Insert Field** beside every pattern shows what a pattern can hold.
 
 ### Improved

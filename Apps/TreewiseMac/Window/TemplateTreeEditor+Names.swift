@@ -61,7 +61,7 @@ final class TemplateFolderCell: NSTableCellView {
             stack.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
         marks.place(on: icon, side: IconMarkViews.rowSide, in: self)
-        marks.show(IconMarks(pattern: tree.names?.pattern))
+        marks.show(IconMarks(folder: FolderMark(pattern: tree.names?.pattern)))
     }
 
     @available(*, unavailable)

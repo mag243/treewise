@@ -19,6 +19,7 @@ public final class BrowserSettings {
         static let showsDetails = "showsDetails"
         static let showsGitStatus = "showsGitStatus"
         static let marksNamePatterns = "marksNamePatterns"
+        static let marksTemplates = "marksTemplates"
         static let lastSession = "lastSession"
         static let favoriteFolders = "favoriteFolders"
         static let recentTargets = "recentTargets"
@@ -103,6 +104,10 @@ public final class BrowserSettings {
     /// Whether folders with a name pattern of their own are marked (ADR 0195).
     public var marksNamePatterns: Bool {
         didSet { store.setSetting(String(marksNamePatterns), for: Key.marksNamePatterns) }
+    }
+    /// Whether folders linked to a template are marked (ADR 0206).
+    public var marksTemplates: Bool {
+        didSet { store.setSetting(String(marksTemplates), for: Key.marksTemplates) }
     }
 
     /// The bundle identifier of the terminal Open in Terminal uses (ADR 0052);
@@ -305,7 +310,7 @@ public final class BrowserSettings {
             store.setting(Key.doubleClickOpensIn) == "otherPane" ? .otherPane : .samePane
         showsDetails = store.setting(Key.showsDetails) == "true"
         showsGitStatus = store.setting(Key.showsGitStatus) != "false"
-        marksNamePatterns = store.setting(Key.marksNamePatterns) != "false"
+        (marksNamePatterns, marksTemplates) = Self.storedMarks(in: store)
         showsNameReviewPanel = Self.isOn(store.setting(Key.showsNameReviewPanel))
         terminalApp = store.setting(Key.terminalApp)
         checksSpellingWhileTyping = store.setting(Key.checksSpellingWhileTyping) == "true"
@@ -355,6 +360,17 @@ extension BrowserSettings {
         decoded(SavedPatterns.self, at: Key.savedPatterns, in: store)
             ?? store.setting(Key.defaultNamePattern).map { SavedPatterns(keeping: $0) }
             ?? .examples()
+    }
+
+    /// Whether folders with a pattern and those linked to a template are marked, each unless
+    /// it was turned off.
+    fileprivate static func storedMarks(
+        in store: any SettingsStoring
+    ) -> (patterns: Bool, templates: Bool) {
+        (
+            store.setting(Key.marksNamePatterns) != "false",
+            store.setting(Key.marksTemplates) != "false"
+        )
     }
 
     /// The commands kept and the texts seen of them; with none kept, or none that can be

@@ -38,8 +38,8 @@ struct SidebarContent {
     var followRepository: (FileItem.ID) async -> Void = { _ in }
     /// Changes whenever a repository's state is read, so the rows show it again.
     var gitRevision = 0
-    /// The pattern of each folder marked for one (ADR 0195).
-    var folderPatterns: [FileItem.ID: String] = [:]
+    /// The mark of each folder that has one (ADR 0195, ADR 0206).
+    var folderMarks: [FileItem.ID: FolderMark] = [:]
     /// Looks whether a folder has a pattern, for a row that is made.
     var lookForPattern: (FileItem.ID) -> Void = { _ in }
     /// How many files of each watched folder can be filed (ADR 0188).

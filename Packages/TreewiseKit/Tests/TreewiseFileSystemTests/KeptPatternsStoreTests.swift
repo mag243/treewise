@@ -67,6 +67,24 @@ import TreewiseTestSupport
             ])
     }
 
+    /// Only the linked folder says its template, the one used last that is still there
+    /// (ADR 0206).
+    @Test func onlyTheLinkedFolderSaysItsTemplate() async throws {
+        let year = try root.makeFolder("2026").path
+        let payslips = try root.makeFolder("2026/Payslips").path
+        var linked = settings
+        for id in ["first", "household", "deleted"] { linked.remember(madeFrom: id) }
+        await store.save(linked, forFolderAt: year)
+        let tree = FolderTree(name: "{year}", folders: [FolderTree(name: "Payslips")])
+        let templates = ["First", "Household"].map {
+            FolderTemplate(id: $0.lowercased(), name: $0, root: tree)
+        }
+        let kept = await store.kept(ofFoldersAt: [year, payslips], following: templates)
+        #expect(kept[year]?.followedTemplate == "Household")
+        #expect(kept[year]?.pattern?.text == "Payslip {date}")
+        #expect(kept[payslips] == nil)
+    }
+
     @Test func anotherFolderAtTheSamePathHasNone() async throws {
         let folder = try root.makeFolder("Payslips")
         await store.save(settings, forFolderAt: folder.path)

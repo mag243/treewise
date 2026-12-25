@@ -53,7 +53,7 @@ final class FileGridCoordinator: NSObject, NSCollectionViewDataSource, NSCollect
     private var cutItems: Set<FileItem.ID> = []
     private var downloads: [FileItem.ID: Double] = [:]
     private var gitStates: [FileItem.ID: GitItemState] = [:]
-    private var folderPatterns: [FileItem.ID: String] = [:]
+    private var folderMarks: [FileItem.ID: FolderMark] = [:]
     private var smartFiling: [FileItem.ID: SmartFilingSureness] = [:]
     private var isActive = true
     /// Set while the view is brought in line with the state, so its own
@@ -132,11 +132,11 @@ final class FileGridCoordinator: NSObject, NSCollectionViewDataSource, NSCollect
         }
         guard
             downloads != view.downloads || gitStates != view.gitStates
-                || folderPatterns != view.folderPatterns || smartFiling != view.smartFiling
+                || folderMarks != view.folderMarks || smartFiling != view.smartFiling
         else { return }
         downloads = view.downloads
         gitStates = view.gitStates
-        folderPatterns = view.folderPatterns
+        folderMarks = view.folderMarks
         smartFiling = view.smartFiling
         for path in grid.indexPathsForVisibleItems() where items.indices.contains(path.item) {
             let item = items[path.item]
@@ -148,7 +148,7 @@ final class FileGridCoordinator: NSObject, NSCollectionViewDataSource, NSCollect
     }
 
     private func marks(of item: FileItem) -> IconMarks {
-        IconMarks(git: gitStates[item.id], pattern: folderPatterns[item.id])
+        IconMarks(git: gitStates[item.id], folder: folderMarks[item.id])
     }
 
     func collectionView(_ collectionView: NSCollectionView, numberOfItemsInSection section: Int)

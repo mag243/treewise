@@ -32,7 +32,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
     private var cutItems: Set<FileItem.ID> = []
     var downloads: [FileItem.ID: Double] = [:]
     private var gitStates: [FileItem.ID: GitItemState] = [:]
-    private var folderPatterns: [FileItem.ID: String] = [:]
+    private var folderMarks: [FileItem.ID: FolderMark] = [:]
     /// How sure Treewise is of the folder of each file with a proposal (ADR 0188).
     var smartFiling: [FileItem.ID: SmartFilingSureness] = [:]
     /// Set while the table is brought in line with the state, so its own
@@ -92,9 +92,9 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
             table.reloadData()
         }
         showDownloads(view.downloads, in: table)
-        if gitStates != view.gitStates || folderPatterns != view.folderPatterns {
+        if gitStates != view.gitStates || folderMarks != view.folderMarks {
             gitStates = view.gitStates
-            folderPatterns = view.folderPatterns
+            folderMarks = view.folderMarks
             if !itemsChanged { showMarks(in: table) }
         }
         showSmartFiling(view.smartFiling, in: table)
@@ -128,7 +128,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
     }
 
     private func marks(of item: FileItem) -> IconMarks {
-        IconMarks(git: gitStates[item.id], pattern: folderPatterns[item.id])
+        IconMarks(git: gitStates[item.id], folder: folderMarks[item.id])
     }
 
     /// Shows the icons' marks and the git states in the rows that have a view, as

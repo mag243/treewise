@@ -10637,6 +10637,22 @@
         }
       }
     },
+    "Show a mark on folders that follow a template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner markieren, die einer Vorlage folgen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon een teken op mappen die een sjabloon volgen"
+          }
+        }
+      }
+    },
     "Show a mark on folders with a name pattern" : {
       "localizations" : {
         "de" : {

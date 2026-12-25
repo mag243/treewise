@@ -145,7 +145,7 @@ final class PaneController: NSViewController {
             uniqueKeysWithValues: items.compactMap { item in
                 browser.gitState(of: item, in: tab).map { (item.id, $0) }
             })
-        let folderPatterns = folderPatterns(of: items)
+        let folderMarks = folderMarks(of: items)
         let smartFiling = content.folder.map(smartFiling(in:)) ?? [:]
         // Results are of many folders, so a drop beside them has no one place to go.
         let folder = content.showsResults ? nil : content.folder
@@ -161,7 +161,7 @@ final class PaneController: NSViewController {
                     isActive: isActive, cutItems: cutItems,
                     renameRequest: renameRequest, revealRequest: revealRequest,
                     downloads: downloads, gitStates: gitStates,
-                    folderPatterns: folderPatterns, smartFiling: smartFiling,
+                    folderMarks: folderMarks, smartFiling: smartFiling,
                     showsExtensions: browser.settings.showsExtensions,
                     rowHeight: browser.settings.rowDensity.rowHeight,
                     columnsGiveWay: browser.layout.isSplit, actions: actions))
@@ -172,20 +172,21 @@ final class PaneController: NSViewController {
                     folder: folder, items: items, selection: content.selection,
                     isActive: isActive, cutItems: cutItems, renameRequest: renameRequest,
                     revealRequest: revealRequest, downloads: downloads, gitStates: gitStates,
-                    folderPatterns: folderPatterns, smartFiling: smartFiling,
+                    folderMarks: folderMarks, smartFiling: smartFiling,
                     showsExtensions: browser.settings.showsExtensions,
                     actions: actions))
         }
     }
 
-    /// The patterns kept for the folders shown, to mark them with (ADR 0195). A folder is
+    /// The marks of the folders shown (ADR 0195, ADR 0206). A folder is
     /// looked at when it comes into the list, so one made again under the same name is too.
-    private func folderPatterns(of items: [FileItem]) -> [FileItem.ID: String] {
-        guard browser.settings.marksNamePatterns else { return [:] }
+    private func folderMarks(of items: [FileItem]) -> [FileItem.ID: FolderMark] {
         let folders = Set(items.filter(\.isContainer).map(\.id))
         AppServices.folderPatterns.look(at: folders.subtracting(foldersLookedAt))
         foldersLookedAt = folders
-        return AppServices.folderPatterns.patterns.filter { folders.contains($0.key) }
+        return AppServices.folderPatterns.marks(browser.settings).filter {
+            folders.contains($0.key)
+        }
     }
 
     /// Puts `folderView` in the folder's place, under the message.

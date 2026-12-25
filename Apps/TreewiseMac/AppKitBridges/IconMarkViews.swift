@@ -3,7 +3,8 @@ import TreewiseCore
 import TreewiseUI
 
 /// The marks on an item's icon in the list, the icon view and the sidebar: git's badge at its
-/// bottom left (ADR 0149) and the pattern's at its bottom right (ADR 0195). The whole icon has
+/// bottom left (ADR 0149), and at its bottom right the folder's, for its template or its pattern
+/// (ADR 0195, ADR 0206). The whole icon has
 /// one tooltip that says what they mean, and VoiceOver reads the same words at each.
 @MainActor
 final class IconMarkViews {
@@ -17,13 +18,13 @@ final class IconMarkViews {
     private static let overhang: CGFloat = 2
 
     private let git = GitBadgeView()
-    private let pattern = PatternMarkView()
+    private let folder = FolderMarkView()
     private weak var icon: NSImageView?
 
     /// Puts the marks on `icon`, each `side` points wide, in `container`.
     func place(on icon: NSImageView, side: CGFloat, in container: NSView) {
         self.icon = icon
-        for mark in [git, pattern] as [NSView] {
+        for mark in [git, folder] as [NSView] {
             mark.translatesAutoresizingMaskIntoConstraints = false
             container.addSubview(mark, positioned: .above, relativeTo: icon)
             NSLayoutConstraint.activate([
@@ -34,7 +35,7 @@ final class IconMarkViews {
         }
         NSLayoutConstraint.activate([
             git.leadingAnchor.constraint(equalTo: icon.leadingAnchor, constant: -Self.overhang),
-            pattern.trailingAnchor.constraint(
+            folder.trailingAnchor.constraint(
                 equalTo: icon.trailingAnchor, constant: Self.overhang),
         ])
     }
@@ -44,10 +45,10 @@ final class IconMarkViews {
         let locale = Locale.autoupdatingCurrent
         git.state = marks.git
         git.setAccessibilityLabel(marks.gitText(locale: locale))
-        pattern.isHidden = marks.pattern == nil
-        pattern.setAccessibilityLabel(marks.patternText(locale: locale))
+        folder.kind = marks.folder?.shows
+        folder.setAccessibilityLabel(marks.folderText(locale: locale))
         let text = marks.text(locale: locale)
-        for view in [icon, git, pattern] as [NSView?] { view?.toolTip = text }
+        for view in [icon, git, folder] as [NSView?] { view?.toolTip = text }
         icon?.alphaValue = marks.git == .ignored ? Self.ignoredAlpha : 1
     }
 }

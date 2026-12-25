@@ -23,7 +23,7 @@ final class SidebarCoordinator: NSObject, NSOutlineViewDataSource, NSOutlineView
     let gitFollows = SidebarFolderWatches()
     var gitState: (FileItem.ID) -> GitItemState? = { _ in nil }
     /// The patterns of the folders marked for one, and how a row looks for its own (ADR 0195).
-    var folderPatterns: [FileItem.ID: String] = [:]
+    var folderMarks: [FileItem.ID: FolderMark] = [:]
     var lookForPattern: (FileItem.ID) -> Void = { _ in }
     var followRepository: (FileItem.ID) async -> Void = { _ in }
     var gitRevision = 0

@@ -45,12 +45,23 @@ extension LaunchTests {
         XCTAssertTrue(confirm.disappeared(timeout: Self.launchTimeout))
     }
 
+    /// Waits until `count` years in the list have the template's mark (ADR 0206).
+    @MainActor
+    private func checkMarks(of count: Int, in app: XCUIApplication) {
+        XCTAssertTrue(
+            app.eventually {
+                app.windows.firstMatch.tables.images
+                    .matching(identifier: "Follows template “\(Self.yearTemplate)”").count == count
+            }, "each linked year has the template's mark")
+    }
+
     @MainActor
     func testExistingYearsFollowATemplateAndItsPatternEditedInSettings() throws {
         try seedYearTemplate()
         try makeYears()
         let app = try launchApp()
         follow(in: app, others: true)
+        checkMarks(of: 3, in: app)
 
         let templates = openTemplatesTab(in: app)
         let tax = field("Tax", in: templates.outlines["templateTreeEditor"])

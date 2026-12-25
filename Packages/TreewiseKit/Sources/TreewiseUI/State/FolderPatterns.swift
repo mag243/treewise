@@ -3,15 +3,17 @@ import Observation
 import TreewiseCore
 import TreewiseFileSystem
 
-/// The patterns kept for the folders on screen, in every window, to mark their icons with
-/// (ADR 0195). They are stored with the folders' settings, so no folder is read for them.
+/// The patterns kept for the folders on screen and the templates they are linked to, in every
+/// window, to mark their icons with (ADR 0195, ADR 0206). They are stored with the folders' settings, so no folder is read for them.
 @MainActor
 @Observable
 public final class FolderPatterns {
     /// The pattern of each folder looked at that has one.
     public var patterns: [FileItem.ID: String] { shown.mapValues(\.text) }
     /// The same, with the template a pattern comes from (ADR 0198).
-    public private(set) var shown: [FileItem.ID: KeptPattern] = [:]
+    public var shown: [FileItem.ID: KeptPattern] { kept.compactMapValues(\.pattern) }
+    /// What is kept for each folder looked at.
+    private var kept: [FileItem.ID: KeptOfFolder] = [:]
 
     @ObservationIgnored private let store: FolderSettingsStore
     /// The templates whose patterns folders follow.
@@ -51,6 +53,18 @@ public final class FolderPatterns {
         }
     }
 
+    /// The mark of each folder looked at that has one, without the kinds `settings` turns off.
+    public func marks(_ settings: BrowserSettings) -> [FileItem.ID: FolderMark] {
+        let (patterns, templates) = (settings.marksNamePatterns, settings.marksTemplates)
+        guard patterns || templates else { return [:] }
+        return kept.compactMapValues { kept in
+            let mark = FolderMark(
+                pattern: patterns ? kept.pattern?.text : nil,
+                template: templates ? kept.followedTemplate : nil)
+            return mark.shows == nil ? nil : mark
+        }
+    }
+
     /// Looks again at every folder looked at, as after a template changed.
     public func lookAgain() { look(at: lookedAt) }
 
@@ -66,11 +80,11 @@ public final class FolderPatterns {
         let folders = waiting
         waiting = []
         lookedAt.formUnion(folders)
-        let kept = await store.keptPatterns(
+        let now = await store.kept(
             ofFoldersAt: folders.map(\.rawValue), following: templates())
-        var found = shown
-        for folder in folders { found[folder] = kept[folder.rawValue] }
-        if found != shown { shown = found }
+        var found = kept
+        for folder in folders { found[folder] = now[folder.rawValue] }
+        if found != kept { kept = found }
         return true
     }
 }
