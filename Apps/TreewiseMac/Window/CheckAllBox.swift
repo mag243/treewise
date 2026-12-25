@@ -11,6 +11,8 @@ final class CheckAllBox: NSButton {
     init(change: @escaping @MainActor (Bool) -> Void) {
         self.change = change
         super.init(frame: .zero)
+        // AppKit names a button without a title "Button".
+        title = ""
         setButtonType(.switch)
         allowsMixedState = true
         target = self

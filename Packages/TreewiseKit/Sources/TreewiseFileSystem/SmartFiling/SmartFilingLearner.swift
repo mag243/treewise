@@ -31,14 +31,17 @@ public struct SmartFilingLearner: Sendable {
     }
 
     /// What is known of `folder` after reading what changed there, with the tree it was read
-    /// from. `progress` hears how many of the documents to read are done.
+    /// from. `found` hears that tree before a document is read, and `progress` how many of the
+    /// documents to read are done.
     ///
     /// - Throws: `SmartFilingProblem`, or `CancellationError`; what was read until then is kept.
     public func learn(
         _ folder: SmartFilingFolder, licence: LicenceContext,
+        found: @Sendable (SmartFilingTree) -> Void = { _ in },
         progress: @escaping @Sendable (_ done: Int, _ total: Int) -> Void = { _, _ in }
     ) async throws -> (knowledge: SmartFilingKnowledge, tree: SmartFilingTree) {
         let tree = try await tree(of: folder)
+        found(tree)
         let before = await store.knowledge(ofFolder: folder.id, by: addOn)
         var knowledge = before ?? SmartFilingKnowledge(addOn: addOn)
         let source = Self.follow(folder.source, in: tree, into: &knowledge)

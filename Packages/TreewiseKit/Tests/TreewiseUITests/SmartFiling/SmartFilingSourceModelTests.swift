@@ -57,6 +57,44 @@ import TreewiseModuleInterface
         #expect(model.isUnreadable)
     }
 
+    /// A folder Treewise learns from shows what is known of it, without looking on the disk.
+    @Test func aFolderReadBeforeShowsAtOnce() async throws {
+        await harness.keeper.refresh()
+        await harness.keeper.learn(from: harness.docs, SmartFilingSource())
+        await harness.keeper.settle()
+        try harness.root.makeFolder("Docs/2025/Energy")
+        try harness.root.makeFile("Docs/2025/Energy/d.txt", contents: "Energy")
+        let model = SmartFilingSourceModel(
+            folder: harness.docs, source: SmartFilingSource(), isNew: false)
+        #expect(await model.look(from: harness.keeper), "what is known shows")
+        #expect(model.selection?.lines.map(\.folder.last) == ["Salary", "Tax"])
+
+        model.setReads(["{year}", "Tax"], false)
+        await model.lookAgain(from: harness.keeper)
+        #expect(model.selection?.lines.map(\.folder.last) == ["Energy", "Salary", "Tax"])
+        #expect(model.selection?.lines.map(\.isRead) == [true, true, false], "the choice stays")
+    }
+
+    @Test func theFoldersAreKnownBeforeTheirDocumentsAreRead() async {
+        await harness.keeper.refresh()
+        await harness.gate.close()
+        await harness.keeper.learn(from: harness.docs, SmartFilingSource())
+        await harness.gate.untilHolding()
+        #expect(harness.keeper.knownTree(of: harness.docs)?.files.count == 3)
+        await harness.gate.open()
+        await harness.keeper.settle()
+    }
+
+    @Test func aFolderNotReadBeforeIsLookedForOnTheDisk() async {
+        await harness.keeper.refresh()
+        let model = SmartFilingSourceModel(
+            folder: harness.docs, source: SmartFilingSource(), isNew: true)
+        #expect(model.isLooking)
+        #expect(await !model.look(from: harness.keeper))
+        #expect(!model.isLooking)
+        #expect(model.documents == 3)
+    }
+
     @Test func countsTheDocumentsInAFolderToWatch() async throws {
         try harness.root.makeFile("In/a.txt", contents: "Tax")
         try harness.root.makeFile("In/b.zip", contents: "")

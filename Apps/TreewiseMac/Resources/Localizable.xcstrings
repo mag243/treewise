@@ -3703,24 +3703,6 @@
             }
           }
         },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Kopieer %lld onderdeel"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Kopieer %lld onderdelen"
-                }
-              }
-            }
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -3734,6 +3716,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Copy %lld Items"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kopieer %lld onderdeel"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Kopieer %lld onderdelen"
                 }
               }
             }
@@ -7031,6 +7031,22 @@
         }
       }
     },
+    "Looking for folders…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner werden gesucht …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mappen zoeken…"
+          }
+        }
+      }
+    },
     "Make Default" : {
       "localizations" : {
         "de" : {
@@ -7195,24 +7211,6 @@
             }
           }
         },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Verplaats %lld onderdeel"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Verplaats %lld onderdelen"
-                }
-              }
-            }
-          }
-        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -7226,6 +7224,24 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "Move %lld Items"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Verplaats %lld onderdeel"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Verplaats %lld onderdelen"
                 }
               }
             }
@@ -12017,7 +12033,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sie sind schon hier: Wähle ein Ziel"
+            "value" : "Die Objekte sind schon hier: Wähle ein Ziel"
           }
         },
         "nl" : {

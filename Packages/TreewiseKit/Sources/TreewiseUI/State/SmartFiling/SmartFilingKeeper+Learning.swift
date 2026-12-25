@@ -13,6 +13,12 @@ extension SmartFilingKeeper {
         return try await trees.tree(below: folder)
     }
 
+    /// What was below a folder Treewise learns from when it last looked; nil for another
+    /// folder, or before it looked.
+    public func knownTree(of folder: FileItem.ID) -> SmartFilingTree? {
+        learned.first { $0.folder.path == folder.rawValue }?.tree
+    }
+
     /// The choice a folder pointed at starts with.
     public var newSource: SmartFilingSource { SmartFilingSource(device: dependencies.deviceName) }
 
@@ -154,8 +160,12 @@ extension SmartFilingKeeper {
         let progress: @Sendable (Int, Int) -> Void = { [weak self] done, total in
             Task { @MainActor in self?.note(.reading(done: done, of: total), for: id) }
         }
+        // Known before the documents are read, which can take long.
+        let found: @Sendable (SmartFilingTree) -> Void = { [weak self] tree in
+            Task { @MainActor in self?.note(tree, for: id) }
+        }
         let reading = Task {
-            try await learner.learn(folder, licence: licence, progress: progress)
+            try await learner.learn(folder, licence: licence, found: found, progress: progress)
         }
         self.reading = reading
         let result = await withTaskCancellationHandler {
@@ -194,6 +204,11 @@ extension SmartFilingKeeper {
         learned[index].status = .ready
         learned[index].kept = await dependencies.store.kept(ofFolder: id)
         await leaveOutCopies(in: knowledge, of: learned[index].folder)
+    }
+
+    private func note(_ tree: SmartFilingTree, for id: String) {
+        guard let index = learned.firstIndex(where: { $0.id == id }) else { return }
+        learned[index].tree = tree
     }
 
     private func note(_ problem: SmartFilingProblem, for id: String) async {

@@ -15,7 +15,18 @@ import XCTest
         private static let regularHeight: CGFloat = 17
 
         static func cutWords(_ placed: [Placed]) -> [UIReviewFinding] {
-            cutCheckboxes(placed) + cutSentences(placed)
+            cutCheckboxes(placed) + cutSentences(placed) + untitled(placed)
+        }
+
+        /// A button that was given no title, which AppKit then names "Button".
+        private static func untitled(_ placed: [Placed]) -> [UIReviewFinding] {
+            placed.compactMap { item in
+                let button = item.snapshot
+                guard [.button, .checkBox, .radioButton].contains(button.elementType),
+                    button.title == "Button"
+                else { return nil }
+                return finding("untitled", button, "shows AppKit's own title")
+            }
         }
 
         /// A checkbox whose title is wider than the checkbox. macOS cuts its end, whatever it

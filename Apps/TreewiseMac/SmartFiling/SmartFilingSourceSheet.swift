@@ -7,17 +7,41 @@ import TreewiseUI
 /// (ADR 0186, ADR 0187): the folders below it to tick, names to leave out, and the years.
 @MainActor
 enum SmartFilingSourceSheet {
+    /// How long opening waits for the folders, so the sheet mostly opens with them in it.
+    private static let grace: Duration = .milliseconds(400)
+    /// Whether a sheet is about to open, so a second click opens no second one.
+    private static var isOpening = false
+
     static func present(
         _ model: SmartFilingSourceModel, keeper: SmartFilingKeeper, on window: NSWindow
+    ) {
+        guard !isOpening else { return }
+        isOpening = true
+        let looking = Task { await model.look(from: keeper) }
+        Task {
+            _ = await looking.value(within: grace)
+            isOpening = false
+            guard window.isVisible else { return looking.cancel() }
+            open(model, looking, keeper: keeper, on: window)
+        }
+    }
+
+    private static func open(
+        _ model: SmartFilingSourceModel, _ looking: Task<Bool, Never>, keeper: SmartFilingKeeper,
+        on window: NSWindow
     ) {
         let sheet = SmartFilingSourceController(
             model: model, isFull: model.isNew && keeper.keptInAll >= keeper.limit)
         let sheetWindow = GrowingSheetWindow(
             sheet, keptAs: "smartFilingFoldersSize", on: window)
-        let loading = Task { await model.load(from: keeper) }
+        let updating = Task {
+            // What Treewise knew may have changed since.
+            if await looking.value, !Task.isCancelled { await model.lookAgain(from: keeper) }
+        }
         sheet.finish = { [weak window, weak sheetWindow] learns in
             guard let window, let sheetWindow else { return }
-            loading.cancel()
+            looking.cancel()
+            updating.cancel()
             window.endSheet(sheetWindow)
             guard learns else { return }
             Task {
@@ -55,8 +79,9 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
     private var choosable: [SmartFilingSelection.Line] { lines.filter { !$0.isLeftOutAbove } }
     private lazy var all = CheckAllBox { [weak self] in self?.setAll($0) }
     private let names = NSTextField()
-    private let yearsNote = SettingsList.note("", width: SmartFilingSourceController.innerWidth)
-    private let spinner = NSProgressIndicator()
+    // A text of one line from the start, so the sheet keeps its height.
+    private let yearsNote = SettingsList.note(" ", width: SmartFilingSourceController.innerWidth)
+    private let looking = LookingForFolders()
     private lazy var years = SettingsForm.popUp(
         SmartFilingSourceModel.yearChoices.map(SmartFilingReportText.years),
         accessibilityLabel: "Years"
@@ -86,15 +111,10 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
             SmartFilingService.showMoreAbout()
         }
         let buttons = SheetLayout.buttonRow(
-            leading: [spinner],
             cancel: ClosureButton(title: String(localized: "Cancel")) { [weak self] in
                 self?.finish(false)
             }, confirm: read)
         read.setAccessibilityIdentifier("smartFilingRead")
-        spinner.style = .spinning
-        spinner.controlSize = .small
-        spinner.isDisplayedWhenStopped = false
-        spinner.startAnimation(nil)
         let (list, choices) = (list(), choices())
         view = SheetLayout.growing(
             [title, leave, more, all, list, choices, yearsNote, buttons],
@@ -109,7 +129,7 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
         table.delegate = self
         table.setAccessibilityLabel(String(localized: "Folders to read"))
         table.setAccessibilityIdentifier("smartFilingFolders")
-        return SettingsList.growingScroll(table, height: Self.listHeight)
+        return looking.over(SettingsList.growingScroll(table, height: Self.listHeight))
     }
 
     override func viewDidLayout() {
@@ -140,7 +160,10 @@ private final class SmartFilingSourceController: NSViewController, NSTextFieldDe
 
     private func update() {
         let selection = model.selection
-        if selection != nil || model.isUnreadable { spinner.stopAnimation(nil) }
+        looking.shows = model.isLooking
+        // Their room is kept, so nothing moves once the folders are there.
+        all.showsInItsRoom(selection?.lines.isEmpty == false)
+        read.showsInItsRoom(!model.isLooking || !model.isNew)
         read.title =
             model.isNew
             ? String(localized: "Read \(model.documents) Documents") : String(localized: "Save")

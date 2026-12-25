@@ -35,16 +35,45 @@ public final class SmartFilingSourceModel {
         self.replacing = replacing
     }
 
-    /// Finds the folders below.
+    /// Whether the folders below are still looked for, so there is nothing to show yet.
+    public var isLooking: Bool { selection == nil && !isUnreadable }
+
+    /// Finds the folders below and shows them as they are now.
     public func load(from keeper: SmartFilingKeeper) async {
+        if await look(from: keeper) { await lookAgain(from: keeper) }
+    }
+
+    /// Shows the folders below as Treewise last read them, or else as they are on the disk;
+    /// true for the first, which `lookAgain(from:)` brings up to date.
+    public func look(from keeper: SmartFilingKeeper) async -> Bool {
+        guard let known = keeper.knownTree(of: folder) else {
+            await lookAgain(from: keeper)
+            return false
+        }
+        await show(known)
+        return true
+    }
+
+    /// Shows the folders below as they are on the disk now; what the user chose stays.
+    public func lookAgain(from keeper: SmartFilingKeeper) async {
         do {
-            tree = try await keeper.tree(of: folder)
-            select()
+            let found = try await keeper.tree(of: folder)
+            if found != tree { await show(found) }
         } catch is CancellationError {
             return
         } catch {
             isUnreadable = true
         }
+    }
+
+    /// Finding the years and months of a large tree takes long, so it is done away from the
+    /// screen.
+    private func show(_ found: SmartFilingTree) async {
+        let asked = source
+        let selected = await Task.detached { SmartFilingSelection(of: found, by: asked) }.value
+        tree = found
+        // The user may have chosen something meanwhile.
+        if source == asked { selection = selected } else { select() }
     }
 
     /// How many documents are read: those selected that are on this Mac.

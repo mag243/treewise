@@ -5,10 +5,31 @@ import TreewiseUI
 /// The sheet where the user has Treewise watch a folder, or changes how (ADR 0186, ADR 0187).
 @MainActor
 enum SmartFilingWatchSheet {
+    /// How long opening waits for the files to be counted; after that no number is said.
+    private static let grace: Duration = .milliseconds(400)
+    /// Whether a sheet is about to open, so a second click opens no second one.
+    private static var isOpening = false
+
     static func present(
         _ folder: WatchedFolder, isNew: Bool, keeper: SmartFilingKeeper, on window: NSWindow
     ) {
-        let sheet = SmartFilingWatchController(folder: folder, isNew: isNew)
+        guard !isOpening else { return }
+        isOpening = true
+        let counting = Task { await keeper.documentsThere(in: FileItem.ID(folder.path)) }
+        Task {
+            // Counted before the sheet opens, as a text that changes under the eye is not read.
+            let count = await counting.value(within: grace)
+            isOpening = false
+            guard window.isVisible else { return }
+            open(folder, isNew: isNew, there: count, keeper: keeper, on: window)
+        }
+    }
+
+    private static func open(
+        _ folder: WatchedFolder, isNew: Bool, there count: Int?, keeper: SmartFilingKeeper,
+        on window: NSWindow
+    ) {
+        let sheet = SmartFilingWatchController(folder: folder, isNew: isNew, there: count)
         let sheetWindow = NSWindow(contentViewController: sheet)
         sheet.finish = { [weak window, weak sheetWindow] watched in
             guard let window, let sheetWindow else { return }
@@ -16,9 +37,6 @@ enum SmartFilingWatchSheet {
             if let watched { Task { await keeper.watch(watched) } }
         }
         window.beginSheet(sheetWindow)
-        Task {
-            sheet.showCount(await keeper.documentsThere(in: FileItem.ID(folder.path)))
-        }
     }
 }
 
@@ -29,26 +47,26 @@ private final class SmartFilingWatchController: NSViewController {
 
     private var folder: WatchedFolder
     private let isNew: Bool
+    /// How many files are there; nil when counting them took too long.
+    private let count: Int?
     /// Called with how to watch the folder, or nil when the user cancelled.
     var finish: (WatchedFolder?) -> Void = { _ in }
 
     private lazy var there = ClosureCheckbox(
-        title: String(localized: "Also suggest folders for the files already here")
+        title: count.map {
+            String(localized: "Also suggest folders for the \($0) files already here")
+        } ?? String(localized: "Also suggest folders for the files already here")
     ) { [weak self] in self?.folder.includesFilesThere = $0 }
 
-    init(folder: WatchedFolder, isNew: Bool) {
+    init(folder: WatchedFolder, isNew: Bool, there count: Int?) {
         self.folder = folder
+        self.count = count
         self.isNew = isNew
         super.init(nibName: nil, bundle: nil)
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
-
-    /// Says how many files are there, once they are counted.
-    func showCount(_ count: Int) {
-        there.title = String(localized: "Also suggest folders for the \(count) files already here")
-    }
 
     override func loadView() {
         let name = ShortName.text(
