@@ -41,7 +41,9 @@ import TreewiseTestSupport
                 ]))
     }
 
-    private func review(templates: [FolderTemplate]) async throws -> NameReviewModel {
+    private func review(
+        templates: [FolderTemplate], keptIn kept: (any FolderSettingsStoring)? = nil
+    ) async throws -> NameReviewModel {
         let runner = FileOperationRunner(
             locations: .init(
                 home: root.url, applications: root.url("Applications"), mountedVolumes: { [] }))
@@ -50,7 +52,7 @@ import TreewiseTestSupport
         browser.folderTemplates = MemoryFolderTemplates(templates)
         let folder = try await LocalFileSystem().item(at: papers)
         let review = try #require(
-            await browser.makeNameReview(of: [], in: folder, host: host, store: store))
+            await browser.makeNameReview(of: [], in: folder, host: host, store: kept ?? store))
         await review.start()
         await review.waitUntilRead()
         return review
@@ -97,6 +99,24 @@ import TreewiseTestSupport
         #expect(await own == "{text}")
         #expect(review.followedTemplateName(for: Self.patterns) == nil)
         #expect(await asks(review) == false, "the same pattern asks nothing again")
+    }
+
+    @Test func aFolderLinkedOnDiskAsksForTheTemplateAndNotForOtherYears() async throws {
+        try root.makeFolder("2025/Papers")
+        try root.makeFolder("private")
+        let onDisk = FolderSettingsStore(directory: root.url("private"))
+        for year in ["2025", "2026"] {
+            var kept = FolderSettings(enabledModules: [], templates: [:])
+            kept.remember(madeFrom: "Household")
+            await onDisk.save(kept, forFolderAt: root.url(year).path)
+        }
+        let review = try await review(templates: [Self.template("Household")], keptIn: onDisk)
+        await review.setTemplate(Self.patterns, to: "{text}")
+        guard case .template(let question) = await review.patternQuestion() else {
+            Issue.record("the template is asked about")
+            return
+        }
+        #expect(question.following.map(\.rawValue) == [root.url("2025/Papers").path])
     }
 
     @Test func goesBackToTheTemplatesPattern() async throws {
