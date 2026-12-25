@@ -139,52 +139,54 @@ h2.section { margin: 56px 0 12px; font-size: 25px; line-height: 1.2; font-weight
 
   <section class="hero">
     <h1>Privacy</h1>
-    <p class="intro">Treewise collects nothing about you or your files. It has no account, no analytics and no tracking. This page says what does leave your Mac, and when.</p>
-    <p class="intro">Treewise itself reads the names, dates and sizes of your files, never what a document says. Only the paid add-ons read documents, when you turn them on, and only on your Mac.</p>
+    <p class="intro">Your files are yours. Treewise has no account, no analytics and no tracking, and nothing about you or your files is sent to its maker.</p>
   </section>
 
   <div class="legal">
-    <h2 class="section">The app</h2>
-    <p>Treewise works on the files on your Mac and on the disks and cloud folders you connect. What you choose in Settings stays on your Mac, except what the next part says.</p>
+    <h2 class="section">What Treewise looks at</h2>
+    <p>Treewise works with the names, dates and sizes of your files, to show, sort and find them and to suggest names.</p>
 
-    <h2 class="section">Settings in your cloud drives</h2>
-    <p>The settings of your folders, your saved patterns, your folder structure templates, your own commands and your Recognition list are kept in a hidden <code>.treewise.settings</code> folder in each cloud drive you use with Treewise, such as iCloud Drive or Dropbox, so your other Macs and your iPad have them too; when you start syncing a drive from an iPad, the folder is a visible <code>treewise.settings</code>, which a Mac can hide in Settings &gt; General. They go only where your cloud drive takes them; Treewise sends them nowhere else. Anyone who can open that drive's top folder can read them. You can turn this off in Settings &gt; General.</p>
+    <h2 class="section">What it keeps, why and where</h2>
+    <table class="map">
+      <thead><tr><th scope="col">What</th><th scope="col">Why</th><th scope="col">Where</th></tr></thead>
+      <tbody>
+        <tr><td>Your settings, such as name patterns, folder templates and your own commands</td><td>So Treewise works the way you set it up</td><td>On your device, and in your own cloud drives if you sync settings</td></tr>
+        <tr><td>Where you were, such as open windows and the folders you opened last</td><td>So you can go on where you stopped and find a folder again quickly</td><td>On your device</td></tr>
+      </tbody>
+    </table>
+    <p>You can clear your recent folders in Settings &gt; General.</p>
 
-    <h2 class="section">Checking for updates</h2>
-    <p>Once a day Treewise reads the list of versions, <code>appcast.xml</code>, from this site. Like any request on the internet, that request carries your IP address and the name and version of the app. When there is a new version, Treewise asks before it downloads it from GitHub. You can turn the check off in Settings.</p>
-
-    <h2 class="section">Name suggestions</h2>
-    <p>Suggest Names gets its proposals from add-ons. They run in a separate service on your Mac that has no access to the internet. The free File Name Patterns, which every Treewise has, sees the names of the files and the dates they hold, such as the date a photo was taken or a PDF was made, and nothing of what a document says.</p>
-
-    <h2 class="section">Paid add-ons</h2>
-    <p>Advanced File Name Patterns can be tried for 14 days; Smart Filing is in beta and works only with a licence key. A paid add-on reads nothing until you start its trial or enter a licence key, and you can turn it off in Settings &gt; Add-ons at any time. The licence key is checked on your Mac, without an account and without the internet.</p>
-
-    <h3>Advanced File Name Patterns <span class="tag">Mac only</span></h3>
+    <h2 class="section">What leaves your device</h2>
     <ul>
-      <li><b>What it reads:</b> the text of the first three pages of the PDFs Suggest Names proposes names for, and of the other PDFs in the same folder, to learn the folder's pattern. Only the text a page holds is read, so a scan without it gives none; the pictures on the first page, such as a sender's logo, are read with the text recognition of macOS, on your Mac.</li>
-      <li><b>What it keeps:</b> what it found in each document, such as its date, its sender, its number and its kind, never the text itself, in Treewise's cache on your Mac, for at most 2,000 documents, so a document is not read twice. macOS may clear that cache, and a new version of Treewise starts it afresh.</li>
-      <li><b>What leaves your Mac:</b> nothing. A sender's spelling you choose to keep goes into your Recognition list, which travels with your settings in your cloud drives, as above.</li>
-      <li><b>When it starts:</b> the first time it is on, on each Mac, Treewise says that it reads documents, with Keep On and Turn Off.</li>
+      <li><b>Your settings, through your own cloud drives,</b> so your other devices have them too. They are in a folder in that drive and include the names of the folders they belong to. Anyone who can open the drive's top folder can read them. You can turn this off in Settings &gt; General.</li>
+      <li><b>A daily check for a new version,</b> on the Mac. Treewise asks this site for the list of versions, which shows your IP address and the version you have, as any visit to a website does. A new version is downloaded from GitHub, after you agree. You can turn the check off in Settings.</li>
     </ul>
 
-    <h3 id="smart-filing">Smart Filing <span class="tag">Mac only</span> <span class="tag">Beta</span></h3>
-    <p>Smart Filing proposes the folder a document belongs in. It is in every Treewise for the Mac, but it is not open to everyone yet: without a licence key for it, it reads nothing and keeps nothing.</p>
-    <p>All it reads and learns stays on your Mac. It reads only in the folders you choose, it moves nothing until you file it, and removing a folder from its list deletes what it learned there.</p>
+    <h2 class="section">Paid add-ons <span class="tag">Mac only</span></h2>
+    <p>The paid add-ons look in your documents to make better suggestions for a name or a folder. They start when you begin a trial or enter a licence key, and you can turn them off at any time.</p>
+    <p>They run apart from Treewise, without access to the internet or to your files: they get only what Treewise passes to them. What they remember stays on your Mac.</p>
+
+    <h3>Advanced File Name Patterns</h3>
     <ul>
-      <li><b>What it reads:</b> the PDF, <code>.txt</code> and <code>.md</code> files in the folders you have it learn from, without the subfolders you leave out and, where your folders go by year, only the last years you choose; in the folders you have it watch, the new files of those kinds, and those already there if you ask for them; and a file you ask it about. Of a PDF it reads the first three pages. Where a PDF names no sender, the pictures on its first page, such as a logo, are read with the text recognition of macOS, on your Mac.</li>
-      <li><b>What it keeps:</b> of each document in a folder it learns from, the names of the file and its folders, its sender, its kind, what it is about, its year and month, and the words it uses: a list without their order and without numbers, with long words cut short. That list can hold names from the document. The text itself is not kept.</li>
-      <li><b>Where it keeps it:</b> in Treewise’s own folder on your Mac, 100 MB at most unless you choose another limit. Removing a folder in Settings &gt; Smart Filing deletes what was kept of it at once. Turning the add-on off stops the reading and keeps what was learned.</li>
-      <li><b>What leaves your Mac:</b> nothing of what it read. Which folders it learns from travels with your settings in your cloud drives, as above, so another Mac of yours with Smart Filing reads those folders too, for itself. The folders it watches stay with each Mac.</li>
+      <li><b>Looks in</b> the PDFs you ask names for, and in the other PDFs in the same folder, to learn how that folder names its files.</li>
+      <li><b>Remembers</b> what it found, such as a date, a sender or a number, so it does not have to look in a document twice. It does not keep the text.</li>
+    </ul>
+
+    <h3 id="smart-filing">Smart Filing <span class="tag">Beta</span></h3>
+    <ul>
+      <li><b>Looks in</b> the documents in the folders you choose, and in a file you ask about, to suggest the folder it belongs in. It moves nothing until you say so.</li>
+      <li><b>Remembers</b> what a document is about, who sent it and the words it uses, as a list without their order. That list can hold names from the document. It does not keep the text itself.</li>
+      <li><b>Forgets</b> a folder as soon as you remove it in Settings &gt; Smart Filing.</li>
+      <li><b>On your other Macs:</b> the choice of folders goes along with your settings. Another Mac with Smart Filing then looks in those folders for itself.</li>
     </ul>
 
     <h2 class="section">This site</h2>
-    <p>This site has no cookies, no analytics and no tracking. It is served by GitHub Pages, and the downloads come from GitHub, which sees your IP address as any web host does; see <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub’s privacy statement</a>. Installing with Homebrew goes through Homebrew, which has <a href="https://docs.brew.sh/Analytics">its own analytics</a> that you can turn off.</p>
+    <p>This site has no cookies, no analytics and no tracking. GitHub hosts the site and the downloads, and <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">sees your IP address</a> as any web host does. Homebrew, if you use it, has <a href="https://docs.brew.sh/Analytics">its own analytics</a>, which you can turn off.</p>
 
     <h2 class="section">Feedback</h2>
     <p>An issue you open on GitHub is public, with your GitHub name. Leave out anything you do not want to share.</p>
 
-    <h2 class="section">Changes</h2>
-    <p>When this changes, the new version is on this page. Last changed on 23 December 2026.</p>
+    <p>Last changed on 25 December 2026.</p>
   </div>
 
   <p class="footer"><span class="line"><span>© 2026 Maarten Ghijsen</span> · <a href="privacy.html">Privacy</a> · <a href="https://github.com/mag243/treewise/issues">Contact</a></span><span class="line">Treewise is open source under the <span><a href="https://github.com/mag243/treewise/blob/main/LICENSE">Mozilla Public License 2.0</a>.</span></span></p>
