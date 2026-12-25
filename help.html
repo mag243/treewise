@@ -212,17 +212,51 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
   <header class="brand"><a class="home" href="index.html"><img src="images/icon.png" alt="" width="32" height="32">Treewise</a><nav aria-label="Pages"><a href="windows.html">From Windows</a><a href="help.html" aria-current="page">Help</a><a href="privacy.html">Privacy</a><a href="https://github.com/mag243/treewise">GitHub</a></nav></header>
 
   <section class="hero">
-    <h1>Names, templates and git.</h1>
-    <p class="intro">Treewise proposes names for your files in the pattern a folder already follows, makes a structure of folders again from a template, and on the Mac shows what changed in a git repository.</p>
+    <h1>Folders, names, templates and git.</h1>
+    <p class="intro">Treewise takes you to any folder by a piece of its name, proposes names for your files in the pattern a folder already follows, makes a structure of folders again from a template, and on the Mac shows what changed in a git repository.</p>
     <p class="legend">Parts marked <span class="tag">Mac only</span> are not in the iPad and iPhone app yet.</p>
     <ul class="cards">
+      <li><a href="#go"><b>Go to Folder and search</b><span>Any folder or file by a piece of its name</span></a></li>
       <li><a href="#suggest"><b>Suggested names</b><span>What Treewise proposes, and why</span></a></li>
-      <li><a href="#fields"><b>Pattern fields</b><span>Every field you can write in a pattern</span></a></li>
-      <li><a href="#numbers"><b>Numbers that run</b><span>Per year, quarter or month</span></a></li>
+      <li><a href="#fields"><b>Pattern fields</b><span>Every field, and numbers that run</span></a></li>
       <li><a href="#templates"><b>Folder templates</b><span>Save a structure, make it again</span></a></li>
       <li><a href="#git"><b>Git status</b><span>What the badges and the branch say</span></a></li>
       <li><a href="#commands"><b>Your own commands</b><span>Your tools in the terminal, a click away</span></a></li>
     </ul>
+  </section>
+
+  <section id="go">
+    <h2 class="section"><svg class="folder" aria-hidden="true"><use href="#folder"/></svg>Go to Folder <span class="tag">Mac only</span></h2>
+    <p class="lead">Press <kbd>⇧⌘G</kbd>, or choose Go › Go to Folder…, and type a piece of a name.</p>
+    <div class="wrap">
+    <table class="grid">
+      <thead><tr><th scope="col">Type</th><th scope="col">Finds</th></tr></thead>
+      <tbody>
+        <tr><th scope="row"><code>invoices</code></th><td>Folders with that in their name</td></tr>
+        <tr><th scope="row"><code>invoices 26</code> or <code>26 invoices</code></th><td>Invoices in 2026: a piece may also be in the name of a folder above it</td></tr>
+        <tr><th scope="row"><code>/</code> or <code>~</code> and a path</th><td>That folder</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small"><kbd>↑</kbd> and <kbd>↓</kbd> choose, <kbd>Return</kbd> opens the folder, <kbd>⌘Return</kbd> opens it in a new tab, <kbd>Esc</kbd> closes. Recent folders come first, then other folders on your Mac, in the cloud and on other drives. Those others come from Spotlight, so on a drive Spotlight does not index you find only recent folders. The same field is in the window where you choose a folder for Move to and Copy to.</p>
+  </section>
+
+  <section id="search">
+    <h2 class="section"><svg class="folder" aria-hidden="true"><use href="#folder"/></svg>Search</h2>
+    <p class="lead">Press <kbd>⌘F</kbd> and type. Every word has to be in the name, in any order.</p>
+    <div class="wrap">
+    <table class="grid">
+      <thead><tr><th scope="col">To</th><th scope="col">Do this</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Search below the folder too <span class="tag">Mac only</span></th><td>Turn on Subfolders under the search field. Each result shows its folder</td></tr>
+        <tr><th scope="row">Find one kind of file</th><td>Type <code>*.pdf</code>: <code>*</code> stands for any text, <code>?</code> for one character</td></tr>
+        <tr><th scope="row">Filter by kind, date or size <span class="tag">Mac only</span></th><td>Choose from the menus under the search field, with or without text</td></tr>
+        <tr><th scope="row">Go to a result’s folder <span class="tag">Mac only</span></th><td>Show in Enclosing Folder in its context menu; Back returns to the results</td></tr>
+        <tr><th scope="row">Clear everything <span class="tag">Mac only</span></th><td>Clear, or <kbd>Esc</kbd> in the search field</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small">Search looks at names, not at what documents say.</p>
   </section>
 
   <section id="suggest">
@@ -286,7 +320,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
       </tbody>
     </table>
     </div>
-    <p class="small">The date in a proposal is the date a photo was taken or a PDF was made, when the file holds one, otherwise the older of its created and modified dates; the overview marks it, so you can check it. The extension is never part of a pattern. Everything runs on your device, without the internet.</p>
+    <p class="small">The date in a proposal is the date a photo was taken or a PDF was made, when the file holds one, otherwise the older of its created and modified dates; the overview marks it, so you can check it. The extension is never part of a pattern.</p>
 
     <h3 id="pattern-mark">Folders with a name pattern <span class="tag">Mac only</span></h3>
     <p class="small"><svg class="badge" viewBox="0 0 14 14" role="img" aria-label="A small grey square with two lines"><rect x="1" y="1" width="12" height="12" rx="2.9" fill="var(--mark)"/><path fill="var(--paper)" d="M3.4 4.36h7.2v1.92H3.4zM3.4 7.96h4.56v1.92H3.4z"/></svg>A small grey mark on a folder’s icon says that Treewise keeps a name pattern for that folder.</p>
@@ -304,7 +338,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
 
   <section id="fields">
     <h2 class="section"><svg class="folder" aria-hidden="true"><use href="#folder"/></svg>Pattern fields</h2>
-    <p class="lead">Change a pattern in the overview with Change, or keep it in Settings › Names. Text outside braces and brackets is written as it stands.</p>
+    <p class="lead">Edit a pattern in the overview, above the names, or keep your own in Settings › Names. Text outside braces and brackets is written as it stands.</p>
     <div class="wrap">
     <table class="grid">
       <thead><tr><th scope="col">Write</th><th scope="col">Gives</th><th scope="col">Example</th></tr></thead>
@@ -327,7 +361,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
     <p class="small">Type <code>{</code> in a pattern and a list shows the fields it can take, with today’s example; type on to narrow it, and press Return to take one. A field with formats, such as <code>{date}</code>, comes as it is, and the row below it, <code>{date:…}</code>, lists its formats. On the Mac.</p>
 
     <h3>Fields from a document <span class="tag">Advanced File Name Patterns</span> <span class="tag">Mac only</span></h3>
-    <p class="small">The paid add-on reads the first pages of a PDF and gives these fields too; try it for 14 days from Settings › Add-ons. What it reads stays on your Mac (see <a href="privacy.html">Privacy</a>).</p>
+    <p class="small">This paid add-on looks in your PDFs and gives these fields too. Try it for 14 days from Settings › Add-ons. See <a href="privacy.html">Privacy</a> for what it remembers.</p>
     <div class="wrap">
     <table class="grid">
       <thead><tr><th scope="col">Write</th><th scope="col">Gives</th><th scope="col">Example</th></tr></thead>
@@ -368,7 +402,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
       </tbody>
     </table>
     </div>
-    <p class="small">Add your own in Settings › Names. When you change one, each folder that uses it asks whether to take the new version. A colon cannot be in a name, and <code>{ } [ ] &lt; &gt;</code> always belong to the pattern; a mistake is named, such as “Every [ needs its ]”.</p>
+    <p class="small">Add your own in Settings › Names. When you change one, each folder that uses it is offered the new version. A colon cannot be in a name, and <code>{ } [ ] &lt; &gt;</code> always belong to the pattern; a mistake is named, such as “Every [ needs its ]”.</p>
   </section>
 
   <section id="numbers">
@@ -450,7 +484,19 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
       </tbody>
     </table>
     </div>
-    <p class="small">A template keeps the name settings of its folders, their pattern and add-ons, so the folders it makes name their files as the folders it was saved from.</p>
+    <h3>One name pattern for every year</h3>
+    <p class="small">Folders made from a template follow its name patterns. Change a pattern in the template, and new suggestions use it in every year. Files you already named keep their names.</p>
+    <div class="wrap">
+    <table class="grid">
+      <thead><tr><th scope="col">To</th><th scope="col">Do this</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">See or edit a pattern in a template <span class="tag">Mac only</span></th><td>Settings › Templates: select a folder, then Edit… or Add Name Pattern…</td></tr>
+        <tr><th scope="row">Save a pattern from Suggest Names <span class="tag">Mac only</span></th><td>Choose Save to Template when Treewise asks, or in the Patterns menu</td></tr>
+        <tr><th scope="row">Give one folder its own pattern <span class="tag">Mac only</span></th><td>Choose Only This Folder. Use Template’s Pattern makes it follow again</td></tr>
+        <tr><th scope="row">Let an existing folder follow <span class="tag">Mac only</span></th><td>Folder Structure › Follow Template in its context menu, for one folder or all that fit</td></tr>
+      </tbody>
+    </table>
+    </div>
 
     <h3>Sharing templates</h3>
     <div class="wrap">
