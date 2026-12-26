@@ -211,6 +211,15 @@ extension UIReviewTests {
         review(
             overview, as: "names-pattern-completion", appearance: appearance,
             also: Self.outsideItsWindow(list, overview))
+        // The forms of a period, with what each gives (ADR 0207).
+        field.typeText("month:")
+        settleScreen()
+        review(
+            overview, as: "names-pattern-period", appearance: appearance,
+            also: Self.outsideItsWindow(list, overview))
+        field.typeText("0}")
+        settleScreen()
+        review(overview, as: "names-pattern-period-problem", appearance: appearance)
         field.typeKey(.escape, modifierFlags: [])
     }
 

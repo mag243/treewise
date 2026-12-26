@@ -33,4 +33,29 @@ extension LaunchTests {
             app.eventually { FileManager.default.fileExists(atPath: old) }, "its name is back")
         XCTAssertFalse(FileManager.default.fileExists(atPath: new))
     }
+
+    /// A month that a file in the folder has already is said, and the next one is one step
+    /// away (ADR 0207).
+    @MainActor
+    func testAMonthThatIsThereAlreadyIsSaidWithTheNextOneAStepAway() throws {
+        let folder = try makeHolidayFolder()
+        let month = Date.now.formatted(
+            .verbatim(
+                "\(year: .defaultDigits).\(month: .twoDigits)", timeZone: .current,
+                calendar: Calendar(identifier: .gregorian)))
+        try Data("invented".utf8).write(to: folder.appendingPathComponent("Trip \(month).txt"))
+        let app = try launchApp()
+        let review = try openReview(of: Self.oddName, in: app)
+        usePattern("Trip {year}.{month}", in: review)
+        let proposal = review.textFields.matching(
+            NSPredicate(format: "value BEGINSWITH 'Trip '")
+        ).firstMatch
+        XCTAssertTrue(proposal.appeared(timeout: Self.launchTimeout), "a name is proposed")
+        XCTAssertEqual(proposal.value as? String, "Trip \(month).heic")
+        let said = review.staticTexts["There is already a file for this month here, check it"]
+        XCTAssertTrue(said.appeared(timeout: Self.launchTimeout))
+        XCTAssertTrue(review.images["problemMark"].firstMatch.exists, "the row has the mark")
+        review.buttons["Next"].firstMatch.click()
+        XCTAssertTrue(app.eventually { !said.exists }, "the next month is free")
+    }
 }

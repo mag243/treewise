@@ -127,6 +127,46 @@ import TreewiseTestSupport
         #expect(naming.names[item.id] == SmartFilingNaming.Name("letter 1.txt"))
     }
 
+    /// Names with the date a file came and the month before it: filing sees the distance and
+    /// gives the month before the file's, also where that month is there already. Names with a
+    /// month only go on from the last one. Each as Suggest Names does (ADR 0207).
+    @Test(arguments: [
+        (true, 7, "2028-07-03 Payroll 2028.06.txt", "{month:-1}"),
+        (true, 6, "2028-06-03 Payroll 2028.05.txt", "{month:-1}"),
+        (false, 6, "Payroll 2028.06.txt", "{month:next}"),
+    ])
+    func filingGivesTheMonthSuggestNamesGives(
+        hasDates: Bool, month: Int, name: String, field: String
+    ) async throws {
+        for number in 0..<Self.perYear {
+            try FileManager.default.removeItem(
+                at: root.url("Papers/2028/Salary/Scan \(number).txt"))
+        }
+        for number in 1...5 {
+            let came = hasDates ? "2028-0\(number + 1)-02 " : ""
+            try makeFile(
+                "Papers/2028/Salary/\(came)Payroll 2028.0\(number).txt", in: number + 1)
+        }
+        try makeFile("Inbox/Payslip.txt", in: month)
+        let browser = await browser()
+        let item = try await LocalFileSystem().item(at: id("Inbox/Payslip.txt"))
+        let naming = await browser.namingWhenFiled(
+            [item], in: salary, host: host, store: MemoryFolderSettings())
+        #expect(naming.pattern?.contains(field) == true, "\(naming.pattern ?? "none")")
+        #expect(naming.names[item.id]?.text == name)
+        #expect(try await suggested("Payslip.txt", in: browser) == name)
+    }
+
+    /// Makes a file of the third of `month` in 2028.
+    private func makeFile(_ path: String, in month: Int) throws {
+        try root.makeFile(path, contents: "Salary")
+        let date = try #require(
+            Calendar(identifier: .gregorian).date(
+                from: DateComponents(year: 2028, month: month, day: 3, hour: 12)))
+        try FileManager.default.setAttributes(
+            [.creationDate: date, .modificationDate: date], ofItemAtPath: root.url(path).path)
+    }
+
     private var salary: SmartFilingDestination {
         SmartFilingDestination(
             root: id("Papers"), path: ["2028", "Salary"], isNew: false, year: 2028, share: 1,

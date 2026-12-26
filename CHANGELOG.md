@@ -38,6 +38,7 @@ Any folder a few letters away, search that finds files in subfolders too, one na
 
 ### On the iPad and the iPhone
 - **Folders follow the name patterns of their template,** as on the Mac.
+- **Months, quarters, half years and weeks in file names,** as on the Mac.
 - **Search words in any order,** and with “*”. Back returns to your search.
 
 ## [1.6.0] - 2026-12-23

@@ -70,6 +70,30 @@ final class NameReviewTests: XCTestCase {
         return app
     }
 
+    /// The bar offers a period's forms, and the month before the file's makes the name
+    /// (ADR 0207).
+    @MainActor
+    func testThePeriodBeforeIsChosenFromTheKeywordBar() {
+        let app = openOverview()
+        let pattern = app.textFields["pattern"].firstMatch
+        pattern.tap()
+        pattern.buttons["Clear text"].tap()
+        pattern.typeText("Notes {year}.{mon")
+        let choose = app.buttons["keyword {month:…}"]
+        XCTAssertTrue(choose.waitForExistence(timeout: Self.timeout), "its forms are offered")
+        choose.tap()
+        let before = app.buttons["keyword {month:-1}"]
+        XCTAssertTrue(before.waitForExistence(timeout: Self.timeout), "the month before")
+        before.tap()
+        XCTAssertEqual(pattern.value as? String, "Notes {year}.{month:-1}")
+        pattern.typeText("\n")
+        let proposal = app.textFields["proposal-Notes.md"].firstMatch
+        XCTAssertTrue(
+            app.eventually {
+                (proposal.value as? String)?.wholeMatch(of: /Notes \d{4}\.\d{2}\.md/) != nil
+            }, "the name has the year and the month")
+    }
+
     /// In landscape the panel about the chosen file shows beside the list, as on the Mac,
     /// and Hide Preview takes it away.
     @MainActor
