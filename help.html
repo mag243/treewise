@@ -245,8 +245,10 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
       <tbody>
         <tr><th scope="row"><code>invoices</code></th><td>Folders with that in their name</td></tr>
         <tr><th scope="row"><code>invoices 26</code> or <code>26 invoices</code></th><td>Invoices in 2026: a piece may also be in the name of a folder above it</td></tr>
-        <tr><th scope="row"><code>/</code> or <code>~</code> and a path</th><td>That folder, and the folders in it</td></tr>
-        <tr><th scope="row"><code>../2025</code> or <code>Tax/</code></th><td>A path from the folder you are in: <code>..</code> is the folder above it</td></tr>
+        <tr><th scope="row"><code>~/Documents</code></th><td>A path from your home folder, which is <code>~</code>: here the Documents folder in it</td></tr>
+        <tr><th scope="row"><code>/Applications</code></th><td>A full path, from the top of your startup disk, which is <code>/</code></td></tr>
+        <tr><th scope="row"><code>Tax/</code></th><td>A relative path, from the current folder: the folder Tax in it</td></tr>
+        <tr><th scope="row"><code>../2025</code></th><td>A relative path too: <code>..</code> is the folder above the current one, so this is the folder 2025 beside it</td></tr>
       </tbody>
     </table>
     </div>
