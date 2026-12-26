@@ -31,8 +31,8 @@ The specification of the app's keys (ADR 0022).
 | Return | Rename; a click on the name of the selected item also renames it, after a short wait, as in Finder |
 | Space | Quick Look |
 | ⌘F | Search in the current folder, or with Subfolders below it too; filter by kind, date and size |
-| ⌘L | Type in the address bar: a piece of a folder's name, or a path, also `~` or a relative one as `../2025`; Tab fills in the marked folder, Return goes, ⌘Return opens a new tab, Escape stops |
-| ⇧⌘G | Go to Folder: the same in a field of its own, starting with your recent folders |
+| ⌘L | Type in the address bar, which shows the path of the folder you are in: change the path, or type another: a full one, one from your home folder as `~/Documents`, or a relative one from the current folder as `../2025`. Matching folders appear below it while you type, by a piece of their name too. Tab fills in the marked folder, Return opens it, ⌘Return opens it in a new tab, Escape stops |
+| ⇧⌘G | Go to Folder: a large search field floats over the window, like Spotlight, but only for folders. It opens with your recent folders; type a piece of a name, as `invoices 26`, and folders anywhere on your Mac, in the cloud and on other drives appear below it. ↑ and ↓ choose, Return opens the folder, ⌘Return opens it in a new tab, Escape closes |
 | ⌘⇧N | New folder |
 | ⌘⌫ | Move to Trash |
 | ⌘E | Eject the selected volumes; volumes also have an eject button in the sidebar and Eject in their context menu |
