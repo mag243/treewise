@@ -11,7 +11,7 @@ import TreewiseModuleInterface
 @Suite struct DemoTreePatternTests {
     private static let folder = "Taxes"
     private static let pattern =
-        "{date:yyyy.MM.dd} Tax Office - <VAT {year}.Q{seq:4}|Payroll {year}.{seq:12}|{text}>"
+        "{date:yyyy.MM.dd} Tax Office - <VAT {year}.Q{quarter:-1}|Payroll {year}.{month:-1}|{text}>"
     private static let fields =
         FileNamePatternsModule.fields + NameTemplate.Field.suppliedByTreewise
 
@@ -69,11 +69,13 @@ import TreewiseModuleInterface
         #expect(try await proposals(for: name).first?.name == first)
     }
 
-    /// A scan is offered the next period of each series, the misspelled name's counted.
-    @Test func offersAScanTheNextPeriods() async throws {
+    /// A scan of March is offered the periods before it: the fourth quarter, which is there,
+    /// with the next one second, and February.
+    @Test func offersAScanThePeriodsOfItsDate() async throws {
         #expect(
             try await proposals(for: "scan0042.pdf").map(\.name) == [
-                "2026.03.12 Tax Office - VAT 2026.Q1", "2026.03.12 Tax Office - Payroll 2026.02",
+                "2026.03.12 Tax Office - VAT 2025.Q4", "2026.03.12 Tax Office - VAT 2026.Q1",
+                "2026.03.12 Tax Office - Payroll 2026.02",
                 "2026.03.12 Tax Office - \(NameTemplate.gap)",
             ])
     }

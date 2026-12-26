@@ -29,7 +29,8 @@ public struct FileNamePatternsModule: NameModule {
         fields: fields, defaultTemplate: "{date:yyyy.MM.dd} {text}", isFree: true,
         summaries: summaries,
         recognizes: [
-            "{date}", "{text}", "{folder}", "{year}", "{seq}", "{seq:2}", "{seq:4}", "{seq:12}",
+            "{date}", "{text}", "{folder}", "{year}", "{month}", "{month:-1}", "{quarter}",
+            "{half}", "{week}", "{seq}",
             "{seq:2-24}", "{seq:2,4,6,8}", "{seq:+10}", "<…|…>",
         ],
         readsYearBefore: true)

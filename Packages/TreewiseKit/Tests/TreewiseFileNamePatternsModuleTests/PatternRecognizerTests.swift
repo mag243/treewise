@@ -20,7 +20,8 @@ import TreewiseModuleInterface
         ]
         #expect(
             recognize(names)
-                == "{date:yyyy.MM.dd} Tax - <Sales {year}.Q{seq:4}|Payroll {year}.{seq:12}|{text}>")
+                == "{date:yyyy.MM.dd} Tax - <Sales {year}.Q{quarter:-1}|Payroll {year}.{month:-1}|{text}>"
+        )
     }
 
     /// A choice describes a folder of a few kinds of names. Pairs of names that happen to
@@ -49,7 +50,7 @@ import TreewiseModuleInterface
         ]
         #expect(
             recognize(names)
-                == "{date:yyyy.MM.dd} Taxes - <VAT {year}.Q{seq:4}|Payroll {year}.{seq:12}>")
+                == "{date:yyyy.MM.dd} Taxes - <VAT {year}.Q{quarter:-1}|Payroll {year}.{month:-1}>")
     }
 
     @Test func findsADateInTheMiddle() {
@@ -62,12 +63,12 @@ import TreewiseModuleInterface
 
     @Test func findsAYearAndAQuarter() {
         let names = ["Report 2025 Q3.pdf", "Report 2025 Q4.pdf", "Report 2026 Q1.pdf"]
-        #expect(recognize(names) == "Report {year} Q{seq:4}")
+        #expect(recognize(names) == "Report {year} Q{quarter:next}")
     }
 
     @Test func findsAYearAndAMonth() {
         let names = ["Salary 2026-01.pdf", "Salary 2026-02.pdf", "Salary 2026-03.pdf"]
-        #expect(recognize(names) == "Salary {year}-{seq:12}")
+        #expect(recognize(names) == "Salary {year}-{month:next}")
     }
 
     @Test func findsTheFolderAmongFixedWords() {
@@ -122,9 +123,10 @@ import TreewiseModuleInterface
             fromNames: names, folderName: "Documents", licence: .none)
         #expect(
             templates.first
-                == "{date:yyyy.MM.dd} Tax - <Sales {year}.Q{seq:4}|Payroll {year}.{seq:12}|{text}>")
+                == "{date:yyyy.MM.dd} Tax - <Sales {year}.Q{quarter:-1}|Payroll {year}.{month:-1}|{text}>"
+        )
         #expect(
-            templates.contains("{date:yyyy.MM.dd} Tax - Payroll {year}.{seq:12}"), "half fit it")
+            templates.contains("{date:yyyy.MM.dd} Tax - Payroll {year}.{month:-1}"), "half fit it")
         #expect(templates.contains("{date:yyyy.MM.dd} Tax - {text}"), "the simpler reading")
     }
 
@@ -155,7 +157,7 @@ import TreewiseModuleInterface
             "Payroll 2026.01.pdf", "Payroll 2026.02.pdf", "Payroll 2026.03.pdf",
             "Payroll 2026.03 correction.pdf",
         ]
-        #expect(recognize(names) == "Payroll {year}.{seq:12}[ correction]")
+        #expect(recognize(names) == "Payroll {year}.{month:next}[ correction]")
     }
 
     @Test func takesInSeveralNamesWithAWordMoreOnce() {
@@ -163,7 +165,7 @@ import TreewiseModuleInterface
             "Payroll 2026.01.pdf", "Payroll 2026.02.pdf", "Payroll 2026.03.pdf",
             "Payroll 2026.01 final.pdf", "Payroll 2026.02 final.pdf", "Letter.pdf",
         ]
-        #expect(recognize(names) == "Payroll {year}.{seq:12}[ final]")
+        #expect(recognize(names) == "Payroll {year}.{month:next}[ final]")
     }
 
     @Test func leavesDifferentWordsAtTheEndOfASeriesOut() {
@@ -171,7 +173,7 @@ import TreewiseModuleInterface
             "Payroll 2026.01.pdf", "Payroll 2026.02.pdf", "Payroll 2026.03.pdf",
             "Payroll 2026.03 correction.pdf", "Payroll 2026.02 copy.pdf",
         ]
-        #expect(recognize(names) == "Payroll {year}.{seq:12}")
+        #expect(recognize(names) == "Payroll {year}.{month:next}")
     }
 
     @Test func leavesAnEndingWithASignOfATemplateOut() {
@@ -179,7 +181,7 @@ import TreewiseModuleInterface
             "Payroll 2026.01.pdf", "Payroll 2026.02.pdf", "Payroll 2026.03.pdf",
             "Payroll 2026.03 [correction.pdf",
         ]
-        #expect(recognize(names) == "Payroll {year}.{seq:12}")
+        #expect(recognize(names) == "Payroll {year}.{month:next}")
     }
 
     @Test func leavesAWordThatMostOfASeriesHaveAsItIs() {
@@ -187,7 +189,7 @@ import TreewiseModuleInterface
             "Payroll 2026.01 final.pdf", "Payroll 2026.02 final.pdf", "Payroll 2026.03 final.pdf",
             "Payroll 2026.04.pdf",
         ]
-        #expect(recognize(names) == "Payroll {year}.{seq:12} final")
+        #expect(recognize(names) == "Payroll {year}.{month:next} final")
     }
 
     @Test func leavesTheLanguageOutWhenTheNamesDoNotTellIt() {
@@ -215,7 +217,7 @@ import TreewiseModuleInterface
     @Test func findsTheSeriesOfATaxFolderAmongItsLetters() {
         #expect(
             recognize(Self.taxLetters, folder: "Belastingen")
-                == "{date:yyyy.MM.dd} Belastingdienst - <Omzetbelasting {year}.Q{seq:4}|Loonheffingen {year}.{seq:12}[ correctie]|{text}>"
+                == "{date:yyyy.MM.dd} Belastingdienst - <Omzetbelasting {year}.Q{quarter:-1}|Loonheffingen {year}.{month:-1}[ correctie]|{text}>"
         )
     }
 
@@ -230,7 +232,7 @@ import TreewiseModuleInterface
             ]
         #expect(
             recognize(names, folder: "Belastingen")
-                == "{date:yyyy.MM.dd} Belastingdienst - <Omzetbelasting {year}.Q{seq:4}|Loonheffingen {year}.{seq:12}[ correctie]|{text}>"
+                == "{date:yyyy.MM.dd} Belastingdienst - <Omzetbelasting {year}.Q{quarter:-1}|Loonheffingen {year}.{month:-1}[ correctie]|{text}>"
         )
     }
 
@@ -255,7 +257,7 @@ import TreewiseModuleInterface
             fromNames: Self.taxLetters, folderName: "Belastingen", licence: .none)
         #expect(
             templates == [
-                "{date:yyyy.MM.dd} Belastingdienst - <Omzetbelasting {year}.Q{seq:4}|Loonheffingen {year}.{seq:12}[ correctie]|{text}>",
+                "{date:yyyy.MM.dd} Belastingdienst - <Omzetbelasting {year}.Q{quarter:-1}|Loonheffingen {year}.{month:-1}[ correctie]|{text}>",
                 "{date:yyyy.MM.dd} Belastingdienst - {text}",
             ])
     }

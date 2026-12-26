@@ -118,16 +118,16 @@ import TreewiseModuleInterface
         #expect(recognize(names) == "Salary {year}.{seq}")
     }
 
-    @Test func monthsStayAFixedSeries() {
+    @Test func monthsAreAPeriod() {
         let names =
             Self.names("Salary 2025-", 1...12, zeros: 2)
             + Self.names("Salary 2026-", 1...3, zeros: 2)
-        #expect(recognize(names) == "Salary {year}-{seq:12}")
+        #expect(recognize(names) == "Salary {year}-{month:next}")
     }
 
-    @Test func aHalfYearIsASeriesOfTwo() {
+    @Test func aHalfYearIsAPeriod() {
         let names = ["Report 2025.H1.pdf", "Report 2025.H2.pdf", "Report 2026.H1.pdf"]
-        #expect(recognize(names, folder: "Reports") == "Report {year}.H{seq:2}")
+        #expect(recognize(names, folder: "Reports") == "Report {year}.H{half:next}")
     }
 
     // MARK: With the same folder a year before
@@ -202,14 +202,14 @@ import TreewiseModuleInterface
 
     @Test func paddedNumbersAfterAYearWithoutACompleteYearAreMonths() {
         let names = Self.names("Report 2026.", [2, 4, 6], zeros: 2)
-        #expect(recognize(names, folder: "Reports") == "Report {year}.{seq:12}")
+        #expect(recognize(names, folder: "Reports") == "Report {year}.{month:next}")
     }
 
     @Test func paddedNumbersThatStepUnevenlyAfterAYearAreMonths() {
         let names =
             Self.names("Report 2025.", [1, 2, 4, 5, 6], zeros: 2)
             + Self.names("Report 2026.", [1], zeros: 2)
-        #expect(recognize(names, folder: "Reports") == "Report {year}.{seq:12}")
+        #expect(recognize(names, folder: "Reports") == "Report {year}.{month:next}")
     }
 
     /// One complete year that steps evenly is a step: an even step is no missing file.

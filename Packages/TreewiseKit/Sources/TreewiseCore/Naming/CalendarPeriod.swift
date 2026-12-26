@@ -73,9 +73,7 @@ struct CalendarPeriod: Hashable, Comparable, Sendable {
     /// The period this many later, or earlier for a count below 0, over the ends of years.
     func moved(by count: Int) -> CalendarPeriod {
         guard let perYear = unit.perYear else {
-            let parts = DateComponents(
-                weekday: Self.monday, weekOfYear: number, yearForWeekOfYear: year)
-            guard let start = Self.weeks.date(from: parts),
+            guard let start = monday,
                 let moved = Self.weeks.date(
                     byAdding: .day, value: count * Self.daysPerWeek, to: start)
             else { return self }
@@ -83,6 +81,26 @@ struct CalendarPeriod: Hashable, Comparable, Sendable {
         }
         let index = year * perYear + number - 1 + count
         return CalendarPeriod(unit: unit, year: index / perYear, number: index % perYear + 1)
+    }
+
+    /// How many periods this one is after `other`, below 0 for one before it; nil for
+    /// another kind of period.
+    func distance(from other: CalendarPeriod) -> Int? {
+        guard unit == other.unit else { return nil }
+        guard let perYear = unit.perYear else {
+            guard let start = other.monday, let end = monday else { return nil }
+            return Self.weeks.dateComponents([.day], from: start, to: end).day.map {
+                $0 / Self.daysPerWeek
+            }
+        }
+        return (year - other.year) * perYear + number - other.number
+    }
+
+    /// The first day of a week.
+    private var monday: Date? {
+        Self.weeks.date(
+            from: DateComponents(
+                weekday: Self.monday, weekOfYear: number, yearForWeekOfYear: year))
     }
 
     private static func week(of day: Date) -> CalendarPeriod {

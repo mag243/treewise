@@ -154,6 +154,25 @@ enum NameTokenizer {
         }
     }
 
+    /// The date a token's text holds, its first day for a month without a day.
+    static func value(ofDate text: String) -> NameTemplate.Value? {
+        let whole = NSRange(text.startIndex..., in: text)
+        for form in dateExpressions {
+            guard let match = form.expression.firstMatch(in: text, range: whole),
+                match.range == whole
+            else { continue }
+            let parts = form.order.compactMap { group in
+                Range(match.range(at: group), in: text).flatMap { Int(text[$0]) }
+            }
+            return parts.count == 3 ? .date(year: parts[0], month: parts[1], day: parts[2]) : nil
+        }
+        let words = text.split(separator: " ")
+        guard let year = words.last.flatMap({ Int($0) }),
+            let month = words.lazy.compactMap({ MonthNames.month(atStartOf: $0)?.month }).first
+        else { return nil }
+        return .date(year: year, month: month, day: words.first.flatMap { Int($0) } ?? 1)
+    }
+
     private static func isBoundary(_ character: Character?) -> Bool {
         guard let character else { return true }
         return !(character.isLetter || character.isNumber)

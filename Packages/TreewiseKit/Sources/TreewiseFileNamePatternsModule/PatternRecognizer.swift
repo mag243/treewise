@@ -20,10 +20,11 @@ enum PatternRecognizer {
     static let years = YearFolders.years
     /// The signs a template reads as its own, which an ending written as fixed text cannot hold.
     private static let templateSigns: Set<Character> = ["[", "]", "{", "}", "<", ">", "|", ":"]
-    /// The quarters after a `Q`, and the months of a year.
+    /// The quarters, halves, months and weeks of a year.
     static let quarters = 1...4
     static let halves = 1...2
     static let months = 1...12
+    static let weeks = 1...53
 
     /// A name's tokens, with the year of the folder it is in, when that folder is one of a
     /// year (ADR 0090).

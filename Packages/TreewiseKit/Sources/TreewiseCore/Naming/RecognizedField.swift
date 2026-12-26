@@ -30,7 +30,7 @@ public struct RecognizedField: Equatable, Sendable {
 
     private static let seriesPrefix = "{seq"
     /// The fields of a part of the year, which a repeating folder writes (ADR 0100).
-    private static let periodPrefixes = ["{month", "{quarter", "{half"]
+    private static let periodPrefixes = ["{month", "{quarter", "{half", "{week"]
     /// How many numbers a series without an end shows before `…`.
     private static let openSeriesShown = 3
 

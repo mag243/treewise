@@ -24,7 +24,7 @@ import TreewiseModuleInterface
         "Invoice for the roof", "Quote", "Reminder", "Letter about the hedge",
     ]
     private static let senders = ["Acme", "Bolt", "Cito", "Delta"]
-    private static let taxChoice = "<VAT {year}.Q{seq:4}|Payroll {year}.{seq:12}|{text}>"
+    private static let taxChoice = "<VAT {year}.Q{quarter:next}|Payroll {year}.{month}|{text}>"
 
     private static func date(_ index: Int) -> String {
         "2025.\(String(format: "%02d", index % 12 + 1)).1\(index % 10)"
@@ -82,8 +82,8 @@ import TreewiseModuleInterface
         Row(
             what: "7 two series of one sender beside invoices from many senders",
             names: taxes + invoices.prefix(4),
-            pattern: "{date:yyyy.MM.dd} <Tax Office - VAT {year}.Q{seq:4}"
-                + "|Tax Office - Payroll {year}.{seq:12}|{text}>"),
+            pattern: "{date:yyyy.MM.dd} <Tax Office - VAT {year}.Q{quarter:next}"
+                + "|Tax Office - Payroll {year}.{month}|{text}>"),
         Row(
             what: "8 many senders, the kind of document in a fixed place",
             names: (0..<12).map {
@@ -103,8 +103,8 @@ import TreewiseModuleInterface
         Row(
             what: "7b two series of one sender beside invoices with their own numbers",
             names: taxes + numbered.prefix(4),
-            pattern: "{date:yyyy.MM.dd} <Tax Office - VAT {year}.Q{seq:4}"
-                + "|Tax Office - Payroll {year}.{seq:12}|{text}>"),
+            pattern: "{date:yyyy.MM.dd} <Tax Office - VAT {year}.Q{quarter:next}"
+                + "|Tax Office - Payroll {year}.{month}|{text}>"),
         Row(
             what: "10b a series with one number far off",
             names: (1...9).map { "Photo \($0).jpg" } + ["Photo 100.jpg"],

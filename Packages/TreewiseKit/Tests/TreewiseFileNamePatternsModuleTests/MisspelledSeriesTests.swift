@@ -28,7 +28,7 @@ import TreewiseModuleInterface
         ]
     private static let misspelled = "2026.02.23 Tax Ofice - Payroll 2026.01.pdf"
     private static let taxPattern =
-        "{date:yyyy.MM.dd} Tax Office - <VAT {year}.Q{seq:4}|Payroll {year}.{seq:12}|{text}>"
+        "{date:yyyy.MM.dd} Tax Office - <VAT {year}.Q{quarter:-1}|Payroll {year}.{month}|{text}>"
 
     private func recognize(_ names: [String], folder: String = "Taxes") -> String? {
         FileNamePatternsModule().derivedTemplates(
@@ -96,8 +96,8 @@ import TreewiseModuleInterface
         let pattern = try #require(recognize(names))
         #expect(
             pattern
-                == "{date:yyyy.MM.dd} <Tax Office - VAT {year}.Q{seq:4}"
-                + "|Tax Office - Payroll {year}.{seq:12}|{text}>")
+                == "{date:yyyy.MM.dd} <Tax Office - VAT {year}.Q{quarter:-1}"
+                + "|Tax Office - Payroll {year}.{month}|{text}>")
         let template = try NameTemplate.parse(pattern, fields: Self.fields).get()
         #expect(invoices.allSatisfy { template.matches(ProposedName.stem(of: $0), fixed: [:]) })
     }
@@ -114,8 +114,8 @@ import TreewiseModuleInterface
             years: nil, partsStartingWithText: true)
         #expect(
             templates.first
-                == "{date:yyyy.MM.dd} <Tax Office - VAT {year}.Q{seq:4}"
-                + "|Tax Office - Payroll {year}.{seq:12}|{text} - Invoice {seq}|{text}>")
+                == "{date:yyyy.MM.dd} <Tax Office - VAT {year}.Q{quarter:-1}"
+                + "|Tax Office - Payroll {year}.{month}|{text} - Invoice {seq}|{text}>")
     }
 
     /// With the names of such a series left out, the others hold too few for a choice.

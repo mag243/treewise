@@ -33,8 +33,8 @@ import TreewiseModuleInterface
     @Test func saysWhatItRecognizes() {
         #expect(
             FileNamePatternsModule().description.recognizes == [
-                "{date}", "{text}", "{folder}", "{year}", "{seq}", "{seq:2}", "{seq:4}",
-                "{seq:12}", "{seq:2-24}", "{seq:2,4,6,8}", "{seq:+10}", "<…|…>",
+                "{date}", "{text}", "{folder}", "{year}", "{month}", "{month:-1}", "{quarter}",
+                "{half}", "{week}", "{seq}", "{seq:2-24}", "{seq:2,4,6,8}", "{seq:+10}", "<…|…>",
             ])
     }
 
