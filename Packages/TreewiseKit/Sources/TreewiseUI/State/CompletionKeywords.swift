@@ -62,7 +62,7 @@ public enum CompletionKeywords {
         }
         let readsContents = order.contains { $0.kind == .date && $0.source == .content }
         var keywords: [CompletionKeyword] = []
-        for field in order where field.source == nil {
+        for field in order where field.kind != .date || field.source == nil {
             let filledBy = fillers[field.valueKey] ?? []
             let which = filledBy.count < addOns.count ? filledBy.joined(separator: ", ") : nil
             guard field.kind == .date else {
@@ -71,9 +71,11 @@ public enum CompletionKeywords {
             }
             keywords += dates(readsContents: readsContents, on: day, what: which)
         }
-        keywords += NameTemplate.Field.suppliedByTreewise.map {
-            keyword(for: $0, on: day, what: nil)
+        let periods = NameTemplate.Field.periods
+        keywords += NameTemplate.Field.suppliedByTreewise.filter { !periods.contains($0) }.map {
+            $0 == .year ? movableYear(on: day) : keyword(for: $0, on: day, what: nil)
         }
+        keywords += periods.map { period($0, on: day) }
         return keywords + offKeywords(offAddOns, besides: keywords, on: day)
     }
 
@@ -174,9 +176,10 @@ public enum CompletionKeywords {
             case (.date, .file): (CompletionFormat.dates(on: day), text("Date of the file, always"))
             case (.date, nil): (CompletionFormat.dates(on: day), text("Date"))
             case (.text, _): (CompletionFormat.cases(of: sampleText), text("Text"))
-            case (.number, _): ([], text("Number"))
+            case (.number, let source): ([], source == nil ? text("Number") : inDocument(field))
             case (.fixed, _): ([], text("Folder’s Name"))
-            case (.year, _): (CompletionFormat.years(on: day), text("Year"))
+            // A period is made by `period`, with what each of its forms gives.
+            case (.year, _), (.period, _): (CompletionFormat.years(on: day), text("Year"))
             case (.sequence, _): (CompletionFormat.series, text("Number in a Series"))
             case (.documentKind, _): (kindFormats, text("Kind of Document"))
             }
@@ -205,7 +208,7 @@ public enum CompletionKeywords {
             + languages + words
     }
 
-    private static func text(_ key: String.LocalizationValue) -> String {
+    static func text(_ key: String.LocalizationValue) -> String {
         String(localized: key, bundle: .module)
     }
 }

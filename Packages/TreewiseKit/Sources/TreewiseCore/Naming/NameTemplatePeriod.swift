@@ -7,6 +7,9 @@ extension NameTemplate {
         var year: Int?
         var seq: String?
         var usesFileYear = false
+        /// The numbers of the calendar's periods, by the keys of their fields (ADR 0207).
+        var numbers: [String: Int] = [:]
+        var note: PeriodNote?
     }
 
     /// One name of a series, as read back.
@@ -17,23 +20,24 @@ extension NameTemplate {
     }
 
     /// The period after the highest in the names that fit `parts`. Without a sequence,
-    /// `{year}` is the year of the file's date; a series without names starts at 1; one at
+    /// `{year}` is the year of the folder, else of the file's date; a series without names starts at 1; one at
     /// its end starts again, in the next year where the name has one, and leaves its number a
     /// gap where that would give a name that is there already.
     static func nextPeriod(for parts: [Part], context: Context, fixed: [String: String]) -> Period {
         let fields = fields(in: parts)
         let hasYear = fields.contains { $0.kind == .year && $0.source == nil }
-        let fileYear = hasYear ? context.fileYear : nil
+        let ownYear = hasYear ? context.folder.year ?? context.fileYear : nil
+        let isFileYear = ownYear != nil && context.folder.year == nil
         guard let series = counterSeries(in: parts) else {
-            return Period(year: fileYear, seq: nil, usesFileYear: fileYear != nil)
+            return Period(year: ownYear, seq: nil, usesFileYear: isFileYear)
         }
         // Only names that fit count, so a number the series cannot give starts nothing.
         let match = matcher(for: parts, fixed: fixed)
         let steps = context.siblingNames.compactMap { step(in: $0, match: match) }
         guard let last = steps.max(by: { ($0.year ?? 0, $0.seq) < ($1.year ?? 0, $1.seq) }) else {
             return Period(
-                year: fileYear, seq: padded(series.first, to: series.width),
-                usesFileYear: fileYear != nil)
+                year: ownYear, seq: padded(series.first, to: series.width),
+                usesFileYear: isFileYear)
         }
         let following = series.number(after: last.seq)
         let seq = following ?? series.first
@@ -48,12 +52,15 @@ extension NameTemplate {
         let width = series.writtenWidth ?? last.width
         guard hasYear else { return Period(year: nil, seq: padded(seq, to: width)) }
         return Period(
-            year: year ?? fileYear, seq: padded(seq, to: width),
-            usesFileYear: year == nil && fileYear != nil)
+            year: year ?? ownYear, seq: padded(seq, to: width),
+            usesFileYear: year == nil && isFileYear)
     }
 
-    /// Whether the template continues a series: it holds a `{seq}`.
-    public var continuesASeries: Bool { Self.counterSeries(in: parts) != nil }
+    /// Whether the names in the folder say what comes next: the template holds a `{seq}` or
+    /// a period.
+    public var continuesASeries: Bool {
+        Self.counterSeries(in: parts) != nil || Self.holdsAPeriod(parts)
+    }
 
     /// Whether a name, without its extension, can count in the template's series: one that
     /// does not fit any of its parts changes nothing of the period that comes next. The
@@ -93,7 +100,7 @@ extension NameTemplate {
         return Step(year: year, seq: seq, width: name[seqRange].count)
     }
 
-    private static func padded(_ number: Int, to width: Int) -> String {
+    static func padded(_ number: Int, to width: Int) -> String {
         let digits = String(number)
         return String(repeating: "0", count: max(0, width - digits.count)) + digits
     }

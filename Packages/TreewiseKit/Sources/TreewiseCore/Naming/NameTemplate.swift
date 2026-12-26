@@ -30,6 +30,8 @@ public struct NameTemplate: Hashable, Sendable {
             /// A kind of document, which a module gives as a `DocumentKind` and Treewise writes
             /// as a word (ADR 0159).
             case documentKind
+            /// A month, quarter, half or week, which Treewise supplies (ADR 0207).
+            case period
         }
 
         /// The name of the folder that holds the item, for every module's templates.
@@ -38,15 +40,20 @@ public struct NameTemplate: Hashable, Sendable {
         public static let year = Field(name: "year", kind: .year)
         /// The next number of a series, for every module's templates.
         public static let seq = Field(name: "seq", kind: .sequence)
+        /// The periods a file can be about, for every module's templates (ADR 0207).
+        public static let periods = CalendarPeriod.Unit.allCases.map {
+            Field(name: $0.rawValue, kind: .period)
+        }
         /// The fields Treewise fills itself, which every module's templates can use.
-        public static let suppliedByTreewise = [folder, year, seq]
+        public static let suppliedByTreewise = [folder, year, seq] + periods
         /// The fields a document's contents give (ADR 0159): every template knows them, so
         /// a pattern stays valid while the add-on that fills them is off, and leaves a gap
         /// where it gives no value. Names only, not the add-on's code (ADR 0055).
         public static let fromContents = [
             Field(name: "sender", kind: .text), Field(name: "number", kind: .number),
             Field(name: "subject", kind: .text), Field(name: "kind", kind: .documentKind),
-            Field(name: "quarter", kind: .number), Field(name: "month", kind: .number),
+            Field(name: "quarter", kind: .number, source: .content),
+            Field(name: "month", kind: .number, source: .content),
         ]
 
         /// Where a field's value comes from, when the template says so: `{date:content}`
@@ -79,7 +86,7 @@ public struct NameTemplate: Hashable, Sendable {
         /// Whether Treewise fills the field, and not a module: a year from the content is the
         /// module's.
         var isSuppliedByTreewise: Bool {
-            source == nil && [.fixed, .year, .sequence].contains(kind)
+            source == nil && [.fixed, .year, .sequence, .period].contains(kind)
         }
 
         /// The key its value is found under: its name, or `date:content` and `date:file` for
@@ -140,6 +147,9 @@ public struct NameTemplate: Hashable, Sendable {
         /// What follows `:` does not fit the field: a date format on a date, or a series on
         /// `{seq}` (ADR 0089).
         case invalidFormat
+        /// A `{year}` is moved, as `{year:-1}`, beside a period or `{seq}` that says which
+        /// year it is (ADR 0207).
+        case movedYearBesidePeriod
     }
 
     /// What Treewise knows of an item and its folder, for the names a template makes.
@@ -150,27 +160,71 @@ public struct NameTemplate: Hashable, Sendable {
         public let currentName: String
         /// The year of the item's date, for a period without a series to continue.
         public let fileYear: Int?
+        /// The file's date, for a period when the values hold none.
+        public let date: SuggestedDate?
+        /// The year of the folder, and the names in it a year before.
+        public let folder: FolderYear
 
         /// Creates a context.
-        public init(siblingNames: [String], currentName: String, fileYear: Int?) {
+        public init(
+            siblingNames: [String], currentName: String, fileYear: Int?,
+            date: SuggestedDate? = nil, folder: FolderYear = .none
+        ) {
             self.siblingNames = siblingNames
             self.currentName = currentName
             self.fileYear = fileYear
+            self.date = date
+            self.folder = folder
         }
 
         /// No folder and no date.
         static let none = Context(siblingNames: [], currentName: "", fileYear: nil)
     }
 
+    /// The year a folder is of, and what the same folder held a year before (ADR 0090).
+    public struct FolderYear: Hashable, Sendable {
+        /// The year of the nearest folder that is one, or nil.
+        public let year: Int?
+        /// The names a year before, without their extensions.
+        public let namesYearBefore: [String]
+        /// The folders' names a year before, by the keys a template reads them under.
+        public let valuesYearBefore: [String: String]
+
+        /// A folder of no year.
+        public static let none = FolderYear(
+            folders: [], namesYearBefore: [])
+
+        /// The year of `folders`, the item's folder first and then those above it.
+        public init(folders: [String], namesYearBefore: [String]) {
+            let index = folders.firstIndex { YearFolders.year(named: $0) != nil }
+            let year = index.flatMap { YearFolders.year(named: folders[$0]) }
+            var before = folders
+            if let index, let year { before[index] = String(year - 1) }
+            self.year = year
+            self.namesYearBefore = namesYearBefore
+            valuesYearBefore = NameTemplate.folderValues(before)
+        }
+    }
+
+    /// What is to be known of the period in a name (ADR 0207).
+    public enum PeriodNote: String, Hashable, Sendable, Codable {
+        /// A name in the folder has this period.
+        case alreadyThere
+        /// `next` had no period to go on from, and took that of the date.
+        case startedFromDate
+    }
+
     /// A name a template made.
     public struct MadeName: Hashable, Sendable {
         /// The name, without an extension.
         public let name: String
-        /// Whether its `{year}` is the year of the file's date, which is to be checked.
+        /// Whether its `{year}` or its period is from the file's date, which is to be checked.
         public let usesFileYear: Bool
         /// The keys of the fields it leaves open, as `sender` or `date:content`, so the
         /// overview can say why (ADR 0159).
         public let gaps: [String]
+        /// What is to be known of its period; nil for nothing.
+        public let periodNote: PeriodNote?
     }
 
     /// One piece of a template.
@@ -198,7 +252,10 @@ public struct NameTemplate: Hashable, Sendable {
     /// ends, so a stray space does not keep it from recognizing its own names.
     public static func parse(_ text: String, fields: [Field]) -> Result<NameTemplate, Problem> {
         var parser = NameTemplateParser(text: singleSpaced(text), fields: fields)
-        return parser.parse().map { NameTemplate(text: text, parts: $0) }
+        return parser.parse().map { NameTemplate(text: text, parts: $0) }.flatMap { template in
+            template.variants.contains { movesAYearBesideAPeriod($0.parts) }
+                ? .failure(.movedYearBesidePeriod) : .success(template)
+        }
     }
 
     /// The first name these values make, without a folder or a date: see `names`.
@@ -218,7 +275,7 @@ public struct NameTemplate: Hashable, Sendable {
         let fixed = Self.fixedValues(in: values)
         let variants = self.variants
         let inOrder = ordered(variants, values: values, context: context, fixed: fixed)
-        let made = inOrder.compactMap { variant in
+        let made = inOrder.flatMap { variant in
             make(variant.parts, from: values, context: context, fixed: fixed).map { (variant, $0) }
         }
         return variants.count > 1
@@ -249,23 +306,32 @@ public struct NameTemplate: Hashable, Sendable {
 
     private func make(
         _ parts: [Part], from values: [String: Value], context: Context, fixed: [String: String]
-    ) -> MadeName? {
+    ) -> [MadeName] {
         let moduleFields = Self.fields(in: parts).filter { !$0.isSuppliedByTreewise }
         guard
             moduleFields.isEmpty
                 || moduleFields.contains(where: { field in
                     Self.write(values[field.valueKey], for: field, format: nil) != nil
                 })
-        else { return nil }
-        let period = Self.nextPeriod(for: parts, context: context, fixed: fixed)
+        else { return [] }
+        let periods =
+            Self.calendarPeriods(for: parts, values: values, context: context, fixed: fixed)
+            ?? [Self.nextPeriod(for: parts, context: context, fixed: fixed)]
+        return periods.map { made(parts, from: values, period: $0, current: context.currentName) }
+    }
+
+    private func made(
+        _ parts: [Part], from values: [String: Value], period: Period, current: String
+    ) -> MadeName {
         var all = values
+        for (key, number) in period.numbers { all[key] = .text(String(number)) }
         if let year = period.year { all[Field.year.name] = .text(String(year)) }
         if let seq = period.seq { all[Field.seq.name] = .text(seq) }
         let name =
-            Self.fill(parts, with: all, current: context.currentName, leavingGaps: true) ?? ""
+            Self.fill(parts, with: all, current: current, leavingGaps: true) ?? ""
         return MadeName(
             name: Self.singleSpaced(name), usesFileYear: period.usesFileYear,
-            gaps: Self.gapKeys(in: parts, values: all))
+            gaps: Self.gapKeys(in: parts, values: all), periodNote: period.note)
     }
 
     /// The folders' names among the values, by the keys `folder`, `folder:2`, … (ADR 0089).
@@ -286,7 +352,7 @@ public struct NameTemplate: Hashable, Sendable {
         }
     }
 
-    private static func formats(in parts: [Part]) -> [FieldFormat] {
+    static func formats(in parts: [Part]) -> [FieldFormat] {
         parts.flatMap { part -> [FieldFormat] in
             switch part {
             case .text, .counter: []

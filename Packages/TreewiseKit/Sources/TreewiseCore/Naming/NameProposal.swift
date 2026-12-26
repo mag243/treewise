@@ -39,17 +39,20 @@ public struct NameProposal: Hashable, Sendable {
     public let gaps: [String]
     /// The rule that made it, when it repairs the name the file has; nil for a new name.
     public let repair: Repair?
+    /// What is to be known of the period in the name; nil for nothing (ADR 0207).
+    public let periodNote: NameTemplate.PeriodNote?
 
     /// Creates a proposal.
     public init(
         name: String, moduleID: String, dateSource: DateSource? = nil, gaps: [String] = [],
-        repair: Repair? = nil
+        repair: Repair? = nil, periodNote: NameTemplate.PeriodNote? = nil
     ) {
         self.name = name
         self.moduleID = moduleID
         self.dateSource = dateSource
         self.gaps = gaps
         self.repair = repair
+        self.periodNote = periodNote
     }
 
     /// Makes the proposals for a module's ranked sets of values, in their order, each with
@@ -63,18 +66,24 @@ public struct NameProposal: Hashable, Sendable {
     ///     for `{folder:2}` and higher (ADR 0089).
     ///   - folderNames: The names in the folder, split once for all its files, for the
     ///     series; the item's own name among them is left out.
+    ///   - namesYearBefore: The names in the same folder a year before, from which a period
+    ///     with `next` goes on when the folder has none (ADR 0207).
     ///   - currentName: The item's name, which puts the part it fits first. When it nearly
     ///     fits, it comes first itself, with the template's fixed text and the folder's name
     ///     written right, or the separator after a field where the values show its end.
     public static func make(
         from valueSets: [[String: NameTemplate.Value]], template: NameTemplate, moduleID: String,
         folderName: String, foldersAbove: [String] = [], suggestedDate: SuggestedDate?,
-        folderNames: FolderNames = FolderNames([]), currentName: String = ""
+        folderNames: FolderNames = FolderNames([]),
+        namesYearBefore: FolderNames = FolderNames([]), currentName: String = ""
     ) -> [NameProposal] {
         let folders = NameTemplate.folderValues([folderName] + foldersAbove)
         let context = NameTemplate.Context(
             siblingNames: folderNames.stems(besides: currentName),
-            currentName: ProposedName.stem(of: currentName), fileYear: suggestedDate?.year)
+            currentName: ProposedName.stem(of: currentName), fileYear: suggestedDate?.year,
+            date: suggestedDate,
+            folder: NameTemplate.FolderYear(
+                folders: [folderName] + foldersAbove, namesYearBefore: namesYearBefore.stems))
         // A name that nearly fits comes first, written right (ADR 0067).
         let corrected =
             template.correctedName(context.currentName, fixed: folders).map {
@@ -92,7 +101,7 @@ public struct NameProposal: Hashable, Sendable {
                 NameProposal(
                     name: made.name, moduleID: moduleID,
                     dateSource: usesDate || made.usesFileYear ? suggestedDate?.source : nil,
-                    gaps: made.gaps)
+                    gaps: made.gaps, periodNote: made.periodNote)
             }
         }
         guard let corrected else { return made }

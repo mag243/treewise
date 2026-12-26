@@ -33,7 +33,11 @@ import TreewiseUI
 
     @Test func anAddOnsPatternCompletesItsFieldsAndTreewisesOwn() {
         let names = CompletionKeywords.pattern(fields: Self.invoices, on: Self.day).map(\.name)
-        #expect(names == ["date", "date:file", "invoice", "folder", "year", "seq"])
+        #expect(
+            names == [
+                "date", "date:file", "invoice", "folder", "year", "seq", "month", "quarter", "half",
+                "week",
+            ])
     }
 
     // MARK: - Fields from contents (ADR 0159)
@@ -94,8 +98,30 @@ import TreewiseUI
             on: Self.day)
         #expect(
             keywords.map(\.name) == [
-                "date", "date:file", "text", "invoice", "folder", "year", "seq",
+                "date", "date:file", "text", "invoice", "folder", "year", "seq", "month",
+                "quarter", "half", "week",
             ])
+    }
+
+    /// Each form shows what it gives today, and `next` what it goes by (ADR 0207).
+    @Test func aPeriodShowsEachOfItsForms() {
+        let keywords = CompletionKeywords.pattern(fields: Self.builtIn, on: Self.day)
+        let shown = { (name: String) in
+            let keyword = keywords.first { $0.name == name }
+            return [keyword?.example] + (keyword?.formats.map(\.example) ?? [])
+        }
+        #expect(shown("quarter") == ["4", "3", "1", nil])
+        #expect(shown("half") == ["2", "1", "1", nil])
+        #expect(shown("week") == ["49", "48", "50", nil])
+        #expect(shown("month").prefix(4) == ["11", "10", "12", nil])
+        #expect(keywords.first { $0.name == "quarter" }?.letter == "Q")
+        #expect(keywords.first { $0.name == "year" }?.formats.map(\.example) == ["26", "2025"])
+    }
+
+    @Test func thePeriodInTheDocumentIsOfferedBesideTheOneFromTheDate() {
+        let content = NameTemplate.Field(name: "month", kind: .number, source: .content)
+        let names = CompletionKeywords.pattern(fields: [content], on: Self.day).map(\.name)
+        #expect(names.contains("month:content") && names.contains("month"))
     }
 
     @Test func aFieldOnlyOneAddOnFillsSaysWhichInASavedPattern() {

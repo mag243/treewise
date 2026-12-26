@@ -103,12 +103,20 @@ public enum NameReviewText {
         case .unknownField(let field):
             String(localized: "This add-on has no field {\(field)}", bundle: .module)
         case .containsPathSeparator: String(localized: "A pattern cannot hold :", bundle: .module)
-        case .invalidFormat:
-            String(
-                localized:
-                    "After : comes a date format; 4, 2-4, 2,4,6, 5-, +10 or 001- after {seq}, with :3 for a width; yy after {year}; a number after {folder}; or lower, upper or title",
+        case .invalidFormat, .movedYearBesidePeriod: textAfterColon(for: problem)
+        }
+    }
+
+    private static func textAfterColon(for problem: NameTemplate.Problem) -> String {
+        if problem == .movedYearBesidePeriod {
+            return String(
+                localized: "{year} follows the period or number beside it, so move that one",
                 bundle: .module)
         }
+        return String(
+            localized:
+                "After : comes a date format; 4, 2-4, 2,4,6, 5-, +10 or 001- after {seq}, with :3 for a width; yy after {year}; a number after {folder}; or lower, upper or title",
+            bundle: .module)
     }
 
     /// Why a name cannot be used.

@@ -7,6 +7,10 @@ extension NameTemplate {
         case date(DateTemplate)
         /// A year in two digits, `{year:yy}`.
         case twoDigitYear
+        /// A year moved by whole years, `{year:-1}` or `{year:yy:-1}` (ADR 0207).
+        case movedYear(Int, twoDigits: Bool)
+        /// A month's format, nil for two digits, and which period it is, `{month:MMMM:-1}`.
+        case period(DateTemplate?, PeriodMove)
         /// The folder this many levels up from the item, `{folder:2}`; 1 is the folder that
         /// holds it.
         case level(Int)
@@ -17,6 +21,23 @@ extension NameTemplate {
         case kindWords([String])
         /// The language a kind of document is written in, `{kind:@nl}`.
         case kindLanguage(String)
+
+        /// What follows a field's `:` in a name pattern, or nil when the field does not take
+        /// it: what its kind takes everywhere, and which period or year is meant (ADR 0207).
+        init?(_ text: String, for field: Field) {
+            let read: FieldFormat? =
+                switch field.kind {
+                case .period:
+                    CalendarPeriod.Unit(rawValue: field.name).flatMap {
+                        periodFormat(text, for: $0)
+                    }
+                // A year from the document is what the document says, and is not moved.
+                case .year where field.source == nil: yearFormat(text)
+                default: Self.read(text, for: field.kind)
+                }
+            guard let read else { return nil }
+            self = read
+        }
 
         /// What follows a field's `:`, read for a field of this kind, or nil when the field
         /// does not take it.
@@ -32,7 +53,7 @@ extension NameTemplate {
             case .fixed: level(text)
             case .text, .number: TextCase(rawValue: text).map(FieldFormat.textCase)
             case .documentKind: self.kind(text)
-            case .sequence: nil
+            case .sequence, .period: nil
             }
         }
 

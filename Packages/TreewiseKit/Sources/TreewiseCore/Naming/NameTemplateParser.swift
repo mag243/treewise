@@ -136,13 +136,13 @@ struct NameTemplateParser {
             guard let after else { return .success(.counter(.counting)) }
             guard let series = NameTemplate.Series(after) else { return .failure(.invalidFormat) }
             return .success(.counter(series))
-        case .date, .number, .text, .fixed, .year, .documentKind:
+        case .date, .number, .text, .fixed, .year, .documentKind, .period:
             guard let after else { return .success(.field(field, format: nil)) }
             // Only the folder field takes a level; another fixed field takes nothing.
             if field.kind == .fixed, field.name != NameTemplate.Field.folder.name {
                 return .failure(.invalidFormat)
             }
-            guard let format = NameTemplate.FieldFormat(after, for: field.kind) else {
+            guard let format = NameTemplate.FieldFormat(after, for: field) else {
                 return .failure(.invalidFormat)
             }
             return .success(.field(field, format: format))
@@ -163,18 +163,21 @@ struct NameTemplateParser {
     private func sourced(_ name: String, after: String?)
         -> Result<(NameTemplate.Field, String?), NameTemplate.Problem>
     {
-        guard
-            let known = fields.first(where: { $0.name == name })
-                ?? NameTemplate.Field.fromContents.first(where: { $0.name == name })
-        else { return .failure(.unknownField(name)) }
+        let named = (fields + NameTemplate.Field.fromContents).filter { $0.name == name }
+        guard !named.isEmpty else { return .failure(.unknownField(name)) }
         // The written source decides, also where the module declares a sourced field of
         // this name, as `{year:content}` beside `{year}`.
         guard let written = after, let (source, rest) = Self.source(in: written) else {
-            return .success((NameTemplate.Field(name: known.name, kind: known.kind), after))
+            let known = named.first { $0.source == nil } ?? named[0]
+            return .success((NameTemplate.Field(name: name, kind: known.kind), after))
         }
-        guard source.fits(known.kind) else { return .failure(.invalidFormat) }
+        // `{month:content}` is another field than `{month}`, with a kind of its own.
+        let known = named.first { $0.source == source } ?? named[0]
+        guard known.source == source || source.fits(known.kind) else {
+            return .failure(.invalidFormat)
+        }
         return .success(
-            (NameTemplate.Field(name: known.name, kind: known.kind, source: source), rest))
+            (NameTemplate.Field(name: name, kind: known.kind, source: source), rest))
     }
 
     /// A source at the start of what follows a field's `:`, as `content` in

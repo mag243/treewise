@@ -164,6 +164,7 @@ extension NameReviewModel {
             from: spelled, template: template, moduleID: moduleID, folderName: folder.name,
             foldersAbove: foldersAbove, suggestedDate: facts[item.id]?.suggestedDate,
             folderNames: seriesNames(for: template).adding(given),
+            namesYearBefore: FolderNames(yearBefore?.years.namesYearBefore ?? []),
             currentName: item.name)
         session?.replaceProposals(proposals, from: moduleID, for: item.id)
     }

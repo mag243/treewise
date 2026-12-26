@@ -64,8 +64,7 @@ extension NameReviewModel {
     /// Whether the field of this key takes its value from a document's contents: the fields
     /// only contents give, and a date that says so (ADR 0159).
     static func isReadFromTheDocument(_ key: String) -> Bool {
-        let name = key.split(separator: ":").first.map(String.init) ?? key
-        if NameTemplate.Field.fromContents.contains(where: { $0.name == name }) { return true }
+        if NameTemplate.Field.fromContents.contains(where: { $0.valueKey == key }) { return true }
         let contentDate = NameTemplate.Field(name: "date", kind: .date, source: .content)
         return key == contentDate.valueKey
     }

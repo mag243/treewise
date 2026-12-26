@@ -12,7 +12,7 @@ extension NameTemplate {
         _ variants: [Variant], values: [String: Value], context: Context, fixed: [String: String]
     ) -> [Variant] {
         guard variants.count > 1 else { return variants }
-        let fromContents = Set(Field.fromContents.map(\.name))
+        let fromContents = Set(Field.fromContents.map(\.valueKey))
         let supplied = Set(Field.suppliedByTreewise.map(\.name))
         let keyed = variants.enumerated().map { index, variant in
             let match = Self.matcher(for: variant.parts, fixed: fixed)
@@ -23,7 +23,7 @@ extension NameTemplate {
                 .filter { !supplied.contains($0) }
             let isFilledByTheDocument =
                 gaps.isEmpty
-                && Self.fields(in: variant.parts).contains { fromContents.contains($0.name) }
+                && Self.fields(in: variant.parts).contains { fromContents.contains($0.valueKey) }
             let rank: Int
             if isFilledByTheDocument {
                 rank = OptionRank.filledByTheDocument
@@ -52,7 +52,7 @@ extension NameTemplate {
     func isOffered(
         _ variant: Variant, making made: MadeName, context: Context, fixed: [String: String]
     ) -> Bool {
-        let fromContents = Set(Field.fromContents.map(\.name))
+        let fromContents = Set(Field.fromContents.map(\.valueKey))
         guard made.gaps.contains(where: fromContents.contains) else { return true }
         return Self.matcher(for: variant.parts, fixed: fixed)(context.currentName) != nil
     }

@@ -13,6 +13,7 @@ extension NameTemplate {
     static let dateGroup = "date"
     static let yearGroup = "year"
     static let seqGroup = "seq"
+    static let periodGroup = "period"
     /// Which groups a pattern captures: a named group for the first date, year and
     /// sequence, or a plain group for every field a module or the series fills.
     struct Capture {
@@ -177,33 +178,9 @@ extension NameTemplate {
         character.map { $0.isLetter || $0.isNumber } ?? false
     }
 
-    /// The key a field's value is found under: its name, or `folder:2` and higher for a
-    /// folder further up (ADR 0089).
-    static func key(of field: Field, format: FieldFormat?) -> String {
-        guard case .level(let level) = format else { return field.valueKey }
-        return folderKey(level: level)
-    }
-
-    static func write(_ value: Value?, for field: Field, format: FieldFormat?) -> String? {
-        switch (value, field.kind) {
-        case (.date(let year, let month, let day), .date):
-            return (format?.dateTemplate ?? .standard).write(year: year, month: month, day: day)
-        case (.text(let code), .documentKind):
-            return DocumentKind(rawValue: code).flatMap {
-                FieldFormat.word(for: $0, format: format)
-            }
-        case (.text(let text), .number), (.text(let text), .text), (.text(let text), .fixed),
-            (.text(let text), .year), (.text(let text), .sequence):
-            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !trimmed.isEmpty else { return nil }
-            switch format {
-            case .twoDigitYear: return String(trimmed.suffix(2))
-            case .textCase(let textCase): return textCase.apply(to: trimmed)
-            default: return trimmed
-            }
-        default:
-            return nil
-        }
+    private static func periodPattern(for field: Field, format: FieldFormat?) -> String {
+        if case .period(let template?, _) = format { return template.pattern }
+        return CalendarPeriod.Unit(rawValue: field.name)?.pattern ?? matchNothing
     }
 
     static func pattern(
@@ -258,7 +235,11 @@ extension NameTemplate {
     private static func yearPattern(
         for field: Field, format: FieldFormat?, captured: inout Capture
     ) -> String {
-        let digits = format == .twoDigitYear ? "[0-9]{2}" : "[0-9]{4}"
+        let isShort =
+            if case .movedYear(_, let twoDigits) = format { twoDigits } else {
+                format == .twoDigitYear
+            }
+        let digits = isShort ? "[0-9]{2}" : "[0-9]{4}"
         guard field.source == nil else {
             return plain(digits, field: field.name, captured: &captured)
         }
@@ -278,6 +259,10 @@ extension NameTemplate {
                 captured: &captured)
         case .year:
             return yearPattern(for: field, format: format, captured: &captured)
+        case .period:
+            return group(
+                periodGroup, periodPattern(for: field, format: format), field: field.name,
+                captured: &captured)
         case .sequence: return group(seqGroup, "[0-9]+", field: field.name, captured: &captured)
         case .documentKind, .number, .text:
             return wordsPattern(for: field, format: format, textCase: textCase, captured: &captured)
