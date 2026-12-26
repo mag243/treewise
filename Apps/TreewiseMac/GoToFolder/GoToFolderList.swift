@@ -18,6 +18,9 @@ final class GoToFolderList: NSStackView {
     private var rowViews: [GoToFolderRowView] = []
     private var shownRows: [GoToFolderModel.Row]?
     private var shownQuery: FolderQuery?
+    private var headings: [GoToFolderHeading] = []
+    private let nothing = GoToFolderHeading(text: "")
+    private var widths: [NSLayoutConstraint] = []
 
     init(model: GoToFolderModel) {
         self.model = model
@@ -52,30 +55,52 @@ final class GoToFolderList: NSStackView {
         onChange()
     }
 
+    /// Shows `rows`; the views of folders that stay are kept, so nothing flickers while
+    /// typing and a row being clicked stays under the pointer.
     private func rebuild(_ rows: [GoToFolderModel.Row]) {
+        let before = rowViews
         rowViews = rows.map { row in
-            GoToFolderRowView(row: row, query: model.query) { [weak self] event in
+            if let kept = before.first(where: { $0.row == row }) {
+                kept.mark(model.query)
+                return kept
+            }
+            return GoToFolderRowView(row: row, query: model.query) { [weak self] event in
                 self?.onClick(row, event)
             }
         }
+        show(model.foundNothing ? [nothingFound()] : withHeadings())
+    }
+
+    /// The rows, each group under its heading.
+    private func withHeadings() -> [NSView] {
         var views: [NSView] = []
         var group: GoToFolderModel.Group?
-        for (row, view) in zip(rows, rowViews) {
-            if row.group != group, let heading = GoToFolderHeading(row.group) {
-                views.append(heading)
+        for view in rowViews {
+            if view.row.group != group, let heading = GoToFolderHeading(view.row.group) {
+                views.append(headings.first { $0.text == heading.text } ?? heading)
             }
-            group = row.group
+            group = view.row.group
             views.append(view)
         }
-        if model.foundNothing {
-            let typed = ShortName.text(model.text.trimmingCharacters(in: .whitespaces))
-            views = [GoToFolderHeading(text: String(localized: "No folder for “\(typed)”"))]
-        }
+        headings = views.compactMap { $0 as? GoToFolderHeading }
+        return views
+    }
+
+    private func nothingFound() -> NSView {
+        let typed = ShortName.text(model.text.trimmingCharacters(in: .whitespaces))
+        nothing.text = String(localized: "No folder for “\(typed)”")
+        return nothing
+    }
+
+    private func show(_ views: [NSView]) {
+        guard views != arrangedSubviews else { return }
         setViews(views, in: .top)
         isHidden = views.isEmpty
-        for view in views {
-            view.widthAnchor.constraint(equalTo: widthAnchor, constant: -2 * Self.inset)
-                .isActive = true
+        // Setting the views drops the constraints of those that were there already.
+        NSLayoutConstraint.deactivate(widths)
+        widths = views.map {
+            $0.widthAnchor.constraint(equalTo: widthAnchor, constant: -2 * Self.inset)
         }
+        NSLayoutConstraint.activate(widths)
     }
 }

@@ -16,6 +16,10 @@ final class GoToFolderRowView: NSView {
 
     private let click: (NSEvent?) -> Void
     private let returnKey = NSTextField(labelWithString: "↩")
+    private let name: NSTextField
+    private let way: NSTextField
+    /// The folder it shows.
+    let row: GoToFolderModel.Row
 
     /// Whether Return opens this folder.
     var isMarked = false {
@@ -29,15 +33,14 @@ final class GoToFolderRowView: NSView {
 
     init(row: GoToFolderModel.Row, query: FolderQuery, click: @escaping (NSEvent?) -> Void) {
         self.click = click
-        super.init(frame: .zero)
+        self.row = row
         let place = row.above.joined(separator: Self.separator)
+        name = Self.label(font: .systemFont(ofSize: Self.nameSize, weight: .medium))
+        way = Self.label(font: TextStyle.small)
+        super.init(frame: .zero)
+        mark(query)
         let icon = NSImageView(image: FolderIcon.image(for: row.id))
         icon.imageScaling = .scaleProportionallyUpOrDown
-        let name = Self.label(
-            row.name, query: query, font: .systemFont(ofSize: Self.nameSize, weight: .medium),
-            color: .labelColor)
-        let way = Self.label(
-            place, query: query, font: TextStyle.small, color: .secondaryLabelColor)
         let words = NSStackView(views: place.isEmpty ? [name] : [name, way])
         words.orientation = .vertical
         words.alignment = .leading
@@ -70,22 +73,37 @@ final class GoToFolderRowView: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
-    /// `text` on one line, its middle left out where it does not fit, with the pieces typed
-    /// on the colour of found text.
-    private static func label(
-        _ text: String, query: FolderQuery, font: NSFont, color: NSColor
-    ) -> NSTextField {
+    /// Puts the pieces typed on the colour of found text.
+    func mark(_ query: FolderQuery) {
+        Self.show(row.name, in: name, color: .labelColor, query: query)
+        Self.show(
+            row.above.joined(separator: Self.separator), in: way, color: .secondaryLabelColor,
+            query: query)
+    }
+
+    /// `text` in `label` on one line, its middle left out where it does not fit.
+    private static func show(
+        _ text: String, in label: NSTextField, color: NSColor, query: FolderQuery
+    ) {
         let oneLine = NSMutableParagraphStyle()
         oneLine.lineBreakMode = .byTruncatingMiddle
         let shown = NSMutableAttributedString(
             string: text,
-            attributes: [.font: font, .foregroundColor: color, .paragraphStyle: oneLine])
+            attributes: [
+                .font: label.font ?? .systemFont(ofSize: nameSize), .foregroundColor: color,
+                .paragraphStyle: oneLine,
+            ])
         for mark in query.marks(in: text) {
             shown.addAttribute(
                 .backgroundColor, value: NSColor.findHighlightColor.withAlphaComponent(0.4),
                 range: NSRange(mark, in: text))
         }
-        let label = NSTextField(labelWithAttributedString: shown)
+        if label.attributedStringValue != shown { label.attributedStringValue = shown }
+    }
+
+    private static func label(font: NSFont) -> NSTextField {
+        let label = NSTextField(labelWithString: "")
+        label.font = font
         label.maximumNumberOfLines = 1
         label.lineBreakMode = .byTruncatingMiddle
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
@@ -102,6 +120,9 @@ final class GoToFolderRowView: NSView {
 
     /// A row in a window that does not take the keyboard is clicked at once.
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
+    /// The press is the row's own: what is behind it does not hear of it.
+    override func mouseDown(with event: NSEvent) {}
 
     override func mouseUp(with event: NSEvent) {
         guard bounds.contains(convert(event.locationInWindow, from: nil)) else { return }

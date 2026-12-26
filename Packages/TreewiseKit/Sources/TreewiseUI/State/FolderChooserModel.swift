@@ -145,7 +145,7 @@ public final class FolderChooserModel {
 
     /// Goes to the folder marked in the field, to look inside.
     public func showMarked() async {
-        guard let marked = field.markedRow?.id else { return }
+        guard let marked = await field.chosenRow()?.id else { return }
         closeField()
         await show(marked)
     }

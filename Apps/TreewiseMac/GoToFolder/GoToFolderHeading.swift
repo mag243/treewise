@@ -8,6 +8,14 @@ final class GoToFolderHeading: NSView {
     private static let inset: CGFloat = 12
     private static let room: CGFloat = 5
 
+    private let label: NSTextField
+
+    /// What it says.
+    var text: String {
+        get { label.stringValue }
+        set { label.stringValue = newValue }
+    }
+
     /// The heading of `group`; none for the folder a typed path names.
     convenience init?(_ group: GoToFolderModel.Group) {
         switch group {
@@ -20,8 +28,8 @@ final class GoToFolderHeading: NSView {
     }
 
     init(text: String) {
+        label = NSTextField(labelWithString: text)
         super.init(frame: .zero)
-        let label = NSTextField(labelWithString: text)
         label.font = .systemFont(ofSize: NSFont.smallSystemFontSize, weight: .semibold)
         label.textColor = .secondaryLabelColor
         label.lineBreakMode = .byTruncatingMiddle

@@ -37,8 +37,8 @@ public final class GoToFolderModel {
 
     /// The folders that fit, by their group.
     public private(set) var rows: [Row] = []
-    /// The row Return opens; nil until something is typed or an arrow is pressed, and while a
-    /// path is looked up.
+    /// The row that is marked; nil until something is typed or an arrow is pressed. Return
+    /// opens `chosenRow`, as this one may be of what was typed before.
     public private(set) var marked: Int?
     /// Whether what is typed fits no folder, known once the search ended.
     public private(set) var foundNothing = false
@@ -64,6 +64,9 @@ public final class GoToFolderModel {
     @ObservationIgnored private let paths: TypedFolders
     @ObservationIgnored private var others: [FileItem.ID] = []
     @ObservationIgnored private var searching: Task<Void, Never>?
+    /// Whether the rows are those of what was typed before: they stay until the next are
+    /// known, so the list does not flicker while typing.
+    @ObservationIgnored private var isBehind = false
 
     /// - Parameters:
     ///   - recent: the folders shown lately, the newest first.
@@ -95,10 +98,11 @@ public final class GoToFolderModel {
         marked.flatMap { rows.indices.contains($0) ? rows[$0] : nil }
     }
 
-    /// The row Return opens, once a path just typed is looked up.
+    /// The row Return opens, once what was typed last is looked up.
     public func chosenRow() async -> Row? {
         if markedRow == nil { await settled() }
-        return markedRow
+        while isBehind, let searching { await searching.value }
+        return isBehind ? nil : markedRow
     }
 
     /// Writes the marked folder into the text, as ⇥ does while a path is typed. Returns
@@ -132,8 +136,7 @@ public final class GoToFolderModel {
         guard !Task.isCancelled, folder == shown else { return }
         here = folders
         guard !query.isEmpty, !query.isPath else { return }
-        show()
-        if !rows.isEmpty { foundNothing = false }
+        showFitting()
     }
 
     /// Leaves out the recent folders that are gone, as they are found out.
@@ -141,33 +144,28 @@ public final class GoToFolderModel {
         for id in recent where await !paths.isFolder(id) {
             guard !Task.isCancelled else { return }
             recent.removeAll { $0 == id }
-            if rows.contains(where: { $0.id == id }) { show() }
+            if !isBehind, rows.contains(where: { $0.id == id }) { show() }
         }
     }
 
     /// Ends the search under way, as when the field closes.
-    public func stop() { searching?.cancel() }
+    public func stop() {
+        searching?.cancel()
+        searching = nil
+    }
 
     /// Waits for the search under way.
     public func settled() async { await searching?.value }
 
     private func search() {
         searching?.cancel()
-        let wasPath = query.isPath
         query = FolderQuery(text)
-        foundNothing = false
-        marked = nil
         guard !query.isEmpty else {
-            others = []
+            (others, foundNothing, isBehind, marked) = ([], false, false, nil)
             return show()
         }
-        if query.isPath {
-            // The rows stay until the path is looked up, so the list does not flicker.
-            others = []
-            if !wasPath { rows = [] }
-        } else {
-            show()
-        }
+        isBehind = true
+        if query.isPath { others = [] } else { showFitting() }
         let (query, text) = (query, text)
         searching = Task { [weak self, finder, delay] in
             if delay > .zero { try? await Task.sleep(for: delay) }
@@ -182,8 +180,19 @@ public final class GoToFolderModel {
         }
     }
 
+    /// Shows the folders of a name known already, if any fits; else what shows stays until
+    /// the search ends.
+    private func showFitting() {
+        guard !fittingRows().isEmpty else { return }
+        if isBehind { marked = nil }
+        (isBehind, foundNothing) = (false, false)
+        show()
+    }
+
     private func show(_ found: [FileItem.ID]) {
         others = found
+        if isBehind { marked = nil }
+        isBehind = false
         show()
         foundNothing = rows.isEmpty
     }
@@ -192,6 +201,7 @@ public final class GoToFolderModel {
         let found = await paths.found(for: text, current: shown?.shownPath ?? paths.home)
             .prefix(Self.mostRows)
         guard !Task.isCancelled else { return }
+        isBehind = false
         filledIn = Dictionary(
             found.map { ($0.id, $0.filledIn) }, uniquingKeysWith: { first, _ in first })
         rows = found.map { folder in

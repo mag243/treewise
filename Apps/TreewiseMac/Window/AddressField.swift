@@ -60,6 +60,7 @@ final class AddressTyping: NSObject, NSTextFieldDelegate {
         field.bezelStyle = .roundedBezel
         field.placeholderString = String(localized: "Address")
         field.setAccessibilityLabel(String(localized: "Address"))
+        field.setAccessibilityIdentifier("addressField")
         field.lineBreakMode = .byTruncatingHead
         field.delegate = self
         field.openInTab = { [weak self] in self?.goToMarked(inTab: true) }
@@ -81,7 +82,17 @@ final class AddressTyping: NSObject, NSTextFieldDelegate {
         model.text = field.stringValue
     }
 
-    func controlTextDidEndEditing(_ notification: Notification) { end() }
+    func controlTextDidEndEditing(_ notification: Notification) {
+        // A press in the list is for the list, whose click ends the typing itself.
+        if !isPressInList { end() }
+    }
+
+    private var isPressInList: Bool {
+        guard let event = NSApp.currentEvent, event.type == .leftMouseDown,
+            event.window === results.window
+        else { return false }
+        return results.bounds.contains(results.convert(event.locationInWindow, from: nil))
+    }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy command: Selector)
         -> Bool

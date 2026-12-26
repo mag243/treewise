@@ -8,7 +8,7 @@ extension XCUIApplication {
     func go(to path: String, timeout: TimeInterval, title: String? = nil) {
         let folder = title ?? String(path.split(separator: "/").last ?? "")
         typeKey("l", modifierFlags: .command)
-        XCTAssertTrue(textFields["Address"].waitForExistence(timeout: timeout))
+        XCTAssertTrue(textFields["addressField"].waitForExistence(timeout: timeout))
         typeKey("a", modifierFlags: .command)
         for character in path + "/" {
             let key = String(character)
