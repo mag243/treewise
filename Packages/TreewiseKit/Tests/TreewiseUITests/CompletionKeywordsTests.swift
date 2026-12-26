@@ -35,7 +35,7 @@ import TreewiseUI
         let names = CompletionKeywords.pattern(fields: Self.invoices, on: Self.day).map(\.name)
         #expect(
             names == [
-                "date", "date:file", "invoice", "folder", "year", "seq", "month", "quarter", "half",
+                "date", "invoice", "folder", "year", "seq", "month", "quarter", "half",
                 "week",
             ])
     }
@@ -53,14 +53,15 @@ import TreewiseUI
     /// Without an add-on that reads contents, `{date}` is the file's date.
     @Test func aDateWithoutContentsIsTheFilesDate() {
         let keywords = CompletionKeywords.pattern(fields: Self.builtIn, on: Self.day)
-        #expect(keywords.map(\.name).prefix(2) == ["date", "date:file"])
+        #expect(keywords.map(\.name).prefix(2) == ["date", "text"])
         #expect(keywords.first?.what == "Date of the file")
     }
 
-    @Test func aDateWithContentsComesFromTheDocumentFirst() {
+    /// `{date}` is the file's date with such an add-on too (ADR 0209).
+    @Test func aDateWithContentsIsTheFilesDateBesideTheDocuments() {
         let keywords = CompletionKeywords.pattern(fields: Self.contents, on: Self.day)
-        #expect(keywords.map(\.name).prefix(3) == ["date", "date:content", "date:file"])
-        #expect(keywords.first?.what == "Date: from the document, else the file")
+        #expect(keywords.map(\.name).prefix(3) == ["date", "date:c", "text"])
+        #expect(keywords.prefix(2).map(\.what) == ["Date of the file", "Date in the document"])
     }
 
     /// The fields of an add-on that is off come last, each saying which add-on fills them,
@@ -69,9 +70,24 @@ import TreewiseUI
         let keywords = CompletionKeywords.pattern(
             fields: Self.builtIn, offAddOns: [("Advanced", Self.contents)], on: Self.day)
         let off = keywords.filter { $0.offAddOn != nil }
-        #expect(off.map(\.name) == ["date:content", "sender", "kind"])
+        #expect(off.map(\.name) == ["date:c", "sender", "kind"])
         #expect(off.allSatisfy { $0.offAddOn == "Advanced" })
         #expect(keywords.suffix(off.count).map(\.name) == off.map(\.name))
+    }
+
+    /// Every keyword and format offered, short and long, is one a pattern takes (ADR 0209).
+    @Test func everyFormOfferedIsOneAPatternTakes() {
+        let keywords = CompletionKeywords.pattern(fields: Self.contents, on: Self.day)
+        let fields = Self.contents + NameTemplate.Field.suppliedByTreewise
+        for keyword in keywords {
+            let names = [keyword.name] + [keyword.longName].compactMap { $0 } + keyword.sourcedNames
+            let formats = keyword.formats.flatMap { [$0.format] + [$0.longForm].compactMap { $0 } }
+            let forms = names + formats.map { keyword.name + ":" + $0 }
+            for form in forms {
+                let read = NameTemplate.parse("{\(form)}", fields: fields)
+                #expect((try? read.get()) != nil, "\(form)")
+            }
+        }
     }
 
     @Test func aKindOffersAWordForEachKindAndTheLanguages() {
@@ -98,7 +114,7 @@ import TreewiseUI
             on: Self.day)
         #expect(
             keywords.map(\.name) == [
-                "date", "date:file", "text", "invoice", "folder", "year", "seq", "month",
+                "date", "text", "invoice", "folder", "year", "seq", "month",
                 "quarter", "half", "week",
             ])
     }
@@ -125,7 +141,7 @@ import TreewiseUI
         for (fields, isOffered) in [([date], false), ([date, content], true)] {
             let month = CompletionKeywords.pattern(fields: fields, on: Self.day)
                 .first { $0.name == "month" }
-            let offered = month?.formats.first { $0.format == "content" }
+            let offered = month?.formats.first { $0.format == "c" }
             #expect((offered?.example == "11") == isOffered)
         }
     }
@@ -264,7 +280,7 @@ import TreewiseUI
     }
 
     @Test(arguments: [
-        ("date", "", "{date:yyyy.MM.dd}"), ("date:content", "", "{date:content:yyyy.MM.dd}"),
+        ("date", "", "{date:.}"), ("date:c", "", "{date:c:.}"),
         ("sender", "", "{sender}"), ("quarter", "Q", "Q{quarter}"),
     ])
     func insertFieldPutsAFieldAsAPatternTakesIt(name: String, letter: String, token: String) {

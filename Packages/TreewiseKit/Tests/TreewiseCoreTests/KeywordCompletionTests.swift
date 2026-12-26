@@ -185,29 +185,63 @@ import TreewiseCore
     }
 }
 
-/// A date's sources in the list (ADR 0159).
+/// The short forms the list offers, and the long ones it follows when they are typed
+/// (ADR 0209).
 extension KeywordCompletionTests {
-    // MARK: - A date's sources (ADR 0159)
+    // MARK: - Short and long forms (ADR 0209)
 
     private static let sources = [
-        date, CompletionKeyword(name: "date:content", formats: date.formats),
-        CompletionKeyword(name: "date:file", formats: date.formats),
+        CompletionKeyword(
+            name: "date",
+            formats: [
+                CompletionFormat("yyyy-MM-dd"), CompletionFormat(".", longForm: "yyyy.MM.dd"),
+            ], sourcedNames: ["date:f", "date:file"]),
+        CompletionKeyword(
+            name: "date:c", longName: "date:content",
+            formats: [
+                CompletionFormat("yyyy-MM-dd"), CompletionFormat(".", longForm: "yyyy.MM.dd"),
+            ]),
+        CompletionKeyword(
+            name: "month",
+            formats: [
+                CompletionFormat("-1"), CompletionFormat("f", longForm: "file"),
+                CompletionFormat("c", longForm: "content"),
+            ], sourcedNames: ["month:f", "month:file", "month:c", "month:content"]),
     ]
 
-    @Test func afterADatesColonComeItsSourcesThenItsFormats() {
-        #expect(
-            Self.rows("{date:|", Self.sources) == [
-                "{date:content}", "{date:content:…}", "{date:file}", "{date:file:…}",
-                "{date:yyyy-MM-dd}", "{date:yyyy.MM.dd}",
-            ])
+    @Test(arguments: [
+        ("{date:|", ["{date:c}", "{date:c:…}", "{date:yyyy-MM-dd}", "{date:.}"]),
+        ("{date:c|", ["{date:c}", "{date:c:…}"]),
+        ("{date:con|", ["{date:content}", "{date:content:…}"]),
+        ("{date:content|", ["{date:content}", "{date:content:…}"]),
+        ("{date:yyyy.|", ["{date:yyyy.MM.dd}"]),
+        ("{month:fi|", ["{month:file}"]), ("{month:c|", ["{month:c}"]),
+    ])
+    func offersTheShortFormAndFollowsTheLongOneTyped(marked: String, expected: [String]) {
+        #expect(Self.rows(marked, Self.sources) == expected)
     }
 
-    @Test func typingASourceNarrowsToIt() {
-        #expect(Self.rows("{date:c|", Self.sources) == ["{date:content}", "{date:content:…}"])
+    @Test(arguments: ["date:c", "date:content", "date:f", "date:file"])
+    func aSourcesColonGivesTheDatesFormats(_ name: String) {
+        #expect(
+            Self.rows("{\(name):|", Self.sources) == ["{\(name):yyyy-MM-dd}", "{\(name):.}"])
     }
 
-    @Test func aSourcesColonGivesItsFormats() {
-        #expect(
-            Self.rows("{date:content:yyyy.|", Self.sources) == ["{date:content:yyyy.MM.dd}"])
+    @Test(arguments: ["month:c", "month:content", "month:f", "month:file"])
+    func aPeriodsSourceIsFollowedByNoOtherSource(_ name: String) {
+        #expect(Self.rows("{\(name):|", Self.sources) == ["{\(name):-1}"])
+    }
+
+    /// A keyword that takes no source, as a command's date, lists nothing after one.
+    @Test func listsNothingAfterASourceAKeywordDoesNotTake() {
+        #expect(Self.rows("{date:f:|") == nil)
+    }
+
+    @Test func leavingTheFormatsKeepsTheSourceAsTyped() {
+        for name in ["date:c", "date:content", "date:f"] {
+            let left = KeywordCompletion.leavingFormat(
+                in: "{\(name):", cursor: name.count + 2, keywords: Self.sources)
+            #expect(left?.text == "{\(name)}")
+        }
     }
 }

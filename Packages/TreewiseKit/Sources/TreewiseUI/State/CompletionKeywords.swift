@@ -38,15 +38,14 @@ public enum CompletionKeywords {
     /// What choosing `keyword` in Insert Field puts in a pattern: a date in the format of the
     /// default pattern, any other field as it is.
     public static func inserted(_ keyword: CompletionKeyword) -> String {
-        let name = keyword.name.hasPrefix("date") ? keyword.name + ":yyyy.MM.dd" : keyword.name
+        let name = keyword.name.hasPrefix("date") ? keyword.name + ":." : keyword.name
         return keyword.letter + "{" + name + "}"
     }
 
     /// A saved pattern, which every add-on for names may fill: each add-on's fields once, in
     /// their order, then Treewise's own; a field only some add-ons fill says which. A date
-    /// comes with its sources, `{date:content}` where an add-on reads contents and
-    /// `{date:file}`; the fields only add-ons that are off fill come last, each with the
-    /// name of its add-on (ADR 0159).
+    /// comes with the document's, `{date:c}`, where an add-on reads contents; the fields only
+    /// add-ons that are off fill come last, each with the name of its add-on (ADR 0159).
     public static func savedPattern(
         addOns: [(name: String, fields: [NameTemplate.Field])],
         offAddOns: [(name: String, fields: [NameTemplate.Field])] = [],
@@ -89,7 +88,7 @@ public enum CompletionKeywords {
         for addOn in offAddOns {
             for field in addOn.fields
             where !NameTemplate.Field.suppliedByTreewise.contains(field)
-                && names.insert(field.valueKey).inserted
+                && names.insert(field.shortName).inserted
             {
                 off.append(keyword(for: field, on: day, what: nil, offAddOn: addOn.name))
             }
@@ -97,27 +96,20 @@ public enum CompletionKeywords {
         return off
     }
 
-    /// `{date}`, then `{date:content}` where an add-on reads contents, then `{date:file}`.
+    /// `{date}`, the file's, then `{date:c}` where an add-on reads contents (ADR 0209).
     private static func dates(
         readsContents: Bool, on day: FolderTemplateValues.Day, what which: String?
     ) -> [CompletionKeyword] {
         let formats = CompletionFormat.dates(on: day)
-        let best =
-            readsContents
-            ? text("Date: from the document, else the file") : text("Date of the file")
-        var dates = [
-            CompletionKeyword(
-                name: "date", formats: formats, what: which ?? best, example: formats.first?.example
-            )
+        let sourced = NameTemplate.Field.Source.file.writtenForms.map { "date:" + $0 }
+        let ofTheFile = CompletionKeyword(
+            name: "date", formats: formats, what: which ?? text("Date of the file"),
+            example: formats.first?.example, sourcedNames: sourced)
+        guard readsContents else { return [ofTheFile] }
+        return [
+            ofTheFile,
+            keyword(for: .init(name: "date", kind: .date, source: .content), on: day, what: nil),
         ]
-        if readsContents {
-            dates.append(
-                keyword(for: .init(name: "date", kind: .date, source: .content), on: day, what: nil)
-            )
-        }
-        dates.append(
-            keyword(for: .init(name: "date", kind: .date, source: .file), on: day, what: nil))
-        return dates
     }
 
     /// A template folder's name: Insert Field's fields for the root, `atRoot`, or a folder
@@ -173,7 +165,7 @@ public enum CompletionKeywords {
         let (formats, word): ([CompletionFormat], String) =
             switch (field.kind, field.source) {
             case (.date, .content): (CompletionFormat.dates(on: day), text("Date in the document"))
-            case (.date, .file): (CompletionFormat.dates(on: day), text("Date of the file, always"))
+            case (.date, .file): (CompletionFormat.dates(on: day), text("Date of the file"))
             case (.date, nil): (CompletionFormat.dates(on: day), text("Date"))
             case (.text, _): (CompletionFormat.cases(of: sampleText), text("Text"))
             case (.number, _): ([], text("Number"))
@@ -184,7 +176,8 @@ public enum CompletionKeywords {
             case (.documentKind, _): (kindFormats, text("Kind of Document"))
             }
         return CompletionKeyword(
-            name: field.valueKey, formats: formats, what: what ?? word,
+            name: field.shortName, longName: field.source == nil ? nil : field.valueKey,
+            formats: formats, what: what ?? word,
             example: field.kind == .date ? formats.first?.example : nil, offAddOn: offAddOn)
     }
 

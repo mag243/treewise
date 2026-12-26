@@ -4,6 +4,9 @@
 public struct CompletionKeyword: Hashable, Sendable {
     /// The name between the braces.
     public let name: String
+    /// The name in full where `name` is its short form, as `date:content` for `date:c`
+    /// (ADR 0209).
+    public let longName: String?
     /// Written before the brace, as `Q` of `Q{quarter}`; empty for none.
     public let letter: String
     /// The formats it takes after a colon, none for a keyword without formats.
@@ -15,13 +18,18 @@ public struct CompletionKeyword: Hashable, Sendable {
     /// The add-on that fills it, when that add-on is off: the list folds such keywords
     /// away at its foot under the add-on's name (ADR 0159).
     public let offAddOn: String?
+    /// The names with a source its formats may follow too, as `date:f` and `date:file`.
+    public let sourcedNames: [String]
 
     /// A keyword named `name`.
     public init(
-        name: String, letter: String = "", formats: [CompletionFormat] = [], what: String = "",
-        example: String? = nil, offAddOn: String? = nil
+        name: String, longName: String? = nil, letter: String = "",
+        formats: [CompletionFormat] = [], what: String = "", example: String? = nil,
+        offAddOn: String? = nil, sourcedNames: [String] = []
     ) {
         self.name = name
+        self.longName = longName
+        self.sourcedNames = sourcedNames
         self.letter = letter
         self.formats = formats
         self.what = what
@@ -34,14 +42,20 @@ public struct CompletionKeyword: Hashable, Sendable {
 public struct CompletionFormat: Hashable, Sendable {
     /// The format as written after the colon.
     public let format: String
+    /// The format in full where `format` is its short form, as `yyyy.MM.dd` for `.`
+    /// (ADR 0209).
+    public let longForm: String?
     /// What it is, as the list says it.
     public let what: String
     /// What it gives today, if anything.
     public let example: String?
 
     /// The format `format`.
-    public init(_ format: String, what: String = "", example: String? = nil) {
+    public init(
+        _ format: String, longForm: String? = nil, what: String = "", example: String? = nil
+    ) {
         self.format = format
+        self.longForm = longForm
         self.what = what
         self.example = example
     }
@@ -128,9 +142,7 @@ public struct KeywordCompletion: Hashable, Sendable {
     {
         guard let (open, typed) = typed(in: text, cursor: cursor),
             let colon = typed.lastIndex(of: ":"),
-            keywords.contains(where: {
-                $0.name.lowercased() == typed[..<colon].lowercased() && !$0.formats.isEmpty
-            })
+            keyword(named: typed[..<colon].lowercased(), in: keywords) != nil
         else { return nil }
         let units = Array(text.utf16)
         let keyword = open + 1 + typed[..<colon].utf16.count
@@ -158,22 +170,18 @@ public struct KeywordCompletion: Hashable, Sendable {
     }
 
     /// The rows for what is typed after the brace. After a keyword's last colon come the
-    /// longer keywords it starts, as `{date:content}` after `{date:` (ADR 0159), then the
-    /// keyword's formats.
+    /// longer keywords it starts, as `{date:c}` after `{date:` (ADR 0159), then the
+    /// keyword's formats; each in full once more than its short form is typed (ADR 0209).
     private static func rows(for typed: String, keywords: [CompletionKeyword]) -> [Row] {
         let lowered = typed.lowercased()
         if let colon = lowered.lastIndex(of: ":"),
-            let keyword = keywords.first(where: {
-                $0.name.lowercased() == lowered[..<colon] && !$0.formats.isEmpty
-            })
+            let keyword = keyword(named: String(lowered[..<colon]), in: keywords)
         {
-            let part = lowered[lowered.index(after: colon)...]
-            let longer = keywords.filter {
-                $0.name.lowercased() != keyword.name.lowercased()
-                    && $0.name.lowercased().hasPrefix(lowered)
-            }
+            let part = String(lowered[lowered.index(after: colon)...])
+            let longer = keywords.filter { $0.name != keyword.name }
+                .compactMap { $0.startingWith(lowered) }
             return longer.flatMap(keywordRows)
-                + keyword.formats.filter { $0.format.lowercased().hasPrefix(part) }
+                + keyword.formats.compactMap { $0.startingWith(part) }
                 .map { .format(keyword, $0) }
         }
         return keywords.filter { keyword in

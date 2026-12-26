@@ -29,12 +29,17 @@ extension CompletionKeywords {
         let sources: [(NameTemplate.Field.Source, String)] =
             [(.file, texts.ofTheFile)] + (readsContents ? [(.content, texts.inDocument)] : [])
         formats += sources.map { source, what in
-            format(source.rawValue, what, of: field, on: day)
+            CompletionFormat(
+                source.shortForm, longForm: source.rawValue, what: what,
+                example: example("{\(field.name):\(source.rawValue)}", on: day))
         }
         return CompletionKeyword(
             name: field.name, letter: letters[field.name] ?? "", formats: formats,
             what: texts.ofTheDate,
-            example: example("{\(field.name)}", on: day))
+            example: example("{\(field.name)}", on: day),
+            sourcedNames: sources.flatMap { source, _ in
+                source.writtenForms.map { "\(field.name):\($0)" }
+            })
     }
 
     /// `{year}` in a name pattern, which can be moved where it stands on its own.

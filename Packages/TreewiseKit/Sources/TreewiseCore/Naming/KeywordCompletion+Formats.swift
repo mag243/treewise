@@ -3,8 +3,11 @@
 extension CompletionFormat {
     /// The date formats offered, the standard one first.
     private static let dateFormats = [
-        "yyyy-MM-dd", "yyyy.MM.dd", "yyyyMMdd", "dd-MM-yyyy", "yyyy-MM", "MMMM yyyy",
+        "yyyy-MM-dd", dotted, "yyyyMMdd", "dd-MM-yyyy", "yyyy-MM", "MMMM yyyy",
     ]
+    /// Year, month and day with dots, in short and in full (ADR 0209).
+    private static let dotted = "."
+    private static let dottedInFull = "yyyy.MM.dd"
     /// The two-digit year's format.
     private static let twoDigitYear = "yy"
 
@@ -15,7 +18,7 @@ extension CompletionFormat {
         dateFormats.compactMap { format in
             DateTemplate(format).map {
                 CompletionFormat(
-                    format,
+                    format, longForm: format == dotted ? dottedInFull : nil,
                     example: $0.write(
                         year: day.year, month: day.month, day: day.day, language: language))
             }

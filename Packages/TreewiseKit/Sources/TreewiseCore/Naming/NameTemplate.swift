@@ -66,9 +66,11 @@ public struct NameTemplate: Hashable, Sendable {
             /// system's.
             case file
 
-            /// The ways to write it after a field's colon: in full, and its first letter
-            /// (ADR 0209).
-            private var writtenForms: [String] { [rawValue, String(rawValue.prefix(1))] }
+            /// Its short form after a field's colon, `c` or `f`, its first letter (ADR 0209).
+            public var shortForm: String { String(rawValue.prefix(1)) }
+
+            /// The ways to write it after a field's colon, the short one first.
+            public var writtenForms: [String] { [shortForm, rawValue] }
 
             /// The source at the start of what follows a field's `:`, as `content` in
             /// `{date:content:yyyy.MM.dd}`, with what follows it, or nil without one.
@@ -107,6 +109,9 @@ public struct NameTemplate: Hashable, Sendable {
         /// The key its value is found under: its name, or `date:content` and `date:file` for
         /// a source (ADR 0159).
         public var valueKey: String { source.map { "\(name):\($0.rawValue)" } ?? name }
+
+        /// The shortest way to write it between the braces, as `date:c` (ADR 0209).
+        public var shortName: String { source.map { "\(name):\($0.shortForm)" } ?? name }
 
         /// Creates a field.
         public init(name: String, kind: Kind, source: Source? = nil) {

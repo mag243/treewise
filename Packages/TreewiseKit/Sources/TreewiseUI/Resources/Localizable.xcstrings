@@ -2171,38 +2171,6 @@
         }
       }
     },
-    "Date of the file, always" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Immer das Datum der Datei"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Altijd de datum van het bestand"
-          }
-        }
-      }
-    },
-    "Date: from the document, else the file" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datum: aus dem Dokument, sonst der Datei"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datum: uit het document, anders van het bestand"
-          }
-        }
-      }
-    },
     "Default command" : {
       "localizations" : {
         "de" : {
