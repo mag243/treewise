@@ -12,12 +12,12 @@ final class GoToFolderPanel: NSPanel, NSTextFieldDelegate, NSWindowDelegate {
     private static let sideRoom: CGFloat = 16
     /// How far down the window the panel starts, as a share of the window's height.
     private static let topShare: CGFloat = 0.2
-    private static let fieldHeight: CGFloat = 56
-    private static let fieldInset: CGFloat = 22
-    private static let glassSpacing: CGFloat = 13
-    private static let fontSize: CGFloat = 24
-    private static let symbolSize: CGFloat = 20
-    private static let cornerRadius: CGFloat = 28
+    private static let fieldHeight: CGFloat = 48
+    private static let fieldInset: CGFloat = 20
+    private static let glassSpacing: CGFloat = 11
+    private static let fontSize: CGFloat = 20
+    private static let symbolSize: CGFloat = 17
+    private static let cornerRadius: CGFloat = 24
     /// The clear room around the glass, which draws its own shadow there from macOS 26: a
     /// window as large as the glass cuts that shadow off square. Before it the window casts
     /// the shadow, and needs no room.

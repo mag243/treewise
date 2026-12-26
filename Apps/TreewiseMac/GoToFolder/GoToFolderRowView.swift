@@ -6,12 +6,11 @@ import TreewiseUI
 /// with the pieces typed marked in both. What a click does is for its list to say.
 @MainActor
 final class GoToFolderRowView: NSView {
-    private static let height: CGFloat = 46
+    private static let height: CGFloat = 36
     private static let inset: CGFloat = 12
-    private static let iconSize: CGFloat = 30
-    private static let iconRoom: CGFloat = 12
-    private static let cornerRadius: CGFloat = 12
-    private static let nameSize: CGFloat = 14
+    private static let iconSize: CGFloat = 20
+    private static let iconRoom: CGFloat = 9
+    private static let cornerRadius: CGFloat = 8
     private static let separator = " ▸ "
 
     private let click: (NSEvent?) -> Void
@@ -35,7 +34,7 @@ final class GoToFolderRowView: NSView {
         self.click = click
         self.row = row
         let place = row.above.joined(separator: Self.separator)
-        name = Self.label(font: .systemFont(ofSize: Self.nameSize, weight: .medium))
+        name = Self.label(font: .systemFont(ofSize: NSFont.systemFontSize))
         way = Self.label(font: TextStyle.small)
         super.init(frame: .zero)
         mark(query)
@@ -90,7 +89,8 @@ final class GoToFolderRowView: NSView {
         let shown = NSMutableAttributedString(
             string: text,
             attributes: [
-                .font: label.font ?? .systemFont(ofSize: nameSize), .foregroundColor: color,
+                .font: label.font ?? .systemFont(ofSize: NSFont.systemFontSize),
+                .foregroundColor: color,
                 .paragraphStyle: oneLine,
             ])
         for mark in query.marks(in: text) {

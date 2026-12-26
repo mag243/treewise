@@ -7,7 +7,7 @@ import TreewiseUI
 @MainActor
 final class GoToFolderList: NSStackView {
     private static let inset: CGFloat = 10
-    private static let bottom: CGFloat = 12
+    private static let bottom: CGFloat = 8
 
     /// Called with a row clicked, and the click unless VoiceOver pressed it.
     var onClick: (GoToFolderModel.Row, NSEvent?) -> Void = { _, _ in }
