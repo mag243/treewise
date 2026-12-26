@@ -146,6 +146,22 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
 .grid thead th { background: var(--row); font-size: 14px; font-weight: 600; color: var(--soft); white-space: nowrap; }
 .grid tbody tr:last-child > * { border-bottom: 0; }
 .grid tbody th { font-weight: 600; }
+.grid code { white-space: nowrap; }
+/* The tables of patterns: a pattern and what it gives stay on one line, the words between them wrap. */
+.pat td:first-child, .pat .out { white-space: nowrap; }
+@media (max-width: 560px) {
+  .grid:not(.pat) code { white-space: normal; }
+  .pat code { font-size: .85em; }
+  .pat thead { display: none; }
+  .pat, .pat tbody { display: block; }
+  .pat tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .pat tr:last-child { border-bottom: 0; }
+  .pat tbody td, .pat tbody th { padding: 0; border: 0; }
+  .pat:not(.saved, .runs, .inserts) td:nth-child(2) { order: 3; width: 100%; }
+  .saved tr > *, .inserts tr > :nth-child(n+3), .runs td:first-child { width: 100%; }
+  .runs td:nth-child(3)::before { content: "After "; color: var(--soft); }
+  .runs td:nth-child(4)::before { content: "comes "; color: var(--soft); }
+}
 .grid td.out { color: var(--soft); }
 .tag { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 99px; background: var(--row); color: var(--soft); font-size: 12px; font-weight: 600; vertical-align: 1px; white-space: nowrap; }
 .grid code, .pill { padding: 1px 6px; border-radius: 6px; background: var(--code); white-space: nowrap; }
@@ -355,7 +371,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
     <h2 class="section"><svg class="folder" aria-hidden="true"><use href="#folder"/></svg>Pattern fields</h2>
     <p class="lead">Edit a pattern in the overview, above the names, or keep your own in Settings › Names; Insert Field beside it shows what it can hold. Text outside braces and brackets is written as it stands.</p>
     <div class="wrap">
-    <table class="grid">
+    <table class="grid pat">
       <thead><tr><th scope="col">Write</th><th scope="col">Gives</th><th scope="col">Example</th></tr></thead>
       <tbody>
         <tr><td><code>{date}</code></td><td>The file’s date, year-month-day</td><td class="out">2026-03-14</td></tr>
@@ -366,12 +382,12 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
         <tr><td><code>{text:title}</code></td><td>A capital at the start of each word; also <code>:lower</code> and <code>:upper</code></td><td class="out">Acme Invoice</td></tr>
         <tr><td><code>{folder}</code></td><td>The name of the file’s folder</td><td class="out">Holiday 2026</td></tr>
         <tr><td><code>{folder:2}</code></td><td>The folder one level up; <code>{folder:3}</code> the one above that</td><td class="out">Client</td></tr>
-        <tr><td><code>{year}</code> <code>{year:yy}</code></td><td>The year of the month, quarter, half year, week or series in the same name; on its own, the year of the folder the file is in, else of the file</td><td class="out">2026 · 26</td></tr>
-        <tr><td><code>{month}</code> <code>{quarter}</code> <code>{half}</code> <code>{week}</code></td><td>The period of the date (see <a href="#periods">Months, quarters, half years and weeks</a>)</td><td class="out">03 · 1 · 1 · 11</td></tr>
+        <tr><td><code>{year}</code><br><code>{year:yy}</code></td><td>The year of the month, quarter, half year, week or series in the same name; on its own, the year of the folder the file is in, else of the file</td><td class="out">2026<br>26</td></tr>
+        <tr><td><code>{month}</code><br><code>{quarter}</code><br><code>{half}</code><br><code>{week}</code></td><td>The period of the date (see <a href="#periods">Months, quarters, half years and weeks</a>)</td><td class="out">03<br>1<br>1<br>11</td></tr>
         <tr><td><code>{seq}</code></td><td>The next number, as wide as the names write it (see <a href="#numbers">Numbers that run</a>)</td><td class="out">Letter 009</td></tr>
         <tr><td><code>[ - draft]</code></td><td>An optional part: left out when its field is empty, or when its fixed text is not in the current name</td><td class="out"><code>{text}[ - draft]</code></td></tr>
         <tr><td><code>{text|folder}</code></td><td>The first of the fields that has a value</td><td class="out">the text, else the folder</td></tr>
-        <tr><td><code>&lt;A|B&gt;</code></td><td>A choice of parts, for a folder with two kinds of names: each gives its own proposal</td><td class="out"><code>Tax - &lt;Sales {year}.Q{seq:4}|{text}&gt;</code></td></tr>
+        <tr><td><code>&lt;A|B&gt;</code></td><td>A choice of parts, for a folder with two kinds of names: each gives its own proposal</td><td class="out"><code>&lt;Letter|Invoice&gt; {seq}</code></td></tr>
       </tbody>
     </table>
     </div>
@@ -380,7 +396,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
     <h3 id="periods">Months, quarters, half years and weeks</h3>
     <p class="small">A payroll return that arrives in January is about December. Say so once in the pattern, and the year goes along. These examples are for a file of 20 January 2026.</p>
     <div class="wrap">
-    <table class="grid">
+    <table class="grid pat">
       <thead><tr><th scope="col">Write</th><th scope="col">Gives</th><th scope="col">Example</th></tr></thead>
       <tbody>
         <tr><td><code>{year}.{month}</code></td><td>The month of the date in the same name, else of the file</td><td class="out">2026.01</td></tr>
@@ -389,7 +405,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
         <tr><td><code>{year} H{half}</code></td><td>The half year</td><td class="out">2026 H1</td></tr>
         <tr><td><code>{year} W{week}</code></td><td>The week, with the year that week belongs to</td><td class="out">2026 W04</td></tr>
         <tr><td><code>{month:MMMM} {year}</code></td><td>The month’s name; <code>{month:MMMM:-1}</code> for the one before</td><td class="out">January 2026</td></tr>
-        <tr><td><code>{year}.{month:next}</code></td><td>The month after the last one in this folder, or in the folder of the year before</td><td class="out">After 2025.12: 2026.01</td></tr>
+        <tr><td><code>{year}.{month:next}</code></td><td>The month after the last one in this folder, or in the folder of the year before; here after 2025.12</td><td class="out">2026.01</td></tr>
         <tr><td><code>{month:f}</code></td><td>The month of the file, whatever other date the name holds; <code>{month:file}</code> in full</td><td class="out">01</td></tr>
         <tr><td><code>{year:-1}</code></td><td>The year before, for a yearly statement; only without a month, quarter, half year, week or <code>{seq}</code> beside it</td><td class="out">2025</td></tr>
       </tbody>
@@ -400,7 +416,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
     <h3>Fields from a document <span class="tag">Advanced File Name Patterns</span> <span class="tag">Mac only</span></h3>
     <p class="small">This paid add-on looks in your PDFs and gives these fields too. Try it for 14 days from Settings › Add-ons. See <a href="privacy.html">Privacy</a> for what it remembers.</p>
     <div class="wrap">
-    <table class="grid">
+    <table class="grid pat">
       <thead><tr><th scope="col">Write</th><th scope="col">Gives</th><th scope="col">Example</th></tr></thead>
       <tbody>
         <tr><td><code>{sender}</code></td><td>Who sent it, from its text or its logo, spelled as the folder writes it</td><td class="out">Acme</td></tr>
@@ -408,7 +424,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
         <tr><td><code>{number}</code></td><td>The document’s own number, as an invoice’s</td><td class="out">2026-0113</td></tr>
         <tr><td><code>{subject}</code></td><td>The subject of a letter</td><td class="out">Rent increase</td></tr>
         <tr><td><code>{date:c}</code></td><td>The date in the document, as its invoice date; <code>{date:c:.}</code> with dots. <code>{date:content}</code> in full. <code>{date}</code> stays the file’s date</td><td class="out">2026-03-14</td></tr>
-        <tr><td><code>{month:c}</code> <code>{quarter:c}</code> <code>{half:c}</code> <code>{week:c}</code></td><td>The period of the date in the document; <code>{month:c:-1}</code> the month before</td><td class="out">03 · 1 · 1 · 11</td></tr>
+        <tr><td><code>{month:c}</code><br><code>{quarter:c}</code><br><code>{half:c}</code><br><code>{week:c}</code></td><td>The period of the date in the document; <code>{month:c:-1}</code> the month before</td><td class="out">03<br>1<br>1<br>11</td></tr>
         <tr><td><code>{year:c}</code></td><td>The year the document is about, as a tax return’s; <code>{year:content}</code> in full</td><td class="out">2025</td></tr>
       </tbody>
     </table>
@@ -417,7 +433,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
 
     <h3 id="date-forms">Date forms</h3>
     <div class="wrap">
-    <table class="grid">
+    <table class="grid pat">
       <thead><tr><th scope="col">Write</th><th scope="col">For</th><th scope="col">Example</th></tr></thead>
       <tbody>
         <tr><td><code>yyyy</code> <code>yy</code></td><td>The year</td><td class="out">2026 · 26</td></tr>
@@ -431,7 +447,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
 
     <h3>Saved patterns</h3>
     <div class="wrap">
-    <table class="grid">
+    <table class="grid pat saved">
       <thead><tr><th scope="col">Treewise starts with</th><th scope="col">Pattern</th><th scope="col">Gives</th></tr></thead>
       <tbody>
         <tr><th scope="row">Date and Text <span class="tag">default</span></th><td><code>{date:yyyy.MM.dd} {text}</code></td><td class="out">2026.03.14 Acme invoice</td></tr>
@@ -448,7 +464,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
     <h2 class="section"><svg class="folder" aria-hidden="true"><use href="#folder"/></svg>Numbers that run</h2>
     <p class="lead">After a colon, <code>{seq}</code> takes the numbers it runs through. At the end of a series that runs per year, it starts again and <code>{year}</code> goes up by one. For a month, quarter, half year or week that follows a date, use <a href="#periods"><code>{month}</code> and the others</a>.</p>
     <div class="wrap">
-    <table class="grid">
+    <table class="grid pat runs">
       <thead><tr><th scope="col">Write</th><th scope="col">Numbers</th><th scope="col">After</th><th scope="col">Comes</th></tr></thead>
       <tbody>
         <tr><td><code>Scan {seq}</code></td><td>1, 2, 3 and on</td><td class="out">Scan 12</td><td>Scan 13</td></tr>
@@ -495,7 +511,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
 
     <h3>Fields in a template</h3>
     <div class="wrap">
-    <table class="grid">
+    <table class="grid pat inserts">
       <thead><tr><th scope="col">Insert Field</th><th scope="col">Writes</th><th scope="col">Makes</th><th scope="col">Where</th></tr></thead>
       <tbody>
         <tr><th scope="row">Year</th><td><code>{year}</code></td><td>The year you choose; Treewise proposes the one missing, or the next</td><td class="out">Any folder</td></tr>
