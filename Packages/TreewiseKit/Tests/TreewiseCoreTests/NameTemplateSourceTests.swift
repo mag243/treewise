@@ -60,7 +60,49 @@ import TreewiseCore
         #expect(name == "2025 2026-03-12")
     }
 
-    @Test func aPlainDateIsTheBestDateTheModuleGives() throws {
+    /// `:c` and `:f` are written forms of `:content` and `:file` (ADR 0209).
+    @Test(arguments: [
+        ("{date:c}", "{date:content}"), ("{date:f}", "{date:file}"),
+        ("{date:c:yyyy.MM.dd}", "{date:content:yyyy.MM.dd}"),
+        ("{date:c:.}", "{date:content:yyyy.MM.dd}"), ("{year:c:yy}", "{year:content:yy}"),
+        ("{month:f}", "{month:file}"), ("{month:c:MMMM:-1}", "{month:content:MMMM:-1}"),
+        ("{week:c:next}", "{week:content:next}"),
+    ])
+    func aShortSourceIsTheLongOne(short: String, long: String) throws {
+        let (short, long) = (try template(short), try template(long))
+        #expect(short.fieldKeys == long.fieldKeys)
+        let values = ["date": Self.fileDate, "date:file": Self.fileDate]
+            .merging(["date:content": Self.documentDate, "year:content": .text("2025")]) { $1 }
+        let context = NameTemplate.Context(
+            siblingNames: [], currentName: "", fileYear: 2026,
+            date: SuggestedDate(year: 2026, month: 3, day: 12, source: .fileSystem))
+        let names = short.names(from: values, context: context).map(\.name)
+        #expect(names == long.names(from: values, context: context).map(\.name))
+        #expect(!names.isEmpty)
+    }
+
+    @Test(arguments: ["{text:c}", "{year:f}", "{folder:c}", "{date:c:xyz}", "{date:x}"])
+    func refusesAShortSourceAFieldDoesNotTake(_ text: String) {
+        #expect(problem(text) == .invalidFormat, "\(text)")
+    }
+
+    /// One separator is year, month and day with it between them (ADR 0209).
+    @Test(arguments: [
+        ("{date:.}", "2026.03.12"), ("{date:_}", "2026_03_12"), ("{date:-}", "2026-03-12"),
+        ("{date:f:.}", "2026.03.12"),
+    ])
+    func aSeparatorAloneIsADatesFormat(_ text: String, name: String) throws {
+        let pattern = try template(text)
+        #expect(pattern.name(from: ["date": Self.fileDate, "date:file": Self.fileDate]) == name)
+        #expect(pattern.matches(name))
+    }
+
+    @Test(arguments: ["{date: }", "{date:..}", "{date:.@nl}", "{month:.}", "{year:.}"])
+    func refusesWhatIsNoSeparatorAlone(_ text: String) {
+        #expect(problem(text) != nil, "\(text)")
+    }
+
+    @Test func aPlainDateIsTheDateTheModuleGives() throws {
         let values = ["date": Self.documentDate, "date:file": Self.fileDate]
         #expect(try template("{date:yyyy.MM.dd}").name(from: values) == "2026.02.28")
     }

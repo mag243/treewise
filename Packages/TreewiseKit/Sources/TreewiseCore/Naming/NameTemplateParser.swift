@@ -168,7 +168,8 @@ struct NameTemplateParser {
         guard !named.isEmpty else { return .failure(.unknownField(name)) }
         // The written source decides, also where the module declares a sourced field of
         // this name, as `{year:content}` beside `{year}`.
-        guard let written = after, let (source, rest) = Self.source(in: written) else {
+        guard let written = after, let (source, rest) = NameTemplate.Field.Source.leading(written)
+        else {
             let known = named.first { $0.source == nil } ?? named[0]
             return .success((NameTemplate.Field(name: name, kind: known.kind), after))
         }
@@ -178,18 +179,6 @@ struct NameTemplateParser {
         }
         return .success(
             (NameTemplate.Field(name: name, kind: known.kind, source: source), rest))
-    }
-
-    /// A source at the start of what follows a field's `:`, as `content` in
-    /// `{date:content:yyyy.MM.dd}`, with what follows it, or nil without one (ADR 0159).
-    private static func source(in text: String) -> (NameTemplate.Field.Source, String?)? {
-        for source in NameTemplate.Field.Source.allCases {
-            if text == source.rawValue { return (source, nil) }
-            if text.hasPrefix(source.rawValue + ":") {
-                return (source, String(text.dropFirst(source.rawValue.count + 1)))
-            }
-        }
-        return nil
     }
 
     private mutating func flushText() {

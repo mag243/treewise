@@ -44,14 +44,14 @@ extension NameTemplate {
     /// being typed can show them too; an unfinished field is none yet.
     public static func fieldTokens(in text: String) -> [FieldMark] {
         let tokens = writtenTokens(in: text)
-        let year = "{\(Field.year.name)"
+        let year = "{\(Field.year.name):"
         let periods = tokens.filter { CalendarPeriod.Unit(rawValue: $0.key) != nil }
         guard !periods.isEmpty else { return tokens }
         return tokens.map { token in
             let written = text[token.range]
-            guard token.key == Field.year.name,
-                !written.hasPrefix(year + ":" + Field.Source.content.rawValue)
-            else { return token }
+            guard token.key == Field.year.name else { return token }
+            let after = written.dropLast().dropFirst(year.count)
+            if written.hasPrefix(year), Field.Source.leading(after) != nil { return token }
             let part = partOfAChoice(at: token.range.lowerBound, in: text)
             let places = periods.map { partOfAChoice(at: $0.range.lowerBound, in: text) }
             // The period in the same part of a choice, else one outside it, which stands in

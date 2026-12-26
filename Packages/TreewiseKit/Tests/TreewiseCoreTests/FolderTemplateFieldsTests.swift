@@ -39,6 +39,9 @@ import Testing
         let iso = FolderTree(name: "{date} Shoot")
         let month = FolderTree(name: "{date:MMMM yyyy}")
         #expect(iso.filling(Self.values(date: day)).name == "2026-11-14 Shoot")
+        #expect(
+            FolderTree(name: "{date:.} Shoot").filling(Self.values(date: day)).name
+                == "2026.11.14 Shoot")
         #expect(month.filling(Self.values(date: day)).name == "November 2026")
         let dutch = FolderTemplateValues(
             year: nil, text: nil, number: nil, date: day, language: .dutch)

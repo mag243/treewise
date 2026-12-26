@@ -45,6 +45,9 @@ import TreewiseCore
         #expect(
             NameTemplate.fieldTokens(in: "{year:content} {month} {month:content}").map(\.key)
                 == ["year", "month", "month"])
+        #expect(NameTemplate.fieldTokens(in: "{year:c} {month}").map(\.key) == ["year", "month"])
+        #expect(
+            NameTemplate.fieldTokens(in: "{year:c:yy} {month}").map(\.key) == ["year", "month"])
     }
 
     @Test func marksTheFolderLikeAnyField() throws {

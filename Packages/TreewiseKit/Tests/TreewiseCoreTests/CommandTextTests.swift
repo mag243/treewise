@@ -121,6 +121,7 @@ import TreewiseCore
     @Test func fillsInTheDayAndTheYearInTheNamePatternsFormats() {
         #expect(filled("echo {date}", values()) == "echo 2026-11-29")
         #expect(filled("echo {date:yyyy.MM.dd}", values()) == "echo 2026.11.29")
+        #expect(filled("echo {date:.}", values()) == "echo 2026.11.29")
         #expect(filled("echo {date:d MMMM yyyy}", values()) == "echo '29 November 2026'")
         #expect(filled("echo {year} {year:yy}", values()) == "echo 2026 26")
     }

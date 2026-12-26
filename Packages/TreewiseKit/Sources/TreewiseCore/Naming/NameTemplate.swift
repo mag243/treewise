@@ -57,14 +57,29 @@ public struct NameTemplate: Hashable, Sendable {
         ]
 
         /// Where a field's value comes from, when the template says so: `{date:content}`
-        /// or `{date:file}` (ADR 0159). Without one, a field takes the best value its
-        /// module has.
+        /// or `{date:file}` (ADR 0159), or in short `{date:c}` and `{date:f}`. Without one,
+        /// a date is the file's (ADR 0209).
         public enum Source: String, Hashable, Sendable, Codable, CaseIterable {
             /// What the document says, as an invoice's date.
             case content
             /// The file's own date: inside the file, as a photo's capture date, or the file
             /// system's.
             case file
+
+            /// The ways to write it after a field's colon: in full, and its first letter
+            /// (ADR 0209).
+            private var writtenForms: [String] { [rawValue, String(rawValue.prefix(1))] }
+
+            /// The source at the start of what follows a field's `:`, as `content` in
+            /// `{date:content:yyyy.MM.dd}`, with what follows it, or nil without one.
+            static func leading(_ text: some StringProtocol) -> (source: Source, rest: String?)? {
+                let parts = text.split(
+                    separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
+                guard let first = parts.first,
+                    let source = allCases.first(where: { $0.writtenForms.contains(String(first)) })
+                else { return nil }
+                return (source, parts.count > 1 ? String(parts[1]) : nil)
+            }
 
             /// The kinds of field that take this source: a date and a period take both, the
             /// period of that date (ADR 0207), a year only the content's.

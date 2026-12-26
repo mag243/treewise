@@ -2,7 +2,8 @@ import Foundation
 
 /// The format of a date field, made of `yyyy`, `yy`, `MM`, `MMMM` (the month's name),
 /// `MMM` (its short name), `dd`, `d` (the day without a leading zero) and separators, with
-/// `@en`, `@nl` or `@de` at the end for the language of a month's name (ADR 0067).
+/// `@en`, `@nl` or `@de` at the end for the language of a month's name (ADR 0067). A
+/// separator alone, as `.`, is year, month and day with it between them (ADR 0209).
 struct DateTemplate: Hashable, Sendable {
     private enum Piece: Hashable, Sendable {
         case longYear
@@ -15,9 +16,7 @@ struct DateTemplate: Hashable, Sendable {
     }
 
     /// The format of a date field that names none.
-    static let standard = DateTemplate(pieces: [
-        .longYear, .separator("-"), .month, .separator("-"), .day,
-    ])
+    static let standard = DateTemplate(separatedBy: "-")
 
     private static let separators: Set<Character> = [".", "-", "_", " "]
     /// The tokens, the longest of each letter first, so `MMMM` is not read as `MM` twice.
@@ -25,20 +24,33 @@ struct DateTemplate: Hashable, Sendable {
         ("yyyy", .longYear), ("yy", .shortYear), ("MMMM", .monthName(short: false)),
         ("MMM", .monthName(short: true)), ("MM", .month), ("dd", .day), ("d", .shortDay),
     ]
+    /// The separators that are a format on their own: a space would not be seen.
+    private static let formats: Set<Character> = [".", "-", "_"]
     private static let languageMark: Character = "@"
 
     private let pieces: [Piece]
     /// The language of a month's name; nil for the app's language.
     private let language: MonthNames.Language?
 
-    private init(pieces: [Piece]) {
+    private init(pieces: [Piece], language: MonthNames.Language?) {
         self.pieces = pieces
-        self.language = nil
+        self.language = language
+    }
+
+    /// Year, month and day with `separator` between them.
+    private init(separatedBy separator: Character) {
+        self.init(
+            pieces: [.longYear, .separator(separator), .month, .separator(separator), .day],
+            language: nil)
     }
 
     /// Reads a format; nil when it holds anything else than tokens and separators, or
     /// names a language Treewise does not speak.
     init?(_ text: String) {
+        if text.count == 1, let separator = text.first, Self.formats.contains(separator) {
+            self = DateTemplate(separatedBy: separator)
+            return
+        }
         var format = Substring(text)
         var language: MonthNames.Language?
         if let mark = text.lastIndex(of: Self.languageMark) {
@@ -48,7 +60,6 @@ struct DateTemplate: Hashable, Sendable {
             language = named
             format = text[..<mark]
         }
-        self.language = language
         var rest = format
         var pieces: [Piece] = []
         while let first = rest.first {
@@ -65,7 +76,7 @@ struct DateTemplate: Hashable, Sendable {
         guard pieces.contains(where: { if case .separator = $0 { false } else { true } }) else {
             return nil
         }
-        self.pieces = pieces
+        self = DateTemplate(pieces: pieces, language: language)
     }
 
     /// Whether it writes the month only, by its number or its name, as a repeating folder's
