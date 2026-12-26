@@ -28,6 +28,25 @@ import TreewiseCore
         #expect(marks == ["date=2026.01.31", "year=2025", "seq=4"])
     }
 
+    /// A year and its period are one, in the name and in the pattern (ADR 0207).
+    @Test func aYearIsMarkedAsThePeriodItBelongsTo() throws {
+        let text = "{date} {folder} <VAT {year}.Q{quarter:-1}|Pay {month} of {year}|{text} {year}>"
+        #expect(
+            try marked(text, "2026-01-20 Tax VAT 2025.Q4")
+                == ["date=2026-01-20", "folder=Tax", "quarter=2025", "quarter=4"])
+        #expect(try marked(text, "2026-01-20 Tax Pay 01 of 2026").last == "month=2026")
+        #expect(
+            NameTemplate.fieldTokens(in: text).map(\.key) == [
+                "date", "folder", "quarter", "quarter", "month", "month", "text", "year",
+            ])
+        #expect(
+            NameTemplate.fieldTokens(in: "{year} <Q{quarter}|{text}>").map(\.key)
+                == ["quarter", "quarter", "text"])
+        #expect(
+            NameTemplate.fieldTokens(in: "{year:content} {month} {month:content}").map(\.key)
+                == ["year", "month", "month"])
+    }
+
     @Test func marksTheFolderLikeAnyField() throws {
         #expect(try marked("{folder} {text}", "Tax Letter") == ["folder=Tax", "text=Letter"])
     }

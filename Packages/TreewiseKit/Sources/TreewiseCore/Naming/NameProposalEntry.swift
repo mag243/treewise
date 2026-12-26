@@ -27,6 +27,8 @@ extension NameProposalSession {
             public internal(set) var gaps: [String] = []
             /// The rule that made it, when it repairs the item's name (ADR 0170).
             public internal(set) var repair: NameProposal.Repair?
+            /// What is to be known of the period in it (ADR 0207).
+            public internal(set) var periodNote: NameTemplate.PeriodNote?
         }
 
         /// Which of the options is current.
@@ -131,6 +133,11 @@ extension NameProposalSession {
         /// Where the current name's date comes from, or nil when it has no suggested date.
         public var currentDateSource: NameProposal.DateSource? {
             currentProposal?.dateSource
+        }
+
+        /// What is to be known of the period in the current name, or nil for nothing.
+        public var currentPeriodNote: NameTemplate.PeriodNote? {
+            currentProposal?.periodNote
         }
 
         /// The keys of the fields the current name leaves open, for the overview to say why;
