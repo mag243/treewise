@@ -30,8 +30,9 @@ The specification of the app's keys (ADR 0022).
 | Double-click | Open, on the side the setting chooses; ⌥ the other side, ⌘ a new tab |
 | Return | Rename; a click on the name of the selected item also renames it, after a short wait, as in Finder |
 | Space | Quick Look |
-| ⌘F | Search in the current folder |
-| ⌘L | Type a path in the address bar: `~`, relative paths and folder-name completion; Return goes, Escape stops |
+| ⌘F | Search in the current folder, or with Subfolders below it too; filter by kind, date and size |
+| ⌘L | Type in the address bar: a piece of a folder's name, or a path, also `~` or a relative one as `../2025`; Tab fills in the marked folder, Return goes, ⌘Return opens a new tab, Escape stops |
+| ⇧⌘G | Go to Folder: the same in a field of its own, starting with your recent folders |
 | ⌘⇧N | New folder |
 | ⌘⌫ | Move to Trash |
 | ⌘E | Eject the selected volumes; volumes also have an eject button in the sidebar and Eject in their context menu |
@@ -46,9 +47,11 @@ The specification of the app's keys (ADR 0022).
 
 ## Name suggestions
 
-*Suggest Names ▸ For Selection…* in a file's or folder's context menu proposes names for its files from a pattern, such as `{date:yyyy.MM.dd} {folder} - {text}`, which Treewise recognizes in the names already there or you type yourself. You approve each name before anything is renamed. While renaming a file, ⌥Esc offers the proposals for that one file.
+*Suggest Names ▸ For Selection…* in a file's or folder's context menu proposes names for its files from a pattern, such as `{date:.} {folder} - {text}`, which Treewise recognizes in the names already there or you type yourself. You approve each name before anything is renamed. While renaming a file, ⌥Esc offers the proposals for that one file.
 
-- **Patterns** hold dates in several forms, also with month names in English, Dutch and German, the folder's name, a running number per year, quarter or month, optional parts and choices between parts.
+- **Patterns** hold dates in several forms, also with month names in English, Dutch and German, the folder's name, a running number, optional parts and choices between parts. `{date}` is always the date of the file, and `{date:.}` writes it as `2026.12.26`.
+- **Months, quarters, half years and weeks** follow the date: `{year}.{month:-1}` is the month before it, so a payroll return that arrives in January gets December of last year.
+- **Folder templates** can hold patterns too: folders made from a template follow its patterns, in every year.
 - **Saved patterns** in Settings > Names: pick one for a folder from the menu beside the pattern. A folder keeps the version it uses and is offered a newer one when you change it.
 - **Add-ons** give the values a pattern needs. The free add-on reads the file's date and its current name, and recognizes the patterns of a folder's names. Paid add-ons will follow, with a one-time licence checked on your Mac.
 
