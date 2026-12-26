@@ -146,12 +146,13 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
 .grid thead th { background: var(--row); font-size: 14px; font-weight: 600; color: var(--soft); white-space: nowrap; }
 .grid tbody tr:last-child > * { border-bottom: 0; }
 .grid tbody th { font-weight: 600; }
+/* Letters of one width look larger than the text around them. */
+code { font-size: .85em; }
 .grid code { white-space: nowrap; }
 /* The tables of patterns: a pattern and what it gives stay on one line, the words between them wrap. */
 .pat td:first-child, .pat .out { white-space: nowrap; }
 @media (max-width: 560px) {
   .grid:not(.pat) code { white-space: normal; }
-  .pat code { font-size: .85em; }
   .pat thead { display: none; }
   .pat, .pat tbody { display: block; }
   .pat tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
@@ -411,7 +412,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
       </tbody>
     </table>
     </div>
-    <p class="small">When a file for that month is there already, Treewise says so and offers the next month as a second choice. A folder that already has a pattern with <code>{seq:12}</code> keeps it; Recognize Again in the overview offers <code>{month}</code>.</p>
+    <p class="small">When a file for that month is there already, Treewise says so and offers the next month as a second choice.</p>
 
     <h3>Fields from a document <span class="tag">Advanced File Name Patterns</span> <span class="tag">Mac only</span></h3>
     <p class="small">This paid add-on looks in your PDFs and gives these fields too. Try it for 14 days from Settings › Add-ons. See <a href="privacy.html">Privacy</a> for what it remembers.</p>
