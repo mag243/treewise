@@ -160,7 +160,7 @@ public struct NameTemplate: Hashable, Sendable {
         public let currentName: String
         /// The year of the item's date, for a period without a series to continue.
         public let fileYear: Int?
-        /// The file's date, for a period when the values hold none.
+        /// The file's date, from which a period is taken.
         public let date: SuggestedDate?
         /// The year of the folder, and the names in it a year before.
         public let folder: FolderYear
@@ -315,7 +315,7 @@ public struct NameTemplate: Hashable, Sendable {
                 })
         else { return [] }
         let periods =
-            Self.calendarPeriods(for: parts, values: values, context: context, fixed: fixed)
+            Self.calendarPeriods(for: parts, context: context, fixed: fixed)
             ?? [Self.nextPeriod(for: parts, context: context, fixed: fixed)]
         return periods.map { made(parts, from: values, period: $0, current: context.currentName) }
     }

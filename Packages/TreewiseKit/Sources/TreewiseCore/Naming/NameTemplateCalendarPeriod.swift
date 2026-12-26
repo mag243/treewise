@@ -1,7 +1,7 @@
 import Foundation
 
 /// The periods a name is about, `{month}`, `{quarter}`, `{half}` and `{week}` with their
-/// `{year}`, from the date and the names that are there (ADR 0207).
+/// `{year}`, from the file's date and the names that are there (ADR 0207).
 extension NameTemplate {
     /// A period field of a template with its move.
     private struct PeriodField: Hashable {
@@ -22,11 +22,11 @@ extension NameTemplate {
     /// go on with; a second, free one when the first is there already. Nil for parts without
     /// a period.
     static func calendarPeriods(
-        for parts: [Part], values: [String: Value], context: Context, fixed: [String: String]
+        for parts: [Part], context: Context, fixed: [String: String]
     ) -> [Period]? {
         let fields = periodFields(in: parts)
         guard let first = fields.first else { return nil }
-        let date = date(for: parts, values: values, context: context)
+        let date = context.date?.value
         let ofDate = date.flatMap { CalendarPeriod(first.unit, of: $0) }
         let there = foundPeriods(in: context.siblingNames, for: parts, fixed: fixed)
         var start: CalendarPeriod?
@@ -42,7 +42,7 @@ extension NameTemplate {
         }
         guard let start else { return [Period()] }
         let usesDate = first.move != .next || note != nil
-        let isFromFile = usesDate && date == context.date?.value
+        let isFromFile = usesDate && date != nil
         let made = Period(
             year: start.year, usesFileYear: isFromFile,
             numbers: numbers(of: fields, first: start, movedBy: 0, date: date), note: note)
@@ -74,16 +74,6 @@ extension NameTemplate {
             }
             numbers[key(of: field.unit, move: field.move)] = period?.number
         }
-    }
-
-    /// The date a period is taken from: that the name itself has, else the one the module
-    /// gives, else the file's.
-    static func date(for parts: [Part], values: [String: Value], context: Context) -> Value? {
-        let keys = fields(in: parts).filter { $0.kind == .date }.map(\.valueKey) + ["date"]
-        for key in keys {
-            if let value = values[key], case .date = value { return value }
-        }
-        return context.date?.value
     }
 
     /// Whether the template holds a period.

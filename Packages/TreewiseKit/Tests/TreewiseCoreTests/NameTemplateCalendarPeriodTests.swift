@@ -77,13 +77,15 @@ import TreewiseCore
         #expect(gap.first?.periodNote == nil, "a missing period is no reason for a mark")
     }
 
-    @Test func theDateInTheNameDecidesAndNotAnotherDateOfTheFile() throws {
-        let read = try made(
-            "{date} {year}.{month:-1}", on: Self.date(2026, 5, 2),
-            values: ["date": .date(year: 2026, month: 1, day: 20)])
-        #expect(read.map(\.name) == ["2026-01-20 2025.12"])
-        #expect(read.first?.dateSource == nil, "the document's date needs no check")
-        #expect(try made("{year}.{month}").first?.dateSource == .insideFile)
+    /// The file's own date decides, also where an add-on read another in the document.
+    @Test func theFilesDateDecidesAndNotTheOneInTheDocument() throws {
+        for pattern in ["{date} {year}.{month:-1}", "{year}.{month:-1}"] {
+            let read = try made(
+                pattern, on: Self.date(2026, 5, 2),
+                values: ["date": .date(year: 2026, month: 1, day: 20)])
+            #expect(read.first?.name.hasSuffix("2026.04") == true)
+            #expect(read.first?.dateSource == .insideFile)
+        }
     }
 
     @Test func withoutADateThePeriodIsAGap() throws {
