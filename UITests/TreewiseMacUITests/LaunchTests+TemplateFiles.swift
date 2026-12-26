@@ -41,11 +41,13 @@ extension LaunchTests {
             panel.textFields.firstMatch.value as? String, "Client Folder Template.json",
             "it proposes a name that says what the file is, with its extension (ADR 0104)")
         // Go to the test's own folder, then save under the name proposed.
-        app.typeKey("g", modifierFlags: [.command, .shift])
-        app.typeText(root.appendingPathComponent("Documents").path + "\r")
-        // On a slow runner the panel may still be taking the path when typing returns,
-        // and the Go to Folder field then lies over Save.
+        // The Go to Folder field lies over Save while it is open: typing waits until it
+        // is there, and Save until it is gone, which on a slow runner takes a moment.
         let save = panel.buttons["Save"]
+        XCTAssertTrue(app.eventually { save.isHittable }, "the panel is ready")
+        app.typeKey("g", modifierFlags: [.command, .shift])
+        XCTAssertTrue(app.eventually { !save.isHittable }, "Go to Folder opens")
+        app.typeText(root.appendingPathComponent("Documents").path + "\r")
         XCTAssertTrue(app.eventually { save.isHittable }, "Go to Folder closes")
         save.click()
         XCTAssertTrue(panel.disappeared(timeout: Self.launchTimeout), "Save closes the panel")
