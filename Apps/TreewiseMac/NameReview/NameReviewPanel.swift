@@ -80,6 +80,12 @@ final class NameReviewPanel: NSObject {
         if entry.isOutOfScope {
             views.append(caption(String(localized: "No add-on can name this file.")))
         }
+        // A name that is taken says as much of its period.
+        if model.conflicts[entry.id] == nil,
+            let text = entry.currentPeriodNote.flatMap(NameReviewText.text(for:))
+        {
+            views.append(warning(text))
+        }
         switch entry.currentDateSource {
         case .fileSystem:
             views.append(warning(String(localized: "Date of the file, check it")))

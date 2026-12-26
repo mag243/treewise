@@ -103,20 +103,46 @@ public enum NameReviewText {
         case .unknownField(let field):
             String(localized: "This add-on has no field {\(field)}", bundle: .module)
         case .containsPathSeparator: String(localized: "A pattern cannot hold :", bundle: .module)
-        case .invalidFormat, .movedYearBesidePeriod: textAfterColon(for: problem)
+        case .invalidFormat, .invalidPeriodFormat, .movedYear, .movedYearBeside:
+            textAfterColon(for: problem)
         }
     }
 
     private static func textAfterColon(for problem: NameTemplate.Problem) -> String {
-        if problem == .movedYearBesidePeriod {
-            return String(
-                localized: "{year} follows the period or number beside it, so move that one",
+        switch problem {
+        case .invalidPeriodFormat("month"):
+            String(
+                localized:
+                    "After the colon in {month} comes file, content, -1, +1, next or MMMM",
+                bundle: .module)
+        case .invalidPeriodFormat(let period):
+            String(
+                localized: "After the colon in {\(period)} comes file, content, -1, +1 or next",
+                bundle: .module)
+        case .movedYear(let move, let period):
+            String(
+                localized:
+                    "Write {\(period):\(move)} instead of {year:\(move)}. The year then changes with it.",
+                bundle: .module)
+        case .movedYearBeside(let field):
+            String(
+                localized:
+                    "Next to {\(field)}, {year} cannot have -1 or +1. Write just {year}.",
+                bundle: .module)
+        default:
+            String(
+                localized:
+                    "After : comes a date format; 4, 2-4, 2,4,6, 5-, +10 or 001- after {seq}, with :3 for a width; yy after {year}; a number after {folder}; or lower, upper or title",
                 bundle: .module)
         }
-        return String(
-            localized:
-                "After : comes a date format; 4, 2-4, 2,4,6, 5-, +10 or 001- after {seq}, with :3 for a width; yy after {year}; a number after {folder}; or lower, upper or title",
-            bundle: .module)
+    }
+
+    /// What is to be known of the period in a proposed name (ADR 0207).
+    public static func text(for note: NameTemplate.PeriodNote) -> String? {
+        switch note {
+        case .alreadyThere(let period): PeriodText.of(period)?.alreadyThere
+        case .startedFromDate(let period): PeriodText.of(period)?.noneBefore
+        }
     }
 
     /// Why a name cannot be used.

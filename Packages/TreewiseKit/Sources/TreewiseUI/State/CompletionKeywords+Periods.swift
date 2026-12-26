@@ -1,4 +1,3 @@
-import Foundation
 import TreewiseCore
 
 /// The keywords of a name pattern for the period a file is about, each form with what it
@@ -14,25 +13,27 @@ extension CompletionKeywords {
     static func period(
         _ field: NameTemplate.Field, readsContents: Bool, on day: FolderTemplateValues.Day
     ) -> CompletionKeyword {
+        guard let texts = PeriodText.of(field.name) else {
+            return CompletionKeyword(name: field.name, what: "")
+        }
         var formats = [
-            format(before, text("One earlier"), of: field, on: day),
-            format(after, text("One later"), of: field, on: day),
-            CompletionFormat(next, what: text("The one after the last in this folder")),
+            format(before, texts.before, of: field, on: day),
+            format(after, texts.after, of: field, on: day),
+            CompletionFormat(next, what: texts.next),
         ]
         if field.name == CompletionKeywords.month {
             formats += [monthsName, monthsName + ":" + before].map {
                 format($0, "", of: field, on: day)
             }
         }
-        let texts = names[field.name]
-        let sources: [(NameTemplate.Field.Source, String.LocalizationValue?)] =
-            [(.file, texts?.ofTheFile)] + (readsContents ? [(.content, texts?.inDocument)] : [])
+        let sources: [(NameTemplate.Field.Source, String)] =
+            [(.file, texts.ofTheFile)] + (readsContents ? [(.content, texts.inDocument)] : [])
         formats += sources.map { source, what in
-            format(source.rawValue, what.map { text($0) } ?? "", of: field, on: day)
+            format(source.rawValue, what, of: field, on: day)
         }
         return CompletionKeyword(
             name: field.name, letter: letters[field.name] ?? "", formats: formats,
-            what: texts.map { text($0.ofTheDate) } ?? "",
+            what: texts.ofTheDate,
             example: example("{\(field.name)}", on: day))
     }
 
@@ -41,42 +42,13 @@ extension CompletionKeywords {
         CompletionKeyword(
             name: NameTemplate.Field.year.name,
             formats: CompletionFormat.years(on: day) + [
-                format(before, text("One earlier"), of: .year, on: day)
+                format(before, text("The year before"), of: .year, on: day)
             ], what: text("Year"))
     }
 
     private static let month = "month"
     /// The letter a period is mostly written with, as in folder templates (ADR 0100).
     private static let letters = ["quarter": "Q", "half": "H"]
-    /// What a period is by the date it is of: the one in the name, the file's, or the one in
-    /// the document.
-    private struct PeriodTexts {
-        let ofTheDate: String.LocalizationValue
-        let ofTheFile: String.LocalizationValue
-        let inDocument: String.LocalizationValue
-    }
-
-    private static var names: [String: PeriodTexts] {
-        [
-            "month": PeriodTexts(
-                ofTheDate: "Month of {date}, else of the file",
-                ofTheFile: "Month of the file, always",
-                inDocument: "Month of the date in the document"),
-            "quarter": PeriodTexts(
-                ofTheDate: "Quarter of {date}, else of the file",
-                ofTheFile: "Quarter of the file, always",
-                inDocument: "Quarter of the date in the document"),
-            "half": PeriodTexts(
-                ofTheDate: "Half year of {date}, else of the file",
-                ofTheFile: "Half year of the file, always",
-                inDocument: "Half year of the date in the document"),
-            "week": PeriodTexts(
-                ofTheDate: "Week of {date}, else of the file",
-                ofTheFile: "Week of the file, always",
-                inDocument: "Week of the date in the document"),
-        ]
-    }
-
     private static func format(
         _ written: String, _ what: String, of field: NameTemplate.Field,
         on day: FolderTemplateValues.Day

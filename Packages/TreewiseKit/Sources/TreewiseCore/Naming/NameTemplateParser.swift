@@ -143,7 +143,8 @@ struct NameTemplateParser {
                 return .failure(.invalidFormat)
             }
             guard let format = NameTemplate.FieldFormat(after, for: field) else {
-                return .failure(.invalidFormat)
+                return .failure(
+                    field.kind == .period ? .invalidPeriodFormat(field.name) : .invalidFormat)
             }
             return .success(.field(field, format: format))
         }

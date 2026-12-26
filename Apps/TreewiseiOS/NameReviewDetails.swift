@@ -48,6 +48,12 @@ struct NameReviewDetails: View {
             texts.append(text)
         }
         texts += entry.personalData.map { NameReviewText.text(for: $0) }
+        // A name that is taken says as much of its period.
+        if model.conflicts[entry.id] == nil,
+            let text = entry.currentPeriodNote.flatMap(NameReviewText.text(for:))
+        {
+            texts.append(text)
+        }
         switch entry.currentDateSource {
         case .fileSystem: texts.append(String(localized: "Date of the file, check it"))
         case .insideFile where model.isPhoto(entry.id):

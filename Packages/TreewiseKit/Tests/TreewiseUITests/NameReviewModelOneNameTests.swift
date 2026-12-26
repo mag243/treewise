@@ -31,6 +31,26 @@ extension NameReviewModelTests {
         #expect(model.conflicts.isEmpty)
     }
 
+    /// Two files of one month: a period does not count on by itself, as a file's date says
+    /// which it is; the later one has the next period one step away (ADR 0207).
+    @Test func ofTwoFilesOfOneMonthTheLaterIsOfferedTheNextMonth() async {
+        let first = addFile("a.txt")
+        let second = addFile("b.txt")
+        let date = SuggestedDate(year: 2026, month: 12, day: 1, source: .fileSystem)
+        let model = await model(host(), suggestedDate: date)
+        await model.setTemplate(Self.free, to: "Doc {year}.{month}")
+        let name = model.session?.entry(first.id)?.currentName
+        #expect(name == "Doc 2026.12.txt")
+        #expect(model.session?.entry(first.id)?.currentPeriodNote == nil)
+        #expect(model.session?.entry(second.id)?.currentName == name)
+        #expect(model.session?.entry(second.id)?.currentPeriodNote == .alreadyThere("month"))
+        #expect(model.conflicts[second.id] == .duplicateInBatch)
+        model.step(second.id, by: .next)
+        #expect(model.session?.entry(second.id)?.currentName == "Doc 2027.01.txt")
+        #expect(model.session?.entry(second.id)?.currentPeriodNote == nil)
+        #expect(model.conflicts.isEmpty)
+    }
+
     @Test func aSeriesClosesUpWhenAnEarlierFileLeavesIt() async {
         _ = addFile("Doc 5.txt")
         let first = addFile("a.txt")

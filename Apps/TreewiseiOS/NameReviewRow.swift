@@ -110,8 +110,9 @@ struct NameReviewRow: View {
     /// Why the name shown cannot be used, as the Mac's row says it.
     private var problem: String? {
         if let conflict = model.conflicts[entry.id] { return NameReviewText.text(for: conflict) }
-        guard entry.currentName != nil, let problem = entry.problem else { return nil }
-        return NameReviewText.text(for: problem)
+        guard entry.currentName != nil else { return nil }
+        return entry.problem.flatMap(NameReviewText.text(for:))
+            ?? entry.currentPeriodNote.flatMap(NameReviewText.text(for:))
     }
 
     private var steps: some View {

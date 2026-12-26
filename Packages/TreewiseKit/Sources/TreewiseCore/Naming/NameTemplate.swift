@@ -147,9 +147,14 @@ public struct NameTemplate: Hashable, Sendable {
         /// What follows `:` does not fit the field: a date format on a date, or a series on
         /// `{seq}` (ADR 0089).
         case invalidFormat
-        /// A `{year}` is moved, as `{year:-1}`, beside a period or `{seq}` that says which
+        /// What follows `:` does not fit the period of this name, as `month` (ADR 0207).
+        case invalidPeriodFormat(String)
+        /// A `{year}` is moved by `move`, as `-1`, beside the period `period`, as `month`,
+        /// which is what to move (ADR 0207).
+        case movedYear(move: String, besidePeriod: String)
+        /// A `{year}` is moved beside this field, as `seq` or `month:-1`, which says which
         /// year it is (ADR 0207).
-        case movedYearBesidePeriod
+        case movedYearBeside(String)
     }
 
     /// What Treewise knows of an item and its folder, for the names a template makes.
@@ -206,12 +211,12 @@ public struct NameTemplate: Hashable, Sendable {
         }
     }
 
-    /// What is to be known of the period in a name (ADR 0207).
-    public enum PeriodNote: String, Hashable, Sendable, Codable {
+    /// What is to be known of the period in a name, with its keyword, as `month` (ADR 0207).
+    public enum PeriodNote: Hashable, Sendable {
         /// A name in the folder has this period.
-        case alreadyThere
+        case alreadyThere(String)
         /// `next` had no period to go on from, and took that of the date.
-        case startedFromDate
+        case startedFromDate(String)
     }
 
     /// A name a template made.
@@ -253,8 +258,8 @@ public struct NameTemplate: Hashable, Sendable {
     public static func parse(_ text: String, fields: [Field]) -> Result<NameTemplate, Problem> {
         var parser = NameTemplateParser(text: singleSpaced(text), fields: fields)
         return parser.parse().map { NameTemplate(text: text, parts: $0) }.flatMap { template in
-            template.variants.contains { movesAYearBesideAPeriod($0.parts) }
-                ? .failure(.movedYearBesidePeriod) : .success(template)
+            template.variants.lazy.compactMap { movedYearProblem(in: $0.parts) }.first
+                .map { .failure($0) } ?? .success(template)
         }
     }
 

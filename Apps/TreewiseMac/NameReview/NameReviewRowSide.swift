@@ -47,6 +47,7 @@ extension NameReviewRowSide {
         repair = entry.currentRepair
         hasProblem =
             model.conflicts[entry.id] != nil || !entry.personalData.isEmpty
+            || entry.currentPeriodNote != nil
             || (entry.currentName != nil && entry.problem != nil && entry.problem != .unchanged)
         if !isSelected {
             skip = .none

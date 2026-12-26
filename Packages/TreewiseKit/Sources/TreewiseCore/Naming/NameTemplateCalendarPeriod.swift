@@ -55,12 +55,12 @@ extension NameTemplate {
         var note: PeriodNote?
         if case .by(let count) = first.move {
             start = ofDate?.moved(by: count)
-            if let start, isThere(start, among: there) { note = .alreadyThere }
+            if let start, isThere(start, among: there) { note = .alreadyThere(first.unit.rawValue) }
         } else if let last = last(before: first.unit, there: there, parts: parts, context) {
             start = last.moved(by: 1)
         } else {
             start = ofDate
-            note = .startedFromDate
+            note = .startedFromDate(first.unit.rawValue)
         }
         guard let start else { return [Period()] }
         let usesDate = first.move != .next || note != nil
@@ -68,7 +68,7 @@ extension NameTemplate {
         let made = Period(
             year: start.year, usesFileYear: isFromFile,
             numbers: numbers(of: fields, first: start, movedBy: 0, dates: dates), note: note)
-        guard note == .alreadyThere,
+        guard case .alreadyThere = note,
             let shift = (1...mostPeriodsTried).first(where: {
                 !isThere(start.moved(by: $0), among: there)
             })
@@ -136,12 +136,20 @@ extension NameTemplate {
         fields(in: parts).contains { $0.kind == .period }
     }
 
-    /// Whether a `{year}` is moved itself where a period or `{seq}` in the same name says
-    /// which year it is.
-    static func movesAYearBesideAPeriod(_ parts: [Part]) -> Bool {
-        let hasOwner = fields(in: parts).contains { $0.kind == .period || $0.kind == .sequence }
-        return hasOwner
-            && formats(in: parts).contains { if case .movedYear = $0 { true } else { false } }
+    /// What is wrong where a `{year}` is moved itself while a period or `{seq}` in the same
+    /// name says which year it is; nil when nothing is.
+    static func movedYearProblem(in parts: [Part]) -> Problem? {
+        let moves = formats(in: parts).compactMap { format -> String? in
+            guard case .movedYear(let count, _) = format else { return nil }
+            return PeriodMove.by(count).written
+        }
+        guard let move = moves.first else { return nil }
+        if let period = periodFields(in: parts).first {
+            return period.move == .by(0)
+                ? .movedYear(move: move, besidePeriod: period.key) : .movedYearBeside(period.key)
+        }
+        let hasSeries = fields(in: parts).contains { $0.kind == .sequence }
+        return hasSeries ? .movedYearBeside(Field.seq.name) : nil
     }
 
     /// The last period to go on from: in this folder, else in the same one a year before.

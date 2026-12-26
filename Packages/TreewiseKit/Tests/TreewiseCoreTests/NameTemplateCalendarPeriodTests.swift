@@ -141,7 +141,7 @@ import TreewiseCore
             "Payroll {year}.{month:-1}",
             among: ["Payroll 2025.12.pdf", "Payroll 2026.01.pdf"])
         #expect(made.map(\.name) == ["Payroll 2025.12", "Payroll 2026.02"])
-        #expect(made.map(\.periodNote) == [.alreadyThere, nil])
+        #expect(made.map(\.periodNote) == [.alreadyThere("month"), nil])
     }
 
     // MARK: Counting on
@@ -165,7 +165,7 @@ import TreewiseCore
     @Test func nextWithoutAPeriodToGoOnFromStartsAtTheDateToBeChecked() throws {
         let made = try made("{year}.{month:next}")
         #expect(made.map(\.name) == ["2026.01"])
-        #expect(made.first?.periodNote == .startedFromDate)
+        #expect(made.first?.periodNote == .startedFromDate("month"))
     }
 
     @Test func nextReadsMonthNamesAndWeeksOverTheYearsEnd() throws {
@@ -201,19 +201,33 @@ import TreewiseCore
     // MARK: What a pattern may hold
 
     @Test(arguments: [
-        "{year:-1}.{month}", "{year:-1}.{seq:12}", "{month:-1} [paid] {year:+1}",
-        "<{year:-1}|{year:-1} Q{quarter}>",
+        ("{year:-1}.{month}", NameTemplate.Problem.movedYear(move: "-1", besidePeriod: "month")),
+        (
+            "{year:yy:+2} {month:content:MMMM}",
+            NameTemplate.Problem.movedYear(move: "+2", besidePeriod: "month:content")
+        ),
+        (
+            "<{year:-1}|{year:-1} Q{quarter}>",
+            NameTemplate.Problem.movedYear(move: "-1", besidePeriod: "quarter")
+        ),
+        ("{month:-1} [paid] {year:+1}", NameTemplate.Problem.movedYearBeside("month:-1")),
+        ("{year:-1}.{seq:12}", NameTemplate.Problem.movedYearBeside("seq")),
     ])
-    func aYearBesideAPeriodIsNotMovedItself(_ text: String) {
-        #expect(Self.problem(text) == .movedYearBesidePeriod)
+    func aYearBesideAPeriodIsNotMovedItself(_ text: String, _ problem: NameTemplate.Problem) {
+        #expect(Self.problem(text) == problem)
     }
 
     @Test(arguments: [
         "{month:0}", "{month:-0}", "{month:1}", "{month:yyyy}", "{month:MM:next:next}",
-        "{quarter:MM}", "{week:Next}", "{year:next}", "{seq:-1}", "{month:}",
-        "{year:content:-1}", "{month:-1:content}", "{quarter:content:MM}", "{seq:content}",
+        "{quarter:MM}", "{week:Next}", "{month:}", "{month:-1:content}", "{quarter:content:MM}",
     ])
     func refusesWhatNoPeriodTakes(_ text: String) {
+        let period = String(text.dropFirst().prefix { $0 != ":" })
+        #expect(Self.problem(text + " a") == .invalidPeriodFormat(period))
+    }
+
+    @Test(arguments: ["{year:next}", "{year:content:-1}", "{seq:-1}", "{seq:content}"])
+    func refusesAPeriodsFormsOnAnotherField(_ text: String) {
         #expect(Self.problem(text + " a") == .invalidFormat)
     }
 
