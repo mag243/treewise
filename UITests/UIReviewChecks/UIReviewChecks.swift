@@ -117,6 +117,7 @@ enum UIReviewChecks {
             found += notSpanning(lists, window: window.frame)
             found += emptyBands(placed, window: window.frame)
             found += raggedStarts(leaves) + tallWindow(window)
+            found += crampedPopUps(leaves)
         }
         if readableLines { found += overlongLines(placed) }
         return found

@@ -108,6 +108,7 @@ final class SettingsGeneralPane: NSViewController {
         form.row(nil, expandsSidebar)
         form.row(nil, marksPatterns)
         form.row(nil, marksTemplates)
+        form.group()
         form.row("Row size:", rowSize)
         form.group()
         updates.isEnabled = updater.isRunning
