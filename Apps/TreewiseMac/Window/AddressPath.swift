@@ -138,7 +138,8 @@ final class AddressPath: NSView {
     private func overflowMenu(_ hidden: ArraySlice<PathComponent>) -> NSMenu {
         let menu = NSMenu()
         // A pull-down button shows its first item as its own title.
-        let title = NSMenuItem()
+        // Without a title of its own an item is called `NSMenuItem`, which the button shows.
+        let title = NSMenuItem(title: "", action: nil, keyEquivalent: "")
         title.image = NSImage(
             systemSymbolName: "chevron.left.2",
             accessibilityDescription: String(localized: "Folders Above"))

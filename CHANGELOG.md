@@ -32,6 +32,7 @@ Any folder a few letters away, search that finds files in subfolders too, one na
 - **Clearer and shorter texts,** and longer lists have one checkbox for all.
 
 ### Fixed
+- The address bar shows only « for the folders that do not fit, without a stray text after it.
 - Edit Folders… in Smart Filing opens with its folders in it, instead of empty at first.
 - Settings ▸ Commands points at the right tab for choosing your terminal.
 - A search that finds nothing no longer makes Treewise offer to fill a folder that is not empty.

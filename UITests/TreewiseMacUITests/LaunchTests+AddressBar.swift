@@ -61,6 +61,7 @@ extension LaunchTests {
 
         let above = app.menuButtons["Folders Above"]
         XCTAssertTrue(above.appeared(timeout: Self.launchTimeout), "« shows")
+        XCTAssertEqual(above.title, "", "« stands alone")
         XCTAssertTrue(app.buttons["Deepest"].isHittable, "the folder shown keeps its place")
         above.click()
         let rootItem = app.menuItems[root.lastPathComponent]
@@ -165,7 +166,8 @@ extension LaunchTests {
         XCTAssertTrue(app.staticTexts["In “Projects”"].exists)
         tests.click()
         XCTAssertTrue(
-            app.windows(titled: "Tests").firstMatch.appeared(timeout: Self.launchTimeout))
+            app.windows(titled: "Tests").firstMatch.appeared(timeout: Self.launchTimeout),
+            "a click goes there: \(app.windows.firstMatch.title), list \(tests.exists)")
         XCTAssertTrue(app.eventually { !field.exists && !tests.exists }, "the list goes too")
     }
 

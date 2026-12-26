@@ -94,7 +94,7 @@ enum UIReviewChecks {
         var found: [UIReviewFinding] = []
         found += collapsed(leaves)
         found += outside(leaves, window: window.frame)
-        found += overlapping(leaves)
+        found += overlapping(leaves) + codeNames(leaves)
         found += tooClose(leaves, window: window.frame, windowToo: isSettingsPane)
         found += emptyRows(placed)
         found += offCentre(placed)
