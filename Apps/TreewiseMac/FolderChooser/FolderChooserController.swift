@@ -12,8 +12,12 @@ final class FolderChooserController: NSViewController {
     static let leastChoosing = CGSize(width: 480, height: 360)
     private static let leastColumn: CGFloat = 150
     /// The share of the width the left list has at first.
-    private static let leftShare: CGFloat = 0.44
+    private static let leftShare: CGFloat = 0.4
     private static let placesShare: CGFloat = 0.32
+    /// How firmly the columns hold their widths: above `defaultLow`, at which names ask for
+    /// room, and below a drag of the line.
+    private static let leftHolding = NSLayoutConstraint.Priority.defaultLow + 10
+    private static let rightHolding = NSLayoutConstraint.Priority.defaultLow + 5
 
     private let model: FolderChooserModel
     private let words: FolderChooser
@@ -27,7 +31,9 @@ final class FolderChooserController: NSViewController {
     private lazy var results = ChooserResults.make(for: model) { [weak self] in self?.choose() }
     private let target = NSTextField(labelWithString: "")
     private lazy var confirm = ClosureButton(title: words.button) { [weak self] in self?.choose() }
-    private var hasPlacedDivider = false
+    /// The width the line was placed for; it follows the sheet's until the sheet shows.
+    private var placedWidth: CGFloat = 0
+    private var hasAppeared = false
     /// Called with the folder chosen, or nil.
     var finish: (FileItem.ID?) -> Void = { _ in }
 
@@ -98,6 +104,11 @@ final class FolderChooserController: NSViewController {
                 .isActive = true
             split.addArrangedSubview(column)
         }
+        // Only the user moves the line: each column holds its width firmer than the names in
+        // it ask for theirs, so neither what the lists show nor what the field finds does.
+        // A wider sheet gives its room to the folders.
+        split.setHoldingPriority(Self.leftHolding, forSubviewAt: 0)
+        split.setHoldingPriority(Self.rightHolding, forSubviewAt: 1)
         split.setAccessibilityIdentifier("folderChooserSplit")
     }
 
@@ -120,8 +131,8 @@ final class FolderChooserController: NSViewController {
 
     override func viewDidLayout() {
         super.viewDidLayout()
-        guard !hasPlacedDivider, split.frame.width > 0 else { return }
-        hasPlacedDivider = true
+        guard !hasAppeared, split.frame.width != placedWidth else { return }
+        placedWidth = split.frame.width
         split.setPosition(
             (split.frame.width * (isSending ? Self.leftShare : Self.placesShare)).rounded(),
             ofDividerAt: 0)
@@ -129,6 +140,7 @@ final class FolderChooserController: NSViewController {
 
     override func viewDidAppear() {
         super.viewDidAppear()
+        hasAppeared = true
         view.window?.makeFirstResponder(field)
     }
 

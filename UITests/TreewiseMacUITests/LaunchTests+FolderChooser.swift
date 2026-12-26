@@ -111,6 +111,42 @@ extension LaunchTests {
         XCTAssertTrue(app.eventually { self.exists("Inbox/Letters/Scan 1.txt") })
     }
 
+    /// What goes along gets two fifths of the width and where to three; from there only the
+    /// user moves the line, not what the lists show or the field finds (ADR 0204).
+    @MainActor
+    func testTheLineBetweenTheListsStaysWhereItIsPut() throws {
+        let long = "Letters and agreements with the housing association about the roof 2026"
+        try FileManager.default.createDirectory(
+            at: try XCTUnwrap(root).appendingPathComponent("Inbox/\(long)/\(long) again"),
+            withIntermediateDirectories: true)
+        let (app, window) = try launchWithScans()
+        let sheet = choose("Move to", for: "Scan 1.txt", in: window)
+        let items = sheet.tables["folderChooserItems"]
+        let first = items.frame.width
+        let share = first / sheet.frame.width
+        XCTAssertTrue((0.33...0.42).contains(share), "where to gets the most room: \(share)")
+
+        let line = sheet.splitters.firstMatch
+        let divider = line.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let drag: CGFloat = 60
+        divider.click(
+            forDuration: 0.5, thenDragTo: divider.withOffset(CGVector(dx: -drag, dy: 0)))
+        XCTAssertTrue(
+            app.eventually { items.frame.width < first - drag / 2 }, "the line can be dragged")
+        let dragged = items.frame.width
+        let field = sheet.searchFields["folderChooserField"]
+        field.click()
+        app.typeText("housing")
+        XCTAssertTrue(
+            sheet.buttons["goToFolderRow"].firstMatch.appeared(timeout: Self.launchTimeout))
+        XCTAssertEqual(items.frame.width, dragged, accuracy: 2, "what is found moves nothing")
+        app.typeKey(.escape, modifierFlags: [])
+        sheet.tables["folderChooserFolders"].staticTexts[long].doubleClick()
+        XCTAssertTrue(
+            sheet.staticTexts["\(long) again"].appeared(timeout: Self.launchTimeout))
+        XCTAssertEqual(items.frame.width, dragged, accuracy: 2, "nor does a folder's list")
+    }
+
     @MainActor
     func testEscapeClosesTheListFirstAndThenTheSheet() throws {
         let (app, window) = try launchWithScans()
