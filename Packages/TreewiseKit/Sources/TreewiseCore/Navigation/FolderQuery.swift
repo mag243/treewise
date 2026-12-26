@@ -6,7 +6,8 @@ public struct FolderQuery: Equatable, Sendable {
     /// How well a folder fits. A folder whose own name holds a piece is always greater than
     /// one that only has fitting folders above it.
     public struct Fit: Comparable, Sendable {
-        let isOwn: Bool
+        /// Whether the folder's own name holds a piece.
+        public let isOwn: Bool
         let points: Double
 
         public static func < (one: Fit, other: Fit) -> Bool {
@@ -32,13 +33,15 @@ public struct FolderQuery: Equatable, Sendable {
 
     /// The pieces, as typed.
     public let pieces: [String]
-    /// Whether a path was typed, from the disk's top or from the home folder, which is
-    /// followed and not searched for.
+    /// Whether a path was typed, which is followed and not searched for: from the disk's top,
+    /// from the home folder, or from the folder shown, as `../other` and `Sources/`.
     public let isPath: Bool
 
     public init(_ text: String) {
         pieces = text.split(whereSeparator: \.isWhitespace).map(String.init)
-        isPath = pieces.first.map { $0.hasPrefix("/") || $0.hasPrefix("~") } ?? false
+        isPath =
+            text.contains("/") || pieces.first?.hasPrefix("~") == true
+            || pieces == ["."] || pieces == [".."]
     }
 
     /// Whether nothing was typed yet.
@@ -64,8 +67,10 @@ public struct FolderQuery: Equatable, Sendable {
         return Fit(isOwn: isOwn, points: points - Points.depth * Double(names.count))
     }
 
-    /// Where the pieces are in `name`, from its start to its end, none over another.
+    /// Where the pieces are in `name`, from its start to its end, none over another; nowhere for
+    /// a path.
     public func marks(in name: String) -> [Range<String.Index>] {
+        guard !isPath else { return [] }
         let found = pieces.compactMap { name.range(of: $0, options: Self.folding) }
             .sorted { $0.lowerBound < $1.lowerBound }
         return found.reduce(into: []) { marks, next in

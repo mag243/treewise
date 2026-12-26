@@ -60,7 +60,22 @@ public enum TypedPath {
         return resolve(prefix, home: home, current: current)
     }
 
-    private static func starts(_ name: String, with partial: String) -> Bool {
+    /// `text` cut into the folders before its last name, with their slash, and that name, which
+    /// may be unfinished; the name is empty after a slash, and for `~`, `.` and `..`, which
+    /// name a whole folder.
+    public static func cut(_ text: String) -> (folders: String, name: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let start =
+            trimmed.lastIndex(of: separator).map(trimmed.index(after:)) ?? trimmed.startIndex
+        let name = String(trimmed[start...])
+        guard ![homePrefix, ".", ".."].contains(name) else {
+            return (trimmed + String(separator), "")
+        }
+        return (String(trimmed[..<start]), name)
+    }
+
+    /// Whether `name` starts with `partial`, whatever the case and the accents.
+    public static func starts(_ name: String, with partial: String) -> Bool {
         name.range(of: partial, options: [.caseInsensitive, .diacriticInsensitive, .anchored])
             != nil
     }

@@ -1,17 +1,22 @@
 import Observation
 import TreewiseCore
 
-/// What Go to Folder lists while pieces of a name are typed (ADR 0205): the recent folders
-/// that fit at once, then the others as they are found.
+/// What Go to Folder and the address bar list while pieces of a name or a path are typed
+/// (ADR 0205, 0208): the folders in the one shown and the recent folders that fit at once,
+/// then the others as they are found; for a path, the folders it leads to.
 @MainActor
 @Observable
 public final class GoToFolderModel {
     /// Why a folder is in the list.
-    public enum Group: Sendable {
+    public enum Group: Equatable, Sendable {
+        /// It is in the folder shown.
+        case here
         case recent
         case other
         /// The folder a typed path names.
         case path
+        /// It is in the folder of this name, to which a typed path leads.
+        case inside(String)
     }
 
     /// A folder in the list.
@@ -30,42 +35,50 @@ public final class GoToFolderModel {
     /// How long typing rests before the index is asked.
     public static let defaultDelay = Duration.milliseconds(120)
 
-    /// The folders that fit, the recent ones first.
+    /// The folders that fit, by their group.
     public private(set) var rows: [Row] = []
-    /// The row Return opens; nil until something is typed or an arrow is pressed.
+    /// The row Return opens; nil until something is typed or an arrow is pressed, and while a
+    /// path is looked up.
     public private(set) var marked: Int?
     /// Whether what is typed fits no folder, known once the search ended.
     public private(set) var foundNothing = false
     /// The pieces typed, for marking them in the names.
     public private(set) var query = FolderQuery("")
+    /// The folder the window shows: a relative path starts there, and it is not offered
+    /// before typing. After a change, `prepare` reads the folders in it.
+    @ObservationIgnored public var shown: FileItem.ID? {
+        didSet { if shown != oldValue { here = [] } }
+    }
     /// What is typed.
     public var text = "" {
         didSet { if text != oldValue { search() } }
     }
 
     @ObservationIgnored private var recent: [FileItem.ID]
-    @ObservationIgnored private let shown: FileItem.ID?
+    @ObservationIgnored private var here: [FileItem.ID] = []
+    /// What the text becomes when a folder a path leads to is filled in.
+    @ObservationIgnored private var filledIn: [FileItem.ID: String] = [:]
     @ObservationIgnored private let finder: any FolderFinding
     @ObservationIgnored private let delay: Duration
     @ObservationIgnored private let names: (FileItem.ID) -> [String]
-    @ObservationIgnored private let resolve: (String) -> FileItem.ID?
-    @ObservationIgnored private let isFolder: (FileItem.ID) async -> Bool
+    @ObservationIgnored private let paths: TypedFolders
     @ObservationIgnored private var others: [FileItem.ID] = []
     @ObservationIgnored private var searching: Task<Void, Never>?
 
     /// - Parameters:
     ///   - recent: the folders shown lately, the newest first.
-    ///   - shown: the folder the window shows, which is not offered before typing.
+    ///   - shown: the folder the window shows.
     ///   - finder: finds the other folders.
     ///   - delay: how long typing rests before `finder` is asked.
+    ///   - home: the path `~` stands for.
     ///   - names: a folder's name, last, after those of the folders it is in.
-    ///   - resolve: the folder a typed path names.
+    ///   - subfolders: the folders in a folder, in the order they are listed.
     ///   - isFolder: whether there is a folder.
     public init(
         recent: [FileItem.ID], shown: FileItem.ID?, finder: any FolderFinding,
         delay: Duration = GoToFolderModel.defaultDelay,
-        names: @escaping (FileItem.ID) -> [String],
-        resolve: @escaping (String) -> FileItem.ID?,
+        home: String, names: @escaping (FileItem.ID) -> [String],
+        subfolders: @escaping (FileItem.ID) async -> [FileItem],
         isFolder: @escaping (FileItem.ID) async -> Bool
     ) {
         self.recent = recent
@@ -73,14 +86,28 @@ public final class GoToFolderModel {
         self.finder = finder
         self.delay = delay
         self.names = names
-        self.resolve = resolve
-        self.isFolder = isFolder
+        paths = TypedFolders(home: home, subfolders: subfolders, isFolder: isFolder)
         rows = recentRows()
     }
 
     /// The row Return opens.
     public var markedRow: Row? {
         marked.flatMap { rows.indices.contains($0) ? rows[$0] : nil }
+    }
+
+    /// The row Return opens, once a path just typed is looked up.
+    public func chosenRow() async -> Row? {
+        if markedRow == nil { await settled() }
+        return markedRow
+    }
+
+    /// Writes the marked folder into the text, as ⇥ does while a path is typed. Returns
+    /// whether that changed the text.
+    public func fillInMarked() -> Bool {
+        guard query.isPath, let row = markedRow, let filled = filledIn[row.id], filled != text
+        else { return false }
+        text = filled
+        return true
     }
 
     /// Marks the next row, or the previous one, going round at the ends.
@@ -98,9 +125,20 @@ public final class GoToFolderModel {
         marked = rows.firstIndex { $0.id == id }
     }
 
+    /// Reads the folders in the one shown, which come first when they fit.
+    public func prepare() async {
+        guard let folder = shown else { return }
+        let folders = await paths.subfolders(folder).map(\.id)
+        guard !Task.isCancelled, folder == shown else { return }
+        here = folders
+        guard !query.isEmpty, !query.isPath else { return }
+        show()
+        if !rows.isEmpty { foundNothing = false }
+    }
+
     /// Leaves out the recent folders that are gone, as they are found out.
     public func leaveOutGone() async {
-        for id in recent where await !isFolder(id) {
+        for id in recent where await !paths.isFolder(id) {
             guard !Task.isCancelled else { return }
             recent.removeAll { $0 == id }
             if rows.contains(where: { $0.id == id }) { show() }
@@ -115,6 +153,7 @@ public final class GoToFolderModel {
 
     private func search() {
         searching?.cancel()
+        let wasPath = query.isPath
         query = FolderQuery(text)
         foundNothing = false
         marked = nil
@@ -122,8 +161,13 @@ public final class GoToFolderModel {
             others = []
             return show()
         }
-        if query.isPath { others = [] }
-        show()
+        if query.isPath {
+            // The rows stay until the path is looked up, so the list does not flicker.
+            others = []
+            if !wasPath { rows = [] }
+        } else {
+            show()
+        }
         let (query, text) = (query, text)
         searching = Task { [weak self, finder, delay] in
             if delay > .zero { try? await Task.sleep(for: delay) }
@@ -145,11 +189,14 @@ public final class GoToFolderModel {
     }
 
     private func showPath(_ text: String) async {
-        let folder = resolve(text)
-        var isThere = false
-        if let folder { isThere = await isFolder(folder) }
+        let found = await paths.found(for: text, current: shown?.shownPath ?? paths.home)
+            .prefix(Self.mostRows)
         guard !Task.isCancelled else { return }
-        rows = isThere ? folder.map { [row($0, .path)] } ?? [] : []
+        filledIn = Dictionary(
+            found.map { ($0.id, $0.filledIn) }, uniquingKeysWith: { first, _ in first })
+        rows = found.map { folder in
+            row(folder.id, folder.parent.map { .inside(names($0).last ?? "") } ?? .path)
+        }
         marked = rows.isEmpty ? nil : 0
         foundNothing = rows.isEmpty
     }
@@ -159,17 +206,24 @@ public final class GoToFolderModel {
         let kept = markedRow?.id
         if query.isEmpty {
             rows = recentRows()
-        } else if query.isPath {
-            rows = []
-        } else {
-            let known = Set(recent)
-            let lately = fitting(recent).map { row($0, .recent) }
-            let further = fitting(others.filter { !known.contains($0) }).map { row($0, .other) }
-            let room = Self.mostRows - min(further.count, Self.leastOthers)
-            rows = Array((lately.prefix(room) + further).prefix(Self.mostRows))
+        } else if !query.isPath {
+            rows = fittingRows()
         }
         marked = rows.firstIndex { $0.id == kept }
         if marked == nil, !query.isEmpty, !rows.isEmpty { marked = 0 }
+    }
+
+    /// The folders that fit, each once, with room left for those further away.
+    private func fittingRows() -> [Row] {
+        let inShown = fitting(here, byOwnName: true).map { row($0, .here) }
+        var known = Set(inShown.map(\.id))
+        let lately = fitting(recent.filter { !known.contains($0) }).map { row($0, .recent) }
+        known.formUnion(recent)
+        let further = fitting(others.filter { !known.contains($0) }).map { row($0, .other) }
+        let elsewhere = min(lately.count + further.count, Self.leastOthers)
+        let near = inShown.prefix(Self.mostRows - elsewhere)
+        let room = max(0, Self.mostRows - near.count - min(further.count, Self.leastOthers))
+        return Array((near + lately.prefix(room) + further).prefix(Self.mostRows))
     }
 
     private func recentRows() -> [Row] {
@@ -177,8 +231,10 @@ public final class GoToFolderModel {
     }
 
     /// The folders that fit, the best first; those that fit as well stay in their order.
-    private func fitting(_ folders: [FileItem.ID]) -> [FileItem.ID] {
+    /// `byOwnName` leaves out those that only have fitting folders above them.
+    private func fitting(_ folders: [FileItem.ID], byOwnName: Bool = false) -> [FileItem.ID] {
         folders.compactMap { id in query.fit(of: names(id)).map { (id: id, fit: $0) } }
+            .filter { !byOwnName || $0.fit.isOwn }
             .enumerated()
             .sorted {
                 $0.element.fit == $1.element.fit

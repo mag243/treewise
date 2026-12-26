@@ -55,7 +55,7 @@ private struct NoFolders: FolderFinding {
         }
         let field = GoToFolderModel(
             recent: [Self.acme], shown: Self.downloads, finder: NoFolders(), delay: .zero,
-            names: names, resolve: { _ in nil }, isFolder: { _ in true })
+            home: "/Home", names: names, subfolders: { _ in [] }, isFolder: { _ in true })
         let sending = mode.map { mode in
             FolderChooserModel.Sending(
                 mode: mode, from: Self.downloads,

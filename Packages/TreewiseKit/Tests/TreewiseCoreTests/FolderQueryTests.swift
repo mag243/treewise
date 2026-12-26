@@ -72,9 +72,15 @@ import TreewiseCore
     }
 
     @Test(arguments: [
-        ("/Volumes/Backup", true), ("~/Documents", true), ("~", true), ("a/b", false),
+        ("/Volumes/Backup", true), ("~/Documents", true), ("~", true), ("Sources/", true),
+        ("../other", true), ("..", true), (".", true), (" ./a b", true),
+        ("invoices 26", false), (".git", false), ("...", false), ("", false),
     ])
     func aPathIsNoSetOfPieces(text: String, isPath: Bool) {
         #expect(FolderQuery(text).isPath == isPath)
+    }
+
+    @Test func aPathMarksNothingInANameAsItsSpacesSeparateNoPieces() {
+        #expect(FolderQuery("./a b").marks(in: "b").isEmpty)
     }
 }

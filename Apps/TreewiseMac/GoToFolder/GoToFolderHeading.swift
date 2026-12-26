@@ -11,9 +11,10 @@ final class GoToFolderHeading: NSView {
     /// The heading of `group`; none for the folder a typed path names.
     convenience init?(_ group: GoToFolderModel.Group) {
         switch group {
+        case .here: self.init(text: String(localized: "In This Folder"))
         case .recent: self.init(text: String(localized: "Recent"))
         case .other: self.init(text: String(localized: "Other Folders"))
-        case .path: return nil
+        case .path, .inside: return nil
         }
     }
 

@@ -28,9 +28,9 @@ import TreewiseUI
     ) -> GoToFolderModel {
         GoToFolderModel(
             recent: recent, shown: shown, finder: Finder(folders: others), delay: .zero,
-            names: { $0.rawValue.split(separator: "/").map(String.init) },
-            resolve: { $0 == "~/Downloads" ? "/Home/Downloads" : "/nowhere" },
-            isFolder: { !gone.contains($0) && $0 != "/nowhere" })
+            home: "/Home", names: { $0.rawValue.split(separator: "/").map(String.init) },
+            subfolders: { _ in [] },
+            isFolder: { !gone.contains($0) && !$0.rawValue.hasPrefix("/not") })
     }
 
     private func ids(_ model: GoToFolderModel) -> [FileItem.ID] { model.rows.map(\.id) }
