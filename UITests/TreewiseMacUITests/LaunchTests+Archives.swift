@@ -258,10 +258,11 @@ extension LaunchTests {
         closeFinderWindowsOfThisTest()
         let allowed = root.appendingPathComponent("DropHere")
         try FileManager.default.createDirectory(at: allowed, withIntermediateDirectories: false)
-        let outside = FileManager.default.temporaryDirectory
+        let beside = FileManager.default.temporaryDirectory
             .appendingPathComponent("OutsideTreewise-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: false)
-        defer { try? FileManager.default.removeItem(at: outside) }
+        let outside = beside.appendingPathComponent("Refused")
+        try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: beside) }
         let app = try launchApp()
         let window = app.windows.firstMatch
         let zip = window.tables.staticTexts["Photos.zip"]
@@ -274,84 +275,23 @@ extension LaunchTests {
         // The sheet comes once the drop is refused, so after it nothing can land any more.
         let alert = window.sheets.firstMatch
         XCTAssertTrue(alert.appeared(timeout: Self.launchTimeout), "the window tells why")
+        XCTAssertTrue(
+            alert.staticTexts.containing(NSPredicate(format: "value CONTAINS 'Refused'")).firstMatch
+                .exists, "it names the folder of the drop")
         XCTAssertFalse(FileManager.default.fileExists(atPath: refused), "outside: nothing lands")
+        // Another window of Finder may cover the button, and with the sheet no drag starts.
+        app.activate()
         alert.buttons["OK"].click()
+        XCTAssertTrue(app.eventually { !alert.exists }, "OK closes the sheet")
 
         try drag(inside, in: app, to: allowed)
 
         let landed = allowed.appendingPathComponent("inside.txt").path
         XCTAssertTrue(
             app.eventually { FileManager.default.fileExists(atPath: landed) },
-            "inside: the file lands")
+            "inside: the file lands; refused: \(alert.exists)")
         XCTAssertEqual(try String(contentsOfFile: landed, encoding: .utf8), "from the archive")
     }
-
-    /// Opens `folder` in Finder, drags `element` to a part of that window that
-    /// Treewise leaves free, and closes the window.
-    @MainActor
-    private func drag(_ element: XCUIElement, in app: XCUIApplication, to folder: URL) throws {
-        let finder = XCUIApplication(bundleIdentifier: "com.apple.finder")
-        NSWorkspace.shared.open(folder)
-        let finderWindow = finder.windows[folder.lastPathComponent]
-        XCTAssertTrue(finderWindow.appeared(timeout: Self.launchTimeout), "Finder shows the folder")
-        defer { closeFinderWindowsOfThisTest() }
-        // Finder places each new window further down, under Treewise's.
-        finder.activate()
-        let grab = finderWindow.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0))
-            .withOffset(CGVector(dx: 0, dy: Self.finderGrabHeight))
-        // Only as far up as it takes, so that it stays on its own display.
-        let finderTarget = finderWindow.frame
-        let wanted = app.windows.firstMatch.frame.minY - finderTarget.height * 0.3 - Self.finderGap
-        if finderTarget.minY > wanted {
-            grab.click(
-                forDuration: Self.dragHold,
-                thenDragTo: grab.withOffset(CGVector(dx: 0, dy: wanted - finderTarget.minY)))
-        }
-        app.activate()
-        let treewise = app.windows.firstMatch.frame
-        let frame = finderWindow.frame
-        let free = Self.finderDropPoints.first { point in
-            !treewise.contains(
-                CGPoint(
-                    x: frame.minX + frame.width * point.dx,
-                    y: frame.minY + frame.height * point.dy))
-        }
-        guard let point = free else { throw XCTSkip("Treewise covers Finder's whole list") }
-        element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).click(
-            forDuration: Self.dragHold,
-            thenDragTo: finderWindow.coordinate(withNormalizedOffset: point),
-            withVelocity: .slow, thenHoldForDuration: Self.dragHold)
-    }
-
-    /// Closes what this test opened in Finder, also after an earlier run:
-    /// each window left open makes Finder place the next one further down.
-    @MainActor
-    private func closeFinderWindowsOfThisTest() {
-        let finder = XCUIApplication(bundleIdentifier: "com.apple.finder")
-        let ours = finder.windows.matching(
-            NSPredicate(format: "title BEGINSWITH 'OutsideTreewise-' OR title == 'DropHere'"))
-        while ours.firstMatch.exists {
-            finder.activate()
-            // Activating raises Finder's last window, which need not be ours;
-            // the Window menu raises the one with this title. It is found by
-            // place, just before Help, as its title follows the Mac's language.
-            let window = ours.firstMatch
-            let items = finder.menuBars.firstMatch.menuBarItems
-            let windowMenu = items.element(boundBy: items.count - 2)
-            windowMenu.click()
-            windowMenu.menuItems[window.title].click()
-            window.buttons[XCUIIdentifierCloseWindow].click()
-        }
-    }
-
-    /// Places in Finder's list of files, right of its sidebar and below its toolbar.
-    private static var finderDropPoints: [CGVector] {
-        stride(from: 0.3, through: 0.9, by: 0.05).flatMap { dy in
-            stride(from: 0.35, through: 0.95, by: 0.1).map { dx in CGVector(dx: dx, dy: dy) }
-        }
-    }
-    private static let finderGrabHeight: CGFloat = 8
-    private static let finderGap: CGFloat = 20
 
     private static let dragHold: TimeInterval = 0.6
 }
