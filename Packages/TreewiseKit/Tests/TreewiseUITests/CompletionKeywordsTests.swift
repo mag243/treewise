@@ -110,18 +110,24 @@ import TreewiseUI
             let keyword = keywords.first { $0.name == name }
             return [keyword?.example] + (keyword?.formats.map(\.example) ?? [])
         }
-        #expect(shown("quarter") == ["4", "3", "1", nil])
-        #expect(shown("half") == ["2", "1", "1", nil])
-        #expect(shown("week") == ["49", "48", "50", nil])
+        #expect(shown("quarter") == ["4", "3", "1", nil, "4"])
+        #expect(shown("half") == ["2", "1", "1", nil, "2"])
+        #expect(shown("week") == ["49", "48", "50", nil, "49"])
         #expect(shown("month").prefix(4) == ["11", "10", "12", nil])
         #expect(keywords.first { $0.name == "quarter" }?.letter == "Q")
         #expect(keywords.first { $0.name == "year" }?.formats.map(\.example) == ["26", "2025"])
     }
 
-    @Test func thePeriodInTheDocumentIsOfferedBesideTheOneFromTheDate() {
-        let content = NameTemplate.Field(name: "month", kind: .number, source: .content)
-        let names = CompletionKeywords.pattern(fields: [content], on: Self.day).map(\.name)
-        #expect(names.contains("month:content") && names.contains("month"))
+    /// Only where an add-on reads the document's date (ADR 0207).
+    @Test func thePeriodOfTheDateInTheDocumentIsOfferedWhereThatDateIsRead() {
+        let date = NameTemplate.Field(name: "date", kind: .date)
+        let content = NameTemplate.Field(name: "date", kind: .date, source: .content)
+        for (fields, isOffered) in [([date], false), ([date, content], true)] {
+            let month = CompletionKeywords.pattern(fields: fields, on: Self.day)
+                .first { $0.name == "month" }
+            let offered = month?.formats.first { $0.format == "content" }
+            #expect((offered?.example == "11") == isOffered)
+        }
     }
 
     @Test func aFieldOnlyOneAddOnFillsSaysWhichInASavedPattern() {

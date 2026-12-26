@@ -171,7 +171,6 @@ struct NameTemplateParser {
             let known = named.first { $0.source == nil } ?? named[0]
             return .success((NameTemplate.Field(name: name, kind: known.kind), after))
         }
-        // `{month:content}` is another field than `{month}`, with a kind of its own.
         let known = named.first { $0.source == source } ?? named[0]
         guard known.source == source || source.fits(known.kind) else {
             return .failure(.invalidFormat)

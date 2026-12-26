@@ -27,7 +27,8 @@ public enum PeriodLearner {
         let counts = Dictionary(distances.map { ($0, 1) }, uniquingKeysWith: +)
         let regular = counts.first { PatternFit.isFixedText(fits: $0.value, of: found.count) }
         let move = regular.map { NameTemplate.PeriodMove.by($0.key) } ?? .next
-        return "{" + NameTemplate.key(of: unit, move: move) + "}"
+        let field = NameTemplate.Field(name: unit.rawValue, kind: .period)
+        return "{" + NameTemplate.key(of: field, format: .period(nil, move)) + "}"
     }
 
     /// How far a period is from that of its date. Without a year it is the nearest one of

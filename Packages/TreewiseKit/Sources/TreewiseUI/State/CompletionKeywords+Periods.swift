@@ -1,3 +1,4 @@
+import Foundation
 import TreewiseCore
 
 /// The keywords of a name pattern for the period a file is about, each form with what it
@@ -8,9 +9,10 @@ extension CompletionKeywords {
     private static let next = "next"
     private static let monthsName = "MMMM"
 
-    /// `{month}`, `{quarter}`, `{half}` or `{week}` as a name pattern takes it.
+    /// `{month}`, `{quarter}`, `{half}` or `{week}` as a name pattern takes it, with that of
+    /// the document's date where an add-on reads contents.
     static func period(
-        _ field: NameTemplate.Field, on day: FolderTemplateValues.Day
+        _ field: NameTemplate.Field, readsContents: Bool, on day: FolderTemplateValues.Day
     ) -> CompletionKeyword {
         var formats = [
             format(before, text("One earlier"), of: field, on: day),
@@ -22,9 +24,15 @@ extension CompletionKeywords {
                 format($0, "", of: field, on: day)
             }
         }
+        let texts = names[field.name]
+        let sources: [(NameTemplate.Field.Source, String.LocalizationValue?)] =
+            [(.file, texts?.ofTheFile)] + (readsContents ? [(.content, texts?.inDocument)] : [])
+        formats += sources.map { source, what in
+            format(source.rawValue, what.map { text($0) } ?? "", of: field, on: day)
+        }
         return CompletionKeyword(
             name: field.name, letter: letters[field.name] ?? "", formats: formats,
-            what: names[field.name].map { text($0) } ?? "",
+            what: texts.map { text($0.ofTheDate) } ?? "",
             example: example("{\(field.name)}", on: day))
     }
 
@@ -37,16 +45,36 @@ extension CompletionKeywords {
             ], what: text("Year"))
     }
 
-    /// What a period a document names is, besides the one of its date.
-    static func inDocument(_ field: NameTemplate.Field) -> String {
-        field.name == month ? text("Month in the document") : text("Quarter in the document")
-    }
-
     private static let month = "month"
     /// The letter a period is mostly written with, as in folder templates (ADR 0100).
     private static let letters = ["quarter": "Q", "half": "H"]
-    private static var names: [String: String.LocalizationValue] {
-        ["month": "Month", "quarter": "Quarter", "half": "Half Year", "week": "Week"]
+    /// What a period is by the date it is of: the one in the name, the file's, or the one in
+    /// the document.
+    private struct PeriodTexts {
+        let ofTheDate: String.LocalizationValue
+        let ofTheFile: String.LocalizationValue
+        let inDocument: String.LocalizationValue
+    }
+
+    private static var names: [String: PeriodTexts] {
+        [
+            "month": PeriodTexts(
+                ofTheDate: "Month of {date}, else of the file",
+                ofTheFile: "Month of the file, always",
+                inDocument: "Month of the date in the document"),
+            "quarter": PeriodTexts(
+                ofTheDate: "Quarter of {date}, else of the file",
+                ofTheFile: "Quarter of the file, always",
+                inDocument: "Quarter of the date in the document"),
+            "half": PeriodTexts(
+                ofTheDate: "Half year of {date}, else of the file",
+                ofTheFile: "Half year of the file, always",
+                inDocument: "Half year of the date in the document"),
+            "week": PeriodTexts(
+                ofTheDate: "Week of {date}, else of the file",
+                ofTheFile: "Week of the file, always",
+                inDocument: "Week of the date in the document"),
+        ]
     }
 
     private static func format(
@@ -64,8 +92,9 @@ extension CompletionKeywords {
         ).get()
         let date = SuggestedDate(
             year: day.year, month: day.month, day: day.day, source: .fileSystem)
+        let content = NameTemplate.Field(name: "date", kind: .date, source: .content)
         return template?.names(
-            from: [:],
+            from: [content.valueKey: date.value],
             context: .init(siblingNames: [], currentName: "", fileYear: day.year, date: date)
         ).first?.name
     }

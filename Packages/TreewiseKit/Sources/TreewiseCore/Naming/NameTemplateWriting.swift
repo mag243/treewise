@@ -8,8 +8,7 @@ extension NameTemplate {
         switch format {
         case .level(let level): return folderKey(level: level)
         case .period(_, let move):
-            return CalendarPeriod.Unit(rawValue: field.name).map { key(of: $0, move: move) }
-                ?? field.valueKey
+            return field.valueKey + (move.written.map { ":" + $0 } ?? "")
         default: return field.valueKey
         }
     }

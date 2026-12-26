@@ -13,12 +13,13 @@ extension NameTemplate {
     ) -> [Variant] {
         guard variants.count > 1 else { return variants }
         let fromContents = Set(Field.fromContents.map(\.valueKey))
-        let supplied = Set(Field.suppliedByTreewise.map(\.name))
+        let supplied = Self.suppliedKeys(values: values)
         let keyed = variants.enumerated().map { index, variant in
             let match = Self.matcher(for: variant.parts, fixed: fixed)
             let fitsCurrent = variant.hasFixedText && match(context.currentName) != nil
             let fitting = context.siblingNames.count { match($0) != nil }
-            // Treewise fills the period itself, once the part is made.
+            // Treewise fills the period itself, once the part is made; one of the document's
+            // date only when that is there.
             let gaps = Self.gapKeys(in: variant.parts, values: values)
                 .filter { !supplied.contains($0) }
             let isFilledByTheDocument =
@@ -35,6 +36,17 @@ extension NameTemplate {
             return (key: (fitsCurrent ? 0 : 1, rank, -fitting, index), variant: variant)
         }
         return keyed.sorted { $0.key < $1.key }.map(\.variant)
+    }
+
+    /// The keys of the fields Treewise has a value for, or leaves for the user to check.
+    private static func suppliedKeys(values: [String: Value]) -> Set<String> {
+        let contentDate = Field(name: Field.dateName, kind: .date, source: .content)
+        let sources: [Field.Source] =
+            values[contentDate.valueKey] == nil ? [.file] : [.file, .content]
+        let sourced = sources.flatMap { source in
+            Field.periods.map { Field(name: $0.name, kind: .period, source: source).valueKey }
+        }
+        return Set(Field.suppliedByTreewise.map(\.name) + sourced)
     }
 
     /// The order of the options of the parts the current name does not fit, the first first.

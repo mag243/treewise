@@ -77,15 +77,56 @@ import TreewiseCore
         #expect(gap.first?.periodNote == nil, "a missing period is no reason for a mark")
     }
 
-    /// The file's own date decides, also where an add-on read another in the document.
-    @Test func theFilesDateDecidesAndNotTheOneInTheDocument() throws {
-        for pattern in ["{date} {year}.{month:-1}", "{year}.{month:-1}"] {
-            let read = try made(
-                pattern, on: Self.date(2026, 5, 2),
-                values: ["date": .date(year: 2026, month: 1, day: 20)])
-            #expect(read.first?.name.hasSuffix("2026.04") == true)
-            #expect(read.first?.dateSource == .insideFile)
+    // MARK: Which date
+
+    /// A file of 3 February with an invoice of 20 January in it.
+    private static let read: [String: NameTemplate.Value] = [
+        "date": .date(year: 2026, month: 1, day: 20),
+        "date:content": .date(year: 2026, month: 1, day: 20),
+        "date:file": .date(year: 2026, month: 2, day: 3),
+    ]
+
+    @Test(arguments: [
+        ("{date} Rent {month}", "2026-01-20 Rent 01"),
+        ("{date:file} Rent {month}", "2026-02-03 Rent 02"),
+        ("Rent {month} {date:content}", "Rent 01 2026-01-20"),
+        ("Rent {year}.{month}", "Rent 2026.02"),
+        ("{date} Rent {month:file}", "2026-01-20 Rent 02"),
+        ("{date} Rent {year}.{month:file:-1}", "2026-01-20 Rent 2026.01"),
+        ("Rent {month:content}", "Rent 01"),
+        ("Rent {month:content:MMMM@en:-1} {year}", "Rent December 2025"),
+        ("{date:file} {year} W{week:content}", "2026-02-03 2026 W04"),
+        ("H{half:content} Q{quarter:file:-1}", "H1 Q4"),
+        ("{date|text} Rent {month}", "2026-01-20 Rent 01"),
+        ("Rent {month}[ {date:content}]", "Rent 01 2026-01-20"),
+    ])
+    func aPeriodIsThatOfTheDateInTheNameElseOfTheFileOrOfItsSource(
+        _ text: String, _ name: String
+    ) throws {
+        let made = try made(text, on: Self.date(2026, 2, 3), values: Self.read)
+        #expect(made.map(\.name) == [name])
+    }
+
+    /// Nothing was read in the document: what asks for its date stays open.
+    @Test(arguments: [
+        ("Rent {year}.{month:content}", "Rent ▮.▮"),
+        ("{date:content} {text} {month}", "▮ Rent ▮"),
+        ("{text} {month}[ {date:content}]", "Rent 02"),
+        ("{date:content} {text} {month:file}", "▮ Rent 02"),
+    ])
+    func aPeriodOfADateThatIsNotThereIsAGap(_ text: String, _ name: String) throws {
+        let made = try made(text, on: Self.date(2026, 2, 3), values: ["text": .text("Rent")])
+        #expect(made.map(\.name) == [name])
+    }
+
+    @Test func onlyAPeriodOfTheFilesDateIsToBeChecked() throws {
+        let source = { (text: String) in
+            try made(text, on: Self.date(2026, 2, 3), values: Self.read).first?.dateSource
         }
+        #expect(try source("Rent {month}") == .insideFile)
+        #expect(try source("{date} Rent {month}") == nil)
+        #expect(try source("Rent {month:content}") == nil)
+        #expect(try source("{date} Rent {month:file}") == .insideFile)
     }
 
     @Test func withoutADateThePeriodIsAGap() throws {
@@ -170,7 +211,7 @@ import TreewiseCore
     @Test(arguments: [
         "{month:0}", "{month:-0}", "{month:1}", "{month:yyyy}", "{month:MM:next:next}",
         "{quarter:MM}", "{week:Next}", "{year:next}", "{seq:-1}", "{month:}",
-        "{year:content:-1}",
+        "{year:content:-1}", "{month:-1:content}", "{quarter:content:MM}", "{seq:content}",
     ])
     func refusesWhatNoPeriodTakes(_ text: String) {
         #expect(Self.problem(text + " a") == .invalidFormat)
@@ -190,15 +231,5 @@ import TreewiseCore
     ])
     func recognizesOnlyWhatIsAPeriod(_ text: String, _ name: String, _ fits: Bool) throws {
         #expect(try Self.template(text).matches(name) == fits)
-    }
-
-    // MARK: What the document says
-
-    @Test func thePeriodTheDocumentNamesIsAFieldOfItsOwn() throws {
-        let template = try Self.template("{month:content} {quarter:content} {month}")
-        #expect(template.fieldKeys == ["month:content", "quarter:content", "month"])
-        let made = try made(
-            "Q{quarter:content} {month}", values: ["quarter:content": .text("3")])
-        #expect(made.map(\.name) == ["Q3 01"])
     }
 }

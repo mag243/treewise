@@ -75,7 +75,7 @@ public enum CompletionKeywords {
         keywords += NameTemplate.Field.suppliedByTreewise.filter { !periods.contains($0) }.map {
             $0 == .year ? movableYear(on: day) : keyword(for: $0, on: day, what: nil)
         }
-        keywords += periods.map { period($0, on: day) }
+        keywords += periods.map { period($0, readsContents: readsContents, on: day) }
         return keywords + offKeywords(offAddOns, besides: keywords, on: day)
     }
 
@@ -176,7 +176,7 @@ public enum CompletionKeywords {
             case (.date, .file): (CompletionFormat.dates(on: day), text("Date of the file, always"))
             case (.date, nil): (CompletionFormat.dates(on: day), text("Date"))
             case (.text, _): (CompletionFormat.cases(of: sampleText), text("Text"))
-            case (.number, let source): ([], source == nil ? text("Number") : inDocument(field))
+            case (.number, _): ([], text("Number"))
             case (.fixed, _): ([], text("Folder’s Name"))
             // A period is made by `period`, with what each of its forms gives.
             case (.year, _), (.period, _): (CompletionFormat.years(on: day), text("Year"))

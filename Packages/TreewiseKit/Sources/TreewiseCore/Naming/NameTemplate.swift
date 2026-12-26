@@ -34,6 +34,8 @@ public struct NameTemplate: Hashable, Sendable {
             case period
         }
 
+        /// The name of the fields for a date.
+        static let dateName = "date"
         /// The name of the folder that holds the item, for every module's templates.
         public static let folder = Field(name: "folder", kind: .fixed)
         /// The year of a series' next period, for every module's templates.
@@ -52,8 +54,6 @@ public struct NameTemplate: Hashable, Sendable {
         public static let fromContents = [
             Field(name: "sender", kind: .text), Field(name: "number", kind: .number),
             Field(name: "subject", kind: .text), Field(name: "kind", kind: .documentKind),
-            Field(name: "quarter", kind: .number, source: .content),
-            Field(name: "month", kind: .number, source: .content),
         ]
 
         /// Where a field's value comes from, when the template says so: `{date:content}`
@@ -66,12 +66,12 @@ public struct NameTemplate: Hashable, Sendable {
             /// system's.
             case file
 
-            /// The kinds of field that take this source: a date takes both, a year only the
-            /// content's.
+            /// The kinds of field that take this source: a date and a period take both, the
+            /// period of that date (ADR 0207), a year only the content's.
             func fits(_ kind: Kind) -> Bool {
                 switch self {
-                case .content: kind == .date || kind == .year
-                case .file: kind == .date
+                case .content: kind == .date || kind == .period || kind == .year
+                case .file: kind == .date || kind == .period
                 }
             }
         }
@@ -84,9 +84,9 @@ public struct NameTemplate: Hashable, Sendable {
         public let source: Source?
 
         /// Whether Treewise fills the field, and not a module: a year from the content is the
-        /// module's.
+        /// module's, a period from it is Treewise's, of the date the module read.
         var isSuppliedByTreewise: Bool {
-            source == nil && [.fixed, .year, .sequence, .period].contains(kind)
+            kind == .period || source == nil && [.fixed, .year, .sequence].contains(kind)
         }
 
         /// The key its value is found under: its name, or `date:content` and `date:file` for
@@ -160,7 +160,7 @@ public struct NameTemplate: Hashable, Sendable {
         public let currentName: String
         /// The year of the item's date, for a period without a series to continue.
         public let fileYear: Int?
-        /// The file's date, from which a period is taken.
+        /// The file's date, for a period in a name without a date.
         public let date: SuggestedDate?
         /// The year of the folder, and the names in it a year before.
         public let folder: FolderYear
@@ -315,7 +315,7 @@ public struct NameTemplate: Hashable, Sendable {
                 })
         else { return [] }
         let periods =
-            Self.calendarPeriods(for: parts, context: context, fixed: fixed)
+            Self.calendarPeriods(for: parts, values: values, context: context, fixed: fixed)
             ?? [Self.nextPeriod(for: parts, context: context, fixed: fixed)]
         return periods.map { made(parts, from: values, period: $0, current: context.currentName) }
     }

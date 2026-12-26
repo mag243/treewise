@@ -62,11 +62,10 @@ extension NameReviewModel {
     }
 
     /// Whether the field of this key takes its value from a document's contents: the fields
-    /// only contents give, and a date that says so (ADR 0159).
+    /// only contents give, and a date or a period that says so (ADR 0159, ADR 0207).
     static func isReadFromTheDocument(_ key: String) -> Bool {
         if NameTemplate.Field.fromContents.contains(where: { $0.valueKey == key }) { return true }
-        let contentDate = NameTemplate.Field(name: "date", kind: .date, source: .content)
-        return key == contentDate.valueKey
+        return key.hasSuffix(":" + NameTemplate.Field.Source.content.rawValue)
     }
 
     /// The add-ons that are off for this folder, as without a licence, besides the one whose
@@ -108,7 +107,8 @@ extension NameReviewModel {
     }
 
     /// Whether an add-on fills the field of this key: Treewise's own fields always, a
-    /// field it lists, and the file's date for any add-on with a date.
+    /// field it lists, the file's date for any add-on with a date, and a period of the
+    /// document's date for one that gives that date.
     static func fills(_ description: AddOnDescription, _ key: String) -> Bool {
         let name = key.split(separator: ":").first.map(String.init) ?? key
         if key == name || name == NameTemplate.Field.folder.name,
@@ -117,6 +117,10 @@ extension NameReviewModel {
             return true
         }
         let fields = description.names.fields
+        if NameTemplate.Field.periods.contains(where: { $0.name == name }) {
+            return !isReadFromTheDocument(key)
+                || fields.contains { $0.kind == .date && $0.source == .content }
+        }
         if fields.contains(where: { $0.valueKey == key }) { return true }
         let fileDate = NameTemplate.Field(name: "date", kind: .date, source: .file).valueKey
         return key == fileDate && fields.contains { $0.name == "date" && $0.source == nil }

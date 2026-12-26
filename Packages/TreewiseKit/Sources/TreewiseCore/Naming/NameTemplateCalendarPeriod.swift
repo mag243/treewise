@@ -1,12 +1,33 @@
 import Foundation
 
 /// The periods a name is about, `{month}`, `{quarter}`, `{half}` and `{week}` with their
-/// `{year}`, from the file's date and the names that are there (ADR 0207).
+/// `{year}`, from a date and the names that are there (ADR 0207).
 extension NameTemplate {
     /// A period field of a template with its move.
     private struct PeriodField: Hashable {
         let unit: CalendarPeriod.Unit
         let move: PeriodMove
+        /// The date it is of, when the template says so.
+        let source: Field.Source?
+        /// The key its number is found under.
+        let key: String
+    }
+
+    /// The dates a name's periods can be of.
+    private struct PeriodDates {
+        /// The date of a period without a source: the one written in the same name, open
+        /// when that is, else the file's.
+        let own: Value?
+        let content: Value?
+        let file: Value?
+
+        func date(for field: PeriodField) -> Value? {
+            switch field.source {
+            case nil: own
+            case .content: content
+            case .file: file
+            }
+        }
     }
 
     /// A period read back from a name; without a year for a name that has none.
@@ -22,11 +43,12 @@ extension NameTemplate {
     /// go on with; a second, free one when the first is there already. Nil for parts without
     /// a period.
     static func calendarPeriods(
-        for parts: [Part], context: Context, fixed: [String: String]
+        for parts: [Part], values: [String: Value], context: Context, fixed: [String: String]
     ) -> [Period]? {
         let fields = periodFields(in: parts)
         guard let first = fields.first else { return nil }
-        let date = context.date?.value
+        let dates = periodDates(for: parts, values: values, context: context)
+        let date = dates.date(for: first)
         let ofDate = date.flatMap { CalendarPeriod(first.unit, of: $0) }
         let there = foundPeriods(in: context.siblingNames, for: parts, fixed: fixed)
         var start: CalendarPeriod?
@@ -42,10 +64,10 @@ extension NameTemplate {
         }
         guard let start else { return [Period()] }
         let usesDate = first.move != .next || note != nil
-        let isFromFile = usesDate && date != nil
+        let isFromFile = usesDate && date != nil && date == dates.file
         let made = Period(
             year: start.year, usesFileYear: isFromFile,
-            numbers: numbers(of: fields, first: start, movedBy: 0, date: date), note: note)
+            numbers: numbers(of: fields, first: start, movedBy: 0, dates: dates), note: note)
         guard note == .alreadyThere,
             let shift = (1...mostPeriodsTried).first(where: {
                 !isThere(start.moved(by: $0), among: there)
@@ -56,23 +78,56 @@ extension NameTemplate {
             made,
             Period(
                 year: free.year, usesFileYear: isFromFile,
-                numbers: numbers(of: fields, first: free, movedBy: shift, date: date)),
+                numbers: numbers(of: fields, first: free, movedBy: shift, dates: dates)),
         ]
     }
 
     /// The number of each field by its key: that of `first` for the first, and for another
     /// its own from the date, moved along where it is the same kind of period.
     private static func numbers(
-        of fields: [PeriodField], first: CalendarPeriod, movedBy shift: Int, date: Value?
+        of fields: [PeriodField], first: CalendarPeriod, movedBy shift: Int, dates: PeriodDates
     ) -> [String: Int] {
         fields.reduce(into: [:]) { numbers, field in
             var period: CalendarPeriod? = first
             if field != fields.first {
                 var count = field.unit == first.unit ? shift : 0
                 if case .by(let own) = field.move { count += own }
-                period = date.flatMap { CalendarPeriod(field.unit, of: $0) }?.moved(by: count)
+                period = dates.date(for: field)
+                    .flatMap { CalendarPeriod(field.unit, of: $0) }?.moved(by: count)
             }
-            numbers[key(of: field.unit, move: field.move)] = period?.number
+            numbers[field.key] = period?.number
+        }
+    }
+
+    private static func periodDates(
+        for parts: [Part], values: [String: Value], context: Context
+    ) -> PeriodDates {
+        let file = context.date?.value
+        let content = Field(name: Field.dateName, kind: .date, source: .content)
+        return PeriodDates(
+            own: parts.lazy.compactMap { writtenDate(in: $0, values: values) }.first ?? file,
+            content: values[content.valueKey], file: file)
+    }
+
+    /// The date this part writes in a name: nil when it writes none, as an optional part
+    /// that falls away, and nil within when it leaves its date open.
+    private static func writtenDate(in part: Part, values: [String: Value]) -> Value?? {
+        switch part {
+        case .field(let field, let format):
+            guard field.kind == .date else { return nil }
+            let value = values[field.valueKey]
+            return .some(write(value, for: field, format: format) == nil ? nil : value)
+        case .choice(let inner):
+            // Only the first with a value is written.
+            return inner.first { gapKeys(in: [$0], values: values).isEmpty }
+                .flatMap { writtenDate(in: $0, values: values) }
+        case .optional(let inner):
+            let isWritten = fields(in: inner).allSatisfy {
+                $0.isSuppliedByTreewise || values[$0.valueKey] != nil
+            }
+            guard isWritten else { return nil }
+            return inner.lazy.compactMap { writtenDate(in: $0, values: values) }.first
+        case .alternatives, .counter, .text: return nil
         }
     }
 
@@ -87,11 +142,6 @@ extension NameTemplate {
         let hasOwner = fields(in: parts).contains { $0.kind == .period || $0.kind == .sequence }
         return hasOwner
             && formats(in: parts).contains { if case .movedYear = $0 { true } else { false } }
-    }
-
-    /// The key a period's number is found under, as `month` or `month:-1`.
-    static func key(of unit: CalendarPeriod.Unit, move: PeriodMove) -> String {
-        unit.rawValue + (move.written.map { ":" + $0 } ?? "")
     }
 
     /// The last period to go on from: in this folder, else in the same one a year before.
@@ -143,10 +193,13 @@ extension NameTemplate {
             case .field(let field, let format):
                 guard field.kind == .period, let unit = CalendarPeriod.Unit(rawValue: field.name)
                 else { return [] }
-                guard case .period(_, let move) = format else {
-                    return [PeriodField(unit: unit, move: .by(0))]
-                }
-                return [PeriodField(unit: unit, move: move)]
+                var move = PeriodMove.by(0)
+                if case .period(_, let written) = format { move = written }
+                return [
+                    PeriodField(
+                        unit: unit, move: move, source: field.source,
+                        key: key(of: field, format: format))
+                ]
             case .optional(let inner), .choice(let inner): return periodFields(in: inner)
             case .alternatives(let all): return all.flatMap(periodFields(in:))
             case .text, .counter: return []

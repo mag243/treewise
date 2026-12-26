@@ -45,11 +45,7 @@ extension NameTemplate {
     public static func fieldTokens(in text: String) -> [FieldMark] {
         let tokens = writtenTokens(in: text)
         let year = "{\(Field.year.name)"
-        let periods = tokens.filter { token in
-            let written = text[token.range]
-            return CalendarPeriod.Unit(rawValue: token.key) != nil
-                && !written.hasPrefix("{\(token.key):\(Field.Source.content.rawValue)")
-        }
+        let periods = tokens.filter { CalendarPeriod.Unit(rawValue: $0.key) != nil }
         guard !periods.isEmpty else { return tokens }
         return tokens.map { token in
             let written = text[token.range]
