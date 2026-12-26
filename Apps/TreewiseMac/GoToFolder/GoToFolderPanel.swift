@@ -81,7 +81,10 @@ final class GoToFolderPanel: NSPanel, NSTextFieldDelegate, NSWindowDelegate {
         list.follow()
         makeKeyAndOrderFront(nil)
         makeFirstResponder(field)
-        checking = Task { [model] in await model.leaveOutGone() }
+        checking = Task { [model] in
+            await model.prepare()
+            await model.leaveOutGone()
+        }
     }
 
     override func close() {
@@ -153,11 +156,9 @@ final class GoToFolderPanel: NSPanel, NSTextFieldDelegate, NSWindowDelegate {
         _ control: NSControl, textView: NSTextView, doCommandBy command: Selector
     ) -> Bool {
         switch command {
-        case #selector(NSResponder.moveDown(_:)): model.moveMark(by: 1)
-        case #selector(NSResponder.moveUp(_:)): model.moveMark(by: -1)
         case #selector(NSResponder.insertNewline(_:)): goToMarked(inTab: false)
         case #selector(NSResponder.cancelOperation(_:)): close()
-        default: return false
+        default: return model.take(command, in: field)
         }
         return true
     }
@@ -173,8 +174,10 @@ final class GoToFolderPanel: NSPanel, NSTextFieldDelegate, NSWindowDelegate {
     }
 
     private func goToMarked(inTab: Bool) {
-        guard let row = model.markedRow else { return }
-        go(to: row.id, inTab: inTab)
+        Task {
+            guard let row = await model.chosenRow(), isVisible else { return }
+            go(to: row.id, inTab: inTab)
+        }
     }
 
     private func go(to folder: FileItem.ID, inTab: Bool) {

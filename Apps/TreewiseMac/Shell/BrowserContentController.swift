@@ -58,7 +58,7 @@ final class BrowserContentController: NSViewController {
     }
 
     private func addressRow() -> NSView {
-        AddressBar(browser: browser, model: model)
+        AddressBar(browser: browser, model: model) { [weak self] in self?.view }
     }
 
     private func commandBar() -> NSView {

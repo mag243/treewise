@@ -70,6 +70,13 @@ private struct NoFolders: FolderFinding {
         return model
     }
 
+    /// A relative path typed in the field starts in the folder the list shows (ADR 0208).
+    @Test func theFieldStartsPathsInTheFolderShown() async {
+        let model = await chooser()
+        await model.show("/Home/Customers")
+        #expect(model.field.shown == "/Home/Customers")
+    }
+
     @Test func itOpensInTheFolderShownWithOnlyItsFolders() async {
         let model = await chooser()
         #expect(model.shown == Self.downloads)

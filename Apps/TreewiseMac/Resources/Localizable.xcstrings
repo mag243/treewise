@@ -6316,6 +6316,22 @@
         }
       }
     },
+    "In “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In „%@“"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In ‘%@’"
+          }
+        }
+      }
+    },
     "Include" : {
       "localizations" : {
         "de" : {
@@ -12452,22 +12468,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Treewise kan zichzelf alleen vanuit de map Programma's up-to-date houden. Daarna kun je deze kopie naar de Prullenmand verplaatsen."
-          }
-        }
-      }
-    },
-    "Treewise can’t find “%@”. Check the spelling and try again." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treewise kann „%@“ nicht finden. Überprüfe die Schreibweise und versuche es erneut."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Treewise kan “%@” niet vinden. Controleer de spelling en probeer het opnieuw."
           }
         }
       }

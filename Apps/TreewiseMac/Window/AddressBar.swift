@@ -6,7 +6,8 @@ import TreewiseUI
 /// the window under the tab bar and over the command bar (ADR 0037): it takes
 /// the window's whole width and is never hidden, however narrow the window.
 /// It shows the path of the folder (`AddressPath`); a click on its empty
-/// part, or ⌘L, turns it into a field to type a path in (`AddressField`).
+/// part, or ⌘L, turns it into a field to type a name or a path in, with the
+/// folders found below it (`AddressTyping`).
 @MainActor
 final class AddressBar: NSView {
     private static let height: CGFloat = 26
@@ -17,14 +18,17 @@ final class AddressBar: NSView {
     private let model: WindowModel
     private let background = RoundedFill(cornerRadius: cornerRadius)
     private var path: AddressPath?
-    private var field: (view: NSTextField, coordinator: AddressFieldCoordinator)?
+    private var typing: AddressTyping?
+    /// The view the list of folders found goes in, over what is below the bar.
+    private let area: () -> NSView?
     /// The folder whose path's subfolders were read.
     private var readFolder: FileItem.ID?
     private var reading: Task<Void, Never>?
 
-    init(browser: BrowserState, model: WindowModel) {
+    init(browser: BrowserState, model: WindowModel, area: @escaping () -> NSView?) {
         self.browser = browser
         self.model = model
+        self.area = area
         super.init(frame: .zero)
         background.translatesAutoresizingMaskIntoConstraints = false
         addSubview(background)
@@ -54,20 +58,43 @@ final class AddressBar: NSView {
     }
 
     private func showField(for folder: FileItem.ID) {
-        guard field == nil else { return }
-        let model = model
-        let coordinator = AddressFieldCoordinator(
-            browser: browser, paneIndex: paneIndex, folder: folder
-        ) { model.isEditingAddress = false }
-        let view = AddressField.make(coordinator: coordinator, folder: folder)
-        field = (view, coordinator)
+        guard typing == nil else { return }
+        let (browser, model, pane) = (browser, model, paneIndex)
+        let typing = AddressTyping(
+            model: .forApp(locations: browser.locations, shown: folder), folder: folder,
+            open: { [weak self] folder, inTab in
+                if inTab {
+                    AppServices.windows.openTab(at: folder, beside: self?.window)
+                } else {
+                    Task { await browser.navigate(pane: pane, to: folder) }
+                }
+            },
+            done: { model.isEditingAddress = false })
+        self.typing = typing
         path?.removeFromSuperview()
-        fill(with: view, centered: true)
+        fill(with: typing.field, centered: true)
+        showBelow(typing.results)
+    }
+
+    /// Puts the folders found under the bar, as wide as it is.
+    private func showBelow(_ results: NSView) {
+        guard let area = area() else { return }
+        results.translatesAutoresizingMaskIntoConstraints = false
+        area.addSubview(results)
+        let margin = Self.margin
+        NSLayoutConstraint.activate([
+            results.leadingAnchor.constraint(equalTo: background.leadingAnchor),
+            results.trailingAnchor.constraint(equalTo: background.trailingAnchor),
+            results.topAnchor.constraint(equalTo: background.bottomAnchor, constant: margin),
+            results.bottomAnchor.constraint(
+                lessThanOrEqualTo: area.bottomAnchor, constant: -margin),
+        ])
     }
 
     private func showPath(for folder: FileItem.ID) {
-        field?.view.removeFromSuperview()
-        field = nil
+        typing?.field.removeFromSuperview()
+        typing?.results.removeFromSuperview()
+        typing = nil
         let path = path ?? makePath()
         if path.superview == nil { fill(with: path, centered: false) }
         let boundary = (LaunchOptions.boundary ?? []).map {

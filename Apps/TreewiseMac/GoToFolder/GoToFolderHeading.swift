@@ -14,7 +14,8 @@ final class GoToFolderHeading: NSView {
         case .here: self.init(text: String(localized: "In This Folder"))
         case .recent: self.init(text: String(localized: "Recent"))
         case .other: self.init(text: String(localized: "Other Folders"))
-        case .path, .inside: return nil
+        case .inside(let name): self.init(text: String(localized: "In “\(name)”"))
+        case .path: return nil
         }
     }
 
@@ -23,6 +24,8 @@ final class GoToFolderHeading: NSView {
         let label = NSTextField(labelWithString: text)
         label.font = .systemFont(ofSize: NSFont.smallSystemFontSize, weight: .semibold)
         label.textColor = .secondaryLabelColor
+        label.lineBreakMode = .byTruncatingMiddle
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         label.translatesAutoresizingMaskIntoConstraints = false
         addSubview(label)
         NSLayoutConstraint.activate([

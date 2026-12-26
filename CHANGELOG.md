@@ -12,6 +12,8 @@ Any folder a few letters away, search that finds files in subfolders too, one na
 
 ### New
 - **Go to Folder:** press ⇧⌘G and type a piece of a name, as “invoices 26”. Your recent folders come first, then the others on your Mac, in the cloud and on other drives. Return opens the folder, ⌘Return opens it in a new tab.
+- **The address bar finds the same folders:** click beside the path, or press ⌘L, and type a piece of a name or a path. Paths may start from the folder you are in, as `../2025`, and Tab fills in the folder that is marked. Go to Folder takes paths too.
+- **Months, quarters, half years and weeks in file names:** `{month}` is the month of the date in the name, else of the file. `{month:-1}` is the month before it, so a payroll return that arrives in January gets December, with last year. Suggest Names recognizes from your file names which one fits, and tells you when a month is there already.
 - **Move to and Copy to show what goes along and where to,** side by side. Check more or less before you go on, find the folder by typing, and press Return. You stay in your folder, with Go to and Undo at the bottom of the window.
 - **Choose a folder in Treewise itself** when you extract an archive, set where new windows open, or set up Smart Filing.
 - **Search in subfolders:** click in the search field and turn on Subfolders. Every result shows the folder it is in. Right-click one and choose Show in Enclosing Folder to go there; Back returns to your results.

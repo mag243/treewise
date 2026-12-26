@@ -24,7 +24,7 @@ final class FolderChooserController: NSViewController {
     private let items: ChooserItemsView?
     private let places: ChooserPlacesView?
     private let split = NSSplitView()
-    private lazy var results = ChooserResults(model: model)
+    private lazy var results = ChooserResults.make(for: model) { [weak self] in self?.choose() }
     private let target = NSTextField(labelWithString: "")
     private lazy var confirm = ClosureButton(title: words.button) { [weak self] in self?.choose() }
     private var hasPlacedDivider = false
@@ -69,7 +69,6 @@ final class FolderChooserController: NSViewController {
             results.trailingAnchor.constraint(equalTo: field.trailingAnchor),
             results.bottomAnchor.constraint(lessThanOrEqualTo: split.bottomAnchor),
         ])
-        results.choose = { [weak self] in self?.choose() }
         view = stack
         field.follow()
         results.follow()
@@ -167,7 +166,11 @@ final class FolderChooserController: NSViewController {
     }
 
     private func choose() {
-        guard model.canChoose, let folder = model.target else { return }
-        finish(folder)
+        Task {
+            // A path just typed is still being looked up.
+            if model.isFieldOpen { _ = await model.field.chosenRow() }
+            guard model.canChoose, let folder = model.target else { return }
+            finish(folder)
+        }
     }
 }

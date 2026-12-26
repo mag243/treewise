@@ -109,6 +109,7 @@ public final class FolderChooserModel {
     public func show(_ folder: FileItem.ID) async {
         guard let items = try? await fileSystem.contents(of: folder) else { return }
         shown = folder
+        field.shown = folder
         selected = nil
         showsPlaces = false
         folders =
@@ -130,7 +131,11 @@ public final class FolderChooserModel {
     // MARK: The field
 
     /// Opens the field's list, with the recent folders until something is typed.
-    public func openField() { isFieldOpen = true }
+    public func openField() {
+        guard !isFieldOpen else { return }
+        isFieldOpen = true
+        Task { await field.prepare() }
+    }
 
     /// Closes the field's list and empties the field.
     public func closeField() {

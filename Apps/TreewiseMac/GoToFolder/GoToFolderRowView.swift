@@ -100,6 +100,9 @@ final class GoToFolderRowView: NSView {
         ).fill()
     }
 
+    /// A row in a window that does not take the keyboard is clicked at once.
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
     override func mouseUp(with event: NSEvent) {
         guard bounds.contains(convert(event.locationInWindow, from: nil)) else { return }
         click(event)

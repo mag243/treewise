@@ -243,8 +243,6 @@ final class LaunchTests: XCTestCase {
         let field = app.textFields["Address"]
         XCTAssertTrue(field.appeared(timeout: Self.launchTimeout), "⌘L shows the field")
         app.typeKey("a", modifierFlags: .command)
-        // With the slash nothing is left to suggest, so Return goes instead of
-        // taking a suggestion; Projects is empty.
         app.typeText(try XCTUnwrap(root).appendingPathComponent("Projects").path + "/")
         app.typeKey(.return, modifierFlags: [])
         XCTAssertTrue(

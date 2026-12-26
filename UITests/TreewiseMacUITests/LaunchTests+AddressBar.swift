@@ -124,3 +124,91 @@ extension LaunchTests {
         }
     }
 }
+
+/// The address bar finds what Go to Folder finds, with the list below it (ADR 0208).
+extension LaunchTests {
+    /// Starts the app on Projects with the folders Sources and Tests in it, and opens the field.
+    @MainActor
+    private func launchTypingInProjects() throws -> (XCUIApplication, XCUIElement) {
+        let root = try XCTUnwrap(root)
+        for name in ["Sources", "Tests"] {
+            try FileManager.default.createDirectory(
+                at: root.appendingPathComponent("Projects/\(name)/Inner"),
+                withIntermediateDirectories: true)
+        }
+        let app = try launchApp()
+        let projects = app.tables.staticTexts["Projects"]
+        XCTAssertTrue(projects.appeared(timeout: Self.launchTimeout))
+        projects.doubleClick()
+        XCTAssertTrue(
+            app.windows(titled: "Projects").firstMatch.appeared(timeout: Self.launchTimeout))
+        app.typeKey("l", modifierFlags: .command)
+        let field = app.textFields["Address"]
+        XCTAssertTrue(field.appeared(timeout: Self.launchTimeout), "⌘L shows the field")
+        return (app, field)
+    }
+
+    @MainActor
+    private func foundRow(_ start: String, in app: XCUIApplication) -> XCUIElement {
+        app.windows.firstMatch.buttons.matching(identifier: "goToFolderRow")
+            .matching(NSPredicate(format: "label BEGINSWITH %@", start)).firstMatch
+    }
+
+    @MainActor
+    func testTheAddressBarOpensWithTheFoldersInTheOneShownAndAClickGoesThere() throws {
+        let (app, field) = try launchTypingInProjects()
+        XCTAssertTrue(
+            (field.value as? String)?.hasSuffix("/Projects") == true, "it holds the path")
+        XCTAssertTrue(foundRow("Projects", in: app).appeared(timeout: Self.launchTimeout))
+        let tests = foundRow("Tests", in: app)
+        XCTAssertTrue(tests.appeared(timeout: Self.launchTimeout), "with the folders in it")
+        XCTAssertTrue(app.staticTexts["In “Projects”"].exists)
+        tests.click()
+        XCTAssertTrue(
+            app.windows(titled: "Tests").firstMatch.appeared(timeout: Self.launchTimeout))
+        XCTAssertTrue(app.eventually { !field.exists && !tests.exists }, "the list goes too")
+    }
+
+    @MainActor
+    func testTabFillsInAFolderOfAPathAndReturnGoesThere() throws {
+        let (app, field) = try launchTypingInProjects()
+        app.typeText("./So")
+        XCTAssertTrue(foundRow("Sources", in: app).appeared(timeout: Self.launchTimeout))
+        app.typeKey(.tab, modifierFlags: [])
+        XCTAssertTrue(
+            app.eventually { field.value as? String == "./Sources/" }, "⇥ fills it in")
+        app.typeText("In")
+        XCTAssertTrue(foundRow("Inner", in: app).appeared(timeout: Self.launchTimeout))
+        app.typeKey(.tab, modifierFlags: [])
+        app.typeKey(.return, modifierFlags: [])
+        XCTAssertTrue(
+            app.windows(titled: "Inner").firstMatch.appeared(timeout: Self.launchTimeout))
+    }
+
+    @MainActor
+    func testAPieceOfANameInTheAddressBarFindsAFolderAndNothingFoundIsSaid() throws {
+        let (app, field) = try launchTypingInProjects()
+        app.typeText("zzz/")
+        XCTAssertTrue(
+            app.staticTexts["No folder for “zzz/”"].appeared(timeout: Self.launchTimeout))
+        app.typeKey(.return, modifierFlags: [])
+        XCTAssertTrue(field.exists, "Return stays in the field")
+        app.typeKey("a", modifierFlags: .command)
+        app.typeText("ests")
+        XCTAssertTrue(foundRow("Tests", in: app).appeared(timeout: Self.launchTimeout))
+        app.typeKey(.return, modifierFlags: .command)
+        XCTAssertTrue(
+            app.windows(titled: "Tests").firstMatch.appeared(timeout: Self.launchTimeout))
+        XCTAssertEqual(app.windows.firstMatch.tabs.count, 2, "⌘↩ opens a tab")
+    }
+
+    @MainActor
+    func testEscapeClosesTheAddressBarsListAndGoesNowhere() throws {
+        let (app, field) = try launchTypingInProjects()
+        XCTAssertTrue(foundRow("Tests", in: app).appeared(timeout: Self.launchTimeout))
+        app.typeKey(.escape, modifierFlags: [])
+        XCTAssertTrue(app.eventually { !field.exists }, "the bar shows the path again")
+        XCTAssertFalse(foundRow("Tests", in: app).exists)
+        XCTAssertTrue(app.windows(titled: "Projects").firstMatch.exists)
+    }
+}

@@ -6,14 +6,14 @@ import XCTest
 extension LaunchTests {
     @MainActor
     func testCommandTWhileASheetShowsKeepsTreewiseRunning() throws {
-        let app = try launchWithRefusal()
+        let app = try launchWithASheet()
         app.typeKey("t", modifierFlags: .command)
         try expectRunningWithTheSheet(app)
     }
 
     @MainActor
     func testCommandNWhileASheetShowsOpensAWindowOfItsOwn() throws {
-        let app = try launchWithRefusal()
+        let app = try launchWithASheet()
         app.typeKey("n", modifierFlags: .command)
         XCTAssertTrue(
             app.windows.element(boundBy: 1).appeared(timeout: Self.launchTimeout),
@@ -26,26 +26,21 @@ extension LaunchTests {
 
     @MainActor
     func testWindowBesideWhileASheetShowsKeepsTreewiseRunning() throws {
-        let app = try launchWithRefusal()
+        let app = try launchWithASheet()
         app.typeKey("n", modifierFlags: [.command, .option])
         try expectRunningWithTheSheet(app)
     }
 
-    /// Starts Treewise and types a folder that does not exist in the address
-    /// bar, so the window shows the sheet that refuses it.
+    /// Starts Treewise and opens the sheet that chooses where a file moves to.
     @MainActor
-    private func launchWithRefusal() throws -> XCUIApplication {
+    private func launchWithASheet() throws -> XCUIApplication {
         let app = try launchApp()
+        let notes = app.tables.staticTexts["Notes.md"]
+        XCTAssertTrue(notes.appeared(timeout: Self.launchTimeout))
+        notes.rightClick()
+        app.tables.menus.submenuItem("Choose Folder…", in: "Move to").firstMatch.click()
         XCTAssertTrue(
-            app.tables.staticTexts["Notes.md"].appeared(timeout: Self.launchTimeout))
-        app.typeKey("l", modifierFlags: .command)
-        XCTAssertTrue(app.textFields["Address"].appeared(timeout: Self.launchTimeout))
-        app.typeKey("a", modifierFlags: .command)
-        for key in "nowhere/" { app.typeKey(String(key), modifierFlags: []) }
-        app.typeKey(.return, modifierFlags: [])
-        XCTAssertTrue(
-            app.sheets.firstMatch.appeared(timeout: Self.launchTimeout),
-            "a path that names no folder is refused in a sheet")
+            app.sheets.firstMatch.appeared(timeout: Self.launchTimeout), "the sheet opens")
         return app
     }
 

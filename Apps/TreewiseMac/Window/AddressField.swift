@@ -1,147 +1,119 @@
 import AppKit
 import TreewiseCore
-import TreewiseFileSystem
 import TreewiseUI
 
-/// The address bar while a path is typed (M5b), an AppKit text field (ADR
-/// 0081): it starts with the folder's path and takes the focus, suggests
-/// folder names as they are typed (`TypedPath`), goes there on Return and
-/// stops on Escape or when it loses the focus. A path that names no folder
-/// inside the boundary (ADR 0019) is refused with a message.
-@MainActor
-enum AddressField {
-    /// A field for `folder` of the pane, run by `coordinator`, which the
-    /// caller keeps while the field shows.
-    static func make(coordinator: AddressFieldCoordinator, folder: FileItem.ID) -> NSTextField {
-        let field = FocusingTextField(string: folder.shownPath)
-        field.bezelStyle = .roundedBezel
-        field.placeholderString = String(localized: "Address")
-        field.setAccessibilityLabel(String(localized: "Address"))
-        field.lineBreakMode = .byTruncatingHead
-        field.delegate = coordinator
-        field.suggestionsDelegate = coordinator
-        return field
-    }
-}
+/// The address bar's text field while something is typed: it takes the keyboard once it is in
+/// a window, with its whole text selected.
+final class AddressField: NSTextField {
+    /// Called on ⌘↩.
+    var openInTab: () -> Void = {}
 
-/// A text field that takes the keyboard focus once it is in a window, and
-/// gives the window the path's whole text selected.
-final class FocusingTextField: NSTextField {
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         guard let window else { return }
         window.makeFirstResponder(self)
         currentEditor()?.selectAll(nil)
     }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
+        if event.keyCode == KeyCode.returnKey, modifiers == .command, currentEditor() != nil {
+            openInTab()
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
 }
 
-/// What the address field does with its text: going, stopping and suggesting.
+/// Typing in the address bar (ADR 0208): the field and the list for below it, with the
+/// abilities of Go to Folder. It starts with the path of the folder shown, and that folder
+/// and those in it in the list. Return goes to the marked folder, ⌘↩ opens it in a tab;
+/// Escape stops, and so does losing the keyboard.
 @MainActor
-final class AddressFieldCoordinator: NSObject, NSTextFieldDelegate, NSTextSuggestionsDelegate {
-    typealias SuggestionItemType = String
+final class AddressTyping: NSObject, NSTextFieldDelegate {
+    let field: AddressField
+    let results: FolderResults
 
-    private let browser: BrowserState
-    private let paneIndex: Int
+    private let model: GoToFolderModel
     private let folder: FileItem.ID
+    /// What the field starts with; empty for This Mac, which has no path.
+    private let start: String
+    /// Called with the folder chosen and whether it opens in a new tab.
+    private let open: (FileItem.ID, Bool) -> Void
     private let done: () -> Void
-    /// The names of the folders in the folder being completed, read once per folder.
-    private var names: (folder: String, names: [String])?
-    /// Whether a refusal is shown, during which losing the focus does not stop.
-    private var isRefusing = false
     private var hasEnded = false
 
-    init(browser: BrowserState, paneIndex: Int, folder: FileItem.ID, done: @escaping () -> Void) {
-        self.browser = browser
-        self.paneIndex = paneIndex
+    /// Typing from `folder`, the one shown; `done` is called once, when it ends.
+    init(
+        model: GoToFolderModel, folder: FileItem.ID,
+        open: @escaping (FileItem.ID, Bool) -> Void, done: @escaping () -> Void
+    ) {
+        self.model = model
         self.folder = folder
+        self.open = open
         self.done = done
-    }
-
-    private var home: String { LaunchOptions.homeFolder.path }
-
-    // MARK: - Going and stopping
-
-    func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector)
-        -> Bool
-    {
-        switch selector {
-        case #selector(NSResponder.insertNewline(_:)):
-            go(control.stringValue, in: control.window)
-            return true
-        case #selector(NSResponder.cancelOperation(_:)):
-            end()
-            return true
-        default:
-            return false
+        let path = folder.shownPath
+        start = path.hasPrefix("/") ? path : ""
+        field = AddressField(string: start)
+        results = FolderResults(model: model)
+        super.init()
+        field.bezelStyle = .roundedBezel
+        field.placeholderString = String(localized: "Address")
+        field.setAccessibilityLabel(String(localized: "Address"))
+        field.lineBreakMode = .byTruncatingHead
+        field.delegate = self
+        field.openInTab = { [weak self] in self?.goToMarked(inTab: true) }
+        results.setAccessibilityIdentifier("addressResults")
+        // The folder shown is there, also where no path leads to it, as inside an archive.
+        results.isOpen = { [model, start] in !model.foundNothing || model.text != start }
+        results.list.onClick = { [weak self] row, event in
+            self?.go(to: row.id, inTab: event?.modifierFlags.contains(.command) == true)
+        }
+        model.text = start
+        results.follow()
+        Task { [model] in
+            await model.prepare()
+            await model.leaveOutGone()
         }
     }
 
-    func controlTextDidEndEditing(_ notification: Notification) {
-        if !isRefusing { end() }
+    func controlTextDidChange(_ notification: Notification) {
+        model.text = field.stringValue
     }
 
-    private func go(_ text: String, in window: NSWindow?) {
-        guard text != folder.shownPath else { return end() }
-        let reader = LocalFileSystem(locations: LaunchOptions.locations)
-        guard let path = TypedPath.resolve(text, home: home, current: folder.shownPath),
-            (try? reader.currentItem(at: FileItem.ID(path)))?.isContainer == true
-        else { return refuse(text, in: window) }
+    func controlTextDidEndEditing(_ notification: Notification) { end() }
+
+    func control(_ control: NSControl, textView: NSTextView, doCommandBy command: Selector)
+        -> Bool
+    {
+        switch command {
+        case #selector(NSResponder.insertNewline(_:)): goToMarked(inTab: false)
+        case #selector(NSResponder.cancelOperation(_:)): end()
+        default: return model.take(command, in: field)
+        }
+        return true
+    }
+
+    private func goToMarked(inTab: Bool) {
+        Task {
+            if let row = await model.chosenRow() {
+                go(to: row.id, inTab: inTab)
+            } else if model.text == start {
+                end()
+            }
+        }
+    }
+
+    private func go(to target: FileItem.ID, inTab: Bool) {
+        guard !hasEnded else { return }
         end()
-        let browser = browser
-        let pane = paneIndex
-        Task { await browser.navigate(pane: pane, to: FileItem.ID(path)) }
+        if inTab || target != folder { open(target, inTab) }
     }
 
     private func end() {
         guard !hasEnded else { return }
         hasEnded = true
+        model.stop()
         done()
-    }
-
-    /// Says the text names no folder, in a sheet, and lets the user change it.
-    private func refuse(_ text: String, in window: NSWindow?) {
-        guard let window else { return }
-        isRefusing = true
-        let field = window.firstResponder
-        let alert = NSAlert()
-        alert.messageText = String(
-            localized: "Treewise can’t find “\(text)”. Check the spelling and try again.")
-        alert.beginSheetModal(for: window) { [weak self] _ in
-            self?.isRefusing = false
-            if let field { window.makeFirstResponder(field) }
-        }
-    }
-
-    // MARK: - Suggesting
-
-    func textField(
-        _ textField: NSTextField,
-        provideUpdatedSuggestions responseHandler: @escaping (ItemResponse) -> Void
-    ) {
-        let text = textField.stringValue
-        guard
-            let parent = TypedPath.completionFolder(
-                for: text, home: home, current: folder.shownPath)
-        else { return responseHandler(ItemResponse(items: [])) }
-        if let names, names.folder == parent {
-            return responseHandler(response(for: text, in: parent, names.names))
-        }
-        let browser = browser
-        Task {
-            let read = await browser.subfolders(of: FileItem.ID(parent)).map(\.name)
-            names = (parent, read)
-            responseHandler(response(for: text, in: parent, read))
-        }
-    }
-
-    func textField(_ textField: NSTextField, textCompletionFor item: Item) -> String? {
-        item.representedValue + "/"
-    }
-
-    private func response(for text: String, in parent: String, _ names: [String]) -> ItemResponse {
-        let completions = TypedPath.completions(
-            for: text, home: home, current: folder.shownPath
-        ) { $0 == parent ? names : [] }
-        return ItemResponse(items: completions.map { Item(representedValue: $0, title: $0) })
     }
 }

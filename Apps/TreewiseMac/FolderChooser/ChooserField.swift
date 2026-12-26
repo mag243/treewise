@@ -50,8 +50,10 @@ final class ChooserField: NSSearchField, NSSearchFieldDelegate {
         let isAtEnd = textView.selectedRange().location == (textView.string as NSString).length
         let hasMark = model.isFieldOpen && model.field.markedRow != nil
         switch command {
-        case #selector(NSResponder.moveDown(_:)): move(1)
-        case #selector(NSResponder.moveUp(_:)): move(-1)
+        case #selector(NSResponder.moveDown(_:)), #selector(NSResponder.moveUp(_:)),
+            #selector(NSResponder.insertTab(_:)) where model.field.query.isPath:
+            model.openField()
+            return model.field.take(command, in: self)
         case #selector(NSResponder.moveRight(_:)) where hasMark && isAtEnd,
             #selector(NSResponder.insertTab(_:)) where hasMark:
             Task { await model.showMarked() }
@@ -61,10 +63,5 @@ final class ChooserField: NSSearchField, NSSearchFieldDelegate {
         default: return false
         }
         return true
-    }
-
-    private func move(_ step: Int) {
-        model.openField()
-        model.field.moveMark(by: step)
     }
 }
