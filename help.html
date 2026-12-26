@@ -226,19 +226,20 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
   </section>
 
   <section id="go">
-    <h2 class="section"><svg class="folder" aria-hidden="true"><use href="#folder"/></svg>Go to Folder <span class="tag">Mac only</span></h2>
-    <p class="lead">Press <kbd>⇧⌘G</kbd>, or choose Go › Go to Folder…, and type a piece of a name.</p>
+    <h2 class="section"><svg class="folder" aria-hidden="true"><use href="#folder"/></svg>Go to Folder and the address bar <span class="tag">Mac only</span></h2>
+    <p class="lead">Press <kbd>⇧⌘G</kbd> for Go to Folder, or <kbd>⌘L</kbd> to type in the address bar. Both take a piece of a name or a path, and show the same list.</p>
     <div class="wrap">
     <table class="grid">
       <thead><tr><th scope="col">Type</th><th scope="col">Finds</th></tr></thead>
       <tbody>
         <tr><th scope="row"><code>invoices</code></th><td>Folders with that in their name</td></tr>
         <tr><th scope="row"><code>invoices 26</code> or <code>26 invoices</code></th><td>Invoices in 2026: a piece may also be in the name of a folder above it</td></tr>
-        <tr><th scope="row"><code>/</code> or <code>~</code> and a path</th><td>That folder</td></tr>
+        <tr><th scope="row"><code>/</code> or <code>~</code> and a path</th><td>That folder, and the folders in it</td></tr>
+        <tr><th scope="row"><code>../2025</code> or <code>Tax/</code></th><td>A path from the folder you are in: <code>..</code> is the folder above it</td></tr>
       </tbody>
     </table>
     </div>
-    <p class="small"><kbd>↑</kbd> and <kbd>↓</kbd> choose, <kbd>Return</kbd> opens the folder, <kbd>⌘Return</kbd> opens it in a new tab, <kbd>Esc</kbd> closes. Recent folders come first, then other folders on your Mac, in the cloud and on other drives. Those others come from Spotlight, so on a drive Spotlight does not index you find only recent folders. The same field is in the window where you choose a folder for Move to and Copy to.</p>
+    <p class="small"><kbd>↑</kbd> and <kbd>↓</kbd> choose, <kbd>Tab</kbd> fills in the marked folder, <kbd>Return</kbd> opens it, <kbd>⌘Return</kbd> opens it in a new tab, <kbd>Esc</kbd> closes. A click beside the path in the address bar does the same as <kbd>⌘L</kbd>. Folders inside the one you are in come first, then recent folders, then other folders on your Mac, in the cloud and on other drives. Those others come from Spotlight, so on a drive Spotlight does not index you find only recent folders. The same field is in the window where you choose a folder for Move to and Copy to.</p>
   </section>
 
   <section id="search">
@@ -314,6 +315,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
         <tr><th scope="row">A pattern</th><td>At least 3 of the folder’s files follow it, and more than half of them</td></tr>
         <tr><th scope="row">A date</th><td>At the start of a name: <code>2026.03.14</code> <code>2026-03-14</code> <code>20260314</code> <code>14.03.2026</code> <code>14-03-2026</code>; on the Mac anywhere in it, also as <code>14 March 2026</code>, <code>3 mrt 2026</code> or <code>März 2026</code> <span class="tag">Mac only</span></td></tr>
         <tr><th scope="row">Shared text</th><td>Text all names have stays as it is, such as <code>Taxes -</code></td></tr>
+        <tr><th scope="row">A month, quarter, half year or week</th><td>When the names hold a date too: <code>2026.01.20 Payroll 2025.12</code> is the month before the date, <code>{month:-1}</code>. At least 3 names, and 4 in 5, have to be equally far from their date; otherwise the pattern counts on from the last one, with <code>{month:next}</code></td></tr>
         <tr><th scope="row">A number</th><td>A word with a number after it, such as <code>Scan 12</code>; on the Mac also years, quarters and months that run <span class="tag">Mac only</span></td></tr>
         <tr><th scope="row">The folder’s name</th><td>Text that is the folder’s name becomes <code>{folder}</code></td></tr>
         <tr><th scope="row">Too few names</th><td>Rename with Suggestions uses your default pattern; on the Mac, the same folder of the year before may give the pattern <span class="tag">Mac only</span></td></tr>
@@ -330,7 +332,8 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
       <tbody>
         <tr><th scope="row">See the pattern</th><td>Point at the icon, or select the folder and look in the details pane</td></tr>
         <tr><th scope="row">Give a folder a pattern</th><td>Use Suggest Names there: once you rename files with a pattern, or choose Save Folder Settings, the folder keeps it</td></tr>
-        <tr><th scope="row">Hide the marks</th><td>Turn off Show a mark on folders with a name pattern in Settings › General; the patterns stay</td></tr>
+        <tr><th scope="row">See which folders follow a template</th><td>Their mark has three small boxes, one above two. Point at it to read which template. A folder with both shows this one</td></tr>
+        <tr><th scope="row">Hide the marks</th><td>Turn off Show a mark on folders with a name pattern, or on folders that follow a template, in Settings › General; the patterns stay</td></tr>
       </tbody>
     </table>
     </div>
@@ -338,19 +341,21 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
 
   <section id="fields">
     <h2 class="section"><svg class="folder" aria-hidden="true"><use href="#folder"/></svg>Pattern fields</h2>
-    <p class="lead">Edit a pattern in the overview, above the names, or keep your own in Settings › Names. Text outside braces and brackets is written as it stands.</p>
+    <p class="lead">Edit a pattern in the overview, above the names, or keep your own in Settings › Names; Insert Field beside it shows what it can hold. Text outside braces and brackets is written as it stands.</p>
     <div class="wrap">
     <table class="grid">
       <thead><tr><th scope="col">Write</th><th scope="col">Gives</th><th scope="col">Example</th></tr></thead>
       <tbody>
         <tr><td><code>{date}</code></td><td>The file’s date, year-month-day</td><td class="out">2026-03-14</td></tr>
-        <tr><td><code>{date:yyyy.MM.dd}</code></td><td>The date in your own form</td><td class="out">2026.03.14</td></tr>
+        <tr><td><code>{date:.}</code></td><td>The same with dots; also <code>{date:_}</code></td><td class="out">2026.03.14</td></tr>
+        <tr><td><code>{date:dd-MM-yyyy}</code></td><td>The date in your own form (see <a href="#date-forms">Date forms</a>)</td><td class="out">14-03-2026</td></tr>
         <tr><td><code>{date:d MMMM yyyy@nl}</code></td><td>Month names in English, Dutch or German: <code>@en</code> <code>@nl</code> <code>@de</code>; without one, the app’s language</td><td class="out">14 maart 2026</td></tr>
         <tr><td><code>{text}</code></td><td>What the current name says</td><td class="out">Acme invoice</td></tr>
         <tr><td><code>{text:title}</code></td><td>A capital at the start of each word; also <code>:lower</code> and <code>:upper</code></td><td class="out">Acme Invoice</td></tr>
         <tr><td><code>{folder}</code></td><td>The name of the file’s folder</td><td class="out">Holiday 2026</td></tr>
         <tr><td><code>{folder:2}</code></td><td>The folder one level up; <code>{folder:3}</code> the one above that</td><td class="out">Client</td></tr>
-        <tr><td><code>{year}</code> <code>{year:yy}</code></td><td>The year of the date, or of the next period in a series</td><td class="out">2026 · 26</td></tr>
+        <tr><td><code>{year}</code> <code>{year:yy}</code></td><td>The year of the month, quarter, half year, week or series in the same name; on its own, the year of the folder the file is in, else of the file</td><td class="out">2026 · 26</td></tr>
+        <tr><td><code>{month}</code> <code>{quarter}</code> <code>{half}</code> <code>{week}</code></td><td>The period of the date (see <a href="#periods">Months, quarters, half years and weeks</a>)</td><td class="out">03 · 1 · 1 · 11</td></tr>
         <tr><td><code>{seq}</code></td><td>The next number, as wide as the names write it (see <a href="#numbers">Numbers that run</a>)</td><td class="out">Letter 009</td></tr>
         <tr><td><code>[ - draft]</code></td><td>An optional part: left out when its field is empty, or when its fixed text is not in the current name</td><td class="out"><code>{text}[ - draft]</code></td></tr>
         <tr><td><code>{text|folder}</code></td><td>The first of the fields that has a value</td><td class="out">the text, else the folder</td></tr>
@@ -359,6 +364,26 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
     </table>
     </div>
     <p class="small">Type <code>{</code> in a pattern and a list shows the fields it can take, with today’s example; type on to narrow it, and press Return to take one. A field with formats, such as <code>{date}</code>, comes as it is, and the row below it, <code>{date:…}</code>, lists its formats. On the Mac.</p>
+
+    <h3 id="periods">Months, quarters, half years and weeks</h3>
+    <p class="small">A payroll return that arrives in January is about December. Say so once in the pattern, and the year goes along. These examples are for a file of 20 January 2026.</p>
+    <div class="wrap">
+    <table class="grid">
+      <thead><tr><th scope="col">Write</th><th scope="col">Gives</th><th scope="col">Example</th></tr></thead>
+      <tbody>
+        <tr><td><code>{year}.{month}</code></td><td>The month of the date in the same name, else of the file</td><td class="out">2026.01</td></tr>
+        <tr><td><code>{year}.{month:-1}</code></td><td>The month before; <code>{month:+1}</code> the month after, <code>{month:-2}</code> two before</td><td class="out">2025.12</td></tr>
+        <tr><td><code>{year}.Q{quarter:-1}</code></td><td>The quarter before</td><td class="out">2025.Q4</td></tr>
+        <tr><td><code>{year} H{half}</code></td><td>The half year</td><td class="out">2026 H1</td></tr>
+        <tr><td><code>{year} W{week}</code></td><td>The week, with the year that week belongs to</td><td class="out">2026 W04</td></tr>
+        <tr><td><code>{month:MMMM} {year}</code></td><td>The month’s name; <code>{month:MMMM:-1}</code> for the one before</td><td class="out">January 2026</td></tr>
+        <tr><td><code>{year}.{month:next}</code></td><td>The month after the last one in this folder, or in the folder of the year before</td><td class="out">After 2025.12: 2026.01</td></tr>
+        <tr><td><code>{month:f}</code></td><td>The month of the file, whatever other date the name holds; <code>{month:file}</code> in full</td><td class="out">01</td></tr>
+        <tr><td><code>{year:-1}</code></td><td>The year before, for a yearly statement; only without a month, quarter, half year, week or <code>{seq}</code> beside it</td><td class="out">2025</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small">When a file for that month is there already, Treewise says so and offers the next month as a second choice. A folder that already has a pattern with <code>{seq:12}</code> keeps it; Recognize Again in the overview offers <code>{month}</code>.</p>
 
     <h3>Fields from a document <span class="tag">Advanced File Name Patterns</span> <span class="tag">Mac only</span></h3>
     <p class="small">This paid add-on looks in your PDFs and gives these fields too. Try it for 14 days from Settings › Add-ons. See <a href="privacy.html">Privacy</a> for what it remembers.</p>
@@ -370,14 +395,15 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
         <tr><td><code>{kind}</code></td><td>The kind of document: invoice, quote, tax document, letter or contract, in the folder’s language; <code>{kind:@nl}</code> in Dutch</td><td class="out">Invoice</td></tr>
         <tr><td><code>{number}</code></td><td>The document’s own number, as an invoice’s</td><td class="out">2026-0113</td></tr>
         <tr><td><code>{subject}</code></td><td>The subject of a letter</td><td class="out">Rent increase</td></tr>
-        <tr><td><code>{date:content}</code></td><td>The date the document gives; <code>{date}</code> takes it before the file’s date where a label names it, as “Invoice date”, and <code>{date:file}</code> never</td><td class="out">2026-03-14</td></tr>
-        <tr><td><code>{year:content}</code> <code>{quarter}</code> <code>{month}</code></td><td>The year, quarter or month the document is about, as a tax return for the fourth quarter</td><td class="out">2025 · 4</td></tr>
+        <tr><td><code>{date:c}</code></td><td>The date in the document, as its invoice date; <code>{date:c:.}</code> with dots. <code>{date:content}</code> in full. <code>{date}</code> stays the file’s date</td><td class="out">2026-03-14</td></tr>
+        <tr><td><code>{month:c}</code> <code>{quarter:c}</code> <code>{half:c}</code> <code>{week:c}</code></td><td>The period of the date in the document; <code>{month:c:-1}</code> the month before</td><td class="out">03 · 1 · 1 · 11</td></tr>
+        <tr><td><code>{year:c}</code></td><td>The year the document is about, as a tax return’s; <code>{year:content}</code> in full</td><td class="out">2025</td></tr>
       </tbody>
     </table>
     </div>
     <p class="small">Your own words for a label, a kind or a sender go in the Recognition list, beside the words Treewise knows in English, Dutch and German.</p>
 
-    <h3>Date forms</h3>
+    <h3 id="date-forms">Date forms</h3>
     <div class="wrap">
     <table class="grid">
       <thead><tr><th scope="col">Write</th><th scope="col">For</th><th scope="col">Example</th></tr></thead>
@@ -386,6 +412,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
         <tr><td><code>MM</code> <code>MMM</code> <code>MMMM</code></td><td>The month as a number, a short name, a full name</td><td class="out">03 · Mar · March</td></tr>
         <tr><td><code>dd</code> <code>d</code></td><td>The day, with or without a leading zero</td><td class="out">04 · 4</td></tr>
         <tr><td><code>.</code> <code>-</code> <code>_</code> and a space</td><td>Between them</td><td class="out">2026_03_04</td></tr>
+        <tr><td><code>.</code> <code>-</code> or <code>_</code> alone</td><td>Year, month and day with that between them: <code>{date:.}</code> is <code>{date:yyyy.MM.dd}</code></td><td class="out">2026.03.04</td></tr>
       </tbody>
     </table>
     </div>
@@ -407,7 +434,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
 
   <section id="numbers">
     <h2 class="section"><svg class="folder" aria-hidden="true"><use href="#folder"/></svg>Numbers that run</h2>
-    <p class="lead">After a colon, <code>{seq}</code> takes the numbers it runs through. At the end of a series that runs per year, it starts again and <code>{year}</code> goes up by one.</p>
+    <p class="lead">After a colon, <code>{seq}</code> takes the numbers it runs through. At the end of a series that runs per year, it starts again and <code>{year}</code> goes up by one. For a month, quarter, half year or week that follows a date, use <a href="#periods"><code>{month}</code> and the others</a>.</p>
     <div class="wrap">
     <table class="grid">
       <thead><tr><th scope="col">Write</th><th scope="col">Numbers</th><th scope="col">After</th><th scope="col">Comes</th></tr></thead>
@@ -573,7 +600,7 @@ h3 { margin: 30px 0 10px; font-size: 18px; font-weight: 650; }
     <p class="small">Commands ▸ in the context menu and the File menu lists the commands that apply to what you clicked, or with nothing selected to the folder shown. Applies to, under the command in Settings, has two lines, Folders named and Files named, each with its own name patterns, such as <code>*.png, *.jpg</code> or <code>*.xcodeproj</code>; <code>*</code> is any name. A command with <code>{selection}</code> needs something selected, one with <code>{repo}</code> a repository, and a command whose tool your shell does not find on this Mac is left out until you install it.</p>
 
     <h3>Running it</h3>
-    <p class="small">Choose a command in Commands ▸, or press <kbd>⌥⌃⌘T</kbd> for the default one. The terminal shows the command, its keywords filled in, after <code>▸</code>, then runs it in your login shell, with your PATH and aliases. The window stays open with a shell in that folder; add <code>&amp;&amp; exit</code> to the command to end it, and the terminal’s own setting decides whether the window then closes. Commands run in Terminal and iTerm, chosen in Settings › General.</p>
+    <p class="small">Choose a command in Commands ▸, or press <kbd>⌥⌃⌘T</kbd> for the default one. The terminal shows the command, its keywords filled in, after <code>▸</code>, then runs it in your login shell, with your PATH and aliases. The window stays open with a shell in that folder; add <code>&amp;&amp; exit</code> to the command to end it, and the terminal’s own setting decides whether the window then closes. Commands run in Terminal and iTerm, chosen in Settings › Other Apps.</p>
 
     <h3>Commands from your other Macs</h3>
     <p class="small">With “Sync settings through cloud drives” on, your commands reach your other Macs. A command added or changed on another Mac has an orange dot in Settings › Commands, and asks once before it runs, showing the command and the one this Mac knew: Run, Cancel, or Restore Previous, which puts back the version this Mac knew on all your Macs. Approve in Settings does the same as Run without running it.</p>
