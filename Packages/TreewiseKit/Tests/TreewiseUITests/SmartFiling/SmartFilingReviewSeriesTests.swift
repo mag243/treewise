@@ -57,6 +57,22 @@ import TreewiseModuleInterface
         #expect(review.entries.map(\.name) == ["Mine.pdf", "Salary 0", "Salary 1"])
     }
 
+    /// A month that is there already is said by the name, which is filed all the same, until
+    /// the user gives a name (ADR 0207).
+    @Test func aPeriodThatIsThereIsSaidUntilANameIsTyped() async {
+        let review = SmartFilingReviewModel([proposal("a.pdf", "Salary")]) { items, _ in
+            SmartFilingNaming(
+                names: [
+                    items[0].id: .init("Payroll 2025.05.pdf", periodNote: .alreadyThere("month"))
+                ])
+        }
+        await review.start()
+        #expect(review.entries[0].periodNote == .alreadyThere("month"))
+        #expect(review.entries[0].isFiled)
+        review.setName("Payroll 2025.06.pdf", of: review.entries[0].id)
+        #expect(review.entries[0].periodNote == nil)
+    }
+
     @Test func aFileLeftOutKeepsItsNumber() async throws {
         let review = await review(proposal("a.pdf", "Salary"), proposal("b.pdf", "Salary"))
         review.setIncluded(false, for: review.entries[0].id)

@@ -22,10 +22,15 @@ public struct SmartFilingNaming: Hashable, Sendable {
         public let text: String
         /// The parts fields filled in; none where the name is not the pattern's.
         public let marks: [Mark]
+        /// What there is to check about the period in it (ADR 0207); nil where nothing is.
+        public let periodNote: NameTemplate.PeriodNote?
 
-        public init(_ text: String, marks: [Mark] = []) {
+        public init(
+            _ text: String, marks: [Mark] = [], periodNote: NameTemplate.PeriodNote? = nil
+        ) {
             self.text = text
             self.marks = marks
+            self.periodNote = periodNote
         }
     }
 

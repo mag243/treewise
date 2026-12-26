@@ -33,7 +33,9 @@ extension BrowserState {
                 SmartFilingNaming.Mark(
                     range: NSRange($0.range, in: name), colorIndex: $0.colorIndex)
             }
-            names[id] = SmartFilingNaming.Name(name, marks: marks)
+            names[id] = SmartFilingNaming.Name(
+                name, marks: marks,
+                periodNote: review.session?.entry(id)?.currentPeriodNote)
         }
         return SmartFilingNaming(
             pattern: review.patternWhenFiled, names: names,

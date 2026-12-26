@@ -30,6 +30,9 @@ public final class SmartFilingReviewModel {
         /// The parts of its name the fields of its folder's pattern filled in; none for a
         /// name the user chose (ADR 0188).
         public internal(set) var marks: [SmartFilingNaming.Mark] = []
+        /// What there is to check about the period in its name, as Suggest Names says it (ADR
+        /// 0207); it is filed all the same. None for a name the user chose.
+        public internal(set) var periodNote: NameTemplate.PeriodNote?
 
         public var id: FileItem.ID { proposal.item.id }
         /// The file.
@@ -158,6 +161,7 @@ public final class SmartFilingReviewModel {
             update(id) {
                 $0.destination = destination
                 $0.marks = []
+                $0.periodNote = nil
             }
         }
         var named: Set<FileItem.ID> = []
@@ -171,6 +175,7 @@ public final class SmartFilingReviewModel {
         update(id) {
             $0.name = FileName.onOneLine(name)
             $0.marks = []
+            $0.periodNote = nil
             $0.isNameChosen = true
         }
     }
@@ -180,6 +185,7 @@ public final class SmartFilingReviewModel {
         update(id) {
             $0.name = ProposedName.shownName(fromDisk: $0.item.name)
             $0.marks = []
+            $0.periodNote = nil
             $0.isNameChosen = true
         }
     }
@@ -208,6 +214,7 @@ public final class SmartFilingReviewModel {
                 guard $0.destination?.folder == folder.folder, !$0.isNameChosen else { return }
                 $0.name = name.text
                 $0.marks = name.marks
+                $0.periodNote = name.periodNote
             }
         }
     }

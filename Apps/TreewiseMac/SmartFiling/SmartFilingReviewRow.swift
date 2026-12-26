@@ -181,10 +181,12 @@ extension SmartFilingReviewRow {
     }
 
     /// Why a name cannot be filed: it cannot be used, or a file above wants it too, the
-    /// line Suggest Names shows for that (ADR 0064).
+    /// line Suggest Names shows for that (ADR 0064). Else what there is to check about the
+    /// period in it (ADR 0207).
     private static func problem(of entry: SmartFilingReviewModel.Entry) -> String? {
         if entry.hasInvalidName { return String(localized: "This name cannot be used") }
-        return entry.clashes ? NameReviewText.text(for: .duplicateInBatch) : nil
+        if entry.clashes { return NameReviewText.text(for: .duplicateInBatch) }
+        return entry.periodNote.flatMap(NameReviewText.text(for:))
     }
 
     private static func open(

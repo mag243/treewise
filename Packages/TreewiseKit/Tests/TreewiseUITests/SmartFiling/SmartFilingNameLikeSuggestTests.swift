@@ -154,6 +154,8 @@ import TreewiseTestSupport
             [item], in: salary, host: host, store: MemoryFolderSettings())
         #expect(naming.pattern?.contains(field) == true, "\(naming.pattern ?? "none")")
         #expect(naming.names[item.id]?.text == name)
+        let isThere = hasDates && month == 6
+        #expect(naming.names[item.id]?.periodNote == (isThere ? .alreadyThere("month") : nil))
         #expect(try await suggested("Payslip.txt", in: browser) == name)
     }
 
