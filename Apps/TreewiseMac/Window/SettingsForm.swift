@@ -7,7 +7,9 @@ import AppKit
 final class SettingsForm {
     /// The space around the grid in its pane.
     static let margin: CGFloat = 20
-    private static let groupSpacing: CGFloat = 16
+    /// Between groups: enough to see them apart, and little enough for the longest pane,
+    /// General with test versions, to fit a small laptop's screen.
+    private static let groupSpacing: CGFloat = 13
     private static let rowSpacing: CGFloat = 8
     private static let columnSpacing: CGFloat = 8
 
