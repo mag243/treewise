@@ -34,6 +34,12 @@ extension UIReviewTests {
             app.typeText(" zzz")
             settleScreen()
             review(window, as: "address-bar-nothing-\(language)", appearance: nil)
+            // A path too long for a narrow bar, which starts with «.
+            app.typeKey(.escape, modifierFlags: [])
+            app.go(
+                to: "Documents/\(Self.long)/2026", timeout: Self.timeout, title: "2026")
+            settleScreen()
+            review(window, as: "address-bar-deep-\(language)", appearance: nil)
             app.terminate()
         }
     }

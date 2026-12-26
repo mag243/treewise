@@ -87,7 +87,8 @@ final class UIReviewTests: XCTestCase {
         var found: [UIReviewFinding] = []
         // A sheet on the window is what is looked at; the window under it is covered.
         let sheet = window.sheets.firstMatch
-        let looked = sheet.exists ? sheet : window
+        let foundFolders = window.descendants(matching: .any)["addressResults"].firstMatch
+        let looked = sheet.exists ? sheet : foundFolders.exists ? foundFolders : window
         do {
             found = UIReviewChecks.findings(
                 in: try looked.snapshot(), isSettingsPane: isSettingsPane && !sheet.exists)

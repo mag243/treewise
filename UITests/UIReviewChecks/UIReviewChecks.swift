@@ -75,6 +75,9 @@ enum UIReviewChecks {
         let list: CGRect?
         /// Whether that list has a scroller, so what it cuts off can be scrolled to.
         let listScrolls: Bool
+        /// Whether that list has a scroller for its width, so a column beside it can be
+        /// scrolled to.
+        let listScrollsAside: Bool
         /// The nearest row, cell or group it is in, if any.
         let holder: (any XCUIElementSnapshot)?
     }
@@ -119,8 +122,18 @@ enum UIReviewChecks {
         return found
     }
 
-    /// The list an element is in: its frame, and whether it has a scroller.
-    private typealias InList = (frame: CGRect, scrolls: Bool)
+    /// The list an element is in: its frame and its scrollers.
+    private struct InList {
+        let frame: CGRect
+        let scrollers: [CGRect]
+
+        @MainActor
+        init(_ list: any XCUIElementSnapshot) {
+            frame = list.frame
+            scrollers = list.children.filter { $0.elementType == .scrollBar }
+                .map { $0.frame }
+        }
+    }
 
     private static func collect(
         _ snapshot: any XCUIElementSnapshot, in list: InList?,
@@ -139,12 +152,14 @@ enum UIReviewChecks {
         }
         placed.append(
             Placed(
-                snapshot: snapshot, list: list?.frame, listScrolls: list?.scrolls ?? false,
+                snapshot: snapshot, list: list?.frame,
+                listScrolls: list?.scrollers.isEmpty == false,
+                listScrollsAside: list?.scrollers.contains { $0.width > $0.height } ?? false,
                 holder: holder))
         var list = list
         if snapshot.elementType == .scrollView {
             lists.append(snapshot)
-            list = (frame, snapshot.children.contains { $0.elementType == .scrollBar })
+            list = InList(snapshot)
         }
         let holds = holderTypes.contains(snapshot.elementType) ? snapshot : holder
         for child in snapshot.children {
@@ -170,28 +185,6 @@ enum UIReviewChecks {
                 snapshot.frame.width < tolerance * 2 || snapshot.frame.height < lowestLine
             else { return nil }
             return finding("collapsed", snapshot, "\(snapshot.frame) for \"\(words)\"")
-        }
-    }
-
-    /// A text or control outside its window, its list or its row: cut off on screen.
-    private static func outside(_ leaves: [Placed], window: CGRect) -> [UIReviewFinding] {
-        leaves.compactMap { leaf in
-            let frame = leaf.snapshot.frame
-            guard !frame.isEmpty else { return nil }
-            if !contains(window, frame) {
-                return finding(
-                    "outsideWindow", leaf.snapshot, "\(frame) beyond the window \(window)")
-            }
-            // A list with a scroller shows the rest of a row it cuts off when scrolled.
-            if let list = leaf.list, !leaf.listScrolls, !contains(list, frame) {
-                return finding("cutByList", leaf.snapshot, "\(frame) cut by its list \(list)")
-            }
-            if let holder = leaf.holder, !holder.frame.isEmpty, !contains(holder.frame, frame) {
-                return finding(
-                    "outsideParent", leaf.snapshot,
-                    "\(frame) beyond its \(name(of: holder.elementType)) \(holder.frame)")
-            }
-            return nil
         }
     }
 
@@ -314,7 +307,7 @@ enum UIReviewChecks {
         return (own ? [snapshot.frame] : []) + snapshot.children.flatMap(leafFrames(in:))
     }
 
-    private static func contains(_ outer: CGRect, _ inner: CGRect) -> Bool {
+    static func contains(_ outer: CGRect, _ inner: CGRect) -> Bool {
         outer.insetBy(dx: -tolerance, dy: -tolerance).contains(inner)
     }
 
@@ -340,7 +333,7 @@ enum UIReviewChecks {
         .outlineRow: "row", .cell: "cell", .group: "group", .switch: "switch", .toggle: "switch",
     ]
 
-    private static func name(of type: XCUIElement.ElementType) -> String {
+    static func name(of type: XCUIElement.ElementType) -> String {
         names[type] ?? "element \(type.rawValue)"
     }
 }

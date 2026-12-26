@@ -54,7 +54,8 @@ extension LaunchTests {
         XCTAssertEqual(proposal.value as? String, "Trip \(month).heic")
         let said = review.staticTexts["There is already a file for this month here, check it"]
         XCTAssertTrue(said.appeared(timeout: Self.launchTimeout))
-        XCTAssertTrue(review.images["problemMark"].firstMatch.exists, "the row has the mark")
+        let mark = review.descendants(matching: .any)["problemMark"].firstMatch
+        XCTAssertTrue(mark.appeared(timeout: Self.launchTimeout), "the row has the mark")
         review.buttons["Next"].firstMatch.click()
         XCTAssertTrue(app.eventually { !said.exists }, "the next month is free")
     }

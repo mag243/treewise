@@ -220,7 +220,6 @@ extension UIReviewTests {
         field.typeText("0}")
         settleScreen()
         review(overview, as: "names-pattern-period-problem", appearance: appearance)
-        field.typeKey(.escape, modifierFlags: [])
     }
 
     /// How far below a heading the first of what it heads may start.
