@@ -4,6 +4,50 @@
         <title>Treewise</title>
         <item>
             <title>1.7.0</title>
+            <pubDate>Mon, 28 Dec 2026 20:17:42 +0100</pubDate>
+            <sparkle:version>2026.1228.201501</sparkle:version>
+            <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[Any folder a few letters away, search that finds files in subfolders too, one name pattern for a folder in every year, and a calmer, more consistent look.
+
+### New
+- **Go to Folder:** press ⇧⌘G and type a piece of a name, as “invoices 26”. Your recent folders come first, then the others on your Mac, in the cloud and on other drives. Return opens the folder, ⌘Return opens it in a new tab.
+- **The address bar finds the same folders:** click beside the path, or press ⌘L, and type a piece of a name or a path. Paths may start from the folder you are in, as `../2025`, and Tab fills in the folder that is marked. Go to Folder takes paths too.
+- **Months, quarters, half years and weeks in file names:** `{month}` is the month of the date in the name, else of the file. `{month:-1}` is the month before it, so a payroll return that arrives in January gets December, with last year. Suggest Names recognizes from your file names which one fits, and tells you when a month is there already.
+- **Shorter patterns:** `{date:.}` writes `2026.12.26`, and `:c` and `:f` are short for `:content` and `:file`, as in `{date:c:.}`.
+- **Move to and Copy to show what goes along and where to,** side by side. Check more or less before you go on, find the folder by typing, and press Return. You stay in your folder, with Go to and Undo at the bottom of the window.
+- **Choose a folder in Treewise itself** when you extract an archive, set where new windows open, or set up Smart Filing.
+- **Search in subfolders:** click in the search field and turn on Subfolders. Every result shows the folder it is in. Right-click one and choose Show in Enclosing Folder to go there; Back returns to your results.
+- **Search by kind, date and size,** in one folder or with its subfolders, with or without text.
+- **Search words in any order:** “invoice 2025” also finds “2025-03 Invoice Acme”, and “*.pdf” finds every PDF.
+- **One name pattern for every year:** folders made from a template follow its name patterns. Change a pattern in the template, and it counts for every year at once. A folder that needs its own keeps its own.
+- **See and edit name patterns in a template,** in Settings ▸ Templates.
+- **Save a pattern to the template from Suggest Names,** or go back to the template’s. For folders without a template, Treewise offers the same folder in your other years.
+- **Let existing folders follow a template:** right-click a folder and choose Folder Structure ▸ Follow Template, for one folder or for all that fit.
+- **A mark on folders that follow a template,** as on those with a name pattern. Point at it to read which template. Turn it off in Settings ▸ General.
+- **Insert Field** beside every pattern shows what a pattern can hold.
+
+### Improved
+- **The same look everywhere:** buttons stand where you expect them, explanations are easier to tell apart, and a problem is always orange.
+- **Suggest Names puts the pattern first:** over the whole width, and you edit it where it stands. A long pattern goes on a second line.
+- **`{date}` is always the date of the file,** also with Advanced File Name Patterns. For the date in the document, write `{date:content}` or `{date:c}`.
+- **Clearer and shorter texts,** and longer lists have one checkbox for all.
+
+### Fixed
+- The address bar shows only « for the folders that do not fit, without a stray text after it.
+- Edit Folders… in Smart Filing opens with its folders in it, instead of empty at first.
+- Settings ▸ Commands points at the right tab for choosing your terminal.
+- A search that finds nothing no longer makes Treewise offer to fill a folder that is not empty.
+
+### On the iPad and the iPhone
+- **Folders follow the name patterns of their template,** as on the Mac.
+- **Months, quarters, half years and weeks in file names,** as on the Mac.
+- **Search words in any order,** and with “*”. Back returns to your search.
+]]></description>
+            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.7.0/Treewise-1.7.0-2026.1228.201501.zip" length="11813662" type="application/octet-stream" sparkle:edSignature="nuD3Ps5+DuVx9U2p+RKBkMFSjliT2fJKQpyomQWXMlgxki9h8RRRpn52/be/KBqvgFmC1O9e5A8LvizjL2miBw=="/>
+        </item>
+        <item>
+            <title>1.7.0</title>
             <pubDate>Sun, 27 Dec 2026 11:51:49 +0100</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>2026.1227.114901</sparkle:version>
@@ -46,186 +90,6 @@
 - **Search words in any order,** and with “*”. Back returns to your search.
 ]]></description>
             <enclosure url="https://github.com/mag243/treewise/releases/download/v1.7.0-beta.6/Treewise-1.7.0-2026.1227.114901.zip" length="11813686" type="application/octet-stream" sparkle:edSignature="swEwKHZbUAQtO1r8EF3POmAUtIVbzR1is/go9S1db51JI2KPoXEf19haDIt/omLz9Tz+NamSbaf7sQ2wdAxEBA=="/>
-        </item>
-        <item>
-            <title>1.7.0</title>
-            <pubDate>Sat, 26 Dec 2026 18:06:54 +0100</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>2026.1226.180402</sparkle:version>
-            <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Any folder a few letters away, search that finds files in subfolders too, one name pattern for a folder in every year, and a calmer, more consistent look.
-
-### New
-- **Go to Folder:** press ⇧⌘G and type a piece of a name, as “invoices 26”. Your recent folders come first, then the others on your Mac, in the cloud and on other drives. Return opens the folder, ⌘Return opens it in a new tab.
-- **The address bar finds the same folders:** click beside the path, or press ⌘L, and type a piece of a name or a path. Paths may start from the folder you are in, as `../2025`, and Tab fills in the folder that is marked. Go to Folder takes paths too.
-- **Months, quarters, half years and weeks in file names:** `{month}` is the month of the date in the name, else of the file. `{month:-1}` is the month before it, so a payroll return that arrives in January gets December, with last year. Suggest Names recognizes from your file names which one fits, and tells you when a month is there already.
-- **Move to and Copy to show what goes along and where to,** side by side. Check more or less before you go on, find the folder by typing, and press Return. You stay in your folder, with Go to and Undo at the bottom of the window.
-- **Choose a folder in Treewise itself** when you extract an archive, set where new windows open, or set up Smart Filing.
-- **Search in subfolders:** click in the search field and turn on Subfolders. Every result shows the folder it is in. Right-click one and choose Show in Enclosing Folder to go there; Back returns to your results.
-- **Search by kind, date and size,** in one folder or with its subfolders, with or without text.
-- **Search words in any order:** “invoice 2025” also finds “2025-03 Invoice Acme”, and “*.pdf” finds every PDF.
-- **One name pattern for every year:** folders made from a template follow its name patterns. Change a pattern in the template, and it counts for every year at once. A folder that needs its own keeps its own.
-- **See and edit name patterns in a template,** in Settings ▸ Templates.
-- **Save a pattern to the template from Suggest Names,** or go back to the template’s. For folders without a template, Treewise offers the same folder in your other years.
-- **Let existing folders follow a template:** right-click a folder and choose Folder Structure ▸ Follow Template, for one folder or for all that fit.
-- **A mark on folders that follow a template,** as on those with a name pattern. Point at it to read which template. Turn it off in Settings ▸ General.
-- **Insert Field** beside every pattern shows what a pattern can hold.
-
-### Improved
-- **The same look everywhere:** buttons stand where you expect them, explanations are easier to tell apart, and a problem is always orange.
-- **Suggest Names puts the pattern first:** over the whole width, and you edit it where it stands. A long pattern goes on a second line.
-- **Clearer and shorter texts,** and longer lists have one checkbox for all.
-
-### Fixed
-- The address bar shows only « for the folders that do not fit, without a stray text after it.
-- Edit Folders… in Smart Filing opens with its folders in it, instead of empty at first.
-- Settings ▸ Commands points at the right tab for choosing your terminal.
-- A search that finds nothing no longer makes Treewise offer to fill a folder that is not empty.
-
-### On the iPad and the iPhone
-- **Folders follow the name patterns of their template,** as on the Mac.
-- **Months, quarters, half years and weeks in file names,** as on the Mac.
-- **Search words in any order,** and with “*”. Back returns to your search.
-]]></description>
-            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.7.0-beta.5/Treewise-1.7.0-2026.1226.180402.zip" length="11800853" type="application/octet-stream" sparkle:edSignature="JvbdwuBN21Rpf4lf6fs2PL4YRloVKAwZjipIvPDdpQ1uRHldwgSgWvlb08DX8l4jtBIZkH5CegVhBZnFrmEbDg=="/>
-        </item>
-        <item>
-            <title>1.7.0</title>
-            <pubDate>Fri, 25 Dec 2026 23:54:41 +0100</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>2026.1225.235201</sparkle:version>
-            <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Any folder a few letters away, search that finds files in subfolders too, one name pattern for a folder in every year, and a calmer, more consistent look.
-
-### New
-- **Go to Folder:** press ⇧⌘G and type a piece of a name, as “invoices 26”. Your recent folders come first, then the others on your Mac, in the cloud and on other drives. Return opens the folder, ⌘Return opens it in a new tab.
-- **Move to and Copy to show what goes along and where to,** side by side. Check more or less before you go on, find the folder by typing, and press Return. You stay in your folder, with Go to and Undo at the bottom of the window.
-- **Choose a folder in Treewise itself** when you extract an archive, set where new windows open, or set up Smart Filing.
-- **Search in subfolders:** click in the search field and turn on Subfolders. Every result shows the folder it is in. Right-click one and choose Show in Enclosing Folder to go there; Back returns to your results.
-- **Search by kind, date and size,** in one folder or with its subfolders, with or without text.
-- **Search words in any order:** “invoice 2025” also finds “2025-03 Invoice Acme”, and “*.pdf” finds every PDF.
-- **One name pattern for every year:** folders made from a template follow its name patterns. Change a pattern in the template, and it counts for every year at once. A folder that needs its own keeps its own.
-- **See and edit name patterns in a template,** in Settings ▸ Templates.
-- **Save a pattern to the template from Suggest Names,** or go back to the template’s. For folders without a template, Treewise offers the same folder in your other years.
-- **Let existing folders follow a template:** right-click a folder and choose Folder Structure ▸ Follow Template, for one folder or for all that fit.
-- **A mark on folders that follow a template,** as on those with a name pattern. Point at it to read which template. Turn it off in Settings ▸ General.
-- **Insert Field** beside every pattern shows what a pattern can hold.
-
-### Improved
-- **The same look everywhere:** buttons stand where you expect them, explanations are easier to tell apart, and a problem is always orange.
-- **Suggest Names puts the pattern first:** over the whole width, and you edit it where it stands. A long pattern goes on a second line.
-- **Clearer and shorter texts,** and longer lists have one checkbox for all.
-
-### Fixed
-- Edit Folders… in Smart Filing opens with its folders in it, instead of empty at first.
-- Settings ▸ Commands points at the right tab for choosing your terminal.
-- A search that finds nothing no longer makes Treewise offer to fill a folder that is not empty.
-
-### On the iPad and the iPhone
-- **Folders follow the name patterns of their template,** as on the Mac.
-- **Search words in any order,** and with “*”. Back returns to your search.
-]]></description>
-            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.7.0-beta.4/Treewise-1.7.0-2026.1225.235201.zip" length="11629381" type="application/octet-stream" sparkle:edSignature="vJhXBkwfQ1+aZyjQDf6/+1gtxIWZm58+V2eCZMQPioDysfSct+XFp9d3O7ZlVQCNWGt2oECYsaKYSuoN08F5DA=="/>
-        </item>
-        <item>
-            <title>1.7.0</title>
-            <pubDate>Thu, 24 Dec 2026 22:16:40 +0100</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>2026.1224.221401</sparkle:version>
-            <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Any folder a few letters away, search that finds files in subfolders too, one name pattern for a folder in every year, and a calmer, more consistent look.
-
-### New
-- **Go to Folder:** press ⇧⌘G and type a piece of a name, as “invoices 26”. Your recent folders come first, then the others on your Mac, in the cloud and on other drives. Return opens the folder, ⌘Return opens it in a new tab.
-- **Move to and Copy to show what goes along and where to,** side by side. Check more or less before you go on, find the folder by typing, and press Return. You stay in your folder, with Go to and Undo at the bottom of the window.
-- **Choose a folder in Treewise itself** when you extract an archive, set where new windows open, or set up Smart Filing.
-- **Search in subfolders:** click in the search field and turn on Subfolders. Every result shows the folder it is in. Right-click one and choose Show in Enclosing Folder to go there; Back returns to your results.
-- **Search by kind, date and size,** in one folder or with its subfolders, with or without text.
-- **Search words in any order:** “invoice 2025” also finds “2025-03 Invoice Acme”, and “*.pdf” finds every PDF.
-- **One name pattern for every year:** folders made from a template follow its name patterns. Change a pattern in the template, and it counts for every year at once. A folder that needs its own keeps its own.
-- **See and edit name patterns in a template,** in Settings ▸ Templates.
-- **Save a pattern to the template from Suggest Names,** or go back to the template’s. For folders without a template, Treewise offers the same folder in your other years.
-- **Let existing folders follow a template:** right-click a folder and choose Folder Structure ▸ Follow Template, for one folder or for all that fit.
-- **Insert Field** beside every pattern shows what a pattern can hold.
-
-### Improved
-- **The same look everywhere:** buttons stand where you expect them, explanations are easier to tell apart, and a problem is always orange.
-- **Suggest Names puts the pattern first:** over the whole width, and you edit it where it stands. A long pattern goes on a second line.
-- **Clearer and shorter texts,** and longer lists have one checkbox for all.
-
-### Fixed
-- Settings ▸ Commands points at the right tab for choosing your terminal.
-- A search that finds nothing no longer makes Treewise offer to fill a folder that is not empty.
-
-### On the iPad and the iPhone
-- **Folders follow the name patterns of their template,** as on the Mac.
-- **Search words in any order,** and with “*”. Back returns to your search.
-]]></description>
-            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.7.0-beta.3/Treewise-1.7.0-2026.1224.221401.zip" length="11586358" type="application/octet-stream" sparkle:edSignature="9XG3fJgEVJUSfw3Pb4JUEfpcuWmtGmBEZkCNKA9/MaolHjkP9zxJwBYtNTUlqsmq8ltapI85GUpnlRpObW45Dg=="/>
-        </item>
-        <item>
-            <title>1.7.0</title>
-            <pubDate>Thu, 24 Dec 2026 11:44:50 +0100</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>2026.1224.114201</sparkle:version>
-            <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Search that finds files in subfolders too, one name pattern for a folder in every year, and a calmer, more consistent look.
-
-### New
-- **Search in subfolders:** click in the search field and turn on Subfolders. Every result shows the folder it is in. Right-click one and choose Show in Enclosing Folder to go there; Back returns to your results.
-- **Search by kind, date and size,** in one folder or with its subfolders, with or without text.
-- **Search words in any order:** “invoice 2025” also finds “2025-03 Invoice Acme”, and “*.pdf” finds every PDF.
-- **One name pattern for every year:** folders made from a template follow its name patterns. Change a pattern in the template, and it counts for every year at once. A folder that needs its own keeps its own.
-- **See and edit name patterns in a template,** in Settings ▸ Templates.
-- **Save a pattern to the template from Suggest Names,** or go back to the template’s. For folders without a template, Treewise offers the same folder in your other years.
-- **Let existing folders follow a template:** right-click a folder and choose Folder Structure ▸ Follow Template, for one folder or for all that fit.
-- **Insert Field** beside every pattern shows what a pattern can hold.
-
-### Improved
-- **The same look everywhere:** buttons stand where you expect them, explanations are easier to tell apart, and a problem is always orange.
-- **Clearer words:** one word for one thing, and longer lists have one checkbox for all.
-
-### Fixed
-- Settings ▸ Commands points at the right tab for choosing your terminal.
-- A search that finds nothing no longer makes Treewise offer to fill a folder that is not empty.
-
-### On the iPad and the iPhone
-- **Folders follow the name patterns of their template,** as on the Mac.
-- **Search words in any order,** and with “*”. Back returns to your search.
-]]></description>
-            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.7.0-beta.2/Treewise-1.7.0-2026.1224.114201.zip" length="11309819" type="application/octet-stream" sparkle:edSignature="9SD5AakX4EcO5rnd/NCql5+5tKpNomibBhw0y60HT7+NZtD0juTtiACqmPqJPXkoPuj767gpl8FLv2nI3zKFDg=="/>
-        </item>
-        <item>
-            <title>1.7.0</title>
-            <pubDate>Thu, 24 Dec 2026 08:00:59 +0100</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>2026.1224.075802</sparkle:version>
-            <sparkle:shortVersionString>1.7.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[One name pattern for a folder in every year, and a calmer, more consistent look.
-
-### New
-- **One name pattern for every year:** folders made from a template follow its name patterns. Change a pattern in the template, and it counts for every year at once. A folder that needs its own keeps its own.
-- **See and edit name patterns in a template,** in Settings ▸ Templates.
-- **Save a pattern to the template from Suggest Names,** or go back to the template’s. For folders without a template, Treewise offers the same folder in your other years.
-- **Let existing folders follow a template:** right-click a folder and choose Folder Structure ▸ Follow Template, for one folder or for all that fit.
-- **Insert Field** beside every pattern shows what a pattern can hold.
-
-### Improved
-- **The same look everywhere:** buttons stand where you expect them, explanations are easier to tell apart, and a problem is always orange.
-- **Clearer words:** one word for one thing, and longer lists have one checkbox for all.
-
-### Fixed
-- Settings ▸ Commands points at the right tab for choosing your terminal.
-
-### On the iPad and the iPhone
-- **Folders follow the name patterns of their template,** as on the Mac.
-]]></description>
-            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.7.0-beta.1/Treewise-1.7.0-2026.1224.075802.zip" length="11153506" type="application/octet-stream" sparkle:edSignature="+g7ybbSCa8KmjltVjcOPL8cyWh0bPsFs5NkqofQae+8oWQQ0cjielgNWnaOYxFU25/pf5EZOce0C5PVAIRC8AQ=="/>
         </item>
         <item>
             <title>1.6.0</title>
@@ -419,20 +283,6 @@
 - **Whole names suggested:** when the files in a folder have the same text after their date, as `2026-07-12 Texel` and `2026-07-13 Texel`, Suggest Names and Rename with Suggestions now propose that text too, as `2026-07-15 Texel`, instead of leaving a part for you to fill in.
 ]]></description>
             <enclosure url="https://github.com/mag243/treewise/releases/download/v1.0.0/Treewise-1.0.0-2026.1122.133702.zip" length="7002004" type="application/octet-stream" sparkle:edSignature="FvOYjbbVQliE1WpYVJhNmQvIQVxhdAvBID+EWsCGxVEPSD2JscaKfryHAYDYzdROcto+3ecbaqnainv+0qboCA=="/>
-        </item>
-        <item>
-            <title>0.9.4</title>
-            <pubDate>Sat, 21 Nov 2026 10:03:28 +0100</pubDate>
-            <sparkle:version>2026.1121.100102</sparkle:version>
-            <sparkle:shortVersionString>0.9.4</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Your folder settings, patterns and templates on every Mac.
-
-### New
-- **Your settings on every Mac:** the patterns of your folders, your saved patterns and your folder structure templates now follow you to your other Macs, and later your iPad, through your cloud drives: iCloud Drive, Dropbox, Nextcloud and the others in the sidebar. Treewise keeps them in a hidden `.treewise.settings` folder there; nothing goes anywhere else. Change different things on two Macs at once and both changes stay. Settings > General has the switch, which is on.
-- **Nothing lost when two Macs change the same thing:** the newest change wins, and the one it replaced is kept for 30 days on its Mac, where Settings > General lists it with Restore.
-]]></description>
-            <enclosure url="https://github.com/mag243/treewise/releases/download/v0.9.4/Treewise-0.9.4-2026.1121.100102.zip" length="6997963" type="application/octet-stream" sparkle:edSignature="X4yoBDFx/LgFdyJxEGCBV1dmkWq8aWJLDgwWHxL28GJgwLWHwaScaZNeF+LN6HpOZU0FsRyp1oGZNH6utRR7Cw=="/>
         </item>
     </channel>
 </rss>
