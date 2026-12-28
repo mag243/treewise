@@ -6,7 +6,7 @@ import XCTest
 /// `tools/build.sh screenshots`, which passes the volumes in
 /// `TREEWISE_SANDBOX`; `ci` skips this class.
 final class ScreenshotTests: XCTestCase {
-    private static let timeout: TimeInterval = 10
+    static let timeout: TimeInterval = 10
     /// The size of a window's content in every screenshot.
     private static let windowSize = "1280x800"
     /// How long a scene settles before its screenshot: thumbnails and the
@@ -78,7 +78,7 @@ final class ScreenshotTests: XCTestCase {
         // Only the screen beneath both windows, so the desktop and other apps
         // stay out; the windows are on the main display.
         settleScene()
-        keep(
+        keepImage(
             try crop(XCUIScreen.main.screenshot(), to: first.frame.union(second.frame)),
             as: name("04-beside", dark: dark))
     }
@@ -214,13 +214,13 @@ final class ScreenshotTests: XCTestCase {
     // MARK: - Helpers
 
     /// A screenshot's name: the scene and its appearance, as 01-main-dark.
-    private func name(_ scene: String, dark: Bool) -> String {
+    func name(_ scene: String, dark: Bool) -> String {
         scene + (dark ? "-dark" : "-light")
     }
 
     /// Starts Treewise on the sandbox volumes with the default settings.
     @MainActor
-    private func launch(dark: Bool) throws -> XCUIApplication {
+    func launch(dark: Bool) throws -> XCUIApplication {
         guard let sandbox = ProcessInfo.processInfo.environment["TREEWISE_SANDBOX"] else {
             throw XCTSkip("Run with tools/build.sh screenshots, which attaches the sandbox.")
         }
@@ -238,21 +238,21 @@ final class ScreenshotTests: XCTestCase {
     }
 
     @MainActor
-    private func go(to path: String, in app: XCUIApplication) {
+    func go(to path: String, in app: XCUIApplication) {
         app.go(to: path, timeout: Self.timeout)
     }
 
     /// Lets the scene settle, so thumbnails and previews are in it.
-    private func settleScene() {
+    func settleScene() {
         _ = XCTWaiter.wait(for: [XCTestExpectation(description: "settle")], timeout: Self.settle)
     }
 
     @MainActor
-    private func keep(_ screenshot: XCUIScreenshot, as name: String) {
-        keep(screenshot.image, as: name)
+    func keep(_ screenshot: XCUIScreenshot, as name: String) {
+        keepImage(screenshot.image, as: name)
     }
 
-    private func keep(_ image: NSImage, as name: String) {
+    func keepImage(_ image: NSImage, as name: String) {
         let attachment = XCTAttachment(image: image)
         attachment.name = name
         attachment.lifetime = .keepAlways
@@ -262,7 +262,7 @@ final class ScreenshotTests: XCTestCase {
     /// The part of a screenshot of the main display under `rect`, in points
     /// from its top left, as XCUITest gives frames.
     @MainActor
-    private func crop(_ screenshot: XCUIScreenshot, to rect: CGRect) throws -> NSImage {
+    func crop(_ screenshot: XCUIScreenshot, to rect: CGRect) throws -> NSImage {
         let full = screenshot.image
         let image = try XCTUnwrap(full.cgImage(forProposedRect: nil, context: nil, hints: nil))
         let main = try XCTUnwrap(NSScreen.screens.first).frame
