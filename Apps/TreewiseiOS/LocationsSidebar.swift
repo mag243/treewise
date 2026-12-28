@@ -60,6 +60,7 @@ struct LocationsSidebar: View {
                 }
             }
         }
+        .task(id: favorites) { NameServices.folderPatterns.look(at: favorites) }
         // The UI tests find the sidebar by it (ADR 0114).
         .accessibilityIdentifier("locations")
         .navigationTitle(Text(verbatim: "Treewise"))
@@ -80,6 +81,9 @@ struct LocationsSidebar: View {
             }
         }
     }
+
+    /// The favorites, looked at for their marks (ADR 0210).
+    private var favorites: [FileItem.ID] { window.browser?.favorites.map(\.id) ?? [] }
 
     private var drops: ItemDrops? {
         window.browser.map {

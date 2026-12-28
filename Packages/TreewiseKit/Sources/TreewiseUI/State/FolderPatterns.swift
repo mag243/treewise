@@ -12,6 +12,8 @@ public final class FolderPatterns {
     public var patterns: [FileItem.ID: String] { shown.mapValues(\.text) }
     /// The same, with the template a pattern comes from (ADR 0198).
     public var shown: [FileItem.ID: KeptPattern] { kept.compactMapValues(\.pattern) }
+    /// The name of the template each folder looked at is linked to itself.
+    public var followed: [FileItem.ID: String] { kept.compactMapValues(\.followedTemplate) }
     /// What is kept for each folder looked at.
     private var kept: [FileItem.ID: KeptOfFolder] = [:]
 

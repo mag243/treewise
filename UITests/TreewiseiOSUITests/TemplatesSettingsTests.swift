@@ -184,7 +184,10 @@ final class TemplatesSettingsTests: XCTestCase {
         move.tap()
         replaceAFileLeftThere(in: app)
         XCTAssertTrue(app.eventually { !move.exists }, "the exporter closes")
-        app.navigationBars["Household Year"].buttons["Templates"].tap()
+        // The exporter covers the button until it is gone from the screen.
+        let back = app.navigationBars["Household Year"].buttons["Templates"]
+        XCTAssertTrue(app.eventually { back.isHittable })
+        back.tap()
         let more = app.buttons["templatesMore"].firstMatch
         XCTAssertTrue(more.waitForExistence(timeout: Self.timeout), "back on the list")
         more.tap()

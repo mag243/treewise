@@ -33,6 +33,8 @@ struct ItemActions {
     /// Offers items to the system's share sheet, in the same layout (ADR 0132); `nil`
     /// elsewhere.
     var share: (([FileItem]) -> Void)?
+    /// Shows Info of items (ADR 0210).
+    let info: ([FileItem]) -> Void
     /// Opens a folder in a window of its own, where the device shows several (ADR 0134);
     /// `nil` elsewhere.
     var openInNewWindow: ((FileItem) -> Void)?

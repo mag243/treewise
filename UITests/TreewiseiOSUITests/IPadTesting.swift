@@ -56,3 +56,27 @@ extension XCTestCase {
         app.descendants(matching: .any)["locations"].firstMatch
     }
 }
+
+extension XCTestCase {
+    /// Makes the folders of the fixture's template Household Year in the folder `name` of the
+    /// list, opens that folder, and gives the row of the year's folder.
+    @MainActor
+    func makeHouseholdYear(in name: String, of app: XCUIApplication) -> XCUIElement {
+        let timeout: TimeInterval = 10
+        XCTAssertTrue(row(name, in: app).waitForExistence(timeout: timeout))
+        row(name, in: app).press(forDuration: 1)
+        let structure = app.buttons["Folder Structure"].firstMatch
+        XCTAssertTrue(structure.waitForExistence(timeout: timeout), "the folder's menu")
+        structure.tap()
+        app.buttons["New Folders from Template"].firstMatch.tap()
+        app.buttons["Household Year"].firstMatch.tap()
+        let create = app.buttons["Create Folders"].firstMatch
+        XCTAssertTrue(create.waitForExistence(timeout: timeout), "the sheet opens")
+        create.tap()
+        row(name, in: app).tap()
+        let year = app.staticTexts.matching(NSPredicate(format: "label MATCHES '^[0-9]{4}$'"))
+            .firstMatch
+        XCTAssertTrue(year.waitForExistence(timeout: timeout), "the year's folder is made")
+        return year
+    }
+}

@@ -36,6 +36,8 @@ enum ItemCommands {
         var sections: [[ItemCommand]] = []
         if let item = items.first, items.count == 1 {
             sections += singleItemCommands(item, actions)
+        } else {
+            sections.append([infoCommand(items, actions)])
         }
         if actions.canSuggestNames {
             sections.append(namingCommands(items, actions))
@@ -61,7 +63,7 @@ enum ItemCommands {
     }
 
     /// Open, Open in New Window where the device shows several windows (ADR 0134), Rename,
-    /// and a folder's favorite.
+    /// Info, and a folder's favorite.
     private static func singleItemCommands(_ item: FileItem, _ actions: ItemActions)
         -> [[ItemCommand]]
     {
@@ -83,12 +85,20 @@ enum ItemCommands {
                 title: String(localized: "Rename"), symbol: "pencil",
                 isEnabled: item.canBeRenamedOrTrashed, perform: { actions.rename(item) }))
         opening += renameInAllYearsCommands(item, actions)
+        opening.append(infoCommand([item], actions))
         var sections = [opening]
         if item.isContainer, !item.id.isInsideArchive {
             sections.append([favoriteCommand(item, actions)])
         }
         sections += folderStructureCommands(item, actions)
         return sections
+    }
+
+    /// Info: what the items are, and what a folder's mark means (ADR 0210).
+    private static func infoCommand(_ items: [FileItem], _ actions: ItemActions) -> ItemCommand {
+        ItemCommand(
+            title: String(localized: "Info"), symbol: "info.circle",
+            perform: { actions.info(items) })
     }
 
     /// Move to… and Copy to…, at every width (ADR 0132, ADR 0147).

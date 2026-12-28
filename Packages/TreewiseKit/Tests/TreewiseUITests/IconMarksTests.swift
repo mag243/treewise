@@ -59,6 +59,7 @@ import TreewiseTestSupport
         #expect(
             patterns.marks(settings)
                 == [folder: FolderMark(pattern: "{date}", template: "Household")])
+        #expect(patterns.followed == [folder: "Household"])
         settings.marksTemplates = false
         #expect(patterns.marks(settings) == [folder: FolderMark(pattern: "{date}")])
         settings.marksNamePatterns = false

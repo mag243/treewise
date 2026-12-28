@@ -12,6 +12,7 @@ Zoom
 # The word is the same in the language.
 Git
 Git:
+Info
 Git: conflict
 # The Dutch word is the same; German says Konflikt.
 Conflict

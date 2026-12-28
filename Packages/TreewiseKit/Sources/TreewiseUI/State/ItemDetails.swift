@@ -22,9 +22,11 @@ public struct ItemDetails: Equatable {
     /// The item to show a preview of: the one selected item, else `nil`.
     public let previewItem: FileItem.ID?
 
-    /// Describes `items`, writing dates as the list does relative to `now`.
+    /// Describes `items`, writing dates as the list does relative to `now`, and the folder an
+    /// item is in as `place` writes it: its path, unless the app has another way.
     public init(
-        _ items: [FileItem], calendar: Calendar, locale: Locale, timeZone: TimeZone, now: Date
+        _ items: [FileItem], calendar: Calendar, locale: Locale, timeZone: TimeZone, now: Date,
+        place: (FileItem.ID) -> String = \.shownPath
     ) {
         let bundle = Bundle.module.localizationBundle(for: locale)
         func text(_ key: String.LocalizationValue) -> String {
@@ -51,7 +53,7 @@ public struct ItemDetails: Equatable {
                     label: text("Date Modified"),
                     value: dates.string(forModifiedOf: item, relativeTo: now)))
             if let parent = item.parentID {
-                rows.append(Row(label: text("Where"), value: parent.shownPath))
+                rows.append(Row(label: text("Where"), value: place(parent)))
             }
             self.rows = rows
         default:

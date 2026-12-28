@@ -22,6 +22,8 @@ struct FolderCollection: UIViewRepresentable {
     let settings: BrowserSettings
     let actions: ItemActions
     let drops: ItemDrops
+    /// What is kept for the folders shown that their icons have a mark for (ADR 0210).
+    let marks: [FileItem.ID: FolderMark]
     /// Whether the user is selecting, when a tap selects instead of opening (ADR 0124).
     let isSelecting: Bool
     /// Starts selecting, as a two-finger swipe over the rows does.
@@ -32,6 +34,12 @@ struct FolderCollection: UIViewRepresentable {
     let find: () -> Void
     /// Shows or hides the sidebar, as Show Sidebar does (ADR 0135).
     let toggleSidebar: () -> Void
+    /// Whether the width is compact, where Info is a sheet.
+    let isCompact: Bool
+    /// The items Info was asked for, if any (ADR 0210).
+    let info: InfoRequest?
+    /// Told when the user closes Info.
+    let closeInfo: () -> Void
     /// Whether the window shows a sheet or an alert, when the keyboard acts on nothing
     /// behind it (ADR 0135).
     let isPresenting: Bool
@@ -79,6 +87,8 @@ final class FolderCollectionCoordinator: NSObject, UICollectionViewDelegate {
     /// The selection a rectangle dragged with the pointer started from.
     var bandStart: PointerSelection?
     private(set) weak var view: UICollectionView?
+    /// The Info presented last, so it is presented once.
+    var infoShown: InfoRequest.ID?
 
     func attach(to view: UICollectionView) {
         typealias Registration = UICollectionView.CellRegistration<
@@ -111,14 +121,15 @@ final class FolderCollectionCoordinator: NSObject, UICollectionViewDelegate {
         // The row under the pointer is highlighted (ADR 0136).
         cell.hoverStyle = UIHoverStyle(shape: .rect)
         let showsExtensions = content?.settings.showsExtensions ?? true
+        let mark = content?.marks[id]
         if content?.isNarrow == true {
             cell.contentConfiguration = UIHostingConfiguration {
-                FolderNarrowRow(item: item, showsExtensions: showsExtensions)
+                FolderNarrowRow(item: item, showsExtensions: showsExtensions, mark: mark)
             }
         } else {
             cell.contentConfiguration = UIHostingConfiguration {
                 FolderTableRow(
-                    item: item, showsExtensions: showsExtensions,
+                    item: item, showsExtensions: showsExtensions, mark: mark,
                     layout: content?.layout ?? TableColumnLayout())
             }
             .margins(.horizontal, FolderTableColumn.margin)
@@ -150,6 +161,10 @@ final class FolderCollectionCoordinator: NSObject, UICollectionViewDelegate {
             isApplyingState = false
         }
         showSelection(of: content, in: view)
+        if content.info != nil {
+            // After this update, as UIKit presents nothing while SwiftUI changes its views.
+            DispatchQueue.main.async { [weak self] in self?.showInfo(for: content, in: view) }
+        }
     }
 
     private func showSelection(of content: FolderCollection, in view: UICollectionView) {

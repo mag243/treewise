@@ -13,11 +13,16 @@ struct FavoritesSection: View {
     var body: some View {
         Section {
             ForEach(browser.favorites) { folder in
-                Label(folder.name, systemImage: ItemSymbol.name(for: folder))
-                    .tag(folder.id)
-                    .contextMenu { removeButton(folder.id) }
-                    .swipeActions { swipeRemoveButton(folder.id) }
-                    .takesDrops(on: folder, with: drops)
+                let mark = marks[folder.id]
+                Label {
+                    Text(verbatim: folder.name).saysFolderMark(mark)
+                } icon: {
+                    Image(systemName: ItemSymbol.name(for: folder)).folderMark(mark?.shows)
+                }
+                .tag(folder.id)
+                .contextMenu { removeButton(folder.id) }
+                .swipeActions { swipeRemoveButton(folder.id) }
+                .takesDrops(on: folder, with: drops)
             }
             .onMove(perform: move)
             .onInsert(of: [.treewiseItem], perform: insert)
@@ -35,6 +40,11 @@ struct FavoritesSection: View {
                 Text("Add a folder with Add to Favorites in its menu, or drag it here.")
             }
         }
+    }
+
+    /// What is kept for the favorites that their icons have a mark for (ADR 0210).
+    private var marks: [FileItem.ID: FolderMark] {
+        NameServices.folderPatterns.marks(drops.locations.settings)
     }
 
     /// A favorite's name from its path, while its folder cannot be read.

@@ -56,7 +56,7 @@ final class FolderStructureAsked {
 }
 
 /// The sheets and the alert of Folder Structure ▸, on the folder view, and the templates
-/// its folders were made from, read for Made from ▸.
+/// its folders were made from, read for Made from ▸, with what their marks show (ADR 0210).
 struct FolderStructureSheets: ViewModifier {
     @Bindable var asked: FolderStructureAsked
     let browser: BrowserState
@@ -100,6 +100,7 @@ struct FolderStructureSheets: ViewModifier {
             }
             .task { await NameServices.loadTemplates() }
             .task(id: folders) {
+                NameServices.folderPatterns.look(at: folders)
                 await NameServices.templateOriginsShown.read(folders, browser: browser)
             }
     }

@@ -42,6 +42,13 @@ import TreewiseUI
         #expect(details.previewItem == "/Users/x/Notes.md")
     }
 
+    @Test func thePlaceIsSaidAsTheAppSaysIt() {
+        let details = ItemDetails(
+            [file("Notes.md", size: 1)], calendar: calendar, locale: locale, timeZone: zone,
+            now: now, place: { "Documents ▸ " + $0.rawValue.dropFirst("/Users/".count) })
+        #expect(details.rows.last == .init(label: "Where", value: "Documents ▸ x"))
+    }
+
     @Test func leavesOutTheSizeOfAFolder() {
         let folder = FileItem(
             id: "/Users/x/Projects", name: "Projects", kind: .folder, parentID: "/Users/x",

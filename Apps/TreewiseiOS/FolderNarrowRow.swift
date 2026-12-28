@@ -10,17 +10,20 @@ struct FolderNarrowRow: View {
 
     let item: FileItem
     let showsExtensions: Bool
+    /// What is kept for the folder that its icon has a mark for (ADR 0210).
+    let mark: FolderMark?
 
     private let formats = ItemFormats()
 
     var body: some View {
         HStack {
-            FileIcon(item: item)
+            FileIcon(item: item, mark: mark?.shows)
                 .frame(width: Self.iconWidth)
             VStack(alignment: .leading) {
                 Text(DisplayName.text(for: item, showsExtension: showsExtensions))
                     .lineLimit(1)
                     .truncationMode(.middle)
+                    .saysFolderMark(mark)
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)

@@ -23,6 +23,8 @@ struct FolderView: View {
     @State private var movingTo: MoveToRequest?
     /// The items offered to the share sheet, if any (ADR 0132).
     @State private var sharing: ShareRequest?
+    /// The items Info shows, if any (ADR 0210).
+    @State private var info: InfoRequest?
     /// What Folder Structure ▸ asked for, if anything (ADR 0091).
     @State private var structureAsked = FolderStructureAsked()
     /// Whether the search field has the keyboard, which Find gives it (ADR 0135).
@@ -122,6 +124,7 @@ struct FolderView: View {
             suggestNames: suggestNames, askName: { naming = $0 },
             moveTo: { movingTo = $0 },
             share: isCompact ? { sharing = ShareRequest(items: $0) } : nil,
+            info: { info = InfoRequest(items: $0) },
             openInNewWindow: supportsMultipleWindows ? { openInNewWindow($0) } : nil,
             folderStructure: { structureAsked.ask($0, browser: browser) })
     }
@@ -141,7 +144,7 @@ struct FolderView: View {
         FolderTable(
             browser: browser, items: items, folder: content.folder, settings: settings,
             actions: actions, drops: drops, isCompact: isCompact,
-            isSelecting: $isSelecting, isPresenting: window.isPresenting,
+            isSelecting: $isSelecting, info: $info, isPresenting: window.isPresenting,
             find: { window.findRequests += 1 },
             toggleSidebar: {
                 window.columnVisibility =
@@ -151,8 +154,8 @@ struct FolderView: View {
 
     /// Whether the folder view shows a sheet, an alert or Quick Look (ADR 0135).
     private var isPresenting: Bool {
-        naming != nil || review != nil || movingTo != nil || sharing != nil || previewed != nil
-            || browser.failure != nil
+        naming != nil || review != nil || movingTo != nil || sharing != nil || info != nil
+            || previewed != nil || browser.failure != nil
     }
 
     /// Whether the width is compact, as on the iPhone (ADR 0132).

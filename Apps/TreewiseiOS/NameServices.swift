@@ -16,11 +16,15 @@ enum NameServices {
     static let folderSettings = FolderSettingsStore(directory: directory)
     static let templates = FolderTemplateStore(
         directory: directory.appendingPathComponent("Templates", isDirectory: true))
+    /// The patterns and templates kept for the folders shown, for their marks (ADR 0210).
+    static let folderPatterns = FolderPatterns(
+        store: folderSettings, templates: { templateList.templates })
     /// The templates as Settings' Templates tab lists and edits them (ADR 0143).
     static let templateList = makeTemplateList()
 
     private static func makeTemplateList() -> FolderTemplatesModel {
         let list = FolderTemplatesModel(store: templates)
+        list.onChange = { folderPatterns.lookAgain() }
         list.willDelete = { await keepPatterns(ofFoldersFollowing: $0) }
         list.didRestore = { await folderSettings.dropCopies(of: [$0]) }
         return list

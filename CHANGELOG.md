@@ -6,6 +6,10 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
+### New
+- **iPad and iPhone: marks on folders** that follow a template or have a name pattern, as on the Mac. Turn them off in Settings ▸ General.
+- **iPad and iPhone: Info** in the menu of files and folders says what kind they are, how large, from when and where. For a folder it also shows its name pattern and the template it follows.
+
 ## [1.7.0] - 2026-12-28
 
 Any folder a few letters away, search that finds files in subfolders too, one name pattern for a folder in every year, and a calmer, more consistent look.

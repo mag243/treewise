@@ -17,6 +17,8 @@ struct FolderTable: View {
     let isCompact: Bool
     /// Whether the user is selecting (ADR 0124).
     @Binding var isSelecting: Bool
+    /// The items Info was asked for, if any (ADR 0210).
+    @Binding var info: InfoRequest?
     /// Whether the window shows a sheet or an alert (ADR 0135).
     let isPresenting: Bool
     /// Gives the search field the keyboard (ADR 0135).
@@ -51,10 +53,11 @@ struct FolderTable: View {
             FolderCollection(
                 browser: browser, undoManager: actions.undoManager, isNarrow: isNarrow,
                 layout: layout, items: items, folder: folder, settings: settings, actions: actions,
-                drops: drops,
+                drops: drops, marks: NameServices.folderPatterns.marks(settings),
                 isSelecting: isSelecting, beginSelecting: { isSelecting = true },
                 endSelecting: { isSelecting = false }, find: find,
-                toggleSidebar: toggleSidebar, isPresenting: isPresenting)
+                toggleSidebar: toggleSidebar, isCompact: isCompact, info: info,
+                closeInfo: { info = nil }, isPresenting: isPresenting)
         }
         .frame(maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) {
@@ -158,6 +161,8 @@ extension View {
 struct FolderTableRow: View {
     let item: FileItem
     let showsExtensions: Bool
+    /// What is kept for the folder that its icon has a mark for (ADR 0210).
+    let mark: FolderMark?
     let layout: TableColumnLayout
 
     private let formats = ItemFormats()
@@ -169,10 +174,11 @@ struct FolderTableRow: View {
                     Text(DisplayName.text(for: item, showsExtension: showsExtensions))
                         .lineLimit(1)
                         .truncationMode(.middle)
+                        .saysFolderMark(mark)
                     OnlyOnlineMark(item: item)
                 }
             } icon: {
-                FileIcon(item: item)
+                FileIcon(item: item, mark: mark?.shows)
             }
             .inColumn(.name, of: layout)
             ForEach(layout.shown, id: \.self) { column in

@@ -12,7 +12,8 @@ import UniformTypeIdentifiers
 ///   holds three photos named by their date, the least a pattern is recognized from, and
 ///   `IMG_0042.jpg`, whose date is only in the
 ///   photo, for name proposals from a recognized and a typed pattern; and the template
-///   `Household Year`, for Settings' Templates tab (ADR 0143).
+///   `Household Year`, whose folder Receipts has a name pattern, for Settings' Templates tab
+///   and the marks (ADR 0143, 0210).
 /// - `-TreewiseTestDemo YES`: instead, the App Store screenshots' folders, template and
 ///   favorites (`DemoTree`).
 /// - `-TreewiseTestRemove <folder>`: removes a fixture folder before the locations are read.
@@ -205,7 +206,10 @@ struct TestRun {
         try FileManager.default.createDirectory(at: templates, withIntermediateDirectories: true)
         let json = """
             {"format": 1, "id": "household", "name": "Household Year", "root": {"name": "{year}",
-              "folders": [{"name": "Tax", "folders": [{"name": "Appeals"}]}, {"name": "Receipts"}]}}
+              "folders": [{"name": "Tax", "folders": [{"name": "Appeals"}]}, {"name": "Receipts",
+                "names": {"enabledModules": ["me.m-domain.treewise.file-name-patterns"],
+                  "patterns": {"me.m-domain.treewise.file-name-patterns":
+                    "Receipt {date} {text}"}}}]}}
             """
         try Data(json.utf8).write(to: file)
     }

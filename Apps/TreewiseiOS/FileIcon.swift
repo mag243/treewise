@@ -9,6 +9,8 @@ import UIKit
 /// package its symbol.
 struct FileIcon: View {
     let item: FileItem
+    /// The mark on a folder's icon, if any (ADR 0210).
+    var mark: FolderMark.Kind?
     /// The icon's side, following the text size as a symbol in a label does.
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = FilePageStyle.side
     @Environment(\.fileIconLook) private var look
@@ -26,6 +28,7 @@ struct FileIcon: View {
     private var symbol: some View {
         Image(systemName: ItemSymbol.name(for: item))
             .foregroundStyle(item.isContainer ? Color.accentColor : .secondary)
+            .folderMark(mark)
     }
 }
 

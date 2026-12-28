@@ -56,8 +56,7 @@ extension FolderCollectionCoordinator {
     /// More…: the row's other commands as an action sheet, a popover from the row on the
     /// iPad, as Mail's More is.
     private func showMore(_ commands: [ItemCommand], from path: IndexPath) {
-        guard let view, var presenter = view.window?.rootViewController else { return }
-        while let presented = presenter.presentedViewController { presenter = presented }
+        guard let view, let presenter = Self.presenter(from: view) else { return }
         let sheet = UIAlertController(
             title: item(at: path)?.name, message: nil, preferredStyle: .actionSheet)
         for command in commands {
