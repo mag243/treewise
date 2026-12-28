@@ -79,7 +79,9 @@ final class SettingsUndo {
     /// Registers `step`, done already, as one Undo named `name`.
     func register(_ step: UndoAlongside, named name: String, _ undoManager: UndoManager?) {
         guard let undoManager else { return }
-        undoManager.registerUndo(withTarget: self) { undo in
+        // An undo manager keeps no target alive, and the sheet that made this one is gone by
+        // then: the step itself holds it.
+        undoManager.registerUndo(withTarget: self) { [undo = self] _ in
             let earlier = undo.changing
             undo.changing = Task {
                 await earlier?.value
