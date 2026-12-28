@@ -24,8 +24,11 @@ struct SettingsSheet: View {
             }
             Tab(String(localized: "Templates"), systemImage: "folder.badge.gearshape") {
                 NavigationStack {
-                    TemplatesSettings(model: NameServices.templateList, undoManager: undoManager)
-                        .toolbar { done }
+                    TemplatesSettings(
+                        model: NameServices.templateList, settings: settings,
+                        undoManager: undoManager
+                    )
+                    .toolbar { done }
                 }
             }
             Tab(String(localized: "About"), systemImage: "info.circle") {

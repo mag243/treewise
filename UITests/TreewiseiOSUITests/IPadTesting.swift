@@ -79,4 +79,18 @@ extension XCTestCase {
         XCTAssertTrue(year.waitForExistence(timeout: timeout), "the year's folder is made")
         return year
     }
+
+    /// Makes the folder `name` in the folder shown, with the toolbar's New Folder or, where
+    /// the width is compact, the one menu's.
+    @MainActor
+    func addFolder(_ name: String, in app: XCUIApplication) {
+        let more = app.buttons["moreMenu"].firstMatch
+        if more.exists { more.tap() }
+        app.buttons["New Folder"].firstMatch.tap()
+        let sheet = app.navigationBars["New Folder"]
+        XCTAssertTrue(sheet.waitForExistence(timeout: 10))
+        app.textFields["name"].typeText(name)
+        sheet.buttons["Create"].tap()
+        XCTAssertTrue(row(name, in: app).waitForExistence(timeout: 10), "\(name) is made")
+    }
 }

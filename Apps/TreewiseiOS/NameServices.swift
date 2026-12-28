@@ -24,7 +24,10 @@ enum NameServices {
 
     private static func makeTemplateList() -> FolderTemplatesModel {
         let list = FolderTemplatesModel(store: templates)
-        list.onChange = { folderPatterns.lookAgain() }
+        list.onChange = {
+            folderPatterns.lookAgain()
+            templateFoldersChanged.tell()
+        }
         list.willDelete = { await keepPatterns(ofFoldersFollowing: $0) }
         list.didRestore = { await folderSettings.dropCopies(of: [$0]) }
         return list
@@ -55,13 +58,6 @@ enum NameServices {
     static let templateState = FolderTemplatesState()
     /// The templates the folders shown were made from, for Made from ▸ (ADR 0141).
     static let templateOriginsShown = TemplateOriginsShown()
-
-    /// What remembers the templates a folder was made from (ADR 0141), for `browser`'s
-    /// folders; the iPad has no template bar.
-    static func templateOrigins(for browser: BrowserState) -> TemplateBarModel {
-        TemplateBarModel(
-            fileSystem: browser.fileSystem, settings: folderSettings, templates: templates)
-    }
 
     /// Where the folder settings, the templates and the sync's own files are kept.
     static var settingsDirectory: URL { directory }

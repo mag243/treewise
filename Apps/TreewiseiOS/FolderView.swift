@@ -48,6 +48,9 @@ struct FolderView: View {
                 PathBar(browser: browser, folder: tab.folder, drops: drops)
                 Divider()
             }
+            TemplateBar(
+                browser: browser, folder: barFolder, items: items, undoManager: undoManager,
+                ask: { structureAsked.ask($0, browser: browser) })
             list
                 .allowsHitTesting(!isReading)
                 .overlay { placeholder }
@@ -111,6 +114,11 @@ struct FolderView: View {
                 model: shown.model, browser: browser, settings: settings,
                 undoManager: undoManager)
         }
+    }
+
+    /// The folder the template bar looks at: the one shown, unless a search shows others.
+    private var barFolder: FileItem? {
+        content.search.isActive || isReading || !browser.canAddItems ? nil : content.folder
     }
 
     private var drops: ItemDrops {
@@ -197,62 +205,9 @@ struct FolderView: View {
                 browser: browser, settings: settings, undo: locations.undo, actions: actions,
                 items: items, isSelecting: $isSelecting)
         } else {
-            regularToolbar
-        }
-    }
-
-    @ToolbarContentBuilder private var regularToolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .topBarLeading) {
-            Button {
-                Task { await browser.goBack(pane: 0) }
-            } label: {
-                Label("Back", systemImage: "chevron.backward")
-            }
-            .disabled(!tab.history.canGoBack)
-            Button {
-                Task { await browser.goForward(pane: 0) }
-            } label: {
-                Label("Forward", systemImage: "chevron.forward")
-            }
-            .disabled(!tab.history.canGoForward)
-            Button {
-                Task { await browser.goUp(pane: 0) }
-            } label: {
-                Label("Enclosing Folder", systemImage: "arrow.up")
-            }
-            .disabled(!browser.canGoUp(pane: 0))
-            // A tap undoes; a long press offers Redo, as in Pages (ADR 0125).
-            Menu {
-                Button(action: locations.undo.redo) {
-                    Label(locations.undo.redoTitle, systemImage: "arrow.uturn.forward")
-                }
-                .disabled(!locations.undo.canRedo)
-            } label: {
-                Label(locations.undo.undoTitle, systemImage: "arrow.uturn.backward")
-            } primaryAction: {
-                locations.undo.undo()
-            }
-            .disabled(!locations.undo.canUndo && !locations.undo.canRedo)
-            // The UI tests find it by it.
-            .accessibilityIdentifier("undo")
-        }
-        ToolbarItemGroup(placement: .topBarTrailing) {
-            if isSelecting {
-                SelectionButtons(
-                    browser: browser, actions: actions, items: items, isSelecting: $isSelecting)
-            } else {
-                Button(action: actions.paste) {
-                    Label("Paste", systemImage: "doc.on.clipboard")
-                }
-                .disabled(!actions.canPaste)
-                Button(action: actions.newFolder) {
-                    Label("New Folder", systemImage: "folder.badge.plus")
-                }
-                .disabled(!actions.canAddItems)
-                ViewMenu(browser: browser, settings: settings, actions: actions)
-                Button("Select") { isSelecting = true }
-                    .disabled(items.isEmpty)
-            }
+            RegularFolderToolbar(
+                browser: browser, settings: settings, undo: locations.undo, actions: actions,
+                items: items, isSelecting: $isSelecting)
         }
     }
 

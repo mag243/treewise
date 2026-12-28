@@ -9,24 +9,6 @@ import TreewiseUI
 /// template lacking them, Add to Template. Its close button's menu hides it.
 @MainActor
 final class TemplateBarView: AccentBar {
-    /// What the bar offers.
-    enum Shown {
-        /// A template's folders, in an empty folder.
-        case empty(TemplateBarModel.Offer)
-        /// The folders of the year before that a year's folder lacks.
-        case missing(TemplateBarModel.MissingOffer)
-        /// A missing folder nearly named as one there, asked about (ADR 0139).
-        case lookalike(TemplateBarModel.Lookalike)
-    }
-
-    /// What the bar last looked at: the folder, whether it is empty, and for a year's own
-    /// folder, whose missing folders change with them, the names of what it holds.
-    private struct LookedAt: Equatable {
-        let folder: FileItem.ID?
-        let isEmpty: Bool
-        let names: Set<String>
-    }
-
     let browser: BrowserState
     let label = NSTextField(labelWithString: "")
     private static let createTitle = String(localized: "Create Folders…")
@@ -48,9 +30,9 @@ final class TemplateBarView: AccentBar {
         self?.addLookalikeAnyway()
     }
     private let close = NSButton()
-    private var lookedAt: LookedAt?
+    private var lookedAt: TemplateBarModel.LookedAt?
     private var followed: (folder: FileItem?, items: [FileItem]) = (nil, [])
-    private(set) var shown: Shown?
+    private(set) var shown: TemplateBarModel.Found?
 
     init(browser: BrowserState) {
         self.browser = browser
@@ -89,26 +71,14 @@ final class TemplateBarView: AccentBar {
 
     /// Looks again what `folder` is offered, when it or what it holds changed.
     func follow(folder: FileItem?, items: [FileItem]) {
-        let isYears = folder.flatMap { YearFolders.ownYear(of: $0.id) } != nil
-        let now = LookedAt(
-            folder: folder?.id, isEmpty: items.isEmpty,
-            names: isYears ? Set(items.map(\.name)) : [])
+        let now = TemplateBarModel.LookedAt(folder: folder, items: items)
         guard now != lookedAt else { return }
         lookedAt = now
         followed = (folder, items)
         guard let folder else { return show(nil) }
         let bar = FolderTemplatesService.bar(for: browser)
         Task {
-            var found: Shown?
-            if items.isEmpty {
-                found = await bar.offer(in: folder).map(Shown.empty)
-            } else {
-                found = await bar.missing(in: folder).map(Shown.missing)
-                if case .missing(let offer) = found, let lookalike = await bar.lookalike(for: offer)
-                {
-                    found = .lookalike(lookalike)
-                }
-            }
+            let found = await bar.find(in: folder, isEmpty: items.isEmpty)
             guard lookedAt == now else { return }
             show(found)
         }
@@ -120,44 +90,23 @@ final class TemplateBarView: AccentBar {
         follow(folder: followed.folder, items: followed.items)
     }
 
-    func show(_ found: Shown?) {
+    func show(_ found: TemplateBarModel.Found?) {
         shown = found
         isHidden = found == nil
         addToTemplate.isHidden = true
         create.isHidden = false
         for button in [firstName, secondName, addAnyway] { button.isHidden = true }
-        switch found {
-        case .empty(let offer):
-            let source = Self.sourceName(offer.source)
-            label.stringValue = String(
-                localized: "\(offer.folder.name) is empty. Create the folders of \(source) here?")
-        case .missing(let offer):
-            label.stringValue = String(
-                localized:
-                    "\(offer.folder.name) lacks \(offer.missing.paths.count) folders of \(Self.name(of: offer.yearBefore))."
-            )
-            addToTemplate.isHidden = offer.templates.isEmpty
-        case .lookalike(let lookalike):
-            show(lookalike)
-        case nil:
-            break
-        }
-    }
-
-    static func name(of folder: FileItem.ID) -> String {
-        folder.rawValue.split(separator: "/").last.map(String.init) ?? ""
-    }
-
-    private static func sourceName(_ source: TemplateBarRule.Source) -> String {
-        switch source {
-        case .yearBefore(let id): name(of: id)
-        case .template(let template): template.name
+        label.stringValue = found?.finding.text(locale: .autoupdatingCurrent) ?? ""
+        switch found?.finding {
+        case .missing(let offer): addToTemplate.isHidden = offer.templates.isEmpty
+        case .lookalike(let lookalike): show(lookalike)
+        case .empty, nil: break
         }
     }
 
     private func createFolders() {
         guard let shown, let window else { return }
-        switch shown {
+        switch shown.finding {
         case .empty(let offer):
             Task { await createFolders(of: offer, on: window) }
         case .missing(let offer):
@@ -178,7 +127,7 @@ final class TemplateBarView: AccentBar {
         }
         FolderTemplateSheet.present(
             .init(
-                title: String(localized: "Create the Folders of \(Self.sourceName(offer.source))"),
+                title: String(localized: "Create the Folders of \(offer.source.name)"),
                 tree: tree, templateID: templateID, place: .filling(offer.folder),
                 yearBefore: yearBefore),
             browser: browser, on: window, undoManager: SharedUndo.manager)
@@ -197,7 +146,9 @@ final class TemplateBarView: AccentBar {
     /// Add to Template: to the one template, or, with two the year was made from, to the one
     /// chosen in a menu, the one used last first (ADR 0141).
     private func addMissingToTemplate() {
-        guard case .missing(let offer) = shown, let first = offer.templates.first else { return }
+        guard case .missing(let offer) = shown?.finding, let first = offer.templates.first else {
+            return
+        }
         guard offer.templates.count > 1 else { return add(offer, to: first) }
         let menu = NSMenu()
         for template in offer.templates {
@@ -224,13 +175,18 @@ final class TemplateBarView: AccentBar {
     @objc private func showCloseMenu() {
         guard let shown else { return }
         let menu = NSMenu()
-        for item in closeItems(for: shown) { menu.addItem(item) }
+        for closing in shown.closing {
+            menu.addItem(
+                ClosureMenuItem(
+                    closing.title(locale: .autoupdatingCurrent), symbol: "eye.slash"
+                ) { [weak self] in self?.close(shown, closing) })
+        }
         menu.popUp(positioning: nil, at: NSPoint(x: 0, y: close.bounds.height), in: close)
     }
 
-    func hide(_ change: @escaping @MainActor (TemplateBarModel) async -> Void) {
+    private func close(_ found: TemplateBarModel.Found, _ closing: TemplateBarModel.Closing) {
         show(nil)
         let bar = FolderTemplatesService.bar(for: browser)
-        Task { await change(bar) }
+        Task { await bar.close(found, closing) }
     }
 }

@@ -437,6 +437,22 @@
         }
       }
     },
+    "Add Anyway" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trotzdem hinzufügen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg toch toe"
+          }
+        }
+      }
+    },
     "Add iCloud Drive, On My iPad or another drive to open every folder in it." : {
       "localizations" : {
         "de" : {
@@ -517,6 +533,22 @@
         }
       }
     },
+    "Add the Missing Folders of %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlende Ordner von %@ hinzufügen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg de ontbrekende mappen van %@ toe"
+          }
+        }
+      }
+    },
     "Add the top of iCloud Drive, On My iPad or a drive: everything below it comes along." : {
       "localizations" : {
         "de" : {
@@ -561,6 +593,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voeg toe aan Favorieten"
+          }
+        }
+      }
+    },
+    "Add to Template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zur Vorlage hinzufügen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg toe aan sjabloon"
           }
         }
       }
@@ -918,6 +966,22 @@
         }
       }
     },
+    "Close" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sluit"
+          }
+        }
+      }
+    },
     "Close %@" : {
       "localizations" : {
         "de" : {
@@ -1136,6 +1200,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maak mappen"
+          }
+        }
+      }
+    },
+    "Create Folders…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner anlegen …"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak mappen…"
+          }
+        }
+      }
+    },
+    "Create the Folders of %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Ordner von %@ anlegen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak de mappen van %@"
           }
         }
       }
@@ -2266,6 +2362,22 @@
         }
       }
     },
+    "Missing folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehlende Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ontbrekende mappen"
+          }
+        }
+      }
+    },
     "More" : {
       "localizations" : {
         "de" : {
@@ -2884,6 +2996,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nummer"
+          }
+        }
+      }
+    },
+    "Offer for new folders in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für neue Ordner in %@ anbieten"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bied aan voor nieuwe mappen in %@"
+          }
+        }
+      }
+    },
+    "Offer from the year before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Vorjahr anbieten"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bied aan uit het jaar ervoor"
+          }
+        }
+      }
+    },
+    "Offers to add folders that last year’s folder has and this year’s does not." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bietet an, Ordner hinzuzufügen, die das Vorjahr hat und dieses Jahr nicht."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Biedt aan mappen toe te voegen die vorig jaar er wel had en dit jaar niet."
           }
         }
       }

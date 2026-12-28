@@ -126,28 +126,6 @@
         }
       }
     },
-    "%@ is empty. Create the folders of %@ here?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ ist leer. Hier die Ordner von %2$@ anlegen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ is empty. Create the folders of %2$@ here?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ is leeg. Wil je hier de mappen van %2$@ maken?"
-          }
-        }
-      }
-    },
     "%@ is now set to show files instead of Finder." : {
       "localizations" : {
         "de" : {
@@ -224,64 +202,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ houdt zijn eigen patroon."
-          }
-        }
-      }
-    },
-    "%@ lacks %lld folders of %@." : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@ fehlt %2$lld Ordner von %3$@."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@ fehlen %2$lld Ordner von %3$@."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@ lacks %2$lld folder of %3$@."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@ lacks %2$lld folders of %3$@."
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@ mist %2$lld map van %3$@."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@ mist %2$lld mappen van %3$@."
-                }
-              }
-            }
           }
         }
       }
@@ -4451,54 +4371,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Niet verplaatsen"
-          }
-        }
-      }
-    },
-    "Don’t Show These Folders" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Ordner nicht zeigen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toon deze mappen niet"
-          }
-        }
-      }
-    },
-    "Don’t Show for This Folder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für diesen Ordner nicht zeigen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toon niet voor deze map"
-          }
-        }
-      }
-    },
-    "Don’t Show in %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In %@ nicht zeigen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toon niet in %@"
           }
         }
       }
@@ -9395,50 +9267,6 @@
         }
       }
     },
-    "Rename in %@ to “%@”" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In %1$@ in „%2$@“ umbenennen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Rename in %1$@ to “%2$@”"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wijzig naam in %1$@ in ‘%2$@’"
-          }
-        }
-      }
-    },
-    "Rename in %lld Years to “%@”" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In %1$lld Jahren in „%2$@“ umbenennen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Rename in %1$lld Years to “%2$@”"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wijzig naam in %1$lld jaren in ‘%2$@’"
-          }
-        }
-      }
-    },
     "Rename in All Years…" : {
       "localizations" : {
         "de" : {
@@ -14193,28 +14021,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "De naam van ‘%1$@’ in %2$@ kon niet worden gewijzigd"
-          }
-        }
-      }
-    },
-    "“%@” in %@ looks like “%@” in %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%1$@“ in %2$@ sieht aus wie „%3$@“ in %4$@."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "“%1$@” in %2$@ looks like “%3$@” in %4$@."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%1$@’ in %2$@ lijkt op ‘%3$@’ in %4$@."
           }
         }
       }

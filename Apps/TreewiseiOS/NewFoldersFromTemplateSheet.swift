@@ -8,16 +8,12 @@ import TreewiseUI
 /// chosen on a year's folder fills that folder itself, and the folder made remembers its
 /// template (ADR 0141); a structure pasted is made inside, from no template.
 struct NewFoldersFromTemplateSheet: View {
-    let title: String
-    /// The title where the width is compact, as on an iPhone, where the long one is cut off.
-    let shortTitle: String
-    let tree: FolderTree
-    /// The saved template the folders come from; nil for a structure pasted.
-    let template: FolderTemplate?
-    let folder: FileItem.ID
+    let request: NewFoldersRequest
     let browser: BrowserState
     let undoManager: UndoManager
     @State private var model: FolderTemplateSheetModel?
+    /// Whether the folder's new, empty folders are offered this template (ADR 0097).
+    @State private var offersInFolder = false
     /// The folders a file's name left out, said once the others are made.
     @State private var leftOut: [[String]] = []
     @Environment(\.dismiss) private var dismiss
@@ -27,12 +23,14 @@ struct NewFoldersFromTemplateSheet: View {
         NavigationStack {
             Group {
                 if let model {
-                    NewFoldersForm(model: model)
+                    NewFoldersForm(
+                        model: model, offeringFolder: offeringFolder,
+                        offersInFolder: $offersInFolder)
                 } else {
                     ProgressView()
                 }
             }
-            .navigationTitle(Text(sizeClass == .compact ? shortTitle : title))
+            .navigationTitle(Text(sizeClass == .compact ? request.shortTitle : request.title))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -58,16 +56,10 @@ struct NewFoldersFromTemplateSheet: View {
     }
 
     private func start() async {
-        let item = try? await browser.fileSystem.item(at: folder)
-        let place: FolderTemplateSheetModel.Place
-        if let item, let template, template.yearOfFolderItFills(named: item.name) != nil {
-            place = .filling(item)
-        } else {
-            place = .inside(folder)
-        }
+        let place = await place()
         let parts = Calendar.current.dateComponents([.year, .month, .day], from: .now)
         let started = FolderTemplateSheetModel(
-            template: tree, place: place, fileSystem: browser.fileSystem,
+            template: request.tree, place: place, fileSystem: browser.fileSystem,
             currentYear: parts.year ?? 0,
             today: FolderTemplateValues.Day(
                 year: parts.year ?? 0, month: parts.month ?? 1, day: parts.day ?? 1))
@@ -75,16 +67,41 @@ struct NewFoldersFromTemplateSheet: View {
         model = started
     }
 
+    /// Where the folders go: a template rooted at `{year}` chosen on a year's folder fills it.
+    private func place() async -> FolderTemplateSheetModel.Place {
+        switch request.place {
+        case .filling(let folder): return .filling(folder)
+        case .chosen(let folder):
+            let item = try? await browser.fileSystem.item(at: folder)
+            if let item, request.template?.yearOfFolderItFills(named: item.name) != nil {
+                return .filling(item)
+            }
+            return .inside(folder)
+        }
+    }
+
+    /// The folder whose new folders can be offered this template: the one a saved template's
+    /// folders are made in.
+    private var offeringFolder: FileItem.ID? {
+        guard request.template != nil, case .inside(let folder) = model?.place else { return nil }
+        return folder
+    }
+
     private func create() async {
         guard let model, let tree = model.tree, let madeIn = model.folderMadeIn,
             let outcome = await browser.createFolders(
                 making: tree, in: madeIn, undoManager: undoManager)
         else { return }
-        if let template {
-            let root = FileItem.ID(madeIn.rawValue + "/" + tree.name)
-            await NameServices.templateOrigins(for: browser).remember(
-                made: root, from: template.id, yearBefore: nil)
+        await NameServices.giveNames(of: tree, to: outcome.made)
+        let bar = NameServices.templateBar(for: browser)
+        await bar.remember(
+            made: FileItem.ID(madeIn.rawValue + "/" + tree.name), from: request.template?.id,
+            yearBefore: request.yearBefore)
+        await NameServices.folderSettings.dropCopies(of: NameServices.templateList.templates)
+        if offersInFolder, let offeringFolder, let template = request.template {
+            await bar.offer(template.id, in: offeringFolder)
         }
+        NameServices.templateFoldersChanged.tell()
         if outcome.leftOut.isEmpty {
             dismiss()
         } else {
@@ -96,6 +113,9 @@ struct NewFoldersFromTemplateSheet: View {
 /// The sheet's fields and the folders they make, following the model.
 private struct NewFoldersForm: View {
     let model: FolderTemplateSheetModel
+    /// The folder whose new folders can be offered the template, if any.
+    let offeringFolder: FileItem.ID?
+    @Binding var offersInFolder: Bool
 
     /// The years a year's field steps through.
     private static let years = 1900...2099
@@ -115,6 +135,13 @@ private struct NewFoldersForm: View {
                 ForEach(model.entries, id: \.path, content: entry)
             } footer: {
                 summary
+            }
+            if let offeringFolder {
+                Section {
+                    Toggle(
+                        "Offer for new folders in \(TemplateBarModel.name(of: offeringFolder))",
+                        isOn: $offersInFolder)
+                }
             }
         }
         .reportsSheetHeight()

@@ -8,18 +8,17 @@ import TreewiseUI
 /// (ADR 0139).
 enum FolderStructureRequest: Identifiable {
     case save(FileItem.ID)
-    case make(FolderTemplate, in: FileItem.ID)
+    case newFolders(NewFoldersRequest)
     case copy(FileItem.ID)
-    case paste(FolderTree, in: FileItem.ID)
-    case renameInAllYears(FileItem)
+    /// With a name typed in already, as the template bar proposes one (ADR 0211).
+    case renameInAllYears(FileItem, to: String? = nil)
 
     var id: String {
         switch self {
         case .save(let folder): "save " + folder.rawValue
-        case .make(let template, let folder): "make \(template.id) " + folder.rawValue
+        case .newFolders(let request): "make \(request.title) " + request.place.id.rawValue
         case .copy(let folder): "copy " + folder.rawValue
-        case .paste(let tree, let folder): "paste \(tree.name) " + folder.rawValue
-        case .renameInAllYears(let folder): "rename " + folder.id.rawValue
+        case .renameInAllYears(let folder, _): "rename " + folder.id.rawValue
         }
     }
 }
@@ -45,8 +44,8 @@ final class FolderStructureAsked {
     private func copy(_ folder: FileItem.ID, in fileSystem: any FileSystemProviding) async {
         do {
             let item = try await fileSystem.item(at: folder)
-            NameServices.templateState.copiedStructure = try await fileSystem.folderTree(
-                of: item)
+            NameServices.templateState.copiedStructure = try await NameServices.tree(
+                of: item, in: fileSystem)
         } catch let found as FolderTree.Problem {
             problem = TemplateProblemText.text(for: found)
         } catch {
@@ -70,21 +69,13 @@ struct FolderStructureSheets: ViewModifier {
                 switch request {
                 case .save(let folder):
                     SaveTemplateSheet(folder: folder, browser: browser)
-                case .make(let template, let folder):
+                case .newFolders(let request):
                     NewFoldersFromTemplateSheet(
-                        title: String(localized: "New Folders from “\(template.name)”"),
-                        shortTitle: String(localized: "New Folders"),
-                        tree: template.root, template: template, folder: folder,
-                        browser: browser, undoManager: undoManager)
-                case .paste(let tree, let folder):
-                    NewFoldersFromTemplateSheet(
-                        title: String(localized: "Paste the Structure of “\(tree.name)”"),
-                        shortTitle: String(localized: "Paste Structure"),
-                        tree: tree, template: nil, folder: folder, browser: browser,
-                        undoManager: undoManager)
-                case .renameInAllYears(let folder):
+                        request: request, browser: browser, undoManager: undoManager)
+                case .renameInAllYears(let folder, let name):
                     RenameInAllYearsSheet(
-                        folder: folder, browser: browser, undoManager: undoManager)
+                        folder: folder, proposedName: name, browser: browser,
+                        undoManager: undoManager)
                 case .copy:
                     EmptyView()
                 }

@@ -53,7 +53,7 @@ extension ItemCommands {
         var templates = actions.templates.map { template in
             ItemCommand(
                 title: template.name, symbol: "folder", isEnabled: isEnabled,
-                perform: { structure(.make(template, in: folder)) })
+                perform: { structure(.newFolders(.template(template, in: folder))) })
         }
         if templates.isEmpty {
             templates = [
@@ -93,7 +93,8 @@ extension ItemCommands {
         return [
             ItemCommand(
                 title: String(localized: "Paste Structure…"), symbol: "doc.on.clipboard",
-                isEnabled: isEnabled, perform: { structure(.paste(copied, in: folder)) })
+                isEnabled: isEnabled,
+                perform: { structure(.newFolders(.pasted(copied, in: folder))) })
         ]
     }
 

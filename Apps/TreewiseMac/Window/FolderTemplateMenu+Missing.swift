@@ -39,7 +39,7 @@ extension FolderTemplateMenu {
             return presentMissing(offer, browser: browser, on: window, undoManager: undoManager)
         }
         let alert = NSAlert()
-        let name = TemplateBarView.name(of: before)
+        let name = TemplateBarModel.name(of: before)
         if (try? await fileSystem.item(at: before)) == nil {
             alert.messageText = String(localized: "There is no folder \(name)")
             alert.informativeText = String(
@@ -59,7 +59,7 @@ extension FolderTemplateMenu {
         _ offer: TemplateBarModel.MissingOffer, browser: BrowserState, on window: NSWindow,
         undoManager: UndoManager?
     ) {
-        let name = TemplateBarView.name(of: offer.yearBefore)
+        let name = TemplateBarModel.name(of: offer.yearBefore)
         FolderTemplateSheet.present(
             .init(
                 title: String(localized: "Add the Missing Folders of \(name)"),

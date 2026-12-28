@@ -8,6 +8,8 @@ import TreewiseUI
 /// takes it all back.
 struct RenameInAllYearsSheet: View {
     let folder: FileItem
+    /// The new name typed in at the start; the folder's own when nil.
+    let proposedName: String?
     let browser: BrowserState
     let undoManager: UndoManager
     @State private var model: RenameInAllYearsModel?
@@ -70,6 +72,7 @@ struct RenameInAllYearsSheet: View {
                     ?? []
             })
         if model == nil { dismiss() }
+        if let proposedName { model?.newName = proposedName }
     }
 
     private func rename() async {
@@ -77,6 +80,7 @@ struct RenameInAllYearsSheet: View {
         let result = await browser.renameInAllYears(
             model, templates: NameServices.templateList, settings: NameServices.folderSettings,
             undoManager: undoManager)
+        NameServices.templateFoldersChanged.tell()
         guard case .stopped(let stopped, _) = result else {
             dismiss()
             return

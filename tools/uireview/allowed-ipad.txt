@@ -200,3 +200,4 @@ general-landscape | cutShort | text "Starts once Treewise on a Mac syncs this dr
 general-portrait | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole
 general-landscape-11inch | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole
 general-portrait-11inch | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole
+bar-create-portrait-11inch | outsideWindow | image ""  # iPadOS's sheet shadow

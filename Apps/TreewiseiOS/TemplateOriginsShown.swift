@@ -14,7 +14,7 @@ final class TemplateOriginsShown {
 
     /// Reads the templates of `folders`, beside those another window read.
     func read(_ folders: [FileItem.ID], browser: BrowserState) async {
-        let origins = NameServices.templateOrigins(for: browser)
+        let origins = NameServices.templateBar(for: browser)
         for folder in folders {
             let kept = await origins.templates(madeFrom: folder)
             let read = kept.isEmpty ? nil : kept
@@ -37,7 +37,7 @@ final class TemplateOriginsShown {
         }
         undoManager.setActionName(String(localized: "Forget Template"))
         Task {
-            let origins = NameServices.templateOrigins(for: browser)
+            let origins = NameServices.templateBar(for: browser)
             let template = NameServices.templateList.templates.first { $0.id == id }
             if forgetting {
                 // The folders in it keep the patterns they had (ADR 0199).

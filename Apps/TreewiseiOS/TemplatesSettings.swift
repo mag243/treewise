@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
 /// no + for an empty one.
 struct TemplatesSettings: View {
     let model: FolderTemplatesModel
+    @Bindable var settings: BrowserSettings
     let undoManager: UndoManager
     @State private var isImporting = false
     /// A template the file holds that is here already, for Replace or Keep Both (ADR 0141).
@@ -19,6 +20,12 @@ struct TemplatesSettings: View {
 
     var body: some View {
         List {
+            if model.templates.isEmpty {
+                ContentUnavailableView(
+                    String(localized: "No Templates"), systemImage: "folder.badge.gearshape",
+                    description: Text(
+                        "Save a folder’s structure as a template from the folder’s menu."))
+            }
             ForEach(model.templates) { template in
                 NavigationLink {
                     TemplateEditor(model: model, id: template.id, undoManager: undoManager)
@@ -43,13 +50,16 @@ struct TemplatesSettings: View {
                     }
                 }
             }
-        }
-        .overlay {
-            if model.templates.isEmpty {
-                ContentUnavailableView(
-                    String(localized: "No Templates"), systemImage: "folder.badge.gearshape",
-                    description: Text(
-                        "Save a folder’s structure as a template from the folder’s menu."))
+            Section {
+                Toggle("Offer from the year before", isOn: $settings.offersMissingFolders)
+                    // The UI tests find it by it.
+                    .accessibilityIdentifier("offersMissingFolders")
+            } header: {
+                Text("Missing folders")
+            } footer: {
+                Text(
+                    "Offers to add folders that last year’s folder has and this year’s does not."
+                )
             }
         }
         .navigationTitle(Text("Templates"))
