@@ -11,6 +11,8 @@ the smallest, is in the commits.
 - **iPad and iPhone: Info** in the menu of files and folders says what kind they are, how large, from when and where. For a folder it also shows its name pattern and the template it follows.
 - **iPad and iPhone: folders for a new year.** Open an empty 2027 beside 2026, and a bar offers to create the same folders. It also tells you which folders a year lacks, and when two names look alike. ✕ closes it, for this folder or for all beside it.
 - **iPad and iPhone: offer a template for new folders** in a folder, with a switch when you create folders from the template.
+- **iPad and iPhone: name patterns in a template.** Settings ▸ Templates shows each folder's name pattern. Tap a folder to change its name or its pattern.
+- **iPad and iPhone: one pattern for more folders.** Change a folder's pattern in Suggest Names, and Treewise asks whether to save it in the template too, or in the same folder of other years.
 
 ## [1.7.0] - 2026-12-28
 

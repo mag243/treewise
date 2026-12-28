@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“%@” gets its own pattern and does not follow the template." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ bekommt ein eigenes Muster und folgt der Vorlage nicht."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ krijgt een eigen patroon en volgt het sjabloon niet."
+          }
+        }
+      }
+    },
     "“%@” in %@ could not be renamed" : {
       "localizations" : {
         "de" : {
@@ -629,6 +645,22 @@
         }
       }
     },
+    "All %lld years" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld Jahre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld jaren"
+          }
+        }
+      }
+    },
     "Already fits" : {
       "localizations" : {
         "de" : {
@@ -738,6 +770,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verbeter ook de sjablonen"
+          }
+        }
+      }
+    },
+    "Also save this pattern for “%@” in:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Muster auch für „%@“ sichern in:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar dit patroon ook voor ‘%@’ in:"
           }
         }
       }
@@ -1611,6 +1659,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elke map begint opnieuw met de add-ons die aan staan in nieuwe mappen, en het patroon wordt opnieuw herkend. Bewaarde patronen blijven."
+          }
+        }
+      }
+    },
+    "Edit Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner ändern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig map"
           }
         }
       }
@@ -2806,6 +2870,22 @@
         }
       }
     },
+    "No files are renamed in other folders." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In anderen Ordnern werden keine Dateien umbenannt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In andere mappen worden geen bestanden hernoemd."
+          }
+        }
+      }
+    },
     "No files to name" : {
       "localizations" : {
         "de" : {
@@ -3144,6 +3224,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Alleen online"
+          }
+        }
+      }
+    },
+    "Only this folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur dieser Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen deze map"
+          }
+        }
+      }
+    },
+    "Only This Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur dieser Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen deze map"
           }
         }
       }
@@ -3564,6 +3676,22 @@
         }
       }
     },
+    "Remove" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verwijder"
+          }
+        }
+      }
+    },
     "Remove from Favorites" : {
       "localizations" : {
         "de" : {
@@ -3714,22 +3842,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wijzig naam van %lld onderdelen"
-          }
-        }
-      }
-    },
-    "Rename Folder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ordner umbenennen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wijzig naam van map"
           }
         }
       }
@@ -4056,6 +4168,64 @@
         }
       }
     },
+    "Save in %lld More Years" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld weiteren Jahr sichern"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "In %lld weiteren Jahren sichern"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Save in %lld More Year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Save in %lld More Years"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bewaar in nog %lld jaar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Bewaar in nog %lld jaren"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Save Pattern" : {
       "localizations" : {
         "de" : {
@@ -4084,6 +4254,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bewaar patroon…"
+          }
+        }
+      }
+    },
+    "Save this pattern for the template too?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Muster auch für die Vorlage sichern?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit patroon ook voor het sjabloon bewaren?"
+          }
+        }
+      }
+    },
+    "Save to Template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Vorlage sichern"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaar in sjabloon"
           }
         }
       }
@@ -4536,6 +4738,22 @@
         }
       }
     },
+    "Tap a folder to change its name or name pattern. Its menu creates a folder inside, moves or deletes it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf einen Ordner, um seinen Namen oder sein Namensmuster zu ändern. Sein Menü legt darin einen Ordner an, verschiebt oder löscht ihn."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op een map om de naam of het naampatroon te wijzigen. Het menu maakt er een map in, verplaatst of verwijdert hem."
+          }
+        }
+      }
+    },
     "Tap a folder to choose it." : {
       "localizations" : {
         "de" : {
@@ -4552,18 +4770,18 @@
         }
       }
     },
-    "Tap a folder to rename it. Its menu creates a folder inside, moves or deletes it." : {
+    "Template “%@”" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe auf einen Ordner, um ihn umzubenennen. Sein Menü legt darin einen Ordner an, verschiebt oder löscht ihn."
+            "value" : "Vorlage „%@“"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tik op een map om de naam te wijzigen. Het menu maakt er een map in, verplaatst of verwijdert hem."
+            "value" : "Sjabloon ‘%@’"
           }
         }
       }
@@ -4919,6 +5137,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Werk “%@” bij"
+          }
+        }
+      }
+    },
+    "Use Template’s Pattern" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muster der Vorlage verwenden"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik patroon van sjabloon"
           }
         }
       }

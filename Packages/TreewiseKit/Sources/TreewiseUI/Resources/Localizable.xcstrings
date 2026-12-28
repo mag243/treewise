@@ -1,18 +1,337 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ Year" : {
+    "“%@” can’t be ejected. %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@-Jahr"
+            "value" : "„%1$@“ kann nicht ausgeworfen werden. %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” can’t be ejected. %2$@"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@-jaar"
+            "value" : "“%1$@” kan niet worden verwijderd. %2$@"
+          }
+        }
+      }
+    },
+    "“%@” can’t be found." : {
+      "comment" : "Message when an operation fails; %@ is the item's name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wurde nicht gefunden."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” kan niet worden gevonden."
+          }
+        }
+      }
+    },
+    "“%@” can’t be moved to the Trash because its volume has no Trash." : {
+      "comment" : "Message when an operation fails; %@ is the item's name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ kann nicht in den Papierkorb gelegt werden, weil das Volume keinen Papierkorb hat."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ kan niet naar de prullenmand, omdat het volume geen prullenmand heeft."
+          }
+        }
+      }
+    },
+    "“%@” cannot be a folder’s name." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ kann kein Ordnername sein."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ kan geen naam van een map zijn."
+          }
+        }
+      }
+    },
+    "“%@” changed since, so this can’t be undone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wurde inzwischen geändert, daher kann dies nicht widerrufen werden."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ is sindsdien gewijzigd, dus dit kan niet ongedaan worden gemaakt."
+          }
+        }
+      }
+    },
+    "“%@” could not be copied completely, so it stayed where it was." : {
+      "comment" : "Message when an operation fails; %@ is the item's name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ konnte nicht vollständig kopiert werden und ist deshalb geblieben, wo es war."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ kon niet volledig worden gekopieerd en is daarom gebleven waar het was."
+          }
+        }
+      }
+    },
+    "“%@” has a field with a format that does not work." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ hat ein Feld mit einem Format, das nicht funktioniert."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ heeft een veld met een notatie die niet werkt."
+          }
+        }
+      }
+    },
+    "“%@” holds “%@”, which Treewise learns from. Replace it with “%@”?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ enthält „%2$@“, aus dem Treewise lernt. Durch „%3$@“ ersetzen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” holds “%2$@”, which Treewise learns from. Replace it with “%3$@”?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’ bevat ‘%2$@’, waar Treewise van leert. Wil je die vervangen door ‘%3$@’?"
+          }
+        }
+      }
+    },
+    "“%@” holds %lld folders Treewise learns from. Replace them with “%@”?" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ enthält %2$lld Ordner, aus denen Treewise lernt. Durch „%3$@“ ersetzen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%1$@” holds %2$lld folders Treewise learns from. Replace them with “%3$@”?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’ bevat %2$lld mappen waar Treewise van leert. Wil je ze vervangen door ‘%3$@’?"
+          }
+        }
+      }
+    },
+    "“%@” holds a field with a format it does not take." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ enthält ein Feld mit einem Format, das es nicht annimmt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ bevat een veld met een opmaak die het niet aanneemt."
+          }
+        }
+      }
+    },
+    "“%@” in %@ looks like “%@” in %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%1$@“ in %2$@ sieht aus wie „%3$@“ in %4$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "“%1$@” in %2$@ looks like “%3$@” in %4$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%1$@’ in %2$@ lijkt op ‘%3$@’ in %4$@."
+          }
+        }
+      }
+    },
+    "“%@” is damaged and can’t be extracted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist beschädigt und kann nicht entpackt werden."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ is beschadigd en kan niet worden uitgepakt."
+          }
+        }
+      }
+    },
+    "“%@” is outside the folders Treewise may use now." : {
+      "comment" : "Message when an operation fails; %@ is the item's name",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ liegt außerhalb der Ordner, die Treewise jetzt verwenden darf."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ valt buiten de mappen die Treewise nu mag gebruiken."
+          }
+        }
+      }
+    },
+    "“%@” is protected with a password." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ ist mit einem Passwort geschützt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ is beveiligd met een wachtwoord."
+          }
+        }
+      }
+    },
+    "“%@” isn’t in a format Treewise can extract." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ hat kein Format, das Treewise entpacken kann."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ heeft geen formaat dat Treewise kan uitpakken."
+          }
+        }
+      }
+    },
+    "“%@” repeats for each month, quarter or half, which only a folder below the top one can." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wiederholt sich für jeden Monat, jedes Quartal oder Halbjahr, und das kann nur ein Ordner unter dem obersten."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ herhaalt zich per maand, kwartaal of halfjaar, en dat kan alleen een map onder de bovenste."
+          }
+        }
+      }
+    },
+    "“%@” repeats inside a folder that repeats already; a folder can repeat once." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ wiederholt sich in einem Ordner, der sich schon wiederholt; ein Ordner kann sich nur einmal wiederholen."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ herhaalt zich in een map die zich al herhaalt; een map kan zich maar één keer herhalen."
+          }
+        }
+      }
+    },
+    "“%@” starts with a dot, so Finder would hide it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ beginnt mit einem Punkt, daher würde der Finder den Ordner ausblenden."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ begint met een punt, dus Finder zou de map verbergen."
+          }
+        }
+      }
+    },
+    "{seq} can only be in the top folder; write numbered folders as 01 Intake." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{seq} kann nur im obersten Ordner stehen; schreibe nummerierte Ordner als 01 Intake."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{seq} kan alleen in de bovenste map staan; schrijf genummerde mappen als 01 Intake."
           }
         }
       }
@@ -114,6 +433,28 @@
         }
       }
     },
+    "%@ is empty. Create the folders of %@ here?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ist leer. Hier die Ordner von %2$@ anlegen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is empty. Create the folders of %2$@ here?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ is leeg. Wil je hier de mappen van %2$@ maken?"
+          }
+        }
+      }
+    },
     "%@ is filled in by %@, which is off." : {
       "localizations" : {
         "de" : {
@@ -184,6 +525,38 @@
         }
       }
     },
+    "%@ keep their own patterns." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ behalten ihre eigenen Muster."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ houden hun eigen patroon."
+          }
+        }
+      }
+    },
+    "%@ keeps its own pattern." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ behält sein eigenes Muster."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ houdt zijn eigen patroon."
+          }
+        }
+      }
+    },
     "%@ kept" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -197,6 +570,64 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ bewaard"
+          }
+        }
+      }
+    },
+    "%@ lacks %lld folders of %@." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ fehlt %2$lld Ordner von %3$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ fehlen %2$lld Ordner von %3$@."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ lacks %2$lld folder of %3$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ lacks %2$lld folders of %3$@."
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ mist %2$lld map van %3$@."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$@ mist %2$lld mappen van %3$@."
+                }
+              }
+            }
           }
         }
       }
@@ -251,6 +682,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ upstream weg"
+          }
+        }
+      }
+    },
+    "%@ Year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@-Jahr"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@-jaar"
           }
         }
       }
@@ -961,6 +1408,64 @@
         }
       }
     },
+    "%lld folders" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Ordner"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folder"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld folders"
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld map"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld mappen"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld folders could not be opened." : {
       "localizations" : {
         "de" : {
@@ -1439,7 +1944,9 @@
         }
       }
     },
-    "A folder cannot go into itself." : {
+    "A folder can’t go into itself." : {
+      "comment" : "Text displayed in a notification when a drag-and-drop action is not allowed because the target is a folder and the dragged items are contained in it.",
+      "isCommentAutoGenerated" : true,
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1455,9 +1962,7 @@
         }
       }
     },
-    "A folder can’t go into itself." : {
-      "comment" : "Text displayed in a notification when a drag-and-drop action is not allowed because the target is a folder and the dragged items are contained in it.",
-      "isCommentAutoGenerated" : true,
+    "A folder cannot go into itself." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1666,6 +2171,22 @@
         }
       }
     },
+    "add-on’s default" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard des Add-ons"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "standaard van de add-on"
+          }
+        }
+      }
+    },
     "Add-ons that are on" : {
       "localizations" : {
         "de" : {
@@ -1678,6 +2199,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingeschakelde add-ons"
+          }
+        }
+      }
+    },
+    "added on %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hinzugefügt auf %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toegevoegd op %@"
           }
         }
       }
@@ -1730,6 +2267,22 @@
         }
       }
     },
+    "all years" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alle Jahre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alle jaren"
+          }
+        }
+      }
+    },
     "Already in ‘%@’." : {
       "comment" : "A description of a refusal to drop an item into a folder that already contains it. The argument is the name of the folder.",
       "isCommentAutoGenerated" : true,
@@ -1744,6 +2297,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Staat al in ‘%@’."
+          }
+        }
+      }
+    },
+    "Also changes %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändert auch %@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verandert ook %@."
+          }
+        }
+      }
+    },
+    "also files already there" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auch schon vorhandene Dateien"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ook bestanden die er al staan"
           }
         }
       }
@@ -1906,6 +2492,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hoort in %@"
+          }
+        }
+      }
+    },
+    "changed by you" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "von dir geändert"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gewijzigd door jou"
           }
         }
       }
@@ -2123,22 +2725,6 @@
         }
       }
     },
-    "Date Modified" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Änderungsdatum"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Datum gewijzigd"
-          }
-        }
-      }
-    },
     "Date in the document" : {
       "localizations" : {
         "de" : {
@@ -2151,6 +2737,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Datum in het document"
+          }
+        }
+      }
+    },
+    "Date Modified" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungsdatum"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum gewijzigd"
           }
         }
       }
@@ -2235,6 +2837,54 @@
         }
       }
     },
+    "Don’t Show for This Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für diesen Ordner nicht zeigen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon niet voor deze map"
+          }
+        }
+      }
+    },
+    "Don’t Show in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %@ nicht zeigen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon niet in %@"
+          }
+        }
+      }
+    },
+    "Don’t Show These Folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Ordner nicht zeigen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon deze mappen niet"
+          }
+        }
+      }
+    },
     "Duplicate" : {
       "localizations" : {
         "de" : {
@@ -2247,6 +2897,39 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dupliceer"
+          }
+        }
+      }
+    },
+    "Each file is renamed to match the folder it goes to." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Datei bekommt einen Namen, der zu ihrem neuen Ordner passt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk bestand krijgt een naam die past bij de map waar het heen gaat."
+          }
+        }
+      }
+    },
+    "Each gets its name by the pattern there." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede bekommt ihren Namen nach dem Muster dort."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk krijgt een naam volgens het patroon daar."
           }
         }
       }
@@ -2299,35 +2982,18 @@
         }
       }
     },
-    "Each file is renamed to match the folder it goes to." : {
+    "Edit Folder" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jede Datei bekommt einen Namen, der zu ihrem neuen Ordner passt."
+            "value" : "Ordner ändern"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Elk bestand krijgt een naam die past bij de map waar het heen gaat."
-          }
-        }
-      }
-    },
-    "Each gets its name by the pattern there." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jede bekommt ihren Namen nach dem Muster dort."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elk krijgt een naam volgens het patroon daar."
+            "value" : "Wijzig map"
           }
         }
       }
@@ -2344,22 +3010,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wijzig naampatroon"
-          }
-        }
-      }
-    },
-    "Every < needs its >" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jedes < braucht ein >"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Elke < heeft een > nodig"
           }
         }
       }
@@ -2392,6 +3042,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elke { heeft een } nodig"
+          }
+        }
+      }
+    },
+    "Every < needs its >" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes < braucht ein >"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke < heeft een > nodig"
           }
         }
       }
@@ -2504,22 +3170,6 @@
         }
       }
     },
-    "File Name Patterns" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dateinamenmuster"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bestandsnaampatronen"
-          }
-        }
-      }
-    },
     "File in %@" : {
       "localizations" : {
         "de" : {
@@ -2608,6 +3258,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Berg op in %lld mappen"
+          }
+        }
+      }
+    },
+    "File Name Patterns" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dateinamenmuster"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestandsnaampatronen"
           }
         }
       }
@@ -2741,6 +3407,28 @@
         }
       }
     },
+    "for %lld of the %lld files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "für %1$lld der %2$lld Dateien"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "for %1$lld of the %2$lld files"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "voor %1$lld van de %2$lld bestanden"
+          }
+        }
+      }
+    },
     "Git: conflict" : {
       "localizations" : {
         "de" : {
@@ -2805,18 +3493,18 @@
         }
       }
     },
-    "HEAD is at commit %@, on no branch" : {
+    "Half year of {date}, else of the file" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HEAD steht auf Commit %@, auf keinem Branch"
+            "value" : "Halbjahr von {date}, sonst von der Datei"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "HEAD staat op commit %@, op geen branch"
+            "value" : "Halfjaar van {date}, anders van het bestand"
           }
         }
       }
@@ -2853,18 +3541,18 @@
         }
       }
     },
-    "Half year of {date}, else of the file" : {
+    "HEAD is at commit %@, on no branch" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halbjahr von {date}, sonst von der Datei"
+            "value" : "HEAD steht auf Commit %@, auf keinem Branch"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halfjaar van {date}, anders van het bestand"
+            "value" : "HEAD staat op commit %@, op geen branch"
           }
         }
       }
@@ -2905,6 +3593,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In %1$lld van %2$lld mappen doet Treewise uit zichzelf een voorstel; geprobeerd op deze documenten noemt het voor %3$lld van de 100 de juiste map en het juiste jaar."
+          }
+        }
+      }
+    },
+    "It contains “%@”, which Treewise already learns from." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er enthält „%@“, woraus Treewise schon lernt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daarin staat ‘%@’, waar Treewise al van leert."
           }
         }
       }
@@ -2967,22 +3671,6 @@
         }
       }
     },
-    "It contains “%@”, which Treewise already learns from." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Er enthält „%@“, woraus Treewise schon lernt."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daarin staat ‘%@’, waar Treewise al van leert."
-          }
-        }
-      }
-    },
     "It is part of “%@”." : {
       "localizations" : {
         "de" : {
@@ -3029,6 +3717,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bewaard"
+          }
+        }
+      }
+    },
+    "kept for this folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "für diesen Ordner gesichert"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "opgeslagen voor deze map"
           }
         }
       }
@@ -3155,22 +3859,6 @@
         }
       }
     },
-    "Leave Them Out in This Folder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In diesem Ordner weglassen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Weglaten in deze map"
-          }
-        }
-      }
-    },
     "Leave out what no add-on fills in" : {
       "localizations" : {
         "de" : {
@@ -3183,6 +3871,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Weglaten wat geen add-on invult"
+          }
+        }
+      }
+    },
+    "Leave Them Out in This Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Ordner weglassen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weglaten in deze map"
           }
         }
       }
@@ -3328,6 +4032,22 @@
         }
       }
     },
+    "Month of {date}, else of the file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monat von {date}, sonst von der Datei"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maand van {date}, anders van het bestand"
+          }
+        }
+      }
+    },
     "Month of the date in the document" : {
       "localizations" : {
         "de" : {
@@ -3360,22 +4080,6 @@
         }
       }
     },
-    "Month of {date}, else of the file" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monat von {date}, sonst von der Datei"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maand van {date}, anders van het bestand"
-          }
-        }
-      }
-    },
     "Move" : {
       "comment" : "Undoable action, shown as “Undo Move” in the Edit menu",
       "localizations" : {
@@ -3393,23 +4097,6 @@
         }
       }
     },
-    "Move to Trash" : {
-      "comment" : "Undoable action, shown as “Undo Move to Trash”",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In den Papierkorb legen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verplaats naar prullenmand"
-          }
-        }
-      }
-    },
     "Move to ‘%@’" : {
       "comment" : "Drag badge: dropping moves the items into folder %@",
       "localizations" : {
@@ -3423,6 +4110,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verplaats naar ‘%@’"
+          }
+        }
+      }
+    },
+    "Move to Trash" : {
+      "comment" : "Undoable action, shown as “Undo Move to Trash”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Papierkorb legen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verplaats naar prullenmand"
           }
         }
       }
@@ -3492,35 +4196,19 @@
         }
       }
     },
-    "New Folder" : {
-      "comment" : "Undoable action, shown as “Undo New Folder”",
+    "new files" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neuer Ordner"
+            "value" : "neue Dateien"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nieuwe map"
-          }
-        }
-      }
-    },
-    "New Folders from Template" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neue Ordner aus Vorlage"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nieuwe mappen uit sjabloon"
+            "value" : "nieuwe bestanden"
           }
         }
       }
@@ -3573,6 +4261,23 @@
         }
       }
     },
+    "New Folder" : {
+      "comment" : "Undoable action, shown as “Undo New Folder”",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe map"
+          }
+        }
+      }
+    },
     "New folders are offered" : {
       "localizations" : {
         "de" : {
@@ -3585,6 +4290,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nieuwe mappen krijgen aangeboden"
+          }
+        }
+      }
+    },
+    "New Folders from Template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Ordner aus Vorlage"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuwe mappen uit sjabloon"
           }
         }
       }
@@ -3681,6 +4402,176 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geen eerdere week gevonden, controleer de week"
+          }
+        }
+      }
+    },
+    "No other folder follows it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein anderer Ordner folgt ihr."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen andere map volgt het."
+          }
+        }
+      }
+    },
+    "no pattern in the %lld selected files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein Muster in den %lld ausgewählten Dateien"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geen patroon in de %lld geselecteerde bestanden"
+          }
+        }
+      }
+    },
+    "no pattern recognized in this folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein Muster in diesem Ordner erkannt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geen patroon herkend in deze map"
+          }
+        }
+      }
+    },
+    "no pattern yet: a pattern needs at least %lld names" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch kein Muster: ein Muster braucht mindestens %lld Namen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nog geen patroon: een patroon heeft minstens %lld namen nodig"
+          }
+        }
+      }
+    },
+    "no pattern yet: only %lld other names here, and a pattern needs at least %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "noch kein Muster: %#@names@, und ein Muster braucht mindestens %2$lld"
+          },
+          "substitutions" : {
+            "names" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "hier nur %arg anderer Name"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "hier nur %arg andere Namen"
+                    }
+                  },
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "hier keine anderen Namen"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no pattern yet: %#@names@, and a pattern needs at least %2$lld"
+          },
+          "substitutions" : {
+            "names" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "only %arg other name here"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "only %arg other names here"
+                    }
+                  },
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "no other names here"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nog geen patroon: %#@names@, en een patroon heeft er minstens %2$lld nodig"
+          },
+          "substitutions" : {
+            "names" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "hier maar %arg andere naam"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "hier maar %arg andere namen"
+                    }
+                  },
+                  "zero" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "hier geen andere namen"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4144,6 +5035,39 @@
         }
       }
     },
+    "pointed at on %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "angegeben auf %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aangewezen op %@"
+          }
+        }
+      }
+    },
+    "Quarter of {date}, else of the file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quartal von {date}, sonst von der Datei"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kwartaal van {date}, anders van het bestand"
+          }
+        }
+      }
+    },
     "Quarter of the date in the document" : {
       "localizations" : {
         "de" : {
@@ -4172,22 +5096,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kwartaal, altijd van het bestand"
-          }
-        }
-      }
-    },
-    "Quarter of {date}, else of the file" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quartal von {date}, sonst von der Datei"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kwartaal van {date}, anders van het bestand"
           }
         }
       }
@@ -4347,6 +5255,76 @@
         }
       }
     },
+    "recognized from %lld of %lld names" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aus %1$lld von %2$lld Namen erkannt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "recognized from %1$lld of %2$lld names"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "herkend uit %1$lld van %2$lld namen"
+          }
+        }
+      }
+    },
+    "recognized in the %lld selected files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in den %lld ausgewählten Dateien erkannt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "herkend in de %lld geselecteerde bestanden"
+          }
+        }
+      }
+    },
+    "recognized in the same folder a year before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "im selben Ordner ein Jahr davor erkannt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "herkend in dezelfde map een jaar eerder"
+          }
+        }
+      }
+    },
+    "recognized in this folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "in diesem Ordner erkannt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "herkend in deze map"
+          }
+        }
+      }
+    },
     "Remove Name Settings" : {
       "localizations" : {
         "de" : {
@@ -4396,18 +5374,46 @@
         }
       }
     },
-    "Rename Template" : {
+    "Rename in %@ to “%@”" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vorlage umbenennen"
+            "value" : "In %1$@ in „%2$@“ umbenennen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rename in %1$@ to “%2$@”"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wijzig naam van sjabloon"
+            "value" : "Wijzig naam in %1$@ in ‘%2$@’"
+          }
+        }
+      }
+    },
+    "Rename in %lld Years to “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In %1$lld Jahren in „%2$@“ umbenennen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Rename in %1$lld Years to “%2$@”"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig naam in %1$lld jaren in ‘%2$@’"
           }
         }
       }
@@ -4424,6 +5430,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Wijzig naam in alle jaren"
+          }
+        }
+      }
+    },
+    "Rename Template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlage umbenennen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzig naam van sjabloon"
           }
         }
       }
@@ -4733,6 +5755,56 @@
         }
       }
     },
+    "sure of one folder" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sicher bei einem Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zeker van één map"
+          }
+        }
+      }
+    },
+    "sure of one folder, or to choose from" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sicher bei einem Ordner oder zur Auswahl"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zeker van één map, of om uit te kiezen"
+          }
+        }
+      }
+    },
+    "tax return" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "steuererklärung"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "belastingaangifte"
+          }
+        }
+      }
+    },
     "Text" : {
       "localizations" : {
         "de" : {
@@ -4906,6 +5978,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Het halfjaar ervoor"
+          }
+        }
+      }
+    },
+    "the last %lld years" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "die letzten %lld Jahre"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de laatste %lld jaar"
           }
         }
       }
@@ -5825,6 +6913,22 @@
         }
       }
     },
+    "Week of {date}, else of the file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woche von {date}, sonst von der Datei"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week van {date}, anders van het bestand"
+          }
+        }
+      }
+    },
     "Week of the date in the document" : {
       "localizations" : {
         "de" : {
@@ -5853,22 +6957,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Week, altijd van het bestand"
-          }
-        }
-      }
-    },
-    "Week of {date}, else of the file" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Woche von {date}, sonst von der Datei"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Week van {date}, anders van het bestand"
           }
         }
       }
@@ -6057,6 +7145,22 @@
         }
       }
     },
+    "your default, as files were selected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dein Standard, da Dateien ausgewählt waren"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jouw standaard, omdat er bestanden geselecteerd waren"
+          }
+        }
+      }
+    },
     "Your words: %lld · Sender names: %lld" : {
       "localizations" : {
         "de" : {
@@ -6075,972 +7179,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jouw woorden: %1$lld · Afzendernamen: %2$lld"
-          }
-        }
-      }
-    },
-    "add-on’s default" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Standard des Add-ons"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "standaard van de add-on"
-          }
-        }
-      }
-    },
-    "added on %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "hinzugefügt auf %@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "toegevoegd op %@"
-          }
-        }
-      }
-    },
-    "all years" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "alle Jahre"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "alle jaren"
-          }
-        }
-      }
-    },
-    "also files already there" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "auch schon vorhandene Dateien"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ook bestanden die er al staan"
-          }
-        }
-      }
-    },
-    "changed by you" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "von dir geändert"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "gewijzigd door jou"
-          }
-        }
-      }
-    },
-    "for %lld of the %lld files" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "für %1$lld der %2$lld Dateien"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "for %1$lld of the %2$lld files"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "voor %1$lld van de %2$lld bestanden"
-          }
-        }
-      }
-    },
-    "kept for this folder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "für diesen Ordner gesichert"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "opgeslagen voor deze map"
-          }
-        }
-      }
-    },
-    "new files" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "neue Dateien"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nieuwe bestanden"
-          }
-        }
-      }
-    },
-    "no pattern in the %lld selected files" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kein Muster in den %lld ausgewählten Dateien"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "geen patroon in de %lld geselecteerde bestanden"
-          }
-        }
-      }
-    },
-    "no pattern recognized in this folder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kein Muster in diesem Ordner erkannt"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "geen patroon herkend in deze map"
-          }
-        }
-      }
-    },
-    "no pattern yet: a pattern needs at least %lld names" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "noch kein Muster: ein Muster braucht mindestens %lld Namen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nog geen patroon: een patroon heeft minstens %lld namen nodig"
-          }
-        }
-      }
-    },
-    "no pattern yet: only %lld other names here, and a pattern needs at least %lld" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "noch kein Muster: %#@names@, und ein Muster braucht mindestens %2$lld"
-          },
-          "substitutions" : {
-            "names" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "hier nur %arg anderer Name"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "hier nur %arg andere Namen"
-                    }
-                  },
-                  "zero" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "hier keine anderen Namen"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "no pattern yet: %#@names@, and a pattern needs at least %2$lld"
-          },
-          "substitutions" : {
-            "names" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "only %arg other name here"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "only %arg other names here"
-                    }
-                  },
-                  "zero" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "no other names here"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nog geen patroon: %#@names@, en een patroon heeft er minstens %2$lld nodig"
-          },
-          "substitutions" : {
-            "names" : {
-              "argNum" : 1,
-              "formatSpecifier" : "lld",
-              "variations" : {
-                "plural" : {
-                  "one" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "hier maar %arg andere naam"
-                    }
-                  },
-                  "other" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "hier maar %arg andere namen"
-                    }
-                  },
-                  "zero" : {
-                    "stringUnit" : {
-                      "state" : "translated",
-                      "value" : "hier geen andere namen"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "pointed at on %@" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "angegeben auf %@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "aangewezen op %@"
-          }
-        }
-      }
-    },
-    "recognized from %lld of %lld names" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "aus %1$lld von %2$lld Namen erkannt"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "recognized from %1$lld of %2$lld names"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "herkend uit %1$lld van %2$lld namen"
-          }
-        }
-      }
-    },
-    "recognized in the %lld selected files" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in den %lld ausgewählten Dateien erkannt"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "herkend in de %lld geselecteerde bestanden"
-          }
-        }
-      }
-    },
-    "recognized in the same folder a year before" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "im selben Ordner ein Jahr davor erkannt"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "herkend in dezelfde map een jaar eerder"
-          }
-        }
-      }
-    },
-    "recognized in this folder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "in diesem Ordner erkannt"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "herkend in deze map"
-          }
-        }
-      }
-    },
-    "sure of one folder" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sicher bei einem Ordner"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "zeker van één map"
-          }
-        }
-      }
-    },
-    "sure of one folder, or to choose from" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sicher bei einem Ordner oder zur Auswahl"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "zeker van één map, of om uit te kiezen"
-          }
-        }
-      }
-    },
-    "tax return" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "steuererklärung"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "belastingaangifte"
-          }
-        }
-      }
-    },
-    "the last %lld years" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "die letzten %lld Jahre"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "de laatste %lld jaar"
-          }
-        }
-      }
-    },
-    "your default, as files were selected" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dein Standard, da Dateien ausgewählt waren"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "jouw standaard, omdat er bestanden geselecteerd waren"
-          }
-        }
-      }
-    },
-    "{seq} can only be in the top folder; write numbered folders as 01 Intake." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{seq} kann nur im obersten Ordner stehen; schreibe nummerierte Ordner als 01 Intake."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "{seq} kan alleen in de bovenste map staan; schrijf genummerde mappen als 01 Intake."
-          }
-        }
-      }
-    },
-    "“%@” cannot be a folder’s name." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ kann kein Ordnername sein."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ kan geen naam van een map zijn."
-          }
-        }
-      }
-    },
-    "“%@” can’t be ejected. %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%1$@“ kann nicht ausgeworfen werden. %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "“%1$@” can’t be ejected. %2$@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” kan niet worden verwijderd. %2$@"
-          }
-        }
-      }
-    },
-    "“%@” can’t be found." : {
-      "comment" : "Message when an operation fails; %@ is the item's name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ wurde nicht gefunden."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%@” kan niet worden gevonden."
-          }
-        }
-      }
-    },
-    "“%@” can’t be moved to the Trash because its volume has no Trash." : {
-      "comment" : "Message when an operation fails; %@ is the item's name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ kann nicht in den Papierkorb gelegt werden, weil das Volume keinen Papierkorb hat."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ kan niet naar de prullenmand, omdat het volume geen prullenmand heeft."
-          }
-        }
-      }
-    },
-    "“%@” changed since, so this can’t be undone." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ wurde inzwischen geändert, daher kann dies nicht widerrufen werden."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ is sindsdien gewijzigd, dus dit kan niet ongedaan worden gemaakt."
-          }
-        }
-      }
-    },
-    "“%@” could not be copied completely, so it stayed where it was." : {
-      "comment" : "Message when an operation fails; %@ is the item's name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ konnte nicht vollständig kopiert werden und ist deshalb geblieben, wo es war."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ kon niet volledig worden gekopieerd en is daarom gebleven waar het was."
-          }
-        }
-      }
-    },
-    "“%@” has a field with a format that does not work." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ hat ein Feld mit einem Format, das nicht funktioniert."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ heeft een veld met een notatie die niet werkt."
-          }
-        }
-      }
-    },
-    "“%@” holds %lld folders Treewise learns from. Replace them with “%@”?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%1$@“ enthält %2$lld Ordner, aus denen Treewise lernt. Durch „%3$@“ ersetzen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” holds %2$lld folders Treewise learns from. Replace them with “%3$@”?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%1$@’ bevat %2$lld mappen waar Treewise van leert. Wil je ze vervangen door ‘%3$@’?"
-          }
-        }
-      }
-    },
-    "“%@” holds a field with a format it does not take." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ enthält ein Feld mit einem Format, das es nicht annimmt."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ bevat een veld met een opmaak die het niet aanneemt."
-          }
-        }
-      }
-    },
-    "“%@” holds “%@”, which Treewise learns from. Replace it with “%@”?" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%1$@“ enthält „%2$@“, aus dem Treewise lernt. Durch „%3$@“ ersetzen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "“%1$@” holds “%2$@”, which Treewise learns from. Replace it with “%3$@”?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%1$@’ bevat ‘%2$@’, waar Treewise van leert. Wil je die vervangen door ‘%3$@’?"
-          }
-        }
-      }
-    },
-    "“%@” is damaged and can’t be extracted." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ ist beschädigt und kann nicht entpackt werden."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ is beschadigd en kan niet worden uitgepakt."
-          }
-        }
-      }
-    },
-    "“%@” is outside the folders Treewise may use now." : {
-      "comment" : "Message when an operation fails; %@ is the item's name",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ liegt außerhalb der Ordner, die Treewise jetzt verwenden darf."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ valt buiten de mappen die Treewise nu mag gebruiken."
-          }
-        }
-      }
-    },
-    "“%@” is protected with a password." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ ist mit einem Passwort geschützt."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ is beveiligd met een wachtwoord."
-          }
-        }
-      }
-    },
-    "“%@” isn’t in a format Treewise can extract." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ hat kein Format, das Treewise entpacken kann."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ heeft geen formaat dat Treewise kan uitpakken."
-          }
-        }
-      }
-    },
-    "“%@” repeats for each month, quarter or half, which only a folder below the top one can." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ wiederholt sich für jeden Monat, jedes Quartal oder Halbjahr, und das kann nur ein Ordner unter dem obersten."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ herhaalt zich per maand, kwartaal of halfjaar, en dat kan alleen een map onder de bovenste."
-          }
-        }
-      }
-    },
-    "“%@” repeats inside a folder that repeats already; a folder can repeat once." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ wiederholt sich in einem Ordner, der sich schon wiederholt; ein Ordner kann sich nur einmal wiederholen."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ herhaalt zich in een map die zich al herhaalt; een map kan zich maar één keer herhalen."
-          }
-        }
-      }
-    },
-    "“%@” starts with a dot, so Finder would hide it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ beginnt mit einem Punkt, daher würde der Finder den Ordner ausblenden."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%@’ begint met een punt, dus Finder zou de map verbergen."
-          }
-        }
-      }
-    },
-    "%@ is empty. Create the folders of %@ here?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ ist leer. Hier die Ordner von %2$@ anlegen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ is empty. Create the folders of %2$@ here?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ is leeg. Wil je hier de mappen van %2$@ maken?"
-          }
-        }
-      }
-    },
-    "%@ lacks %lld folders of %@." : {
-      "localizations" : {
-        "de" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@ fehlt %2$lld Ordner von %3$@."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@ fehlen %2$lld Ordner von %3$@."
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@ lacks %2$lld folder of %3$@."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@ lacks %2$lld folders of %3$@."
-                }
-              }
-            }
-          }
-        },
-        "nl" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@ mist %2$lld map van %3$@."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%1$@ mist %2$lld mappen van %3$@."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "“%@” in %@ looks like “%@” in %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%1$@“ in %2$@ sieht aus wie „%3$@“ in %4$@."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "“%1$@” in %2$@ looks like “%3$@” in %4$@."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%1$@’ in %2$@ lijkt op ‘%3$@’ in %4$@."
-          }
-        }
-      }
-    },
-    "Don’t Show These Folders" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diese Ordner nicht zeigen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toon deze mappen niet"
-          }
-        }
-      }
-    },
-    "Don’t Show for This Folder" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Für diesen Ordner nicht zeigen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toon niet voor deze map"
-          }
-        }
-      }
-    },
-    "Don’t Show in %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In %@ nicht zeigen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toon niet in %@"
-          }
-        }
-      }
-    },
-    "Rename in %@ to “%@”" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In %1$@ in „%2$@“ umbenennen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Rename in %1$@ to “%2$@”"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wijzig naam in %1$@ in ‘%2$@’"
-          }
-        }
-      }
-    },
-    "Rename in %lld Years to “%@”" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In %1$lld Jahren in „%2$@“ umbenennen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Rename in %1$lld Years to “%2$@”"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wijzig naam in %1$lld jaren in ‘%2$@’"
           }
         }
       }

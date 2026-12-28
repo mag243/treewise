@@ -22,6 +22,12 @@ struct NameReviewSheet: View {
     @State private var showsPanel = true
     @State private var isShowingDetails = false
     @State private var isEditingSaved = false
+    /// The question about the pattern being asked.
+    @State private var asked: PatternQuestionAsked?
+    /// Whether Rename is at work, so that a second tap does nothing.
+    @State private var isKeeping = false
+    /// Whether the question was answered, and not cancelled.
+    @State private var isAnswered = false
 
     /// The least width that holds the list and the panel beside it: an iPad in landscape.
     private static let panelMinimumWidth: CGFloat = 1100
@@ -65,6 +71,16 @@ struct NameReviewSheet: View {
                     }
             }
         }
+        .sheet(item: $asked, onDismiss: questionClosed) { asked in
+            PatternQuestionSheet(question: asked.question) { answer in
+                isAnswered = true
+                Task {
+                    await keep(answer == .elsewhere ? asked.question : nil)
+                    isAnswered = false
+                    isKeeping = false
+                }
+            }
+        }
         .onDisappear { model.stop() }
     }
 
@@ -78,7 +94,9 @@ struct NameReviewSheet: View {
                     Button("Try Again") { Task { await model.retry() } }
                 }
             }
-            Section { NameReviewPatterns(model: model) { isEditingSaved = true } }
+            Section {
+                NameReviewPatterns(model: model, undoManager: undoManager) { isEditingSaved = true }
+            }
             Section {
                 ForEach(model.rows) { entry in
                     NameReviewRow(
@@ -106,7 +124,7 @@ struct NameReviewSheet: View {
         }
         ToolbarItem(placement: .confirmationAction) {
             Button(renameTitle) { rename() }
-                .disabled(!model.canApply && !model.offersKeepingSettings)
+                .disabled(isKeeping || !model.canApply && !model.offersKeepingSettings)
         }
         ToolbarItemGroup(placement: .bottomBar) {
             Text("\(approved) of \(model.rows.count) approved")
@@ -151,19 +169,43 @@ struct NameReviewSheet: View {
             : String(localized: "\(fitting) files already fit, \(skipped) always skipped")
     }
 
+    /// Asks first where else a changed pattern is saved (ADR 0198).
     private func rename() {
-        if model.offersKeepingSettings {
-            Task {
-                await model.keepSettings()
-                dismiss()
+        isKeeping = true
+        Task {
+            if let question = await model.patternQuestion() {
+                asked = PatternQuestionAsked(question: question)
+            } else {
+                await keep(nil)
+                isKeeping = false
             }
+        }
+    }
+
+    /// After Cancel, Rename can be pressed again.
+    private func questionClosed() {
+        if !isAnswered { isKeeping = false }
+    }
+
+    /// Renames, or keeps the pattern alone, and saves it to what `question` names too.
+    private func keep(_ question: PatternQuestion?) async {
+        if model.offersKeepingSettings {
+            await model.keepSettings()
+            await save(question)
+            dismiss()
             return
         }
-        Task {
-            await model.apply()
-            guard let outcome = model.outcome else { return }
-            await browser.finishNameReview(outcome, undoManager: undoManager)
-            dismiss()
-        }
+        await model.apply()
+        guard let outcome = model.outcome else { return }
+        // Before the renaming registers its Undo, so Undo takes back the names first.
+        if !outcome.renamed.isEmpty { await save(question) }
+        await browser.finishNameReview(outcome, undoManager: undoManager)
+        dismiss()
+    }
+
+    private func save(_ question: PatternQuestion?) async {
+        await question?.save(
+            templates: NameServices.templateList, settings: NameServices.folderSettings,
+            undoManager: undoManager)
     }
 }

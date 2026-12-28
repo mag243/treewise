@@ -45,6 +45,32 @@ extension XCTestCase {
         XCTAssertTrue(app.eventually { bar.exists && bar.label.contains("looks like") })
         review(app, as: "bar-lookalike", variant: variant)
     }
+
+    /// The question after a folder's pattern was changed in Suggest Names (ADR 0211),
+    /// in Receipts, which follows the template's.
+    @MainActor
+    func reviewPatternQuestion(in app: XCUIApplication, variant: String) {
+        makeHouseholdYear(in: "Archive", of: app).tap()
+        let receipts = row("Receipts", in: app)
+        XCTAssertTrue(receipts.waitForExistence(timeout: 10))
+        receipts.tap()
+        XCTAssertTrue(app.staticTexts["Folder is empty"].waitForExistence(timeout: 10))
+        let more = app.buttons["moreMenu"].firstMatch
+        (more.exists ? more : app.buttons["viewMenu"].firstMatch).tap()
+        app.buttons["Suggest Names for Whole Folder…"].firstMatch.tap()
+        let pattern = app.textFields["pattern"].firstMatch
+        XCTAssertTrue(pattern.waitForExistence(timeout: 10))
+        pattern.tap()
+        // A tap may land in the middle of a field's braces, so it is typed anew.
+        pattern.buttons["Clear text"].tap()
+        pattern.typeText("Receipt {date} {year}\n")
+        let save = app.buttons["Save Folder Settings"].firstMatch
+        XCTAssertTrue(save.waitForExistence(timeout: 10))
+        save.tap()
+        XCTAssertTrue(
+            app.buttons["savePatternToTemplate"].firstMatch.waitForExistence(timeout: 10))
+        review(app, as: "pattern-question", variant: variant)
+    }
 }
 
 extension IPadReviewTests {
@@ -57,6 +83,9 @@ extension IPadReviewTests {
             let bars = launch(state: UUID().uuidString)
             reviewTemplateBar(in: bars, variant: variant)
             bars.terminate()
+            let names = launch(state: UUID().uuidString)
+            reviewPatternQuestion(in: names, variant: variant)
+            names.terminate()
         }
     }
 }
@@ -71,6 +100,9 @@ extension IPhoneReviewTests {
             let bars = launch(state: UUID().uuidString)
             reviewTemplateBar(in: bars, variant: variant)
             bars.terminate()
+            let names = launch(state: UUID().uuidString)
+            reviewPatternQuestion(in: names, variant: variant)
+            names.terminate()
         }
     }
 }

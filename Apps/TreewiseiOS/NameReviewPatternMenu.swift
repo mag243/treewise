@@ -2,14 +2,15 @@ import SwiftUI
 import TreewiseCore
 import TreewiseUI
 
-/// An add-on's Patterns menu in the name overview, as the Mac's (ADR 0068):
-/// the patterns found in the files selected as examples (ADR 0175) and in this folder, and
+/// An add-on's Patterns menu in the name overview, as the Mac's (ADR 0068): going back to the
+/// pattern of the folder's template and saving one to it (ADR 0198), the patterns found in the files selected as examples (ADR 0175) and in this folder, and
 /// those saved, the one in force ticked; then Save
 /// Pattern…, or, once a saved pattern picked here was changed, Update “name” and Save as New
 /// Pattern…; then Edit Saved Patterns….
 struct NameReviewPatternMenu: View {
     let model: NameReviewModel
     let module: NameReviewModule
+    let undoManager: UndoManager
     /// Opens Settings' saved patterns.
     let editSaved: () -> Void
     @State private var isNaming = false
@@ -17,6 +18,7 @@ struct NameReviewPatternMenu: View {
 
     var body: some View {
         Menu("Patterns") {
+            template
             found("Found in the Selected Files", module.exampleCandidates)
             found("Found in This Folder", module.candidates)
             let saved = model.savedPatternChoices(for: module.id)
@@ -43,6 +45,33 @@ struct NameReviewPatternMenu: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("The pattern is kept under this name, to pick in other folders.")
+        }
+    }
+
+    /// Use Template's Pattern and Save to Template, under the template's name.
+    @ViewBuilder private var template: some View {
+        let pattern = model.templatePattern(for: module.id)
+        let saveTo = model.templateToSaveTo(for: module.id)
+        if let name = pattern?.templateName ?? saveTo {
+            Section("Template “\(name)”") {
+                if let pattern {
+                    Button {
+                        Task { await model.useTemplatePattern(for: module.id) }
+                    } label: {
+                        Text("Use Template’s Pattern")
+                        Text(verbatim: pattern.text)
+                    }
+                }
+                if saveTo != nil {
+                    Button("Save to Template") {
+                        Task {
+                            await model.savePatternToTemplate(
+                                for: module.id, templates: NameServices.templateList,
+                                undoManager: undoManager)
+                        }
+                    }
+                }
+            }
         }
     }
 

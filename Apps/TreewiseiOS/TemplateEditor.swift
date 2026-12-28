@@ -4,15 +4,16 @@ import TreewiseUI
 import UniformTypeIdentifiers
 
 /// One template in Settings' Templates tab (ADR 0143): its name, and its tree with each
-/// folder at its depth. A tap renames a folder, with Insert Field; its swipe and menu make a
+/// folder at its depth and its name pattern below it. A tap changes both (ADR 0211); its swipe and menu make a
 /// folder inside, move it into another, take its name settings off (ADR 0101) and delete it.
 /// Every change is saved at once, with Undo; ⋯ exports the template.
 struct TemplateEditor: View {
     let model: FolderTemplatesModel
+    let settings: BrowserSettings
     let id: String
     let undoManager: UndoManager
     @State private var name = ""
-    @State private var renaming: TemplateTreeRows.Row?
+    @State private var editing: TemplateTreeRows.Row?
     @State private var isExporting = false
 
     /// How far a folder is set in for each level below the root.
@@ -34,7 +35,7 @@ struct TemplateEditor: View {
                     }
                 } footer: {
                     Text(
-                        "Tap a folder to rename it. Its menu creates a folder inside, moves or deletes it."
+                        "Tap a folder to change its name or name pattern. Its menu creates a folder inside, moves or deletes it."
                     )
                 }
             }
@@ -50,13 +51,9 @@ struct TemplateEditor: View {
                 }
             }
         }
-        .sheet(item: $renaming) { row in
-            TemplateFolderNameSheet(row: row) { newName in
-                Task {
-                    await model.renameFolder(
-                        row.path, of: id, to: newName, undoManager: undoManager)
-                }
-            }
+        .sheet(item: $editing) { row in
+            TemplateFolderSheet(
+                row: row, model: model, settings: settings, id: id, undoManager: undoManager)
         }
         .fileExporter(
             isPresented: $isExporting, document: template.flatMap(TemplateDocument.init),
@@ -69,13 +66,20 @@ struct TemplateEditor: View {
 
     private func folder(_ row: TemplateTreeRows.Row, in root: FolderTree) -> some View {
         Button {
-            renaming = row
+            editing = row
         } label: {
             HStack {
                 // A symbol and a text rather than a Label, whose symbol a list sets in a
                 // column of its own, apart from the row's indent.
                 Image(systemName: "folder").foregroundStyle(Color.accentColor)
-                Text(row.tree.name).foregroundStyle(.primary)
+                VStack(alignment: .leading) {
+                    Text(row.tree.name).foregroundStyle(Color.primary)
+                    if let pattern = row.tree.names?.pattern {
+                        Text(NameMarkColors.text(pattern, marks: NameMark.inPattern(pattern)))
+                            .font(.caption.monospaced())
+                            .foregroundStyle(Color.primary)
+                    }
+                }
             }
             .padding(.leading, CGFloat(row.depth) * Self.indent)
         }
@@ -91,7 +95,7 @@ struct TemplateEditor: View {
     @ViewBuilder
     private func menu(for row: TemplateTreeRows.Row, in root: FolderTree) -> some View {
         Button("New Folder Inside", systemImage: "folder.badge.plus") { add(in: row) }
-        Button("Rename", systemImage: "pencil") { renaming = row }
+        Button("Rename", systemImage: "pencil") { editing = row }
         if !row.path.isEmpty {
             let targets = Self.targets(for: row, in: root)
             if !targets.isEmpty {
@@ -149,63 +153,6 @@ struct TemplateEditor: View {
 
 extension TemplateTreeRows.Row: Identifiable {
     var id: [String] { path }
-}
-
-/// A template's folder renamed, with Insert Field for the fields that folder takes
-/// (ADR 0096, ADR 0100).
-private struct TemplateFolderNameSheet: View {
-    let row: TemplateTreeRows.Row
-    let rename: (String) -> Void
-    @State private var name = ""
-    @Environment(\.dismiss) private var dismiss
-
-    private var choices: [TemplateFieldChoices.Choice] {
-        TemplateFieldChoices.offered(atRoot: row.path.isEmpty)
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                // The menu sits beside the name, as on the Mac: a menu as a form's row of its
-                // own opens only from its text, not from the rest of the row.
-                HStack {
-                    NameTextField(
-                        text: $name,
-                        style: .init(
-                            placeholder: String(localized: "Name"),
-                            identifier: "templateFolderName"),
-                        keywords: { [isRoot = row.path.isEmpty] in
-                            CompletionKeywords.template(atRoot: isRoot, on: .today)
-                        })
-                    Menu("Insert Field") {
-                        ForEach(choices, id: \.field) { choice in
-                            Button(choice.title) {
-                                name = TemplateFieldChoices.name(name, adding: choice.field)
-                            }
-                        }
-                    }
-                    .fixedSize()
-                    .buttonStyle(.borderless)
-                }
-            }
-            .navigationTitle(Text("Rename Folder"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
-                        if name != row.tree.name { rename(name) }
-                        dismiss()
-                    }
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            }
-        }
-        .onAppear { name = row.tree.name }
-        .presentationDetents([.medium])
-    }
 }
 
 /// A template's file for Export… (ADR 0141): JSON with its id.

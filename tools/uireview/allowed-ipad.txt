@@ -201,3 +201,14 @@ general-portrait | cutShort | text "Starts once Treewise on a Mac syncs this dri
 general-landscape-11inch | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole
 general-portrait-11inch | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole
 bar-create-portrait-11inch | outsideWindow | image ""  # iPadOS's sheet shadow
+template-folder-name-landscape-11inch | overlap | button "insertPatternField"  # a menu over its label
+template-folder-name-portrait-11inch | overlap | button "insertPatternField"  # a menu over its label
+template-folder-keywords-landscape-iphone | overlap | *  # the pattern's rows, scrolled up from beneath the keyboard
+template-tree-landscape-iphone | overlap | text "Tap a folder to change its name or name pattern. Its menu cr"  # scrolled up from beneath the tab bar
+pattern-question-landscape | cutShort | *  # shows whole
+pattern-question-portrait | cutShort | *  # shows whole
+pattern-question-landscape-11inch | cutShort | *  # shows whole
+pattern-question-portrait-11inch | cutShort | *  # shows whole
+pattern-question-landscape-iphone | cutShort | *  # shows whole
+pattern-question-portrait-11inch | outsideWindow | image ""  # iPadOS's sheet shadow
+pattern-question-portrait-iphone | outsideWindow | image ""  # iOS's sheet shadow

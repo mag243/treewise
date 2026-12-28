@@ -81,12 +81,12 @@ enum FolderTemplatesService {
     }
 
     /// The folders that came from the template `id` at `path` in it, as `PatternQuestionSheet`
-    /// names them.
+    /// says them.
     static func reach(of id: String, at path: [String]) async -> String {
         let found = await AppServices.folderSettings.folders(
             madeFrom: id, at: path, following: templates.templates,
             isThere: { FileManager.default.fileExists(atPath: $0.rawValue) })
-        return PatternQuestionSheet.reach(following: found.following, own: found.own)
+        return SaveToTemplateModel.reach(following: found.following, own: found.own)
     }
 
     /// The tree of `folder`, each folder with its name settings (ADR 0101), for saving it,

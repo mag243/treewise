@@ -93,4 +93,12 @@ extension XCTestCase {
         sheet.buttons["Create"].tap()
         XCTAssertTrue(row(name, in: app).waitForExistence(timeout: 10), "\(name) is made")
     }
+
+    /// A folder of the template shown in Settings; its row reads its name and, below it, its pattern.
+    @MainActor
+    func templateFolder(_ name: String, in app: XCUIApplication) -> XCUIElement {
+        app.buttons.matching(
+            NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + ",")
+        ).firstMatch
+    }
 }

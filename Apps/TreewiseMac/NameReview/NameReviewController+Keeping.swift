@@ -39,13 +39,8 @@ extension NameReviewController {
     }
 
     private func save(_ question: PatternQuestion) async {
-        switch question {
-        case .template(let model):
-            await model.save(
-                templates: FolderTemplatesService.templates, settings: AppServices.folderSettings,
-                undoManager: fileUndo)
-        case .years(let model):
-            await model.save(settings: AppServices.folderSettings, undoManager: fileUndo)
-        }
+        await question.save(
+            templates: FolderTemplatesService.templates, settings: AppServices.folderSettings,
+            undoManager: fileUndo)
     }
 }

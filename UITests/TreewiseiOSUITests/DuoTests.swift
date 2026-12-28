@@ -54,7 +54,7 @@ final class DuoTests: XCTestCase {
         let template = app.staticTexts["Household Year"].firstMatch
         XCTAssertTrue(template.waitForExistence(timeout: Self.timeout))
         template.tap()
-        let receipts = app.buttons["Receipts"].firstMatch
+        let receipts = templateFolder("Receipts", in: app)
         XCTAssertTrue(receipts.waitForExistence(timeout: Self.timeout))
         receipts.tap()
         let name = app.textFields["templateFolderName"]

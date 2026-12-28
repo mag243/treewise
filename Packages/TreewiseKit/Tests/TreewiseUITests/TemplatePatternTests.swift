@@ -187,6 +187,44 @@ import TreewiseTestSupport
         #expect(names(model)?.moduleOrder == ["b", "a"])
     }
 
+    @Test func changesNameAndPatternWithOneUndo() async throws {
+        let kept = FolderNameSettings(
+            enabledModules: ["a", "b"], moduleOrder: [], patterns: ["a": "{text}", "b": "{seq}"])
+        let model = await model(kept)
+        let undo = UndoManager()
+        undo.groupsByEvent = false
+        undo.beginUndoGrouping()
+        await model.changeFolder(
+            ["Tax"], of: "t",
+            to: .init(name: "Taxes", pattern: .set("{date}"), newAddOn: "new"), undoManager: undo)
+        undo.endUndoGrouping()
+        let changed = model.templates[0].root.folder(at: ["Taxes"])
+        #expect(changed?.names?.patterns == ["a": "{date}", "b": "{seq}"], "the other's stays")
+        undo.undo()
+        #expect(await eventually { names(model) == kept })
+        #expect(!undo.canUndo)
+    }
+
+    @Test func aPatternThatCannotBeReadChangesNothing() async {
+        let model = await model(nil)
+        let problem = await model.changeFolder(
+            ["Tax"], of: "t",
+            to: .init(name: "Taxes", pattern: .set("{date"), newAddOn: "new"), undoManager: nil)
+        #expect(problem != nil)
+        #expect(model.templates[0].root.folder(at: ["Tax"]) != nil)
+    }
+
+    @Test func aRenamedFolderCanLoseItsPattern() async {
+        let model = await model(
+            FolderNameSettings(enabledModules: ["a"], moduleOrder: [], patterns: ["a": "{seq}"]))
+        await model.changeFolder(
+            ["Tax"], of: "t",
+            to: .init(name: "Taxes", pattern: .remove, newAddOn: "new"), undoManager: nil)
+        let changed = model.templates[0].root.folder(at: ["Taxes"])
+        #expect(changed != nil)
+        #expect(changed?.names == nil)
+    }
+
     @Test func aFolderWithoutNamesGetsTheAddOnOfANewFolder() async {
         let model = await model(nil)
         await model.setPattern("{date}", at: ["Tax"], of: "t", newAddOn: "new", undoManager: nil)

@@ -28,7 +28,9 @@ struct TemplatesSettings: View {
             }
             ForEach(model.templates) { template in
                 NavigationLink {
-                    TemplateEditor(model: model, id: template.id, undoManager: undoManager)
+                    TemplateEditor(
+                        model: model, settings: settings, id: template.id,
+                        undoManager: undoManager)
                 } label: {
                     row(template)
                 }

@@ -29,7 +29,7 @@ final class TemplatesSettingsTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["{year} · 3 folders"].exists, "with what it makes")
         template.tap()
         XCTAssertTrue(
-            app.buttons["Receipts"].firstMatch.waitForExistence(timeout: Self.timeout),
+            templateFolder("Receipts", in: app).waitForExistence(timeout: Self.timeout),
             "its tree shows")
     }
 
@@ -80,7 +80,7 @@ final class TemplatesSettingsTests: XCTestCase {
     @MainActor
     func testAFolderOfATemplateIsRenamedWithAField() {
         let app = openTemplate()
-        app.buttons["Receipts"].firstMatch.tap()
+        templateFolder("Receipts", in: app).tap()
         let name = app.textFields["templateFolderName"]
         XCTAssertTrue(name.waitForExistence(timeout: Self.timeout), "the folder's name opens")
         app.buttons["Insert Field"].firstMatch.tap()
@@ -90,15 +90,52 @@ final class TemplatesSettingsTests: XCTestCase {
         XCTAssertEqual(name.value as? String, "Receipts Q{quarter}", "the field is added")
         app.buttons["Done"].firstMatch.tap()
         XCTAssertTrue(
-            app.buttons["Receipts Q{quarter}"].firstMatch.waitForExistence(timeout: Self.timeout),
+            templateFolder("Receipts Q{quarter}", in: app).waitForExistence(timeout: Self.timeout),
             "the tree shows the new name")
+    }
+
+    /// Edit Folder changes a folder's name pattern (ADR 0211).
+    @MainActor
+    func testAFoldersPatternIsChanged() {
+        let app = openTemplate()
+        let shown = app.staticTexts["Receipt {date} {text}"].firstMatch
+        XCTAssertTrue(shown.waitForExistence(timeout: Self.timeout), "the pattern shows")
+        templateFolder("Receipts", in: app).tap()
+        let pattern = app.textFields["templatePatternField"]
+        XCTAssertTrue(pattern.waitForExistence(timeout: Self.timeout), "it can be changed")
+        XCTAssertEqual(pattern.value as? String, "Receipt {date} {text}")
+        pattern.tap()
+        pattern.typeText(" {")
+        // Settings behind the sheet and the keyboard have a Done too.
+        let done = app.navigationBars["Edit Folder"].buttons["Done"]
+        XCTAssertTrue(app.eventually { !done.isEnabled }, "a brace left open is no pattern")
+        pattern.typeText("year}")
+        XCTAssertTrue(app.eventually { done.isEnabled })
+        done.tap()
+        XCTAssertTrue(
+            app.staticTexts["Receipt {date} {text} {year}"].firstMatch.waitForExistence(
+                timeout: Self.timeout), "the tree shows the new pattern")
+        XCTAssertFalse(shown.exists)
+    }
+
+    @MainActor
+    func testAFolderLosesItsPattern() {
+        let app = openTemplate()
+        templateFolder("Receipts", in: app).tap()
+        let remove = app.buttons["removeTemplateNameSettings"].firstMatch
+        XCTAssertTrue(remove.waitForExistence(timeout: Self.timeout))
+        remove.tap()
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(
+            app.eventually { !app.staticTexts["Receipt {date} {text}"].firstMatch.exists })
+        XCTAssertTrue(templateFolder("Receipts", in: app).exists, "the folder stays")
     }
 
     /// The name field of the template's folder Receipts, typed in, its text ending in a space.
     @MainActor
     private func folderNameTypedIn() -> (XCUIApplication, XCUIElement) {
         let app = openTemplate()
-        app.buttons["Receipts"].firstMatch.tap()
+        templateFolder("Receipts", in: app).tap()
         let name = app.textFields["templateFolderName"]
         XCTAssertTrue(name.waitForExistence(timeout: Self.timeout))
         name.tap()

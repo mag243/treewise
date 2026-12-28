@@ -203,7 +203,7 @@ final class IPadReviewTests: XCTestCase {
         XCTAssertTrue(template.waitForExistence(timeout: Self.timeout))
         review(app, as: "templates", variant: variant)
         template.tap()
-        let receipts = app.buttons["Receipts"].firstMatch
+        let receipts = templateFolder("Receipts", in: app)
         XCTAssertTrue(receipts.waitForExistence(timeout: Self.timeout))
         review(app, as: "template-tree", variant: variant)
         receipts.tap()

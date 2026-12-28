@@ -18,8 +18,6 @@ enum PatternQuestionSheet {
     }
 
     private static let width = SheetLayout.width
-    /// The most folders named one by one.
-    private static let mostNamed = 3
 
     /// Asks on `window`.
     static func ask(_ question: PatternQuestion, on window: NSWindow) async -> Answer {
@@ -56,7 +54,7 @@ enum PatternQuestionSheet {
                 pattern(model.names),
                 choice(
                     String(localized: "Template “\(model.templateName)”"),
-                    reach(following: model.following, own: model.own)),
+                    model.reach),
                 choice(
                     String(localized: "Only this folder"),
                     String(
@@ -64,32 +62,6 @@ enum PatternQuestionSheet {
                             "“\(name)” gets its own pattern and does not follow the template.")),
                 SheetLayout.note(String(localized: "No files are renamed in other folders.")),
             ], confirm: save, end: end)
-    }
-
-    /// Which folders change along with a template and which keep their own pattern.
-    static func reach(following: [FileItem.ID], own: [FileItem.ID]) -> String {
-        var text =
-            following.isEmpty
-            ? String(localized: "No other folder follows it.")
-            : String(localized: "Also changes \(named(following)).")
-        if !own.isEmpty {
-            text +=
-                " "
-                + (own.count == 1
-                    ? String(localized: "\(named(own)) keeps its own pattern.")
-                    : String(localized: "\(named(own)) keep their own patterns."))
-        }
-        return text
-    }
-
-    /// The folders by name with the one they are in, as `2025 › Tax`, or how many there are.
-    private static func named(_ folders: [FileItem.ID]) -> String {
-        guard folders.count <= mostNamed else {
-            return String(localized: "\(folders.count) folders")
-        }
-        return folders.map { folder in
-            "“" + folder.rawValue.split(separator: "/").suffix(2).joined(separator: " › ") + "”"
-        }.formatted(.list(type: .and))
     }
 
     private static func years(

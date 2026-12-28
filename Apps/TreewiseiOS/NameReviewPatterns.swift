@@ -7,12 +7,14 @@ import TreewiseUI
 /// type over, and the patterns to take instead.
 struct NameReviewPatterns: View {
     let model: NameReviewModel
+    let undoManager: UndoManager
     /// Opens Settings' saved patterns.
     let editSaved: () -> Void
 
     var body: some View {
         ForEach(model.modules) { module in
-            PatternBlock(model: model, module: module, editSaved: editSaved)
+            PatternBlock(
+                model: model, module: module, undoManager: undoManager, editSaved: editSaved)
         }
         // Only where a pattern holds a field no add-on that is on fills (ADR 0159).
         if model.mayLeaveOutUnfilledFields || model.leavesOutUnfilledFields {
@@ -29,6 +31,7 @@ struct NameReviewPatterns: View {
 private struct PatternBlock: View {
     let model: NameReviewModel
     let module: NameReviewModule
+    let undoManager: UndoManager
     let editSaved: () -> Void
     /// The pattern as typed, until it is used.
     @State private var typed = ""
@@ -73,7 +76,8 @@ private struct PatternBlock: View {
                     Task { await model.useDefaultPattern(module.id) }
                 }
             }
-            NameReviewPatternMenu(model: model, module: module, editSaved: editSaved)
+            NameReviewPatternMenu(
+                model: model, module: module, undoManager: undoManager, editSaved: editSaved)
         }
         .font(.callout)
         .buttonStyle(.borderless)

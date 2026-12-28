@@ -174,38 +174,6 @@
         }
       }
     },
-    "%@ keep their own patterns." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ behalten ihre eigenen Muster."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ houden hun eigen patroon."
-          }
-        }
-      }
-    },
-    "%@ keeps its own pattern." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ behält sein eigenes Muster."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ houdt zijn eigen patroon."
-          }
-        }
-      }
-    },
     "%@ needs a licence." : {
       "localizations" : {
         "de" : {
@@ -2065,22 +2033,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Past al bij %@"
-          }
-        }
-      }
-    },
-    "Also changes %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ändert auch %@."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verandert ook %@."
           }
         }
       }
@@ -7782,22 +7734,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hier staan geen mappen"
-          }
-        }
-      }
-    },
-    "No other folder follows it." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kein anderer Ordner folgt ihr."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geen andere map volgt het."
           }
         }
       }
