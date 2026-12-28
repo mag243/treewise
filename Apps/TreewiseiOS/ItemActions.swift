@@ -52,16 +52,26 @@ struct ItemActions {
         NameServices.templateState.copiedStructure
     }
 
-    /// The templates `folder` was made from, the one used last first (ADR 0141).
-    func templates(madeFrom folder: FileItem.ID) -> [FolderTemplate] {
-        NameServices.templateOriginsShown.templates[folder] ?? []
+    /// The template `folder` follows, as its mark shows (ADR 0199, ADR 0210).
+    func followed(by folder: FileItem.ID) -> FolderTemplate? {
+        guard let name = NameServices.folderPatterns.followed[folder] else { return nil }
+        return NameServices.templateList.template(named: name)
     }
 
-    /// Forget: `folder` was not made from `template`; Undo remembers it again (ADR 0141).
-    func forget(_ template: FolderTemplate, madeFrom folder: FileItem.ID) {
-        NameServices.templateOriginsShown.change(
-            folder, template: template.id, forgetting: true, browser: browser,
-            undoManager: undoManager)
+    /// The templates whose every folder `folder` holds; none when it cannot be read.
+    func templates(fitting folder: FileItem) async -> [FolderTemplate] {
+        guard let tree = try? await browser.fileSystem.folderTree(of: folder) else { return [] }
+        return templates.filter { $0.fits(tree) }
+    }
+
+    /// Stop Following: `folder` keeps the patterns it had; Undo lets it follow again.
+    func stop(_ folder: FileItem.ID, following template: FolderTemplate) {
+        Task {
+            await FollowTemplateModel.stop(
+                folder, following: template, links: NameServices.links(for: browser),
+                undoManager: undoManager)
+            NameServices.templateFoldersChanged.tell()
+        }
     }
 
     /// The folder shown, unless it is no folder on disk, as a place inside an archive.

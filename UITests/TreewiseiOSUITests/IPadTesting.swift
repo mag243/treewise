@@ -101,4 +101,45 @@ extension XCTestCase {
             NSPredicate(format: "label == %@ OR label BEGINSWITH %@", name, name + ",")
         ).firstMatch
     }
+
+    /// Opens Folder Structure ▸ Follow Template ▸ on the folder `name`.
+    @MainActor
+    func openFollowTemplate(of name: String, in app: XCUIApplication) {
+        row(name, in: app).press(forDuration: 1)
+        let structure = app.buttons["Folder Structure"].firstMatch
+        XCTAssertTrue(structure.waitForExistence(timeout: 10), "the folder's menu")
+        structure.tap()
+        let follow = app.buttons["Follow Template"].firstMatch
+        XCTAssertTrue(follow.waitForExistence(timeout: 10))
+        follow.tap()
+        XCTAssertTrue(app.buttons["Household Year…"].firstMatch.waitForExistence(timeout: 10))
+    }
+
+    /// Stop Following on the folder `name`, which follows Household Year.
+    @MainActor
+    func stopFollowing(_ name: String, in app: XCUIApplication) {
+        openFollowTemplate(of: name, in: app)
+        app.buttons["Stop Following “Household Year”"].firstMatch.tap()
+        XCTAssertTrue(app.eventually { (self.row(name, in: app).value as? String ?? "").isEmpty })
+    }
+
+    /// Makes the folder of the year after `year` with the same folders, from the bar, and
+    /// gives its name; the folder that holds both shows again.
+    @MainActor
+    func makeNextYear(after year: String, in app: XCUIApplication) throws -> String {
+        let next = try String(XCTUnwrap(Int(year)) + 1)
+        addFolder(next, in: app)
+        row(next, in: app).tap()
+        let offer = app.buttons["Create Folders…"].firstMatch
+        XCTAssertTrue(offer.waitForExistence(timeout: 10))
+        offer.tap()
+        let create = app.buttons["Create Folders"].firstMatch
+        XCTAssertTrue(create.waitForExistence(timeout: 10))
+        create.tap()
+        XCTAssertTrue(row("Receipts", in: app).waitForExistence(timeout: 10))
+        let up = app.buttons["Enclosing Folder"].firstMatch
+        (up.exists ? up : app.buttons["enclosingFolder"].firstMatch).tap()
+        XCTAssertTrue(row(year, in: app).waitForExistence(timeout: 10))
+        return next
+    }
 }

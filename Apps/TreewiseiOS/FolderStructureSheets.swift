@@ -4,12 +4,14 @@ import TreewiseUI
 
 /// What a folder's Folder Structure ▸ asks for (ADR 0091, ADR 0099): to save the folder's
 /// structure as a template, to make a template's folders in it, to copy its structure, or to
-/// paste the structure copied; and Rename in All Years…, which corrects the templates along
+/// paste the structure copied; to follow a template; and Rename in All Years…, which corrects the templates along
 /// (ADR 0139).
 enum FolderStructureRequest: Identifiable {
     case save(FileItem.ID)
     case newFolders(NewFoldersRequest)
     case copy(FileItem.ID)
+    /// Lets an existing folder follow a template (ADR 0199).
+    case follow(FileItem, FolderTemplate)
     /// With a name typed in already, as the template bar proposes one (ADR 0211).
     case renameInAllYears(FileItem, to: String? = nil)
 
@@ -18,6 +20,7 @@ enum FolderStructureRequest: Identifiable {
         case .save(let folder): "save " + folder.rawValue
         case .newFolders(let request): "make \(request.title) " + request.place.id.rawValue
         case .copy(let folder): "copy " + folder.rawValue
+        case .follow(let folder, let template): "follow \(template.id) " + folder.id.rawValue
         case .renameInAllYears(let folder, _): "rename " + folder.id.rawValue
         }
     }
@@ -54,13 +57,13 @@ final class FolderStructureAsked {
     }
 }
 
-/// The sheets and the alert of Folder Structure ▸, on the folder view, and the templates
-/// its folders were made from, read for Made from ▸, with what their marks show (ADR 0210).
+/// The sheets and the alert of Folder Structure ▸, on the folder view, and what the
+/// marks of its folders show, read as they show (ADR 0210).
 struct FolderStructureSheets: ViewModifier {
     @Bindable var asked: FolderStructureAsked
     let browser: BrowserState
     let undoManager: UndoManager
-    /// The folders shown, whose templates Made from ▸ offers (ADR 0141).
+    /// The folders shown, whose marks say what they follow.
     let folders: [FileItem.ID]
 
     func body(content: Content) -> some View {
@@ -75,6 +78,10 @@ struct FolderStructureSheets: ViewModifier {
                 case .renameInAllYears(let folder, let name):
                     RenameInAllYearsSheet(
                         folder: folder, proposedName: name, browser: browser,
+                        undoManager: undoManager)
+                case .follow(let folder, let template):
+                    FollowTemplateSheet(
+                        folder: folder, template: template, browser: browser,
                         undoManager: undoManager)
                 case .copy:
                     EmptyView()
@@ -92,7 +99,6 @@ struct FolderStructureSheets: ViewModifier {
             .task { await NameServices.loadTemplates() }
             .task(id: folders) {
                 NameServices.folderPatterns.look(at: folders)
-                await NameServices.templateOriginsShown.read(folders, browser: browser)
             }
     }
 }

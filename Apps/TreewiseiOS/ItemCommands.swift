@@ -11,6 +11,17 @@ struct ItemCommand: Identifiable {
     let perform: () -> Void
     /// The commands of a submenu, which this command opens instead of performing.
     var children: [ItemCommand] = []
+    /// Whether it is ticked, as the one chosen now.
+    var isOn = false
+    /// The submenu's commands in groups, read as the context menu opens it, where that takes
+    /// the disk; a SwiftUI menu, which cannot wait, shows `children`.
+    var read: (@MainActor () async -> [Group])?
+
+    /// Commands under a title of their own.
+    struct Group {
+        let title: String
+        let commands: [ItemCommand]
+    }
 
     var id: String { title }
 

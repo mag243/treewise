@@ -74,25 +74,7 @@ enum FollowTemplateSheet {
 
     /// What following changes for the folder and what it lacks.
     private static func explanation(of model: FollowTemplateModel) -> [NSView] {
-        var views: [NSView] = [
-            SheetLayout.title(
-                String(
-                    localized: "Let “\(model.folder.name)” follow “\(model.template.name)”?")),
-            SheetLayout.note(effect(of: model)),
-        ]
-        if !model.lacking.isEmpty {
-            let names = model.lacking.map { "“\($0.joined(separator: " › "))”" }
-                .formatted(.list(type: .and))
-            views.append(
-                SheetLayout.note(
-                    String(localized: "It does not have \(names). No folder is created.")))
-        }
-        if let followed = model.followed {
-            views.append(
-                SheetLayout.note(
-                    String(localized: "It follows “\(followed.name)” now, and stops doing so.")))
-        }
-        return views
+        [SheetLayout.title(model.question)] + model.notes.map { SheetLayout.note($0) }
     }
 
     /// The folders that fit under `title`, or nil when there are none.
@@ -102,34 +84,12 @@ enum FollowTemplateSheet {
         guard !folders.places.isEmpty else { return nil }
         let list = FolderCheckList(
             folders.places.map { place in
-                let own = place.keepingOwn.map { "“\($0)”" }.formatted(.list(type: .and))
-                return FolderCheckList.Row(
+                FolderCheckList.Row(
                     id: place.id, title: place.name,
-                    detail: place.keepingOwn.isEmpty
-                        ? nil
-                        : FolderCheckList.Row.note(
-                            String(localized: "Own pattern stays: \(own)")))
+                    detail: place.note.map(FolderCheckList.Row.note))
             },
             checked: folders.checked,
             allTitle: String(localized: "All \(folders.places.count) folders"))
         return ([NSTextField(labelWithString: title), list], list)
-    }
-
-    private static func effect(of model: FollowTemplateModel) -> String {
-        func names(_ folders: [String]) -> String {
-            folders.map { "“\($0)”" }.formatted(.list(type: .and))
-        }
-        var parts: [String] = []
-        if !model.getting.isEmpty {
-            parts.append(
-                String(localized: "The template’s pattern goes to \(names(model.getting))."))
-        }
-        if !model.keepingOwn.isEmpty {
-            parts.append(
-                String(localized: "Own pattern stays: \(names(model.keepingOwn))") + ".")
-        }
-        parts.append(
-            String(localized: "When the template’s patterns change, this folder changes along."))
-        return parts.joined(separator: " ")
     }
 }

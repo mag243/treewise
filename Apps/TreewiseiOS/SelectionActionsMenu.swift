@@ -33,7 +33,7 @@ struct ItemCommandEntry: View {
             Button(
                 role: command.isDestructive ? .destructive : nil, action: command.perform
             ) {
-                Label(command.title, systemImage: command.symbol)
+                Label(command.title, systemImage: command.isOn ? "checkmark" : command.symbol)
             }
             .disabled(!command.isEnabled)
         } else {

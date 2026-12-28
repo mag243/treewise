@@ -212,3 +212,6 @@ pattern-question-portrait-11inch | cutShort | *  # shows whole
 pattern-question-landscape-iphone | cutShort | *  # shows whole
 pattern-question-portrait-11inch | outsideWindow | image ""  # iPadOS's sheet shadow
 pattern-question-portrait-iphone | outsideWindow | image ""  # iOS's sheet shadow
+follow-portrait-11inch | outsideWindow | image ""  # iPadOS's sheet shadow
+follow-menu-portrait-iphone | outsideWindow | image ""  # iOS's menu shadow
+follow-menu-landscape-iphone | outsideWindow | image ""  # iOS's menu shadow

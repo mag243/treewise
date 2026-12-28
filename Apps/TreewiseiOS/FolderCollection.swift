@@ -253,14 +253,30 @@ final class FolderCollectionCoordinator: NSObject, UICollectionViewDelegate {
         guard command.children.isEmpty else {
             return UIMenu(
                 title: command.title, image: UIImage(systemName: command.symbol),
-                children: command.children.map(action))
+                children: command.read.map { [reading($0)] } ?? command.children.map(action))
         }
         var attributes: UIMenuElement.Attributes = []
         if command.isDestructive { attributes.insert(.destructive) }
         if !command.isEnabled { attributes.insert(.disabled) }
         return UIAction(
             title: command.title, image: UIImage(systemName: command.symbol),
-            attributes: attributes
+            attributes: attributes, state: command.isOn ? .on : .off
         ) { _ in command.perform() }
+    }
+
+    /// Groups of commands that are read as their submenu opens.
+    private static func reading(_ read: @escaping @MainActor () async -> [ItemCommand.Group])
+        -> UIMenuElement
+    {
+        UIDeferredMenuElement.uncached { completion in
+            Task { @MainActor in
+                completion(
+                    await read().map { group in
+                        UIMenu(
+                            title: group.title, options: .displayInline,
+                            children: group.commands.map(action))
+                    })
+            }
+        }
     }
 }

@@ -14,6 +14,8 @@ struct NewFoldersFromTemplateSheet: View {
     @State private var model: FolderTemplateSheetModel?
     /// Whether the folder's new, empty folders are offered this template (ADR 0097).
     @State private var offersInFolder = false
+    /// The existing folders that fit the template too, once they are read (ADR 0199).
+    @State private var beside: FoldersThatFit?
     /// The folders a file's name left out, said once the others are made.
     @State private var leftOut: [[String]] = []
     @Environment(\.dismiss) private var dismiss
@@ -24,7 +26,7 @@ struct NewFoldersFromTemplateSheet: View {
             Group {
                 if let model {
                     NewFoldersForm(
-                        model: model, offeringFolder: offeringFolder,
+                        model: model, beside: beside, offeringFolder: offeringFolder,
                         offersInFolder: $offersInFolder)
                 } else {
                     ProgressView()
@@ -65,6 +67,22 @@ struct NewFoldersFromTemplateSheet: View {
                 year: parts.year ?? 0, month: parts.month ?? 1, day: parts.day ?? 1))
         await started.start()
         model = started
+        beside = await foldersThatFit(place)
+    }
+
+    /// The folders beside the one made that fit the template and follow none; nil for a
+    /// structure that is no saved template.
+    private func foldersThatFit(_ place: FolderTemplateSheetModel.Place) async -> FoldersThatFit? {
+        guard let template = request.template else { return nil }
+        let (parent, filled): (FileItem.ID?, FileItem.ID?) =
+            switch place {
+            case .inside(let folder): (folder, nil)
+            case .filling(let folder): (folder.parentID, folder.id)
+            }
+        guard let parent else { return nil }
+        return await FoldersThatFit.find(
+            in: parent, fitting: template, without: filled,
+            links: NameServices.links(for: browser))
     }
 
     /// Where the folders go: a template rooted at `{year}` chosen on a year's folder fills it.
@@ -98,6 +116,10 @@ struct NewFoldersFromTemplateSheet: View {
             made: FileItem.ID(madeIn.rawValue + "/" + tree.name), from: request.template?.id,
             yearBefore: request.yearBefore)
         await NameServices.folderSettings.dropCopies(of: NameServices.templateList.templates)
+        if let beside, let template = request.template {
+            await beside.follow(
+                template, settings: NameServices.folderSettings, undoManager: undoManager)
+        }
         if offersInFolder, let offeringFolder, let template = request.template {
             await bar.offer(template.id, in: offeringFolder)
         }
@@ -113,6 +135,8 @@ struct NewFoldersFromTemplateSheet: View {
 /// The sheet's fields and the folders they make, following the model.
 private struct NewFoldersForm: View {
     let model: FolderTemplateSheetModel
+    /// The existing folders that fit the template too.
+    let beside: FoldersThatFit?
     /// The folder whose new folders can be offered the template, if any.
     let offeringFolder: FileItem.ID?
     @Binding var offersInFolder: Bool
@@ -135,6 +159,11 @@ private struct NewFoldersForm: View {
                 ForEach(model.entries, id: \.path, content: entry)
             } footer: {
                 summary
+            }
+            if let beside {
+                FoldersThatFitRows(
+                    folders: beside,
+                    title: String(localized: "Let these existing folders follow it too:"))
             }
             if let offeringFolder {
                 Section {

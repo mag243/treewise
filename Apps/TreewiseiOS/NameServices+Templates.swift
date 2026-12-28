@@ -32,6 +32,13 @@ extension NameServices {
         return bar
     }
 
+    /// Links of `browser`'s folders to templates (ADR 0199).
+    static func links(for browser: BrowserState) -> TemplateLinks {
+        TemplateLinks(
+            fileSystem: browser.fileSystem, settings: folderSettings,
+            templates: templateList.templates)
+    }
+
     /// The tree of `folder`, each folder with its name settings (ADR 0101).
     static func tree(of folder: FileItem, in fileSystem: any FileSystemProviding) async throws
         -> FolderTree

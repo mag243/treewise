@@ -2,8 +2,8 @@ import Foundation
 import TreewiseCore
 
 /// Folder Structure ▸ in a folder's menu, as on the Mac (ADR 0091, ADR 0099, ADR 0142): New
-/// Folders from Template ▸ with the saved templates, Save as Template…, Copy Structure and,
-/// once one is copied, Paste Structure….
+/// Folders from Template ▸ with the saved templates, Save as Template…, Copy Structure,
+/// once one is copied Paste Structure…, and Follow Template ▸ (ADR 0199).
 extension ItemCommands {
     /// The submenu for a folder the menu is on.
     static func folderStructureCommands(_ item: FileItem, _ actions: ItemActions)
@@ -23,7 +23,7 @@ extension ItemCommands {
                 perform: { structure(.copy(folder)) }),
         ]
         commands += paste(in: folder, isEnabled: true, structure, actions)
-        commands += madeFrom(folder, actions)
+        commands += follow(item, structure, actions)
         return [[submenu(commands)]]
     }
 
@@ -67,21 +67,50 @@ extension ItemCommands {
             templates)
     }
 
-    /// Made from ▸ with Forget for each template the folder was made from, the one used last
-    /// first (ADR 0141); no confirmation, as Undo takes it back.
-    private static func madeFrom(_ folder: FileItem.ID, _ actions: ItemActions) -> [ItemCommand] {
-        let templates = actions.templates(madeFrom: folder)
+    /// Follow Template ▸ with the templates that fit the folder first, then the others, the
+    /// one it follows ticked, and Stop Following (ADR 0199); none without templates.
+    private static func follow(
+        _ folder: FileItem, _ structure: @escaping (FolderStructureRequest) -> Void,
+        _ actions: ItemActions
+    ) -> [ItemCommand] {
+        let templates = actions.templates
         guard !templates.isEmpty else { return [] }
-        return [
-            .submenu(
-                String(localized: "Made from"), symbol: "clock.arrow.circlepath",
-                templates.map { template in
-                    ItemCommand(
-                        title: String(localized: "Forget “\(template.name)”"),
-                        symbol: "xmark.circle",
-                        perform: { actions.forget(template, madeFrom: folder) })
-                })
-        ]
+        let followed = actions.followed(by: folder.id)
+        func commands(_ templates: [FolderTemplate]) -> [ItemCommand] {
+            templates.map { template in
+                ItemCommand(
+                    title: template.name + "…", symbol: "folder",
+                    perform: { structure(.follow(folder, template)) },
+                    isOn: template.id == followed?.id)
+            }
+        }
+        let stop = followed.map { template in
+            ItemCommand(
+                title: String(localized: "Stop Following “\(template.name)”"),
+                symbol: "xmark.circle",
+                perform: { actions.stop(folder.id, following: template) })
+        }
+        var command = ItemCommand.submenu(
+            String(localized: "Follow Template"), symbol: "link",
+            commands(templates) + [stop].compactMap(\.self))
+        command.read = {
+            let fitting = await actions.templates(fitting: folder)
+            let others = templates.filter { template in
+                !fitting.contains { $0.id == template.id }
+            }
+            let titles =
+                fitting.isEmpty
+                ? ["", ""]
+                : [
+                    String(localized: "Fits This Folder"), String(localized: "Other Templates"),
+                ]
+            return [
+                ItemCommand.Group(title: titles[0], commands: commands(fitting)),
+                ItemCommand.Group(title: titles[1], commands: commands(others)),
+                ItemCommand.Group(title: "", commands: [stop].compactMap(\.self)),
+            ].filter { !$0.commands.isEmpty }
+        }
+        return [command]
     }
 
     /// Paste Structure…, only while a structure is copied.

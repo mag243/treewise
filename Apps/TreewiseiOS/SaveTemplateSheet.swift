@@ -12,6 +12,11 @@ struct SaveTemplateSheet: View {
     @State private var name = ""
     @State private var tree: FolderTree?
     @State private var problem: String?
+    /// Whether the folder follows the template saved (ADR 0199).
+    @State private var follows = false
+    /// The template it follows now.
+    @State private var followed: FolderTemplate?
+    @State private var folderName = ""
     @State private var isAskingToReplace = false
     @Environment(\.dismiss) private var dismiss
 
@@ -35,6 +40,12 @@ struct SaveTemplateSheet: View {
                             Label(row.tree.name, systemImage: "folder")
                                 .padding(.leading, CGFloat(row.depth) * Self.indent)
                         }
+                    }
+                    Section {
+                        Toggle("“\(folderName)” follows this template", isOn: $follows)
+                            .accessibilityIdentifier("folderFollowsTemplate")
+                    } footer: {
+                        if let followed { Text("It follows “\(followed.name)” now.") }
                     }
                 } else if let problem {
                     Section { Text(problem).foregroundStyle(.orange) }
@@ -72,13 +83,12 @@ struct SaveTemplateSheet: View {
             return
         }
         name = FolderTemplatesModel.proposedName(for: item)
+        folderName = item.name
+        followed = await NameServices.templateBar(for: browser).templates(madeFrom: folder).first
+        // One that follows another template keeps doing so unless the user says otherwise.
+        follows = followed == nil
         do {
-            let (store, templates) = (
-                NameServices.folderSettings, await NameServices.templates.templates()
-            )
-            let read = try await browser.fileSystem.folderTree(of: item) {
-                FolderNameSettings(await store.settings(of: $0.id, following: templates).settings)
-            }
+            let read = try await NameServices.tree(of: item, in: browser.fileSystem)
             let template = FolderStructureRecognizer.template(
                 of: read, yearAbove: YearFolders.year(of: item.id))
             try template.checkTemplate()
@@ -100,8 +110,16 @@ struct SaveTemplateSheet: View {
 
     private func save() {
         guard let tree else { return }
-        let name = trimmedName
-        Task { await NameServices.templateList.save(tree, as: name) }
+        let (name, follows) = (trimmedName, follows)
+        Task {
+            let list = NameServices.templateList
+            await list.save(tree, as: name)
+            guard follows, let saved = list.template(named: name) else { return }
+            await NameServices.templateBar(for: browser).remember(
+                made: folder, from: saved.id, yearBefore: nil)
+            await NameServices.folderSettings.dropCopies(of: [saved])
+            NameServices.templateFoldersChanged.tell()
+        }
         dismiss()
     }
 }

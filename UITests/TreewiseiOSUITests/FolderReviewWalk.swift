@@ -71,6 +71,23 @@ extension XCTestCase {
             app.buttons["savePatternToTemplate"].firstMatch.waitForExistence(timeout: 10))
         review(app, as: "pattern-question", variant: variant)
     }
+
+    /// Follow Template ▸ on a year's folder with one beside it that fits too, and its sheet
+    /// (ADR 0199).
+    @MainActor
+    func reviewFollowTemplate(in app: XCUIApplication, variant: String) throws {
+        let year = makeHouseholdYear(in: "Archive", of: app).label
+        XCTAssertTrue(app.eventually { !(self.row(year, in: app).value as? String ?? "").isEmpty })
+        stopFollowing(year, in: app)
+        let next = try makeNextYear(after: year, in: app)
+        openFollowTemplate(of: year, in: app)
+        review(app, as: "follow-menu", variant: variant)
+        app.buttons["Household Year…"].firstMatch.tap()
+        let beside = app.buttons[next].firstMatch
+        XCTAssertTrue(beside.waitForExistence(timeout: 10))
+        beside.tap()
+        review(app, as: "follow", variant: variant)
+    }
 }
 
 extension IPadReviewTests {
@@ -83,9 +100,18 @@ extension IPadReviewTests {
             let bars = launch(state: UUID().uuidString)
             reviewTemplateBar(in: bars, variant: variant)
             bars.terminate()
+        }
+    }
+
+    @MainActor
+    func testFollowing() throws {
+        try eachReviewVariant { variant in
             let names = launch(state: UUID().uuidString)
             reviewPatternQuestion(in: names, variant: variant)
             names.terminate()
+            let following = launch(state: UUID().uuidString)
+            try reviewFollowTemplate(in: following, variant: variant)
+            following.terminate()
         }
     }
 }
@@ -100,9 +126,18 @@ extension IPhoneReviewTests {
             let bars = launch(state: UUID().uuidString)
             reviewTemplateBar(in: bars, variant: variant)
             bars.terminate()
+        }
+    }
+
+    @MainActor
+    func testFollowing() throws {
+        try eachReviewVariant { variant in
             let names = launch(state: UUID().uuidString)
             reviewPatternQuestion(in: names, variant: variant)
             names.terminate()
+            let following = launch(state: UUID().uuidString)
+            try reviewFollowTemplate(in: following, variant: variant)
+            following.terminate()
         }
     }
 }

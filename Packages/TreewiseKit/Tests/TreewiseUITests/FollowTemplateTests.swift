@@ -67,6 +67,30 @@ import TreewiseTestSupport
                 for: folder, template: Self.household, links: links))
     }
 
+    @Test func saysWhatFollowingChangesAndWhatTheFolderLacks() async throws {
+        let model = try await model(try await year("2023"))
+        #expect(model.question == "Let “2023” follow “Household”?")
+        #expect(
+            model.notes == [
+                "When the template’s patterns change, this folder changes along.",
+                "It does not have “Tax”. No folder is created.",
+            ])
+    }
+
+    @Test func saysWhichFoldersKeepTheirOwnPattern() async throws {
+        let folder = try await year()
+        await own("{date}", in: "2026")
+        await own("{date}", in: "2025")
+        let model = try await model(folder)
+        #expect(
+            model.notes == [
+                "Own pattern stays: “Tax”. "
+                    + "When the template’s patterns change, this folder changes along."
+            ])
+        #expect(
+            model.beside.places.map(\.note) == [nil, "Own pattern stays: “Tax”"])
+    }
+
     @Test func listsTheFoldersBesideItThatFitAndFollowNone() async throws {
         let folder = try await year()
         await link("2025", to: "household")

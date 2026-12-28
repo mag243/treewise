@@ -56,8 +56,6 @@ enum NameServices {
     }
     /// The structure Copy Structure copied, for Paste Structure… in any window (ADR 0099).
     static let templateState = FolderTemplatesState()
-    /// The templates the folders shown were made from, for Made from ▸ (ADR 0141).
-    static let templateOriginsShown = TemplateOriginsShown()
 
     /// Where the folder settings, the templates and the sync's own files are kept.
     static var settingsDirectory: URL { directory }

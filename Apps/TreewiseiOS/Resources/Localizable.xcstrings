@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "“%@” follows this template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ folgt dieser Vorlage"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘%@’ volgt dit sjabloon"
+          }
+        }
+      }
+    },
     "“%@” gets its own pattern and does not follow the template." : {
       "localizations" : {
         "de" : {
@@ -641,6 +657,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voegt een locatie toe met verzonnen documenten en foto’s om Treewise mee te proberen. Ze staan in de map Treewise in de app Bestanden."
+          }
+        }
+      }
+    },
+    "All %lld folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle %lld mappen"
           }
         }
       }
@@ -1839,6 +1871,22 @@
         }
       }
     },
+    "Fits This Folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passt zu diesem Ordner"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past bij deze map"
+          }
+        }
+      }
+    },
     "Folder settings, saved patterns and templates are kept in a hidden .treewise folder in iCloud Drive, Dropbox and your other cloud drives, so your Macs and your other devices have them too." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1889,6 +1937,22 @@
         }
       }
     },
+    "Folders beside it that fit too:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner daneben, die auch passen:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mappen ernaast die ook passen:"
+          }
+        }
+      }
+    },
     "Folders in %@" : {
       "localizations" : {
         "de" : {
@@ -1901,6 +1965,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mappen in %@"
+          }
+        }
+      }
+    },
+    "Follow for %lld Folders" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für %lld Ordner folgen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volg voor %lld mappen"
+          }
+        }
+      }
+    },
+    "Follow Template" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorlage folgen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volg sjabloon"
           }
         }
       }
@@ -1934,38 +2030,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voor elke map waarin je namen laat voorstellen, onthoudt Treewise welke add-ons aan staan en hun patronen. Die van een map die 30 dagen niet is gezien, verdwijnen vanzelf."
-          }
-        }
-      }
-    },
-    "Forget “%@”" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ vergessen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vergeet ‘%@’"
-          }
-        }
-      }
-    },
-    "Forget Template" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vorlage vergessen"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vergeet sjabloon"
           }
         }
       }
@@ -2266,6 +2330,22 @@
         }
       }
     },
+    "It follows “%@” now." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Ordner folgt jetzt „%@“."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De map volgt nu ‘%@’."
+          }
+        }
+      }
+    },
     "Keep “%@” as the Spelling" : {
       "localizations" : {
         "de" : {
@@ -2362,6 +2442,22 @@
         }
       }
     },
+    "Let these existing folders follow it too:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese vorhandenen Ordner auch folgen lassen:"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laat deze bestaande mappen het ook volgen:"
+          }
+        }
+      }
+    },
     "Locations" : {
       "localizations" : {
         "de" : {
@@ -2374,22 +2470,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locaties"
-          }
-        }
-      }
-    },
-    "Made from" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erstellt mit"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gemaakt met"
           }
         }
       }
@@ -2886,6 +2966,22 @@
         }
       }
     },
+    "No files are renamed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es werden keine Dateien umbenannt."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er worden geen bestanden hernoemd."
+          }
+        }
+      }
+    },
     "No files to name" : {
       "localizations" : {
         "de" : {
@@ -3352,6 +3448,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Volgorde"
+          }
+        }
+      }
+    },
+    "Other Templates" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere Vorlagen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere sjablonen"
           }
         }
       }
@@ -4622,6 +4734,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stop"
+          }
+        }
+      }
+    },
+    "Stop Following “%@”" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ nicht mehr folgen"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop met volgen van ‘%@’"
           }
         }
       }

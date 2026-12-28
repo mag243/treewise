@@ -6252,38 +6252,6 @@
         }
       }
     },
-    "It does not have %@. No folder is created." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht vorhanden: %@. Es wird kein Ordner erstellt."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Niet aanwezig: %@. Er wordt geen map gemaakt."
-          }
-        }
-      }
-    },
-    "It follows “%@” now, and stops doing so." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Ordner folgt jetzt „%@“ und hört damit auf."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De map volgt nu ‘%@’ en stopt daarmee."
-          }
-        }
-      }
-    },
     "It follows “%@” now." : {
       "localizations" : {
         "de" : {
@@ -6704,28 +6672,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laat deze bestaande mappen het ook volgen:"
-          }
-        }
-      }
-    },
-    "Let “%@” follow “%@”?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%1$@“ der Vorlage „%2$@“ folgen lassen?"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Let “%1$@” follow “%2$@”?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‘%1$@’ het sjabloon ‘%2$@’ laten volgen?"
           }
         }
       }
@@ -8368,22 +8314,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Meer dan 1 GB"
-          }
-        }
-      }
-    },
-    "Own pattern stays: %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigenes Muster bleibt: %@"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Eigen patroon blijft: %@"
           }
         }
       }
@@ -11693,22 +11623,6 @@
         }
       }
     },
-    "The template’s pattern goes to %@." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Das Muster der Vorlage geht an %@."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Het patroon van het sjabloon gaat naar %@."
-          }
-        }
-      }
-    },
     "The text stays on this Mac, and only the values it found are kept. With it off, names are suggested from the names of the other files in the folder only." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -13161,22 +13075,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Als het zeker is van één map"
-          }
-        }
-      }
-    },
-    "When the template’s patterns change, this folder changes along." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ändert sich ein Muster in der Vorlage, ändert sich dieser Ordner mit."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verandert een patroon in het sjabloon, dan verandert deze map mee."
           }
         }
       }

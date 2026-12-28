@@ -13,6 +13,10 @@ the smallest, is in the commits.
 - **iPad and iPhone: offer a template for new folders** in a folder, with a switch when you create folders from the template.
 - **iPad and iPhone: name patterns in a template.** Settings ▸ Templates shows each folder's name pattern. Tap a folder to change its name or its pattern.
 - **iPad and iPhone: one pattern for more folders.** Change a folder's pattern in Suggest Names, and Treewise asks whether to save it in the template too, or in the same folder of other years.
+- **iPad and iPhone: Follow Template** in the Folder Structure menu lets a folder you already have follow a template, together with the folders beside it that fit. When the template's name patterns change, these folders change along. No files are renamed. Stop Following takes the place of Made from ▸ Forget.
+
+### Fixed
+- Undo could make Treewise quit unexpectedly after Follow Template, Stop Following or saving a pattern to a template, and after closing the window in which you moved or renamed something.
 
 ## [1.7.0] - 2026-12-28
 
