@@ -6,7 +6,7 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
-## [1.7.0]
+## [1.7.0] - 2026-12-28
 
 Any folder a few letters away, search that finds files in subfolders too, one name pattern for a folder in every year, and a calmer, more consistent look.
 
