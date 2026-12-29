@@ -148,7 +148,9 @@ enum UIReviewChecks {
                 listScrollsAside: list?.scrollers.contains { $0.width > $0.height } ?? false,
                 holder: around.holder))
         var inside = around
-        if snapshot.elementType == .collectionView { inside.clip = frame }
+        if snapshot.elementType == .collectionView {
+            inside.clip = around.clip.map { $0.intersection(frame) } ?? frame
+        }
         if snapshot.elementType == .scrollView {
             lists.append(snapshot)
             inside.list = InList(snapshot)
