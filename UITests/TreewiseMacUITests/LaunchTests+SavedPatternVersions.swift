@@ -47,6 +47,34 @@ extension LaunchTests {
         XCTAssertTrue(app.eventually { !notice.exists }, "taken, it is offered no more")
     }
 
+    /// Settings stays open while the overview updates the pattern it shows.
+    @MainActor
+    func testSettingsKeepsAPatternUpdatedInTheOverview() throws {
+        _ = try makeHolidayFolder()
+        let app = try launchApp()
+        let review = try openReview(of: Self.oddName, in: app)
+        pickSaved(in: review, app: app)
+        usePattern(Self.changedPattern, in: review)
+        let settings = openNamePatterns(app: app)
+        settings.staticTexts[Self.savedName].click()
+        let field = settings.textFields["Pattern"]
+        XCTAssertTrue(
+            app.eventually { field.value as? String == "{folder} {seq}" }, "its pattern shows")
+
+        review.click()
+        openPatternMenu(in: review)
+        app.menuItems["Update “\(Self.savedName)”"].click()
+        XCTAssertTrue(
+            app.eventually { field.value as? String == Self.changedPattern },
+            "Settings shows the new one")
+        // Another pattern and back: leaving a pattern keeps what was typed, here nothing.
+        openNamePatterns(app: app).staticTexts["Date and Text"].click()
+        XCTAssertTrue(app.eventually { field.value as? String == "{date:yyyy.MM.dd} {text}" })
+        settings.staticTexts[Self.savedName].click()
+        XCTAssertTrue(
+            app.eventually { field.value as? String == Self.changedPattern }, "and keeps it")
+    }
+
     /// Opens the pattern menu of the free module.
     @MainActor
     private func openPatternMenu(in review: XCUIElement) {
@@ -67,17 +95,25 @@ extension LaunchTests {
         saved.click()
     }
 
-    /// Gives the saved pattern another text in Settings, committed with Return.
+    /// Opens the Names tab of Settings, which lists the saved patterns.
     @MainActor
-    private func changeSavedPatternInSettings(app: XCUIApplication) {
+    private func openNamePatterns(app: XCUIApplication) -> XCUIElement {
         app.typeKey(",", modifierFlags: .command)
         let settings = app.windows[Self.settingsWindow]
         let names = settings.toolbars.buttons["Names"]
         XCTAssertTrue(names.appeared(timeout: Self.launchTimeout))
         names.click()
-        let saved = settings.staticTexts[Self.savedName]
-        XCTAssertTrue(saved.appeared(timeout: Self.launchTimeout))
-        saved.click()
+        XCTAssertTrue(
+            settings.staticTexts[Self.savedName].appeared(timeout: Self.launchTimeout),
+            "it lists the pattern")
+        return settings
+    }
+
+    /// Gives the saved pattern another text in Settings, committed with Return.
+    @MainActor
+    private func changeSavedPatternInSettings(app: XCUIApplication) {
+        let settings = openNamePatterns(app: app)
+        settings.staticTexts[Self.savedName].click()
         let field = settings.textFields["Pattern"]
         XCTAssertTrue(field.appeared(timeout: Self.launchTimeout), "its pattern shows")
         field.click()
