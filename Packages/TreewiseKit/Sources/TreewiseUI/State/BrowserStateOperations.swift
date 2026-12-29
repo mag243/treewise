@@ -324,7 +324,7 @@ extension BrowserState {
             let touched = touching.union(result.items.compactMap(\.parentID))
             registerUndo(
                 Task { result.undo }, name: name, undoManager: undoManager, touching: touched)
-            folderChanges.note(touched)
+            await noteChanged(touched)
             await reloadShownFolders()
             return result
         } catch {
@@ -332,10 +332,17 @@ extension BrowserState {
             whenFailing(failure)
             self.failure = failure
             // A stopped or failed operation may have changed some of them.
-            folderChanges.note(touching)
+            await noteChanged(touching)
             await reloadShownFolders()
             return nil
         }
+    }
+
+    /// Tells every window, and the lists of slow locations, that the entries of `folders`
+    /// changed.
+    func noteChanged(_ folders: Set<FileItem.ID>) async {
+        folderChanges.note(folders)
+        await catalogs?.markChanged(folders)
     }
 
     func selectInFocusedTab(_ items: [FileItem]) {

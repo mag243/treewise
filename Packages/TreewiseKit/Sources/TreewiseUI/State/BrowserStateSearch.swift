@@ -90,21 +90,34 @@ extension BrowserState {
         content.isCutShort = false
         content.searchedHidden = settings.showsHiddenFiles
         contents[tab] = content
-        let results = SubfolderSearch(fileSystem: fileSystem).results(
-            below: folder, matching: matcher, includesHidden: settings.showsHiddenFiles)
+        let results = results(below: folder, matching: matcher)
         searches[tab] = Task { [weak self] in
             var found: [FileItem] = []
             var isCutShort = false
             for await more in results {
                 // Another search, or another folder, has taken this one's place.
                 guard !Task.isCancelled else { return }
-                found += more.items
+                found = more.isWhole ? more.items : found + more.items
                 isCutShort = more.isCutShort
                 self?.show(found: found, in: tab)
             }
             guard !Task.isCancelled else { return }
             self?.endSearch(in: tab, found: found, isCutShort: isCutShort)
         }
+    }
+
+    /// Answers from the list of the folder's location where it has one (ADR 0218), else by
+    /// walking through the folders.
+    private func results(
+        below folder: FileItem.ID, matching matcher: SearchMatcher
+    ) -> AsyncStream<SubfolderSearch.Found> {
+        let includesHidden = settings.showsHiddenFiles
+        if let catalog = catalogs?.holding(folder) {
+            return catalog.results(
+                below: folder, includesHidden: includesHidden, fits: matcher.matches)
+        }
+        return SubfolderSearch(fileSystem: fileSystem).results(
+            below: folder, matching: matcher, includesHidden: includesHidden)
     }
 
     /// Shows what was found so far, before what an earlier look found.

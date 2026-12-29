@@ -27,7 +27,7 @@ extension BrowserState {
             let inverse = UndoQueue.of(undoManager).run {
                 let redo = await browser.performUndo(record.value)
                 await alongside?.undo()
-                browser.folderChanges.note(touching)
+                await browser.noteChanged(touching)
                 return redo
             }
             browser.registerUndo(

@@ -11,6 +11,28 @@ extension LocalFileSystem {
         if folder == .computer { return try await locations() }
         try checkBoundary(folder)
         if let place = ArchivePath(folder) { return try await archiveContents(of: place) }
+        return try listing(of: folder)
+    }
+
+    /// Reads a folder on a thread of its own, for a reader of several folders at a time: a
+    /// reading in a cloud drive blocks until the provider answers, which Swift's own few
+    /// threads must not wait for (ADR 0218).
+    ///
+    /// Precondition: `folder` is not in an archive and is not This Mac.
+    public func contentsOnOwnThread(of folder: FileItem.ID) async throws -> [FileItem] {
+        try checkBoundary(folder)
+        return try await withCheckedThrowingContinuation { continuation in
+            Self.slowReadings.async {
+                continuation.resume(with: Result { try listing(of: folder) })
+            }
+        }
+    }
+
+    private static let slowReadings = DispatchQueue(
+        label: "\(LogSubsystem.name).slow-readings", qos: .userInitiated, attributes: .concurrent)
+
+    /// Reads a folder on disk; it blocks until the folder is read.
+    private func listing(of folder: FileItem.ID) throws -> [FileItem] {
         let clock = ContinuousClock()
         let started = clock.now
         let urls: [URL]

@@ -65,6 +65,20 @@ final class GoToFolderTests: XCTestCase {
             sidebar(of: app).staticTexts["Documents"].waitForExistence(timeout: Self.timeout))
     }
 
+    /// A folder in a cloud drive that was never opened is found through the list (ADR 0218).
+    @MainActor
+    func testFindsAFolderInACloudDrive() {
+        let app = launch(state: UUID().uuidString, cloudDrives: true)
+        let field = app.textFields["goToFolderField"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: Self.timeout))
+        field.tap()
+        field.typeText("photos")
+        let photos = app.buttons["goToFolder-Photos"].firstMatch
+        XCTAssertTrue(photos.waitForExistence(timeout: Self.timeout))
+        photos.tap()
+        XCTAssertTrue(app.navigationBars["Photos"].waitForExistence(timeout: Self.timeout))
+    }
+
     @MainActor
     func testWithoutTheSidebarTheRowOpensTheSheetAndHomeShowsTheSidebar() {
         // Started upright, the iPad leaves the sidebar out.

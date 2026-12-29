@@ -37,6 +37,21 @@ final class SearchTests: XCTestCase {
         XCTAssertTrue(app.buttons["Folder"].firstMatch.exists, "the Folder column")
     }
 
+    /// Through the list kept of it (ADR 0218), also in the app's next run.
+    @MainActor
+    func testACloudDriveIsSearchedThroughItsList() {
+        let state = UUID().uuidString
+        for run in 1...2 {
+            let app = launch(state: state, cloudDrives: true)
+            search("budget", in: app)
+            let subfolders = app.descendants(matching: .any)["searchSubfolders"].firstMatch
+            XCTAssertTrue(subfolders.waitForExistence(timeout: Self.timeout))
+            if run == 1 { subfolders.tap() }
+            XCTAssertTrue(app.staticTexts["2 results"].waitForExistence(timeout: Self.timeout))
+            app.terminate()
+        }
+    }
+
     @MainActor
     func testTypingFollowsTheChoiceOfSubfolders() {
         let app = launch(state: UUID().uuidString)

@@ -7,6 +7,8 @@ public struct SubfolderSearch: Sendable {
         public var items: [FileItem] = []
         /// Whether the search ended at the most it shows, with more to be found.
         public var isCutShort = false
+        /// Whether `items` is everything found so far, in place of what was told before.
+        public var isWhole = false
     }
 
     /// The most results a search shows, about what a list still sorts at once.

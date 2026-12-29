@@ -22,7 +22,8 @@ import UniformTypeIdentifiers
 ///   own; those of earlier runs are removed. Without it they are made in the run's folder,
 ///   as `Samples`.
 /// - `-TreewiseTestCloudDrives YES`: the added folders count as the roots of cloud drives,
-///   so Settings' General tab lists them, as the simulator has no cloud drive.
+///   so Settings' General tab lists them and their folders are kept in a list (ADR 0218), as
+///   the simulator has no cloud drive.
 /// - `-TreewiseTestAppearance dark`: the app in dark mode, for the UI review's dark screens,
 ///   as the simulator does not pass a change of the device's appearance on to the app.
 struct TestRun {
@@ -139,6 +140,9 @@ struct TestRun {
 
     /// Where the run keeps its bookmarks.
     var bookmarksFile: URL { folder.appendingPathComponent("Locations.json") }
+
+    /// Where the run keeps its lists of cloud locations.
+    var catalogsFolder: URL { folder.appendingPathComponent("CloudFolders", isDirectory: true) }
 
     /// The fixture's folders to add, made if they are missing, when the launch asks for them.
     func fixtureFolders() throws -> [URL] {

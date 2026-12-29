@@ -44,6 +44,8 @@ final class Locations {
     /// Reads the added folders, to find the items a drag carries.
     @ObservationIgnored private var reader: LocalFileSystem?
     @ObservationIgnored private let clipboard = SharedClipboard()
+    /// What is known of the folders in the cloud, shared by every window (ADR 0218).
+    @ObservationIgnored private var catalogs: CloudCatalogs
     /// The added folders confined, for a window's browser; `nil` until they are read.
     @ObservationIgnored private var confined: LocalFileSystem.Locations?
     /// The first added folder, where a window opens that has nowhere else to go.
@@ -59,6 +61,7 @@ final class Locations {
             ?? URL.temporaryDirectory
         let file = testRun?.bookmarksFile ?? support.appendingPathComponent(Self.bookmarksFile)
         self.testRun = testRun
+        catalogs = CloudCatalogs(in: testRun?.catalogsFolder ?? CatalogFile.standardFolder)
         defaults = testRun?.defaults ?? UserDefaults.standard
         settings = BrowserSettings(store: testRun?.defaults ?? UserDefaults.standard)
         added = AddedFolders(store: BookmarkStore(storage: FileBookmarkStorage(file: file)))
@@ -102,6 +105,7 @@ final class Locations {
     /// (ADR 0120).
     func pauseWatching() {
         for window in windows.values { window.browser?.pauseWatching() }
+        catalogs.keepBeforeStopping()
     }
 
     /// Reads every window's folders again and watches them again (ADR 0120).
@@ -267,7 +271,10 @@ final class Locations {
             folders, home: URL.homeDirectory, labels: labels)
         confined = locations
         firstFolder = folders.first
-        reader = LocalFileSystem(locations: locations)
+        let reader = LocalFileSystem(locations: locations)
+        self.reader = reader
+        catalogs.follow(
+            folders, isComplete: await added.unavailable().isEmpty, reader: reader)
         await IPadSync.start(settings: settings, folders: folders, names: labels)
         await refreshSamplesOffer()
     }
@@ -304,6 +311,7 @@ final class Locations {
         }
         // A folder follows the pattern of the template it came from (ADR 0198).
         state.folderTemplates = NameServices.templates
+        state.catalogs = catalogs.shared
         window.opening = nil
         window.browser = state
         await state.start()

@@ -79,6 +79,9 @@ public final class BrowserState {
     /// The user's folder structure templates, which the app sets; without it, no review
     /// offers a template's pattern (ADR 0198).
     @ObservationIgnored public var folderTemplates: (any FolderTemplateStoring)?
+    /// The lists of the locations that are slow to read, which the iPad's app sets; without
+    /// them, a search walks through the folders itself (ADR 0218).
+    @ObservationIgnored public var catalogs: FolderCatalogs?
     /// What add-ons found in contents before, which the app sets; without it, a review
     /// reads every file's contents again (ADR 0059).
     @ObservationIgnored public var contentValues: (any ContentValuesKeeping)?

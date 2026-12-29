@@ -36,6 +36,24 @@ import TreewiseTestSupport
         #expect(browser.content(of: tab).showsResults)
     }
 
+    @Test func aSlowLocationIsSearchedThroughItsList() async {
+        let browser = await makeBrowser(fileSystem: fileSystem)
+        let catalog = FolderCatalog(root: "documents", interval: .zero) { [fileSystem] folder in
+            try await fileSystem.contents(of: folder)
+        }
+        browser.catalogs = FolderCatalogs([catalog]) { _, _ in true }
+        let tab = browser.layout.focusedPane.activeTabID
+        browser.setSearchesSubfolders(true, in: tab)
+        browser.setQuery("pdf", in: tab)
+        #expect(await ended(browser, tab))
+        #expect(browser.focusedNames.count == 4)
+        fileSystem.remove("invoices")
+        await browser.noteChanged(["documents"])
+        browser.setQuery("invoice", in: tab)
+        #expect(await ended(browser, tab))
+        #expect(browser.focusedNames == [], "a folder that went takes its files along")
+    }
+
     @Test func looksInTheFolderShownUntilAskedOtherwise() async {
         let browser = await makeBrowser(fileSystem: fileSystem)
         let tab = browser.layout.focusedPane.activeTabID

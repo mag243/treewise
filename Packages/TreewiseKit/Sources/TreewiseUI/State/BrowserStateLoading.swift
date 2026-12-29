@@ -28,6 +28,7 @@ extension BrowserState {
         updateWatches()
         do {
             let items = try await fileSystem.contents(of: folder)
+            await catalogs?.holding(folder)?.note(items, of: folder)
             let folderItem = try? await fileSystem.item(at: folder)
             let ancestry = (try? await fileSystem.ancestorIDs(of: folder)) ?? []
             let capacity = try? await fileSystem.availableCapacity(of: folder)
