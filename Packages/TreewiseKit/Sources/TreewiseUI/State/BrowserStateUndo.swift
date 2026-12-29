@@ -17,7 +17,9 @@ extension BrowserState {
         alongside: UndoAlongside? = nil, touching: Set<FileItem.ID> = []
     ) {
         guard let undoManager else { return }
-        undoManager.registerUndo(withTarget: self) { browser in
+        // The step itself holds the browser, as an undo manager keeps no target alive and the
+        // history outlives the window it was made in.
+        undoManager.registerUndo(withTarget: self) { [browser = self] _ in
             browser.transferNote = nil
             let inverse = Task { @MainActor in
                 let redo = await browser.performUndo(record.value)
