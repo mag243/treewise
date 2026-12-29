@@ -48,6 +48,7 @@ import TreewiseTestSupport
         var answers = finder.results(matching: FolderQuery("documents invoices"))
             .makeAsyncIterator()
         #expect(await answers.next() == ["documents"])
+        await untilHeld(held)
         held.releaseListings()
         #expect(await answers.next() == ["documents", "invoices"])
         #expect(await answers.next() == nil)
@@ -57,10 +58,17 @@ import TreewiseTestSupport
         let (finder, held) = try await heldFinder()
         var answers = finder.results(matching: FolderQuery("documents")).makeAsyncIterator()
         #expect(await answers.next() == ["documents"])
+        await untilHeld(held)
         await finder.stop()
         #expect(await answers.next() == nil)
         held.releaseListings()
         #expect(await finder.folders(matching: FolderQuery("invoices")).isEmpty)
+    }
+
+    /// Waits until the walk reads its first folder: a listing let go before it began would
+    /// wait forever.
+    private func untilHeld(_ fileSystem: ChangingFileSystem) async {
+        while fileSystem.heldListingCount == 0 { await Task.yield() }
     }
 
     /// A finder whose first listing waits.
