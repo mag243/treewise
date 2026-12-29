@@ -33,8 +33,10 @@ private struct PatternBlock: View {
     let module: NameReviewModule
     let undoManager: UndoManager
     let editSaved: () -> Void
-    /// The pattern as typed, until it is used.
+    /// The pattern as typed.
     @State private var typed = ""
+    /// How many changes of it are on their way to the review.
+    @State private var passing = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -49,13 +51,12 @@ private struct PatternBlock: View {
                 .foregroundStyle(.secondary)
             }
             NameTextField(
-                text: $typed, marks: NameMark.inPattern(typed),
+                text: Binding(get: { typed }, set: { pass($0) }), marks: NameMark.inPattern(typed),
                 style: .init(
                     font: .monospacedSystemFont(
                         ofSize: UIFont.preferredFont(forTextStyle: .body).pointSize,
                         weight: .regular),
                     placeholder: String(localized: "Pattern"), identifier: "pattern"),
-                onSubmit: { Task { await model.setTemplate(module.id, to: typed) } },
                 keywords: { [model, id = module.id, fields = module.description.names.fields] in
                     CompletionKeywords.pattern(
                         fields: fields, offAddOns: model.offAddOns(besides: id), on: .today)
@@ -66,7 +67,30 @@ private struct PatternBlock: View {
             choices
         }
         .padding(.vertical, 4)
-        .onChange(of: module.templateText, initial: true) { typed = module.templateText }
+        .onChange(of: module.templateText, initial: true) { showPatternInUse() }
+    }
+
+    /// Passes on what is typed as it is typed, as on the Mac, so that Rename and Save Folder
+    /// Settings use what shows, also without Return.
+    private func pass(_ text: String) {
+        guard text != typed else { return }
+        typed = text
+        passing += 1
+        Task {
+            await model.setTemplate(module.id, to: text)
+            passing -= 1
+            showPatternInUse()
+        }
+    }
+
+    /// Shows the review's pattern, as one picked from the menu. While typing goes on it is
+    /// behind, and it leaves out the spaces at the ends, which stay as typed.
+    private func showPatternInUse() {
+        guard passing == 0,
+            let text = model.modules.first(where: { $0.id == module.id })?.templateText,
+            typed.trimmingCharacters(in: .whitespaces) != text
+        else { return }
+        typed = text
     }
 
     private var choices: some View {

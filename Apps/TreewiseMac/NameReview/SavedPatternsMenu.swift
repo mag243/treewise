@@ -34,6 +34,8 @@ final class SavedPatternsMenu: NSButton {
     var toUpdate: () -> String? = { nil }
     var update: () -> Void = {}
     var save: () -> Void = {}
+    /// Whether there is a pattern to save: not while the one typed cannot be used.
+    var canSave: () -> Bool = { true }
     var edit: () -> Void = {}
     /// Whether the menu offers saved patterns to choose and nothing else.
     var onlyChooses = false
@@ -94,7 +96,9 @@ final class SavedPatternsMenu: NSButton {
             menu.addItem(action("Update “\(name)”", #selector(updateChosen)))
             menu.addItem(action("Save as New Pattern…", #selector(saveChosen)))
         } else {
-            menu.addItem(action("Save Pattern…", #selector(saveChosen)))
+            let item = action("Save Pattern…", #selector(saveChosen))
+            item.isEnabled = canSave()
+            menu.addItem(item)
         }
         menu.addItem(action("Edit Saved Patterns…", #selector(editChosen)))
     }

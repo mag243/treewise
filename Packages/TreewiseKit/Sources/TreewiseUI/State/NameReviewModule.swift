@@ -36,6 +36,12 @@ public struct NameReviewModule: Identifiable, Hashable, Sendable {
     public internal(set) var templateProblem: NameTemplate.Problem?
     /// The template in force.
     var template: NameTemplate?
+    /// The text of the last usable template, while the one typed cannot be used.
+    var lastUsableText: String?
+    /// The text of the template in force: what is kept and saved, never one that cannot be used.
+    var textInForce: String {
+        templateProblem == nil ? templateText : lastUsableText ?? templateText
+    }
     /// The template it had before the user changed it, if it had one.
     var recognized: String?
     /// What its licence lets it do, for a paid module; an unlicensed one is off and cannot

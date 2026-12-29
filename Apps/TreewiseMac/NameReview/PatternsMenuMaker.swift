@@ -24,6 +24,7 @@ struct PatternsMenuMaker {
         menu.toUpdate = { model.savedPatternToUpdate(for: id)?.name }
         menu.update = { Task { await model.updateSavedPattern(for: id) } }
         menu.save = { save(id) }
+        menu.canSave = { model.canSavePattern(of: id) }
         menu.edit = { SettingsWindow.show() }
         return menu
     }

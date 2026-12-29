@@ -97,8 +97,10 @@ struct NameReviewPatternMenu: View {
                 Task { await model.updateSavedPattern(for: module.id) }
             }
             Button("Save as New Pattern…", action: askName)
+                .disabled(!model.canSavePattern(of: module.id))
         } else {
             Button("Save Pattern…", action: askName)
+                .disabled(!model.canSavePattern(of: module.id))
         }
         Button("Edit Saved Patterns…", action: editSaved)
     }

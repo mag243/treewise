@@ -36,6 +36,7 @@ extension NameReviewModel {
         guard let index = modules.firstIndex(where: { $0.id == id }) else { return }
         // A space at either end belongs to no name, so the pattern does not keep it.
         let text = written.trimmingCharacters(in: .whitespaces)
+        modules[index].lastUsableText = modules[index].textInForce
         modules[index].templateText = text
         let parsed = NameTemplate.parse(
             text,
@@ -210,9 +211,13 @@ extension NameReviewModel {
 
     /// Whether the Rename button keeps the folder's settings instead: nothing is approved,
     /// and the review changed them, or an add-on's pattern comes from the examples
-    /// (ADR 0176) or is recognized in the folder and not kept yet (ADR 0195).
+    /// (ADR 0176) or is recognized in the folder and not kept yet (ADR 0195). Not while a
+    /// pattern typed cannot be used: what would be kept is not what shows.
     public var offersKeepingSettings: Bool {
         guard outcome == nil, session?.approvedRenames.isEmpty != false else { return false }
+        guard !modules.contains(where: { $0.isOn && $0.templateProblem != nil }) else {
+            return false
+        }
         return settings != keptSettings || modules.contains(where: hasAPatternToKeep)
     }
 

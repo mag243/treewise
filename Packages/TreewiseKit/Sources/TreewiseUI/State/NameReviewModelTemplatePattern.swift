@@ -26,10 +26,10 @@ extension NameReviewModel {
         for module in modules where module.isOn {
             switch module.origin {
             case .examples:
-                kept.templates[module.id] = module.templateText
+                kept.templates[module.id] = module.textInForce
                 kept.unlinkSavedPattern(for: module.id)
             case .derived where module.template != nil:
-                kept.templates[module.id] = module.templateText
+                kept.templates[module.id] = module.textInForce
             default: break
             }
         }

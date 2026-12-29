@@ -134,7 +134,7 @@ extension NameReviewModel {
     /// add-on on with a pattern of the folder's own; nil where the folder shows none.
     var patternWhenFiled: String? {
         modules.first { $0.isOn && $0.origin != .usersDefault && $0.template != nil }?
-            .templateText
+            .textInForce
     }
 
     /// Why the folder has no pattern to name a file filed here by; nil where it has one.

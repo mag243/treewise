@@ -54,7 +54,9 @@ extension NameReviewModel {
     /// The saved pattern the add-on's pattern here was picked from, when it has been changed
     /// since, for Update "name" (ADR 0068); nil otherwise.
     public func savedPatternToUpdate(for moduleID: String) -> SavedPattern? {
-        guard settings.savedPatternLinks[moduleID]?.isChanged == true else { return nil }
+        guard settings.savedPatternLinks[moduleID]?.isChanged == true,
+            canSavePattern(of: moduleID)
+        else { return nil }
         return linkedSavedPattern(of: moduleID)
     }
 
@@ -106,9 +108,16 @@ extension NameReviewModel {
         if settings != before { await saveSettings() }
     }
 
-    /// Saves an add-on's pattern in this folder under a name; returns why not, or nil.
+    /// Whether an add-on's pattern here can be saved: not while the one typed cannot be used.
+    public func canSavePattern(of moduleID: String) -> Bool {
+        modules.contains { $0.id == moduleID && $0.templateProblem == nil }
+    }
+
+    /// Saves an add-on's pattern in this folder under a name, when `canSavePattern`; returns
+    /// why not, or nil.
     public func savePattern(of moduleID: String, as name: String) -> SavedPatterns.Problem? {
-        guard let module = modules.first(where: { $0.id == moduleID }) else { return nil }
+        guard canSavePattern(of: moduleID), let module = modules.first(where: { $0.id == moduleID })
+        else { return nil }
         return dependencies.savePattern(name, module.templateText)
     }
 }

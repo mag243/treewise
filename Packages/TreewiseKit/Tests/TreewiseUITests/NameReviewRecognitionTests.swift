@@ -127,6 +127,24 @@ import TreewiseTestSupport
         #expect(asked == Dictionary(uniqueKeysWithValues: Self.files.map { ($0, candidates) }))
     }
 
+    /// The recognized pattern stays in force while the one typed cannot be used, so that is
+    /// what is kept, and nothing that cannot be used is saved.
+    @Test func aPatternThatCannotBeUsedIsNotKept() async throws {
+        let model = try await review(host())
+        await model.setTemplate("contents", to: "{sender} {tex")
+        await model.setTemplate("contents", to: "{date")
+        #expect(model.modules.first { $0.id == "contents" }?.templateProblem != nil)
+        #expect(pattern(in: model) == "{date", "what is typed still shows")
+        #expect(model.settingsToKeep.templates["contents"] == Self.fromContents)
+        #expect(!model.offersKeepingSettings)
+        #expect(!model.canSavePattern(of: "contents"))
+
+        await model.setTemplate("contents", to: "{text} x")
+        #expect(model.settingsToKeep.templates["contents"] == "{text} x")
+        #expect(model.offersKeepingSettings)
+        #expect(model.canSavePattern(of: "contents"))
+    }
+
     @Test func takesThePatternTheDocumentsShow() async throws {
         let model = try await review(host())
         #expect(pattern(in: model) == Self.fromContents)

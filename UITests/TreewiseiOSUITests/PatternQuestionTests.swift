@@ -23,7 +23,8 @@ final class PatternQuestionTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["from template “Household Year”"].firstMatch.exists)
         let pattern = app.textFields["pattern"].firstMatch
         pattern.tap()
-        pattern.typeText(" {year}\n")
+        // Without Return: what shows is what is saved.
+        pattern.typeText(" {year}")
         let save = app.buttons["Save Folder Settings"].firstMatch
         XCTAssertTrue(save.waitForExistence(timeout: Self.timeout))
         save.tap()
