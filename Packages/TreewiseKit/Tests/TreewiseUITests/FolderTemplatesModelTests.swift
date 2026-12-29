@@ -57,6 +57,20 @@ import TreewiseUI
         #expect(await store.templates().map(\.name) == ["Client", "Household Year"])
     }
 
+    /// Another device took the folder away while its menu was open here.
+    @Test func aFolderThatIsGoneChangesNothing() async {
+        let model = await model()
+        let (gone, before) = (["Gone"], model.templates)
+        await model.removeFolder(gone, of: "year", undoManager: undoManager)
+        await model.removeNames(at: gone, of: "year", undoManager: undoManager)
+        await model.addFolder(in: gone, of: "year", named: "New", undoManager: undoManager)
+        await model.renameFolder(gone, of: "year", to: "New", undoManager: undoManager)
+        await model.moveFolder(gone, into: [], of: "year", undoManager: undoManager)
+        await model.moveFolder(["Tax"], into: gone, of: "year", undoManager: undoManager)
+        #expect(model.templates == before)
+        #expect(!undoManager.canUndo)
+    }
+
     @Test func deletesATemplateAtOnceAndUndoesIt() async {
         let model = await model()
         await model.delete("year", undoManager: undoManager)

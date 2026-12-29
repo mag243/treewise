@@ -18,7 +18,7 @@ extension FolderTemplatesModel {
             folder.names?.pattern != text
         else { return nil }
         let changed = Self.names(folder.names, taking: text, newAddOn: newAddOn)
-        await edit(id, named: "Edit Name Pattern", undoManager: undoManager) { tree in
+        await edit(id, at: [path], named: "Edit Name Pattern", undoManager: undoManager) { tree in
             (tree.settingNames(changed, at: path), path)
         }
         return nil
@@ -65,7 +65,7 @@ extension FolderTemplatesModel {
         guard let folder = templates.first(where: { $0.id == id })?.root.folder(at: path),
             folder.name != name || change != .keep
         else { return nil }
-        await edit(id, named: "Edit Folder", undoManager: undoManager) { root in
+        await edit(id, at: [path], named: "Edit Folder", undoManager: undoManager) { root in
             var (tree, path) = (root, path)
             if folder.name != name {
                 (tree, path) = try tree.renaming(path, to: FileName.onOneLine(name))

@@ -177,7 +177,7 @@ public final class FolderTemplatesModel {
     public func addFolder(
         in path: [String], of id: String, named name: String, undoManager: UndoManager?
     ) async -> [String]? {
-        await edit(id, named: "New Folder", undoManager: undoManager) {
+        await edit(id, at: [path], named: "New Folder", undoManager: undoManager) {
             try $0.adding(in: path, named: name)
         }
     }
@@ -187,14 +187,14 @@ public final class FolderTemplatesModel {
     public func renameFolder(
         _ path: [String], of id: String, to name: String, undoManager: UndoManager?
     ) async -> [String]? {
-        await edit(id, named: "Rename", undoManager: undoManager) {
+        await edit(id, at: [path], named: "Rename", undoManager: undoManager) {
             try $0.renaming(path, to: FileName.onOneLine(name))
         }
     }
 
     /// Removes the folder at `path` with everything below it.
     public func removeFolder(_ path: [String], of id: String, undoManager: UndoManager?) async {
-        await edit(id, named: "Delete", undoManager: undoManager) { tree in
+        await edit(id, at: [path], named: "Delete", undoManager: undoManager) { tree in
             (tree.removing(path), Array(path.dropLast()))
         }
     }
@@ -202,7 +202,8 @@ public final class FolderTemplatesModel {
     /// Removes the name settings the folder at `path` gives the folders made from it
     /// (ADR 0101).
     public func removeNames(at path: [String], of id: String, undoManager: UndoManager?) async {
-        await edit(id, named: "Remove Name Settings", undoManager: undoManager) { tree in
+        let name: String.LocalizationValue = "Remove Name Settings"
+        await edit(id, at: [path], named: name, undoManager: undoManager) { tree in
             (tree.removingNames(at: path), path)
         }
     }
@@ -214,7 +215,7 @@ public final class FolderTemplatesModel {
         undoManager: UndoManager?
     ) async {
         let values = FolderTemplateValues(year: year)
-        await edit(id, named: "Add to Template", undoManager: undoManager) { tree in
+        await edit(id, at: [], named: "Add to Template", undoManager: undoManager) { tree in
             guard let added = tree.adding(missing, from: recognized, values: values) else {
                 return (tree, [])
             }
@@ -228,17 +229,22 @@ public final class FolderTemplatesModel {
     public func moveFolder(
         _ path: [String], into target: [String], of id: String, undoManager: UndoManager?
     ) async -> [String]? {
-        await edit(id, named: "Move", undoManager: undoManager) {
+        await edit(id, at: [path, target], named: "Move", undoManager: undoManager) {
             try $0.moving(path, into: target)
         }
     }
 
+    /// Changes the tree of the template `id` as it is now. A sync may have taken away a folder
+    /// at one of `paths` since the user asked, or the template; then nothing changes.
     @discardableResult
     func edit(
-        _ id: String, named name: String.LocalizationValue, undoManager: UndoManager?,
+        _ id: String, at paths: [[String]], named name: String.LocalizationValue,
+        undoManager: UndoManager?,
         _ change: (FolderTree) throws -> (tree: FolderTree, path: [String])
     ) async -> [String]? {
-        guard var template = templates.first(where: { $0.id == id }) else { return nil }
+        guard var template = templates.first(where: { $0.id == id }),
+            paths.allSatisfy({ template.root.folder(at: $0) != nil })
+        else { return nil }
         do {
             let (tree, path) = try change(template.root)
             template.root = tree
