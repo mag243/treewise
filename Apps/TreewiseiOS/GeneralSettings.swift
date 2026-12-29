@@ -72,7 +72,8 @@ struct GeneralSettings: View {
         .navigationTitle(Text("General"))
         .navigationBarTitleDisplayMode(.inline)
         .alert(
-            "Start Syncing from This iPad?",
+            DeviceKind.isPhone
+                ? Text("Start Syncing from This iPhone?") : Text("Start Syncing from This iPad?"),
             isPresented: Binding(get: { starting != nil }, set: { if !$0 { starting = nil } }),
             presenting: starting
         ) { drive in
@@ -81,14 +82,25 @@ struct GeneralSettings: View {
                 Task { await IPadSync.startHere(drive.folder, settings: settings) }
             }
         } message: { _ in
-            Text(
-                "On an iPad, a cloud drive’s app may not keep a hidden folder, so Treewise creates a folder named treewise.settings you can see in the drive. A Mac that syncs this drive later uses it too."
-            )
+            Self.whyAVisibleFolder
         }
         .sheet(isPresented: $isReviewing) {
             if let controller = IPadSync.controller {
                 SyncReplacedList(controller: controller, settings: settings)
             }
+        }
+    }
+
+    /// Says before syncing starts here why a folder will show in the drive.
+    private static var whyAVisibleFolder: Text {
+        if DeviceKind.isPhone {
+            Text(
+                "On an iPhone, a cloud drive’s app may not keep a hidden folder, so Treewise creates a folder named treewise.settings you can see in the drive. A Mac that syncs this drive later uses it too."
+            )
+        } else {
+            Text(
+                "On an iPad, a cloud drive’s app may not keep a hidden folder, so Treewise creates a folder named treewise.settings you can see in the drive. A Mac that syncs this drive later uses it too."
+            )
         }
     }
 
@@ -133,8 +145,14 @@ struct GeneralSettings: View {
                 Text("Starts once Treewise on a Mac syncs this drive.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Button("Start Syncing from This iPad") { starting = drive }
-                    .buttonStyle(.borderless)
+                Button {
+                    starting = drive
+                } label: {
+                    DeviceKind.isPhone
+                        ? Text("Start Syncing from This iPhone")
+                        : Text("Start Syncing from This iPad")
+                }
+                .buttonStyle(.borderless)
             case .renamed:
                 Text("The drive renamed Treewise’s folder, so this device does not sync in it.")
                     .font(.footnote)

@@ -201,6 +201,13 @@ final class IPhoneReviewTests: XCTestCase {
             let list = app.descendants(matching: .any)["cloudList-Work"].firstMatch
             scroll(to: list, in: app)
             review(app, as: "general-cloud", variant: variant)
+            let start = app.buttons["Start Syncing from This iPhone"].firstMatch
+            scroll(to: start, in: app)
+            start.tap()
+            let question = app.alerts["Start Syncing from This iPhone?"]
+            XCTAssertTrue(question.waitForExistence(timeout: Self.timeout))
+            review(app, as: "sync-question", variant: variant)
+            question.buttons["Cancel"].tap()
             scroll(to: look, up: true, in: app)
             look.tap()
             let looks = app.navigationBars["File Icons"]

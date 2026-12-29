@@ -246,7 +246,7 @@ general-portrait-11inch | overlap | switch "1"  # scrolls under the tab bar
 general-portrait-11inch | cutShort | text "Show a mark on folders with a name pattern"  # shows whole
 general-portrait-11inch | cutShort | text "Show a mark on folders that follow a template"  # shows whole
 general-portrait-iphone | outsideWindow | text "Turn a drive off to keep Treewise’s settings out of it on th"  # scrolls under the tab bar
-general-portrait-iphone | overlap | button "Start Syncing from This iPad"  # scrolls under the tab bar
+general-portrait-iphone | overlap | button "Start Syncing from This iPhone"  # scrolls under the tab bar
 general-portrait-iphone | overlap | text "Keeps your patterns, templates and folder settings the same "  # scrolls under the tab bar
 general-portrait | overlap | button "gearshape"  # scrolls under the tab bar
 general-portrait | overlap | image "gearshape.fill"  # scrolls under the tab bar
