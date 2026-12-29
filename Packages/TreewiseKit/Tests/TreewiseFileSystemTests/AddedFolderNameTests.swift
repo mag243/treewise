@@ -19,9 +19,13 @@ import TreewiseTestSupport
         return drive
     }
 
-    @Test func goesByTheNameTheSystemShows() throws {
-        #expect(try LocalFileSystem.Locations.shownName(ofAdded: drive(), label: nil) == "Drive")
-    }
+    #if os(macOS)
+        /// iOS shows a `.localized` folder under its whole name.
+        @Test func goesByTheNameTheSystemShows() throws {
+            #expect(
+                try LocalFileSystem.Locations.shownName(ofAdded: drive(), label: nil) == "Drive")
+        }
+    #endif
 
     @Test func goesByTheUsersNameWhenItHasOne() throws {
         #expect(

@@ -171,7 +171,8 @@ import TreewiseTestSupport
         #expect(try mac.read().files.map(\.device) == ["ipad"])
     }
 
-    @Test func hidingWhereBothAreThereMovesTheFilesAndTrashesTheVisibleOne() throws {
+    @Test(.enabled(if: TrashAvailability.inTemporaryDirectory, "needs a Trash"))
+    func hidingWhereBothAreThereMovesTheFilesAndTrashesTheVisibleOne() throws {
         let drive = try TempDirectory()
         let ipad = SyncFolder(
             driveRoot: drive.url, device: SyncDevice(id: "ipad", name: "iPad"), making: .visible)

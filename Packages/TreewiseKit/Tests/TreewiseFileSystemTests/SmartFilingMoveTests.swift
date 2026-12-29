@@ -57,7 +57,8 @@ import TreewiseTestSupport
     }
 
     /// Only the folder the file needs is made, with those above it; Undo takes it away again.
-    @Test func makesTheFolderThatIsMissing() async throws {
+    @Test(.enabled(if: TrashAvailability.inTemporaryDirectory, "needs a Trash"))
+    func makesTheFolderThatIsMissing() async throws {
         let moves = [
             try await move("a.pdf", to: ["2026", "Salary"], as: "a.pdf"),
             try await move("b.pdf", to: ["2026", "Salary"], as: "b.pdf"),

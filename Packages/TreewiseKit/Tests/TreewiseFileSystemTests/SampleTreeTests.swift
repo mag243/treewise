@@ -129,7 +129,12 @@ import TreewiseTestSupport
         for (path, url) in try files() where url.pathExtension == "pdf" {
             let page = try #require(PDFDocument(url: url)?.page(at: 0))
             let paper = page.bounds(for: .mediaBox).insetBy(dx: Self.edge, dy: Self.edge)
-            for index in 0..<page.numberOfCharacters {
+            let text = (page.string ?? "") as NSString
+            #expect(text.length == page.numberOfCharacters)
+            for index in 0..<text.length {
+                // iOS counts a filled area, which may touch the edge, as a space.
+                let character = text.substring(with: NSRange(location: index, length: 1))
+                if character.allSatisfy(\.isWhitespace) { continue }
                 let letter = page.characterBounds(at: index)
                 #expect(
                     letter.isEmpty || paper.contains(letter),
