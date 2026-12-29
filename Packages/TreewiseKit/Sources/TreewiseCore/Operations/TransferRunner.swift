@@ -51,10 +51,15 @@ struct TransferRunner {
         let undo: UndoRecord
     }
 
-    /// - Throws: when nothing was done yet; a later failure is in the result.
+    /// - Throws: when nothing was done yet; a later failure is in the result. `intoItself` when
+    ///   an item is the folder or holds it: a copy would copy itself.
     func run(_ items: [FileItem], to folder: FileItem.ID, mode: TransferMode) async throws
         -> OperationResult
     {
+        let above = await ancestors(of: folder).union([folder])
+        if let holder = items.first(where: { above.contains($0.id) }) {
+            throw FileSystemError.intoItself(holder.id)
+        }
         let sizes = try await bytesToCopy(items, to: folder, mode: mode)
         var run = Run(
             folder: folder, mode: mode,

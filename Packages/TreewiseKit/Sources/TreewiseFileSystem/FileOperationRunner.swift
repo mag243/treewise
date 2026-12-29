@@ -99,6 +99,7 @@ public actor FileOperationRunner: FileOperating {
                     control: control)
             }
         #endif
+        try refuseIntoItself(item.id, folder)
         let (source, target) = (url(item.id), url(folder).appendingPathComponent(name))
         let copy = try await FileCopier.run(control: control) {
             try FileCoordination.read(source, andWrite: target, control: control) {
@@ -117,6 +118,7 @@ public actor FileOperationRunner: FileOperating {
         try reader.checkBoundary(item.id)
         try refuseInsideArchive(item.id)
         try refuseInsideArchive(folder)
+        try refuseIntoItself(item.id, folder)
         let target = try await reader.item(at: folder)
         let destination = url(folder).appendingPathComponent(name)
         if target.volume == item.volume {
@@ -124,7 +126,7 @@ public actor FileOperationRunner: FileOperating {
             try await FileCopier.run(control: control) {
                 try Self.mapping(item.id) {
                     try FileCoordination.move(source, to: destination) {
-                        try FileManager.default.moveItem(at: $0, to: $1)
+                        try Self.moveItem(at: $0, to: $1)
                     }
                 }
             }
@@ -137,14 +139,25 @@ public actor FileOperationRunner: FileOperating {
     }
 
     public func trash(_ id: FileItem.ID) async throws -> TrashedItem {
+        try await trash(id) { try $0.trash($1) }
+    }
+
+    public func trashEvenLocked(_ id: FileItem.ID) async throws -> TrashedItem {
+        try await trash(id) { try $0.trashEvenLocked($1) }
+    }
+
+    private func trash(
+        _ id: FileItem.ID,
+        _ trash: @escaping @Sendable (TrashService, FileItem.ID) throws -> TrashedItem
+    ) async throws -> TrashedItem {
         try reader.checkBoundary(id)
         try refuseInsideArchive(id)
         let trashService = trashService
         return try await FileCopier.run {
             try Self.mapping(id) {
-                guard !TrashService.coordinatesItself else { return try trashService.trash(id) }
+                guard !TrashService.coordinatesItself else { return try trash(trashService, id) }
                 return try FileCoordination.delete(URL(fileURLWithPath: id.rawValue)) { _ in
-                    try trashService.trash(id)
+                    try trash(trashService, id)
                 }
             }
         }
@@ -158,6 +171,8 @@ public actor FileOperationRunner: FileOperating {
         try await FileCopier.run {
             try Self.mapping(id) {
                 try FileCoordination.delete(URL(fileURLWithPath: id.rawValue)) {
+                    // A copy under its hidden name is Treewise's own, locked or not.
+                    if Self.isPartial($0) { return FileCopier.removePartial($0) }
                     try FileManager.default.removeItem(at: $0)
                 }
             }
@@ -204,6 +219,31 @@ public actor FileOperationRunner: FileOperating {
         if id.isInsideArchive { throw FileSystemError.notWritable(id) }
     }
 
+    /// The rules refuse a folder into itself by its path; a link may still lead into it.
+    private func refuseIntoItself(_ id: FileItem.ID, _ folder: FileItem.ID) throws {
+        let item = url(id)
+        let source = item.deletingLastPathComponent().resolvingSymlinksInPath()
+            .appendingPathComponent(item.lastPathComponent).path
+        let target = url(folder).resolvingSymlinksInPath().path
+        if target == source || target.hasPrefix(source + "/") {
+            throw FileSystemError.intoItself(id)
+        }
+    }
+
+    private nonisolated static func isPartial(_ file: URL) -> Bool {
+        file.lastPathComponent.hasPrefix(FileCopier.partialPrefix)
+    }
+
+    /// Gives an item its new place. A copy that leaves its hidden name may be locked.
+    private nonisolated static func moveItem(at source: URL, to destination: URL) throws {
+        guard isPartial(source) else {
+            return try FileManager.default.moveItem(at: source, to: destination)
+        }
+        try FileCopier.unlocking(source, whileItMovesTo: destination) {
+            try FileManager.default.moveItem(at: source, to: destination)
+        }
+    }
+
     /// Copy, verify, then remove the source, on the copy queue (ADR 0026). The copy is
     /// checked against the source before it has its name, so on a mismatch nothing new is
     /// left and the source stays.
@@ -213,9 +253,9 @@ public actor FileOperationRunner: FileOperating {
     ) async throws {
         let source = url(item.id)
         try await FileCopier.run(control: control) {
-            // A locked source cannot go once it is copied, which would leave it twice.
-            guard !FileCopier.isLocked(source) else {
-                throw FileSystemError.mapping(CocoaError(.fileWriteNoPermission), for: item.id)
+            // What cannot go once it is copied would be left twice, and its folder half empty.
+            if let stays = FileCopier.itemThatStays(in: source) {
+                throw FileSystemError.notWritable(FileItem.ID(stays.path))
             }
             let target = folder.appendingPathComponent(name)
             do {
@@ -228,7 +268,7 @@ public actor FileOperationRunner: FileOperating {
                 throw FileSystemError.verificationFailed(item.id)
             }
             try Self.mapping(item.id) {
-                try FileCoordination.delete(source) { try FileManager.default.removeItem(at: $0) }
+                try FileCoordination.delete(source) { try FileCopier.remove($0, copiedTo: target) }
             }
         }
     }

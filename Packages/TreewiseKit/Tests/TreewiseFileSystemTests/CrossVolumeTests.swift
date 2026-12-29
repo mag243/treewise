@@ -21,42 +21,14 @@ import TreewiseTestSupport
         .enabled(
             if: ProcessInfo.processInfo.environment["TREEWISE_CROSS_VOLUME"] == "1",
             "set TREEWISE_CROSS_VOLUME=1 (tools/build.sh crossvolume)"))
-    struct CrossVolumeTests {
-        /// The size of the disk image, and of a file too large for it.
-        private static let imageMegabytes = 50
+    struct CrossVolumeTests: DiskImageTesting {
+        /// The size of a file too large for the disk image.
         private static let tooLargeBytes = 60_000_000
         /// A file large enough for `copyfile` to report several times inside it.
         private static let largeBytes = 20_000_000
         /// How long an ejected volume may take to end a watch on it, and the
         /// mount table to report a change.
         private static let watchDeadline = Duration.seconds(5)
-
-        /// Runs `body` with a fresh disk image mounted at `<directory>/Volume`, and
-        /// detaches it afterwards, also when `body` fails.
-        private func withVolume(
-            in directory: TempDirectory, _ body: (URL) async throws -> Void
-        ) async throws {
-            let image = directory.url("Volume.dmg").path
-            let mountPoint = directory.url("Volume")
-            try Self.hdiutil(
-                "create", "-size", "\(Self.imageMegabytes)m", "-fs", "APFS", "-volname",
-                "TreewiseTest",
-                image)
-            try Self.hdiutil("attach", image, "-nobrowse", "-mountpoint", mountPoint.path)
-            defer { try? Self.hdiutil("detach", mountPoint.path, "-force") }
-            try await body(mountPoint)
-        }
-
-        private static func hdiutil(_ arguments: String...) throws {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/hdiutil")
-            process.arguments = arguments + ["-quiet"]
-            try process.run()
-            process.waitUntilExit()
-            guard process.terminationStatus == 0 else {
-                throw FileSystemError.notWritable(FileItem.ID(arguments.joined(separator: " ")))
-            }
-        }
 
         @Test func movingAFolderToAnotherVolumeKeepsItsExtendedAttributes() async throws {
             let directory = try TempDirectory()

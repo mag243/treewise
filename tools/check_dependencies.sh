@@ -84,7 +84,7 @@ fi
 
 removals="$(grep -rn --include='*.swift' 'removeItem(' "$SOURCES" "$ROOT_DIR/Apps" 2>/dev/null |
   grep -v "$SOURCES/TreewiseFileSystem/FileOperationRunner.swift:" |
-  grep -v "$SOURCES/TreewiseFileSystem/FileCopier.swift:" |
+  grep -v "$SOURCES/TreewiseFileSystem/FileCopier+Removing.swift:" |
   grep -v "$SOURCES/TreewiseFileSystem/PromiseInbox.swift:" |
   grep -v "$SOURCES/TreewiseFileSystem/FolderTemplateStore.swift:" |
   grep -v "$SOURCES/TreewiseFileSystem/SmartFiling/SmartFilingStore.swift:" |

@@ -26,6 +26,9 @@ public protocol FileOperating: FileSystemProviding {
     ) async throws -> FileItem
     /// Moves an item to the Trash.
     func trash(_ id: FileItem.ID) async throws -> TrashedItem
+    /// Moves an item to the Trash, also a locked one, for Undo: the copy of a locked file is
+    /// locked too, and Undo takes away what Treewise made.
+    func trashEvenLocked(_ id: FileItem.ID) async throws -> TrashedItem
     /// Deletes an item for good, a folder with everything in it, as the user confirmed
     /// where its location has no Trash (ADR 0128). It cannot be undone.
     func deletePermanently(_ id: FileItem.ID) async throws
@@ -36,6 +39,11 @@ public protocol FileOperating: FileSystemProviding {
 }
 
 extension FileOperating {
+    /// Where nothing is locked, the same as `trash`.
+    public func trashEvenLocked(_ id: FileItem.ID) async throws -> TrashedItem {
+        try await trash(id)
+    }
+
     /// Copies an item into a folder under a name, without reporting its files.
     public func copy(_ item: FileItem, into folder: FileItem.ID, as name: String) async throws
         -> FileItem
@@ -77,7 +85,8 @@ extension FileOperating {
         let renamed = try await move(item, into: folder, as: name)
         return OperationResult(
             items: [renamed],
-            undo: .relocate([Relocation(item: renamed.id, folder: folder, name: item.name)]))
+            undo: .relocate([Relocation(item: renamed.id, folder: folder, name: item.name)]),
+            handled: [item.id])
     }
 
     /// The folder of `item`, once no other item there has `name`.
@@ -131,6 +140,12 @@ extension FileOperating {
     /// - Throws: when the first item cannot go there, so nothing changed.
     @discardableResult
     public func moveToTrash(_ ids: [FileItem.ID]) async throws -> OperationResult {
+        try await moveToTrash(ids) { try await trash($0) }
+    }
+
+    private func moveToTrash(
+        _ ids: [FileItem.ID], _ trash: (FileItem.ID) async throws -> TrashedItem
+    ) async throws -> OperationResult {
         var trashed: [TrashedItem] = []
         let failure = try await each(ids) { id in
             try Task.checkCancellation()
@@ -171,7 +186,7 @@ extension FileOperating {
         case .relocate(let relocations):
             return try await relocate(relocations)
         case .trash(let ids):
-            return try await moveToTrash(ids)
+            return try await moveToTrash(ids) { try await trashEvenLocked($0) }
         case .restore(let trashed):
             var restored: [FileItem] = []
             let failure = try await each(trashed) { restored.append(try await restore($0)) }

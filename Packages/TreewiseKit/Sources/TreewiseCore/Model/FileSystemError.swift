@@ -11,6 +11,8 @@ public enum FileSystemError: Error, Hashable, Sendable {
     case alreadyExists(FileItem.ID)
     /// The name cannot be given to an item (`FileName.isValid`).
     case invalidName(String)
+    /// A folder would go into itself, or into a folder in it.
+    case intoItself(FileItem.ID)
     /// The operation was cancelled; what was done before stays done.
     case cancelled
     /// A copy did not match its source, so the source was kept.

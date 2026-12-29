@@ -11,7 +11,7 @@ enum FileCopier {
     /// The start of a partial copy's name; a leading dot keeps it out of other apps' lists.
     static let partialPrefix = ".treewise-partial-"
 
-    private static let logger = Logger(subsystem: LogSubsystem.name, category: "FileCopier")
+    static let logger = Logger(subsystem: LogSubsystem.name, category: "FileCopier")
 
     private static let queue = DispatchQueue(
         label: "me.m-domain.treewise.copy", qos: .userInitiated)
@@ -83,52 +83,6 @@ enum FileCopier {
         }
     }
 
-    /// Runs `move`, which gives a copy its name. The copy of a locked file is locked too, and
-    /// a locked file takes no other name: it is unlocked for as long as that takes.
-    private static func unlocking(
-        _ partial: URL, whileItMovesTo destination: URL, _ move: () throws -> Void
-    ) throws {
-        let wasLocked = unlock(partial)
-        try move()
-        guard wasLocked else { return }
-        try FileManager.default.setAttributes([.immutable: true], ofItemAtPath: destination.path)
-    }
-
-    /// Whether a file is Locked, as Finder's Get Info calls it.
-    static func isLocked(_ file: URL) -> Bool {
-        let attributes = try? FileManager.default.attributesOfItem(atPath: file.path)
-        return attributes?[.immutable] as? Bool == true
-    }
-
-    /// Unlocks Treewise's own copy of a locked file.
-    ///
-    /// - Returns: whether it was locked.
-    @discardableResult
-    private static func unlock(_ copy: URL) -> Bool {
-        guard isLocked(copy) else { return false }
-        do {
-            try FileManager.default.setAttributes([.immutable: false], ofItemAtPath: copy.path)
-        } catch {
-            logger.error("A copy could not be unlocked: \(error.localizedDescription)")
-        }
-        return true
-    }
-
-    /// Removes a partial copy Treewise made itself; one it cannot remove is logged, as it
-    /// stays behind, hidden, under its partial name.
-    private static func removePartial(_ partial: URL) {
-        guard FileManager.default.fileExists(atPath: partial.path) else { return }
-        do {
-            unlock(partial)
-            let entries = FileManager.default.enumerator(
-                at: partial, includingPropertiesForKeys: nil)
-            while let entry = entries?.nextObject() as? URL { unlock(entry) }
-            try FileManager.default.removeItem(at: partial)
-        } catch {
-            logger.error("A partial copy could not be removed: \(error.localizedDescription)")
-        }
-    }
-
     /// The total size and number of items of a file or folder, for verifying a copy.
     static func footprint(of url: URL) -> Footprint {
         let keys: Set<URLResourceKey> = [.fileSizeKey, .isSymbolicLinkKey]
@@ -147,7 +101,7 @@ enum FileCopier {
     /// stopped before each file; `onFile` hears of each file and of its bytes.
     /// Packages and symbolic links are copied whole, links as links. `copied`
     /// counts the bytes copied so far.
-    private static func copyTree(
+    static func copyTree(
         _ source: URL, to destination: URL, onFile: @escaping FileCopyProgress,
         control: TransferControl,
         copied: inout Int64

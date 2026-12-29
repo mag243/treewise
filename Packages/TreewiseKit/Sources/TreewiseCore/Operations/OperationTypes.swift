@@ -79,11 +79,14 @@ public struct TrashedItem: Sendable, Hashable {
     public var trashID: FileItem.ID
     /// Its identity before it was moved to the Trash.
     public var originalID: FileItem.ID
+    /// Whether it was locked, which it is again once it is put back.
+    public var wasLocked: Bool
 
     /// Creates a trashed item.
-    public init(trashID: FileItem.ID, originalID: FileItem.ID) {
+    public init(trashID: FileItem.ID, originalID: FileItem.ID, wasLocked: Bool = false) {
         self.trashID = trashID
         self.originalID = originalID
+        self.wasLocked = wasLocked
     }
 }
 
@@ -104,6 +107,27 @@ public indirect enum UndoRecord: Sendable, Hashable {
     /// Undo several steps in this order, or none of them: between two of them an item has a
     /// name no list shows.
     case together([UndoRecord])
+
+    /// The items it takes away from where they are.
+    public var takenAway: Set<FileItem.ID> {
+        switch self {
+        case .none, .restore, .archiveVersion: []
+        case .relocate(let relocations): Set(relocations.map(\.item))
+        case .trash(let ids): Set(ids)
+        case .sequence(let records), .together(let records):
+            records.reduce(into: []) { $0.formUnion($1.takenAway) }
+        }
+    }
+
+    /// The folders it moves or renames items into.
+    public var foldersMovedInto: Set<FileItem.ID> {
+        switch self {
+        case .none, .trash, .restore, .archiveVersion: []
+        case .relocate(let relocations): Set(relocations.map(\.folder))
+        case .sequence(let records), .together(let records):
+            records.reduce(into: []) { $0.formUnion($1.foldersMovedInto) }
+        }
+    }
 }
 
 /// What an operation did: the items it produced, and how to undo it.

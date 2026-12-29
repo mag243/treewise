@@ -12,6 +12,9 @@ public enum FailureMessage {
                 localized: "The name “\(name)” can’t be used.", bundle: bundle, locale: locale)
         case .cancelled:
             return String(localized: "The operation was stopped.", bundle: bundle, locale: locale)
+        case .intoItself:
+            return String(
+                localized: "A folder can’t go into itself.", bundle: bundle, locale: locale)
         case .archiveReadOnly:
             return String(
                 localized: "An archive of this kind can’t be changed. Extract it first.",
@@ -71,7 +74,7 @@ public enum FailureMessage {
         case .archiveDamaged, .archivePasswordProtected, .archiveFormatUnknown,
             .archiveChangedSince:
             return archiveText(for: failure, name: name, bundle: bundle, locale: locale)
-        case .invalidName, .cancelled, .unexpected, .notEjected, .archiveReadOnly:
+        case .invalidName, .intoItself, .cancelled, .unexpected, .notEjected, .archiveReadOnly:
             preconditionFailure("failure is about one item; text(for:) explains the others")
         }
     }

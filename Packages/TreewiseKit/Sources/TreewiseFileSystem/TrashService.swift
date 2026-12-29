@@ -24,6 +24,23 @@ public struct TrashService: Sendable {
     /// - Throws: `notFound`, `notWritable`, or `trashUnavailable` when the
     ///   volume has no Trash.
     public func trash(_ id: FileItem.ID) throws -> TrashedItem {
+        try trash(id, wasLocked: false)
+    }
+
+    /// Moves an item to the Trash, also a locked one, which is unlocked there and locked again
+    /// as it is put back; one that cannot go there stays locked.
+    func trashEvenLocked(_ id: FileItem.ID) throws -> TrashedItem {
+        let file = URL(fileURLWithPath: id.rawValue)
+        guard FileCopier.unlock(file) else { return try trash(id) }
+        do {
+            return try trash(id, wasLocked: true)
+        } catch {
+            FileCopier.lock(file)
+            throw error
+        }
+    }
+
+    private func trash(_ id: FileItem.ID, wasLocked: Bool) throws -> TrashedItem {
         // iOS answers "no Trash" before it looks for the item; a missing item
         // is not found wherever it is. A broken symbolic link still counts.
         guard (try? FileManager.default.attributesOfItem(atPath: id.rawValue)) != nil else {
@@ -37,7 +54,7 @@ public struct TrashService: Sendable {
             throw FileSystemError.mapping(error, for: id)
         }
         guard let path = trashURL?.path else { throw FileSystemError.trashUnavailable(id) }
-        return TrashedItem(trashID: FileItem.ID(path), originalID: id)
+        return TrashedItem(trashID: FileItem.ID(path), originalID: id, wasLocked: wasLocked)
     }
 
     /// Moves an item back from the Trash to where it was.
@@ -51,6 +68,9 @@ public struct TrashService: Sendable {
                 to: URL(fileURLWithPath: trashed.originalID.rawValue))
         } catch {
             throw FileSystemError.mapping(error, for: trashed.originalID)
+        }
+        if trashed.wasLocked {
+            FileCopier.lock(URL(fileURLWithPath: trashed.originalID.rawValue))
         }
     }
 }

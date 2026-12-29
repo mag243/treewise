@@ -99,6 +99,36 @@
             #expect(try names(directory, in: "to") == [])
         }
 
+        /// By its path, and by a path through a link to it.
+        @Test(arguments: ["x", "x/sub", "door/sub"], [TransferMode.copy, .move])
+        func aFolderDoesNotGoIntoItself(_ target: String, _ mode: TransferMode) async throws {
+            let directory = try TempDirectory()
+            try directory.makeFolder("x/sub")
+            try directory.makeFile("x/a.txt", contents: "a")
+            try directory.makeSymlink("door", to: "x")
+            let runner = runner(directory)
+            let folder = try await runner.item(at: id(directory, "x"))
+
+            await #expect(throws: FileSystemError.intoItself(folder.id)) {
+                try await runner.transfer(
+                    [folder], to: id(directory, target), mode: mode, resolver: ScriptedResolver())
+            }
+            #expect(try names(directory, in: "x") == ["a.txt", "sub"])
+            #expect(try names(directory, in: "x/sub") == [])
+        }
+
+        /// A copy of a link goes anywhere, also into the folder the link leads to.
+        @Test func aLinkIsCopiedIntoTheFolderItLeadsTo() async throws {
+            let directory = try TempDirectory()
+            try directory.makeFolder("x")
+            try directory.makeSymlink("link", to: "x")
+            let runner = runner(directory)
+            try await runner.transfer(
+                [try await runner.item(at: id(directory, "link"))], to: id(directory, "x"),
+                mode: .copy, resolver: ScriptedResolver())
+            #expect(try names(directory, in: "x") == ["link"])
+        }
+
         @Test func changesTheArchiveALinkLeadsToAndUndoes() async throws {
             let directory = try TempDirectory()
             try makeArchive(directory, "Real.zip")

@@ -18,6 +18,7 @@ import TreewiseUI
             .trashUnavailable("/Volumes/T7/x.txt"),
             "“x.txt” can’t be moved to the Trash because its volume has no Trash."
         ),
+        (.intoItself("/Users/x/Work"), "A folder can’t go into itself."),
         (.cancelled, "The operation was stopped."),
         (
             .outsideBoundary("/Users/x/Secret.md"),
