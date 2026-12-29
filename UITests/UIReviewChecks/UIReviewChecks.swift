@@ -73,6 +73,9 @@ enum UIReviewChecks {
         let snapshot: any XCUIElementSnapshot
         /// The list it is in, if any.
         let list: CGRect?
+        /// What clips it: its list, or the collection the iPad and the iPhone draw a folder
+        /// with.
+        let clip: CGRect?
         /// Whether that list has a scroller, so what it cuts off can be scrolled to.
         let listScrolls: Bool
         /// Whether that list has a scroller for its width, so a column beside it can be
@@ -92,7 +95,7 @@ enum UIReviewChecks {
     ) -> [UIReviewFinding] {
         var placed: [Placed] = []
         var lists: [any XCUIElementSnapshot] = []
-        collect(window, in: nil, holder: nil, into: &placed, lists: &lists)
+        collect(window, in: Around(), into: &placed, lists: &lists)
         let leaves = placed.filter { leafTypes.contains($0.snapshot.elementType) }
         var found: [UIReviewFinding] = []
         found += collapsed(leaves)
@@ -123,28 +126,15 @@ enum UIReviewChecks {
         return found
     }
 
-    /// The list an element is in: its frame and its scrollers.
-    private struct InList {
-        let frame: CGRect
-        let scrollers: [CGRect]
-
-        @MainActor
-        init(_ list: any XCUIElementSnapshot) {
-            frame = list.frame
-            scrollers = list.children.filter { $0.elementType == .scrollBar }
-                .map { $0.frame }
-        }
-    }
-
     private static func collect(
-        _ snapshot: any XCUIElementSnapshot, in list: InList?,
-        holder: (any XCUIElementSnapshot)?, into placed: inout [Placed],
+        _ snapshot: any XCUIElementSnapshot, in around: Around, into placed: inout [Placed],
         lists: inout [any XCUIElementSnapshot]
     ) {
         // The system keyboard's window is not Treewise's to lay out: iOS reports some of its
         // buttons twice, as the dictation key in the bar beside the keyboard itself.
         guard !isKeyboardWindow(snapshot) else { return }
         let frame = snapshot.frame
+        let list = around.list
         // What a list scrolled out of sight, above or below it, is not on screen; beside it,
         // it is cut off.
         if let list, !frame.isEmpty, frame.maxY <= list.frame.minY || frame.minY >= list.frame.maxY
@@ -153,18 +143,20 @@ enum UIReviewChecks {
         }
         placed.append(
             Placed(
-                snapshot: snapshot, list: list?.frame,
+                snapshot: snapshot, list: list?.frame, clip: around.clip,
                 listScrolls: list?.scrollers.isEmpty == false,
                 listScrollsAside: list?.scrollers.contains { $0.width > $0.height } ?? false,
-                holder: holder))
-        var list = list
+                holder: around.holder))
+        var inside = around
+        if snapshot.elementType == .collectionView { inside.clip = frame }
         if snapshot.elementType == .scrollView {
             lists.append(snapshot)
-            list = InList(snapshot)
+            inside.list = InList(snapshot)
+            inside.clip = frame
         }
-        let holds = holderTypes.contains(snapshot.elementType) ? snapshot : holder
+        if holderTypes.contains(snapshot.elementType) { inside.holder = snapshot }
         for child in snapshot.children {
-            collect(child, in: list, holder: holds, into: &placed, lists: &lists)
+            collect(child, in: inside, into: &placed, lists: &lists)
         }
     }
 
@@ -214,8 +206,8 @@ enum UIReviewChecks {
 
     /// The part of an element that shows: inside its list, which clips what it scrolls.
     private static func visible(_ placed: Placed) -> CGRect {
-        guard let list = placed.list else { return placed.snapshot.frame }
-        let inside = placed.snapshot.frame.intersection(list)
+        guard let clip = placed.clip else { return placed.snapshot.frame }
+        let inside = placed.snapshot.frame.intersection(clip)
         return inside.isNull ? .zero : inside
     }
 
@@ -336,5 +328,27 @@ enum UIReviewChecks {
 
     static func name(of type: XCUIElement.ElementType) -> String {
         names[type] ?? "element \(type.rawValue)"
+    }
+}
+
+extension UIReviewChecks {
+    /// The list an element is in: its frame and its scrollers.
+    fileprivate struct InList {
+        let frame: CGRect
+        let scrollers: [CGRect]
+
+        @MainActor
+        init(_ list: any XCUIElementSnapshot) {
+            frame = list.frame
+            scrollers = list.children.filter { $0.elementType == .scrollBar }
+                .map { $0.frame }
+        }
+    }
+
+    /// What an element is in, as `Placed` tells it.
+    fileprivate struct Around {
+        var list: InList?
+        var clip: CGRect?
+        var holder: (any XCUIElementSnapshot)?
     }
 }
