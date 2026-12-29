@@ -13,11 +13,13 @@ extension BrowserState {
     /// `alongside` is what the same step changes beside the files, undone after them and
     /// redone after them (ADR 0139). `touching` are the folders whose entries the step
     /// changed, which its undo and redo change again and tell as changed (ADR 0112).
+    /// Returns the step's mark, for a button that takes back this step alone (ADR 0215).
+    @discardableResult
     func registerUndo(
         _ record: Task<UndoRecord, Never>, name: String, undoManager: UndoManager?,
         alongside: UndoAlongside? = nil, touching: Set<FileItem.ID> = []
-    ) {
-        guard let undoManager else { return }
+    ) -> UndoMark? {
+        guard let undoManager else { return nil }
         // The step itself holds the browser, as an undo manager keeps no target alive and the
         // history outlives the window it was made in.
         undoManager.registerUndo(withTarget: self) { [browser = self] _ in
@@ -33,6 +35,9 @@ extension BrowserState {
                 touching: touching)
         }
         undoManager.setActionName(name)
+        let mark = UndoQueue.note(stepOf: undoManager)
+        lastStep = mark
+        return mark
     }
 
     /// Performs an undo record and returns the record that redoes it.

@@ -33,6 +33,7 @@ extension BrowserState {
         guard !layout.panes.contains(where: { $0.activeTab.folder == folder }),
             let target = try? await fileSystem.item(at: folder)
         else { return }
+        transferStep = lastStep
         transferNote = TransferNote(
             mode: mode, item: items.count == 1 ? items[0].name : nil, count: items.count,
             folder: folder, folderName: target.name)

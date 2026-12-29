@@ -14,6 +14,7 @@ the smallest, is in the commits.
 - Replacing a folder with a folder or file from inside it no longer moves that item to the Trash as well.
 - When moving, copying or deleting stops partway, you can undo the part that was done.
 - Undo pressed twice in quick succession takes back both steps, one after the other.
+- Undo at the bottom of the window and Undo Rename after Suggest Names only take back what they stand next to. Once you do something else, also in another window, they disappear.
 - Locked files can be copied.
 - Changing an archive that you opened through a link keeps the link and can be undone.
 - Numbers of 19 digits or more in file names or in a pattern no longer stop Treewise or its name suggestions.

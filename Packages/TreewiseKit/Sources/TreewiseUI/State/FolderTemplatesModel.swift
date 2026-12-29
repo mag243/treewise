@@ -280,6 +280,7 @@ public final class FolderTemplatesModel {
             model.register(redo, named: name, undoManager)
         }
         undoManager.setActionName(name)
+        UndoQueue.note(stepOf: undoManager)
     }
 
     /// Performs a change and returns the one that undoes it, or nil when it failed.

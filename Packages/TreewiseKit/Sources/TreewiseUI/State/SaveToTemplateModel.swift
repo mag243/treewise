@@ -86,6 +86,7 @@ final class SettingsUndo {
             undo.register(step.reversed, named: name, undoManager)
         }
         undoManager.setActionName(name)
+        UndoQueue.note(stepOf: undoManager)
     }
 
     func wait() async { await changing?.value }
