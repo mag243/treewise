@@ -7,21 +7,24 @@ import TreewiseUI
 final class NameReviewResultView: NSView, NSTableViewDataSource, NSTableViewDelegate {
 
     private let names: [String]
+    private lazy var undoButton = ClosureButton(
+        title: String(localized: "Undo Rename"), run: { [weak self] in self?.undo() })
+    private let done: @MainActor () -> Void
+    /// The renaming, once it is registered for Undo.
+    private var step: UndoMark?
 
-    /// The view for `outcome`; `undo` takes the renaming back, `done` closes.
-    init(
-        outcome: BatchRenameOutcome, undo: @escaping @MainActor () -> Void,
-        done: @escaping @MainActor () -> Void
-    ) {
+    /// The view for `outcome`; `done` closes, also after Undo Rename.
+    init(outcome: BatchRenameOutcome, done: @escaping @MainActor () -> Void) {
         names = outcome.renamed.map(\.item.name)
+        self.done = done
         super.init(frame: .zero)
+        undoButton.isHidden = true
         let title = NSTextField(
             labelWithString: String(localized: "\(outcome.renamed.count) items renamed"))
         title.font = .preferredFont(forTextStyle: .headline)
         var views: [NSView] = [title]
         if let failure = outcome.failure { views.append(Self.warning(failure)) }
         views.append(list())
-        let undoButton = ClosureButton(title: String(localized: "Undo Rename"), run: undo)
         let doneButton = ClosureButton(title: String(localized: "Done"), run: done)
         let buttons = SheetLayout.buttonRow(cancel: nil, confirm: doneButton)
         buttons.insertView(undoButton, at: 0, in: .trailing)
@@ -44,6 +47,17 @@ final class NameReviewResultView: NSView, NSTableViewDataSource, NSTableViewDele
                 equalTo: stack.widthAnchor, constant: -SheetLayout.margin * 2
             ).isActive = true
         }
+    }
+
+    private func undo() {
+        step?.undo()
+        done()
+    }
+
+    /// Offers Undo Rename for as long as Undo takes back `step` (ADR 0215).
+    func offerUndo(of step: UndoMark?) {
+        self.step = step
+        Observing.follow(self) { $0.undoButton.isHidden = $0.step?.isNext != true }
     }
 
     @available(*, unavailable)

@@ -99,6 +99,40 @@ extension LaunchTests {
                 timeout: Self.launchTimeout), "a year made by hand has the template's pattern")
     }
 
+    /// The sheet that made the change is gone by the time of the Undo.
+    @MainActor
+    func testUndoTakesFollowTemplateBack() throws {
+        try seedYearTemplate()
+        try makeYears()
+        let app = try launchApp()
+        follow(in: app, others: false)
+        checkMarks(of: 1, in: app)
+        waitUntilUndoable("Undo Follow Template", in: app)
+        app.typeKey("z", modifierFlags: .command)
+        checkMarks(of: 0, in: app)
+        XCTAssertEqual(app.state, .runningForeground, "Treewise keeps running")
+    }
+
+    @MainActor
+    func testUndoTakesStopFollowingBack() throws {
+        try seedYearTemplate()
+        try makeYears()
+        let app = try launchApp()
+        follow(in: app, others: false)
+        checkMarks(of: 1, in: app)
+        let window = app.windows.firstMatch
+        window.tables.staticTexts["2025"].click()
+        app.typeKey("p", modifierFlags: [.command, .shift])
+        let stop = window.groups["Details"].buttons["Stop Following “\(Self.yearTemplate)”"]
+        XCTAssertTrue(stop.appeared(timeout: Self.launchTimeout))
+        stop.click()
+        checkMarks(of: 0, in: app)
+        waitUntilUndoable("Undo Stop Following", in: app)
+        app.typeKey("z", modifierFlags: .command)
+        checkMarks(of: 1, in: app)
+        XCTAssertEqual(app.state, .runningForeground, "Treewise keeps running")
+    }
+
     @MainActor
     func testAChangedPatternAsksForTheTemplateFirst() throws {
         try seedYearTemplate()

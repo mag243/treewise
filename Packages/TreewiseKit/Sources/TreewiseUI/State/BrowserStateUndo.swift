@@ -7,21 +7,24 @@ extension BrowserState {
     /// `UndoManager` calls its handlers synchronously and expects the redo to
     /// be registered during the undo, while the undo itself is async. So each
     /// handler starts the inverse in a task and at once registers the next
-    /// step, which waits for that task's record (ADR 0018).
+    /// step, which waits for that task's record (ADR 0018). The inverses run one after
+    /// another (`UndoQueue`).
     ///
     /// `alongside` is what the same step changes beside the files, undone after them and
     /// redone after them (ADR 0139). `touching` are the folders whose entries the step
     /// changed, which its undo and redo change again and tell as changed (ADR 0112).
+    /// Returns the step's mark, for a button that takes back this step alone (ADR 0215).
+    @discardableResult
     func registerUndo(
         _ record: Task<UndoRecord, Never>, name: String, undoManager: UndoManager?,
         alongside: UndoAlongside? = nil, touching: Set<FileItem.ID> = []
-    ) {
-        guard let undoManager else { return }
+    ) -> UndoMark? {
+        guard let undoManager else { return nil }
         // The step itself holds the browser, as an undo manager keeps no target alive and the
         // history outlives the window it was made in.
         undoManager.registerUndo(withTarget: self) { [browser = self] _ in
             browser.transferNote = nil
-            let inverse = Task { @MainActor in
+            let inverse = UndoQueue.of(undoManager).run {
                 let redo = await browser.performUndo(record.value)
                 await alongside?.undo()
                 browser.folderChanges.note(touching)
@@ -32,6 +35,9 @@ extension BrowserState {
                 touching: touching)
         }
         undoManager.setActionName(name)
+        let mark = UndoQueue.note(stepOf: undoManager)
+        lastStep = mark
+        return mark
     }
 
     /// Performs an undo record and returns the record that redoes it.
@@ -39,7 +45,7 @@ extension BrowserState {
         guard let operations else { return .none }
         do {
             let result = try await operations.undo(record)
-            failure = nil
+            failure = result.failure
             if case .relocate(let relocations) = record,
                 relocations.count == result.items.count
             {

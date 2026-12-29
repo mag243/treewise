@@ -79,7 +79,9 @@ enum NameTokenizer {
                 rest = rest.dropFirst(length)
             } else if let first = rest.first, first.isNumber {
                 let digits = rest.prefix { $0.isNumber }
-                tokens.append(.number(String(digits)))
+                // One too long to count, such as a video's identity, is text.
+                let counts = digits.count <= NameTemplate.mostSeriesDigits
+                tokens.append(counts ? .number(String(digits)) : .text(String(digits)))
                 rest = rest.dropFirst(digits.count)
             } else if let first = rest.first, first.isLetter {
                 let words = textRun(at: rest)

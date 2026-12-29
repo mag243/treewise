@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import Testing
 import TreewiseCore
 import TreewiseTestSupport
@@ -48,6 +49,26 @@ import TreewiseTestSupport
         _ = try await forgetWhileItIsRead()
         #expect(keeper.learned.map(\.folder.path) == [other.rawValue])
         #expect(keeper.learned.first?.status == .ready)
+    }
+
+    /// The moment what was learned is shown is also the moment its size is asked for.
+    @Test func turningSmartFilingOffAsAFolderIsReadyShowsNothing() async throws {
+        stopWhenReady()
+        await harness.gate.open()
+        #expect(await eventuallyOnDisk { keeper.learned.isEmpty })
+        await keeper.settle()
+        #expect(keeper.learned.isEmpty)
+    }
+
+    /// Stops the keeper as soon as a change shows the folder as ready.
+    private func stopWhenReady() {
+        let keeper = keeper
+        guard keeper.learned.first?.status != .ready else { return keeper.stop() }
+        withObservationTracking {
+            _ = keeper.learned
+        } onChange: {
+            Task { @MainActor in stopWhenReady() }
+        }
     }
 
     @Test func turningSmartFilingOffKeepsWhatWasLearned() async throws {

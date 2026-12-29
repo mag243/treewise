@@ -37,6 +37,27 @@ import TreewiseCore
         #expect(problem("R \(series)") == nil)
     }
 
+    /// Numbers and widths no `Int` could count on from (their sums would end the app).
+    @Test(arguments: [
+        "{seq:1000000000000000000-}", "{seq:9223372036854775807}", "{seq:1000000000000000000+5}",
+        "{seq:5-:19}", "{seq::999999999999}",
+    ])
+    func refusesNumbersTooLongToCount(_ series: String) {
+        #expect(problem("R \(series)") != nil)
+    }
+
+    @Test func countsUpToTheLongestNumber() throws {
+        let longest = String(repeating: "9", count: NameTemplate.mostSeriesDigits)
+        #expect(try template("R {seq:\(longest)-}").matches("R \(longest)"))
+        #expect(try template("R {seq:5-:18}").matches("R 000000000000000005"))
+    }
+
+    @Test func leavesOutANameWithANumberTooLongToCount() throws {
+        #expect(
+            try next("R {seq}", after: ["R 4", "R 9223372036854775807", "R 99999999999999999999"])
+                == "R 5")
+    }
+
     @Test(arguments: [
         "{seq:1}", "{seq:0}", "{seq:x}", "{seq:4-2}", "{seq:3-3}", "{seq:-4}", "{seq:1-4-6}",
         "{seq:a-b}", "{seq:2,2}", "{seq:4,2}", "{seq:2,}", "{seq:,2}", "{seq:2,4-6}",

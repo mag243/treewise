@@ -76,7 +76,9 @@ public enum TemplateDeriver {
             let whole = NSRange(stem.startIndex..., in: stem)
             guard let match = expression.firstMatch(in: stem, range: whole),
                 let word = Range(match.range(at: 1), in: stem),
-                let digits = Range(match.range(at: 2), in: stem), let number = Int(stem[digits])
+                let digits = Range(match.range(at: 2), in: stem),
+                stem[digits].count <= NameTemplate.mostSeriesDigits,
+                let number = Int(stem[digits])
             else { return nil }
             return (String(stem[word]), number)
         }

@@ -2,7 +2,8 @@ import Foundation
 import Testing
 import TreewiseCore
 import TreewiseTestSupport
-import TreewiseUI
+
+@testable import TreewiseUI
 
 /// After moving or copying elsewhere the user stays where they were, and is told where the
 /// items went (ADR 0204).
@@ -54,5 +55,40 @@ import TreewiseUI
         await browser.navigate(pane: 0, to: "projects")
         try await sendNotes(.copy, in: browser)
         #expect(browser.transferNote == nil)
+    }
+
+    @Test func undoOfTheNoteTakesBackTheMove() async throws {
+        let browser = await browser()
+        try await sendNotes(.move, in: browser)
+        let step = try #require(browser.transferStep)
+        #expect(step.isNext)
+        step.undo()
+        await UndoQueue.of(undoManager).run {}.value
+        #expect(try await fileSystem.item(at: "doc2").parentID == "documents")
+        #expect(!step.isNext)
+    }
+
+    /// All windows share one history, so what another window does comes on top.
+    @Test func whatAnotherWindowDoesEndsTheUndoOfTheNote() async throws {
+        let browser = await browser()
+        let other = await makeBrowser(fileSystem: fileSystem, at: "documents")
+        try await sendNotes(.move, in: browser)
+        let step = try #require(browser.transferStep)
+        _ = await other.newFolder(undoManager: undoManager)
+
+        #expect(browser.transferNote != nil, "where it went stays said")
+        #expect(!step.isNext)
+        step.undo()
+        await UndoQueue.of(undoManager).run {}.value
+        #expect(try await fileSystem.item(at: "doc2").parentID == "projects")
+    }
+
+    @Test func aSettingChangedLaterEndsTheUndoOfTheNote() async throws {
+        let browser = await browser()
+        try await sendNotes(.move, in: browser)
+        let step = try #require(browser.transferStep)
+        SettingsUndo().register(
+            UndoAlongside(undo: {}, redo: {}), named: "Save to Template", undoManager)
+        #expect(!step.isNext)
     }
 }

@@ -20,6 +20,7 @@ final class PaneStatusBar: NSStackView {
     /// Go to and Undo after what was moved or copied (ADR 0204).
     private let noteButtons = NSStackView()
     private var note: TransferNote?
+    private var offersUndo = false
     private let viewButtons: NSSegmentedControl
     private let choose: (ViewMode) -> Void
 
@@ -63,19 +64,19 @@ final class PaneStatusBar: NSStackView {
         viewButtons.selectedSegment = Self.modes.firstIndex(of: mode) ?? 0
     }
 
-    /// Shows the way to where items went, and back; `nil` hides it.
+    /// Shows the way to where items went, and back with `step` while Undo takes back that
+    /// one (ADR 0215); a `nil` note hides both.
     func show(
         note: TransferNote?, goTo: @escaping @MainActor (FileItem.ID) -> Void,
-        undo: @escaping @MainActor () -> Void
+        undoing step: UndoMark?
     ) {
-        guard note != self.note else { return }
+        guard note != self.note || offersUndo != (step != nil) else { return }
         self.note = note
+        offersUndo = step != nil
         noteButtons.isHidden = note == nil
         guard let note else { return noteButtons.setViews([], in: .leading) }
-        let buttons = [
-            LinkButton(TransferNoteText.goTo(note)) { goTo(note.folder) },
-            LinkButton(String(localized: "Undo"), run: undo),
-        ]
+        var buttons = [LinkButton(TransferNoteText.goTo(note)) { goTo(note.folder) }]
+        if let step { buttons.append(LinkButton(String(localized: "Undo")) { step.undo() }) }
         noteButtons.setViews(buttons, in: .leading)
     }
 

@@ -1,3 +1,5 @@
+import TreewiseCore
+
 /// A series of a year, learned from the numbers that names give it in complete years
 /// (ADR 0090, ADR 0193): where it starts, where it ends when two years show it, the numbers
 /// it skips, and how wide they are written.
@@ -25,6 +27,7 @@ enum SeriesLearner {
     /// `values[i]`.
     static func series(values: [String], years: [Int], latest: Int? = nil) -> Learned? {
         precondition(values.count == years.count, "values and years have the same count")
+        guard values.allSatisfy({ $0.count <= NameTemplate.mostSeriesDigits }) else { return nil }
         let numbers = values.compactMap(Int.init)
         guard numbers.count == values.count, let highest = years.max() else { return nil }
         let latest = max(highest, latest ?? highest)

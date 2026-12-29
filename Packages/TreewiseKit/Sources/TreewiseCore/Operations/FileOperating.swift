@@ -125,18 +125,44 @@ extension FileOperating {
         return OperationResult(items: [created], undo: .trash([created.id]))
     }
 
-    /// Moves items to the Trash.
+    /// Moves items to the Trash. One that cannot go there ends it, with those before it in
+    /// the Trash and in the result's undo record.
+    ///
+    /// - Throws: when the first item cannot go there, so nothing changed.
     @discardableResult
     public func moveToTrash(_ ids: [FileItem.ID]) async throws -> OperationResult {
         var trashed: [TrashedItem] = []
-        for id in ids {
+        let failure = try await each(ids) { id in
             try Task.checkCancellation()
             trashed.append(try await trash(id))
         }
-        return OperationResult(items: [], undo: .restore(trashed))
+        return OperationResult(
+            items: [], undo: .restore(trashed), handled: trashed.map(\.originalID),
+            failure: failure)
     }
 
-    /// Performs an undo record, and returns the record that redoes it.
+    /// Runs `body` for each element, up to the first that fails.
+    ///
+    /// - Returns: what ended it, or nil when every element was done.
+    /// - Throws: the error of the first element, as nothing was done then.
+    private func each<Element>(
+        _ elements: [Element], _ body: (Element) async throws -> Void
+    ) async throws -> FileSystemError? {
+        for (index, element) in elements.enumerated() {
+            do {
+                try await body(element)
+            } catch {
+                guard index > 0 else { throw error }
+                return FileSystemError(error)
+            }
+        }
+        return nil
+    }
+
+    /// Performs an undo record, and returns the record that redoes it. A step that fails
+    /// ends it, with the steps before it in the record that redoes them.
+    ///
+    /// - Throws: when nothing could be undone.
     @discardableResult
     public func undo(_ record: UndoRecord) async throws -> OperationResult {
         switch record {
@@ -148,8 +174,9 @@ extension FileOperating {
             return try await moveToTrash(ids)
         case .restore(let trashed):
             var restored: [FileItem] = []
-            for item in trashed { restored.append(try await restore(item)) }
-            return OperationResult(items: restored, undo: .trash(restored.map(\.id)))
+            let failure = try await each(trashed) { restored.append(try await restore($0)) }
+            return OperationResult(
+                items: restored, undo: .trash(restored.map(\.id)), failure: failure)
         case .archiveVersion(let version):
             guard let archives = self as? any ArchiveOperating else {
                 throw FileSystemError.notWritable(version.archive)
@@ -157,27 +184,46 @@ extension FileOperating {
             return OperationResult(
                 items: [], undo: .archiveVersion(try await archives.restore(version)))
         case .sequence(let records):
-            var items: [FileItem] = []
-            var redo: [UndoRecord] = []
-            for step in records {
+            return try await undo(inOrder: records)
+        case .together(let records):
+            var result = try await undo(inOrder: records)
+            if let failure = result.failure {
+                try await undo(result.undo)
+                throw failure
+            }
+            if case .sequence(let redo) = result.undo { result.undo = .together(redo) }
+            return result
+        }
+    }
+
+    private func undo(inOrder records: [UndoRecord]) async throws -> OperationResult {
+        var items: [FileItem] = []
+        var redo: [UndoRecord] = []
+        var failure: FileSystemError?
+        for step in records where failure == nil {
+            do {
                 let result = try await undo(step)
                 items += result.items
                 redo.insert(result.undo, at: 0)
+                failure = result.failure
+            } catch {
+                guard !redo.isEmpty else { throw error }
+                failure = FileSystemError(error)
             }
-            return OperationResult(items: items, undo: .sequence(redo))
         }
+        return OperationResult(items: items, undo: .sequence(redo), failure: failure)
     }
 
     private func relocate(_ relocations: [Relocation]) async throws -> OperationResult {
         var moved: [FileItem] = []
         var back: [Relocation] = []
-        for relocation in relocations {
+        let failure = try await each(relocations) { relocation in
             let item = try await item(at: relocation.item)
             guard let origin = item.parentID else { throw FileSystemError.notWritable(item.id) }
             let result = try await move(item, into: relocation.folder, as: relocation.name)
             moved.append(result)
             back.append(Relocation(item: result.id, folder: origin, name: item.name))
         }
-        return OperationResult(items: moved, undo: .relocate(back))
+        return OperationResult(items: moved, undo: .relocate(back), failure: failure)
     }
 }

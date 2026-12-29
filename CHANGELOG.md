@@ -16,7 +16,19 @@ the smallest, is in the commits.
 - **iPad and iPhone: Follow Template** in the Folder Structure menu lets a folder you already have follow a template, together with the folders beside it that fit. When the template's name patterns change, these folders change along. No files are renamed. Stop Following takes the place of Made from ▸ Forget.
 
 ### Fixed
-- Undo could make Treewise quit unexpectedly after Follow Template, Stop Following or saving a pattern to a template, and after closing the window in which you moved or renamed something.
+- **iPad and iPhone:** the fixes of 1.7.1, among them the one for very long numbers.
+
+## [1.7.1] (Mac only)
+
+A repair release: Undo no longer makes Treewise quit, and Treewise copes better when something unexpected happens.
+
+### Improved
+- **Undo at the bottom of the window, and Undo Rename after Suggest Names,** only take back what they stand next to. Once you do something else, also in another window, they disappear.
+
+### Fixed
+- **Undo could make Treewise quit** after Follow Template, Stop Following or saving a pattern to a template, and after closing the window in which you moved or renamed something.
+- **Very long numbers,** of 19 digits or more, in a name pattern or in file names could make Treewise quit or stop its name suggestions.
+- **Robustness fixes** for moving, copying, replacing and renaming files, changing archives, name patterns in Settings and Smart Filing.
 
 ## [1.7.0] - 2026-12-28
 

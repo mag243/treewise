@@ -56,6 +56,8 @@
 
         public func restore(_ version: ArchiveVersion) async throws -> ArchiveVersion {
             try reader.checkBoundary(version.archive)
+            try reader.checkBoundary(
+                FileItem.ID(ArchiveUpdater.file(of: version.archive).path))
             let versions = archiveVersions
             return try await FileCopier.run {
                 try ArchiveUpdater.restore(version, versions: versions)
@@ -68,6 +70,7 @@
             onProgress: @escaping ArchiveProgressHandler, control: TransferControl
         ) async throws -> UndoRecord {
             try reader.checkBoundary(archive)
+            try reader.checkBoundary(FileItem.ID(ArchiveUpdater.file(of: archive).path))
             let place = ArchivePath(archive: archive)
             guard place.isChangeable else { throw FileSystemError.archiveReadOnly }
             let job = ArchiveUpdater.Job(

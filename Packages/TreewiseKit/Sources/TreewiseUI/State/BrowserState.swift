@@ -57,6 +57,10 @@ public final class BrowserState {
     public var statusMessage: String?
     /// What was last moved or copied to a folder that is not shown (ADR 0204).
     public internal(set) var transferNote: TransferNote?
+    /// The step `transferNote` tells of (ADR 0215).
+    public internal(set) var transferStep: UndoMark?
+    /// The step this window registered last.
+    @ObservationIgnored var lastStep: UndoMark?
     /// An item the list should start renaming, such as a new folder; the
     /// list sets it back to `nil` when it starts.
     public var renameRequest: FileItem.ID?

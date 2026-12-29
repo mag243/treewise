@@ -11,6 +11,15 @@ import TreewiseModuleInterface
         PatternRecognizer.template(fromNames: names, folderName: folder)
     }
 
+    /// Downloaded videos have such numbers.
+    @Test func readsNoSeriesInNumbersTooLongToCount() {
+        let found = recognize([
+            "2024 1745893210987654321.mp4", "2024 1745993210987654321.mp4",
+            "2025 1845893210987654321.mp4", "2025 1845993210987654321.mp4",
+        ])
+        #expect(found?.contains("{seq") != true)
+    }
+
     @Test func findsAChoiceOfPartsWithTheirSeries() {
         let names = [
             "2025.07.16 Tax - Sales 2025.Q2.pdf",

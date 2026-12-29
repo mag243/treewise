@@ -273,13 +273,14 @@ public final class FolderTemplatesModel {
         guard let undoManager else { return }
         // The step itself holds the model, as an undo manager keeps no target alive.
         undoManager.registerUndo(withTarget: self) { [model = self] _ in
-            let redo = Task { @MainActor () -> Change? in
+            let redo = UndoQueue.of(undoManager).run { () -> Change? in
                 guard let change = await inverse.value else { return nil }
                 return await model.perform(change)
             }
             model.register(redo, named: name, undoManager)
         }
         undoManager.setActionName(name)
+        UndoQueue.note(stepOf: undoManager)
     }
 
     /// Performs a change and returns the one that undoes it, or nil when it failed.

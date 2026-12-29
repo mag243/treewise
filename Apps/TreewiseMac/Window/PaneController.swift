@@ -124,7 +124,7 @@ final class PaneController: NSViewController {
             note: note,
             goTo: { [browser, paneIndex] folder in
                 Task { await browser.navigate(pane: paneIndex, to: folder) }
-            }, undo: { SharedUndo.manager.undo() })
+            }, undoing: browser.transferStep?.isNext == true ? browser.transferStep : nil)
         statusBar.show(branch: browser.gitRepositoryStatus(of: tab))
     }
 

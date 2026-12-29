@@ -25,7 +25,7 @@
         ///
         /// - Returns: the kept file.
         func keepCurrent(of archive: FileItem.ID, in workspace: ArchiveWorkspace) throws -> URL {
-            let file = URL(fileURLWithPath: archive.rawValue)
+            let file = ArchiveUpdater.file(of: archive)
             let isFirst = folders.withLock { $0[archive] == nil }
             let kept = try keep(file, of: archive)
             if isFirst {

@@ -13,6 +13,9 @@ final class NameReviewController: NSViewController {
     let model: NameReviewModel
     let browser: BrowserState
     let fileUndo: UndoManager?
+    /// The renaming as a step of Undo, which the result offers to take back.
+    var renaming: UndoMark? { didSet { resultView?.offerUndo(of: renaming) } }
+    private weak var resultView: NameReviewResultView?
     let close: () -> Void
     private lazy var addOns = NameReviewAddOnsView(model: model, licences: browser.licences)
     private lazy var list = NameReviewList(model: model)
@@ -169,14 +172,10 @@ final class NameReviewController: NSViewController {
     private func showResult(_ outcome: BatchRenameOutcome) {
         guard !showsResult else { return }
         showsResult = true
-        let fileUndo = fileUndo
         let close = close
-        let result = NameReviewResultView(outcome: outcome) {
-            fileUndo?.undo()
-            close()
-        } done: {
-            close()
-        }
+        let result = NameReviewResultView(outcome: outcome, done: { close() })
+        result.offerUndo(of: renaming)
+        resultView = result
         view.window?.contentView = result
     }
 

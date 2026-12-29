@@ -35,7 +35,7 @@ extension NameReviewController {
         guard let outcome = model.outcome else { return }
         // Before the renaming registers its Undo, so Undo Rename takes back the names.
         if savesElsewhere, !outcome.renamed.isEmpty, let question { await save(question) }
-        await browser.finishNameReview(outcome, undoManager: fileUndo)
+        renaming = await browser.finishNameReview(outcome, undoManager: fileUndo)
     }
 
     private func save(_ question: PatternQuestion) async {

@@ -1,6 +1,11 @@
 import Foundation
 
 extension NameTemplate {
+    /// The most digits a number of a series is read and written with: the longest number of
+    /// which the one after it and every sum the series makes still fit an `Int`. A longer one
+    /// is an identity, such as a video's, and counts nothing.
+    public static let mostSeriesDigits = 18
+
     /// The numbers a `{seq}` gives (ADR 0064, ADR 0089, ADR 0182): a range, with or without
     /// an end, a rising list, or every number a step apart, without an end.
     ///
@@ -30,7 +35,9 @@ extension NameTemplate {
             guard pieces.count <= 2 else { return nil }
             var width: Int?
             if pieces.count == 2 {
-                guard let written = Self.number(pieces[1]), written >= 1 else { return nil }
+                guard let written = Self.number(pieces[1]), written >= 1,
+                    written <= NameTemplate.mostSeriesDigits
+                else { return nil }
                 width = written
             }
             let series = String(pieces[0])
@@ -85,7 +92,9 @@ extension NameTemplate {
         }
 
         private static func number(_ text: Substring) -> Int? {
-            guard !text.isEmpty, text.allSatisfy({ $0.isASCII && $0.isNumber }) else { return nil }
+            guard !text.isEmpty, text.count <= NameTemplate.mostSeriesDigits,
+                text.allSatisfy({ $0.isASCII && $0.isNumber })
+            else { return nil }
             return Int(text)
         }
 

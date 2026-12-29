@@ -11,11 +11,19 @@
             var edit: ArchiveEdit
             var tree: ArchiveTree
 
-            var url: URL { URL(fileURLWithPath: archive.rawValue) }
+            var url: URL { ArchiveUpdater.file(of: archive) }
         }
 
         private static let stagingName = "staging"
         private static let newArchiveName = "new"
+
+        /// The file `archive` is in: where it is a link, the file it leads to, as that is what
+        /// changes and what a kept version holds.
+        static func file(of archive: FileItem.ID) -> URL {
+            let url = URL(fileURLWithPath: archive.rawValue)
+            let isLink = try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink
+            return isLink == true ? url.resolvingSymlinksInPath() : url
+        }
 
         /// Applies `job`.
         ///
@@ -51,7 +59,7 @@
         static func restore(_ version: ArchiveVersion, versions: ArchiveVersions) throws
             -> ArchiveVersion
         {
-            let archive = URL(fileURLWithPath: version.archive.rawValue)
+            let archive = file(of: version.archive)
             guard ArchiveSignature(path: archive.path)?.text == version.signature else {
                 throw FileSystemError.archiveChangedSince(version.archive)
             }

@@ -12,4 +12,23 @@ extension FileTableCoordinator {
         else { return }
         renamer.begin(items[row], in: field, suggests: suggests)
     }
+
+    /// Whether `view` is shown once the name being typed is done (`NameFieldRenamer.holds`).
+    func waitsForName(before view: FileTableContent) -> Bool {
+        renamer.holds(
+            showing: view.items, ofSameFolder: view.folder?.id == folder?.id,
+            startsRename: view.renameRequest != nil
+        ) { [weak self] in self?.update(with: view) }
+    }
+
+    /// Starts the rename the state asks for, once the view shows its item.
+    func startRename(askedForBy view: FileTableContent) {
+        guard let request = view.renameRequest, items.contains(where: { $0.id == request })
+        else { return }
+        let suggests = view.actions.renameStarted()
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let row = items.firstIndex(where: { $0.id == request }) else { return }
+            beginRename(row: row, suggests: suggests)
+        }
+    }
 }

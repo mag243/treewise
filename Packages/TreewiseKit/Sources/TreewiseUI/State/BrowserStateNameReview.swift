@@ -118,11 +118,18 @@ extension BrowserState {
     }
 
     /// Registers the undo of what a review applied, and shows the new names.
-    public func finishNameReview(_ outcome: BatchRenameOutcome, undoManager: UndoManager?) async {
-        guard !outcome.renamed.isEmpty else { return }
-        registerUndo(
+    /// Returns the step's mark, nil when nothing was changed.
+    @discardableResult
+    public func finishNameReview(
+        _ outcome: BatchRenameOutcome, undoManager: UndoManager?
+    ) async -> UndoMark? {
+        // A file left under a temporary name is a change too, which Undo Rename puts back.
+        guard !outcome.renamed.isEmpty || outcome.failure?.leftUnderTemporaryName != nil
+        else { return nil }
+        let step = registerUndo(
             Task { outcome.undo }, name: Self.actionName("Rename"), undoManager: undoManager)
         await relocateFavorites(outcome.renamed.map { ($0.original, $0.item.id) })
         await reloadShownFolders()
+        return step
     }
 }
