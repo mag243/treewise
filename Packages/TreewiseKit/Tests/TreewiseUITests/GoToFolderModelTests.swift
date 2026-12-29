@@ -53,6 +53,32 @@ import TreewiseUI
         #expect(model.markedRow?.id == "/Home/2026/Invoices")
     }
 
+    private struct EndlessFinder: FolderFinding {
+        func folders(matching query: FolderQuery) async -> [FileItem.ID] { [] }
+        func results(matching query: FolderQuery) -> AsyncStream<[FileItem.ID]> {
+            AsyncStream { continuation in
+                let task = Task {
+                    try? await Task.sleep(for: .milliseconds(100))
+                    continuation.yield(["/Home/2025/Invoices"])
+                    try? await Task.sleep(for: .seconds(3))
+                    continuation.finish()
+                }
+                continuation.onTermination = { _ in task.cancel() }
+            }
+        }
+    }
+
+    @Test func returnTakesTheFirstMatchWhileTheSearchGoesOn() async {
+        let model = GoToFolderModel(
+            recent: [], favorites: [], shown: "/Home", finder: EndlessFinder(), delay: .zero,
+            home: "/Home", names: { $0.rawValue.split(separator: "/").map(String.init) },
+            subfolders: { _ in [] }, isFolder: { _ in true })
+        model.text = "invoices"
+        let clock = ContinuousClock()
+        let took = await clock.measure { _ = await model.chosenRow() }
+        #expect(took < .seconds(1))
+    }
+
     @Test func everyPieceHasToFitTheOthersToo() async {
         let model = model(recent: [])
         model.text = "26 invoices"

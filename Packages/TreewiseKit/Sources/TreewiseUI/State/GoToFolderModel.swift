@@ -73,7 +73,11 @@ public final class GoToFolderModel {
     @ObservationIgnored private var searching: Task<Void, Never>?
     /// Whether the rows are those of what was typed before: they stay until the next are
     /// known, so the list does not flicker while typing.
-    @ObservationIgnored private var isBehind = false
+    @ObservationIgnored private var isBehind = false {
+        didSet { if !isBehind { endWaiting() } }
+    }
+    /// Who waits for the list to show what was typed last.
+    @ObservationIgnored private var waiting: [CheckedContinuation<Void, Never>] = []
 
     /// - Parameters:
     ///   - recent: the folders shown lately, the newest first.
@@ -108,10 +112,12 @@ public final class GoToFolderModel {
         marked.flatMap { rows.indices.contains($0) ? rows[$0] : nil }
     }
 
-    /// The row Return opens, once what was typed last is looked up.
+    /// The row Return opens, once the list shows the first that fits what was typed last, or
+    /// that nothing does; the rest of the search is not waited for.
     public func chosenRow() async -> Row? {
-        if markedRow == nil { await settled() }
-        while isBehind, let searching { await searching.value }
+        while isBehind, searching != nil {
+            await withCheckedContinuation { waiting.append($0) }
+        }
         return isBehind ? nil : markedRow
     }
 
@@ -162,6 +168,13 @@ public final class GoToFolderModel {
     public func stop() {
         searching?.cancel()
         searching = nil
+        endWaiting()
+    }
+
+    private func endWaiting() {
+        let ended = waiting
+        waiting = []
+        for waiter in ended { waiter.resume() }
     }
 
     /// Waits for the search under way.
