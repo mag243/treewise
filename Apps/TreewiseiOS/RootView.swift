@@ -16,9 +16,6 @@ struct RootView: View {
     /// The unavailable folder the picker connects again; `nil` while it adds one.
     @State private var reconnecting: Bookmark?
     @State private var isShowingSettings = false
-    /// The screen shown where the sidebar and the folder are one stack, as on the iPhone
-    /// (ADR 0132): the folder, until the user goes back to the locations.
-    @State private var compactColumn = NavigationSplitViewColumn.detail
     @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(\.verticalSizeClass) private var heightClass
     @Environment(\.scenePhase) private var scenePhase
@@ -29,10 +26,12 @@ struct RootView: View {
         splitView
             // Where only the height is compact, as on a Pro Max in landscape, the
             // iPhone's layout stays (ADR 0132); an iPad's height is never compact.
-            .environment(\.horizontalSizeClass, heightClass == .compact ? .compact : widthClass)
+            .environment(\.horizontalSizeClass, isCompact ? .compact : widthClass)
+            .onChange(of: isCompact, initial: true) { window.isCompact = isCompact }
             .environment(\.fileIconLook, locations.settings.fileIconLook)
             // The menus' commands act on the window in front (ADR 0135).
             .focusedSceneValue(\.browserWindow, window)
+            .modifier(GoToFolderKeyInWindow(window: window))
             .onChange(of: isPickingFolder || isShowingSettings) { _, isPresenting in
                 window.isShellPresenting = isPresenting
             }
@@ -47,15 +46,17 @@ struct RootView: View {
             }
     }
 
+    private var isCompact: Bool { heightClass == .compact || widthClass == .compact }
+
     private var splitView: some View {
         NavigationSplitView(
             columnVisibility: Bindable(window).columnVisibility,
-            preferredCompactColumn: $compactColumn
+            preferredCompactColumn: Bindable(window).compactColumn
         ) {
             LocationsSidebar(
                 locations: locations, window: window, addLocation: { pick(for: nil) },
                 reconnect: { pick(for: $0) }, showSettings: { isShowingSettings = true },
-                showFolder: { compactColumn = .detail })
+                showFolder: { window.compactColumn = .detail })
         } detail: {
             if let browser = window.browser {
                 FolderView(

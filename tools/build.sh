@@ -22,9 +22,9 @@
 #               sight. Followed by a filter, as apptest; `iosuitest --show [filter]` opens
 #               the Simulator app first, to watch; `--11inch` runs them on the UI review's
 #               smaller iPad on the newest iOS instead, and `--iphone` runs the iPhone's
-#               UI tests (IPhoneTests) on the pinned iPhone (ADR 0132), and `--duo` the
-#               iPhone Duo's (DuoTests) on the pinned Duo (ADR 0133); `--ios 26.5` on the
-#               review's iPad on that iOS, made the first time from an installed runtime;
+#               UI tests (IPhoneTests) on the pinned iPhone (ADR 0132), `--iphone-newest`
+#               on the newest iOS (ADR 0213), and `--duo` the iPhone Duo's (DuoTests) on
+#               the pinned Duo (ADR 0133); `--ios 26.5` on the review's iPad on that iOS, made the first time from an installed runtime;
 #               `--skip-idle` skips XCUITest's wait for the app to come to rest on iOS 27
 #               and later, which takes a minute while a context menu is open (ADR 0115),
 #               for a quick look; a run without it is the one that counts.
@@ -219,7 +219,7 @@ APPSTORE_SCREENSHOT_TESTS="TreewiseiOSUITests/AppStoreScreenshotTests"
 APPSTORE_SCREENSHOT_DIR="$BUILD_DIR/appstore/screenshots"
 APPSTORE_ARTWORK_DIR="$BUILD_DIR/appstore/artwork"
 IPAD_REVIEW_DIR="$BUILD_DIR/ui-review-ipad"
-IPAD_REVIEW_SCREENS=" start browser names settings templates folders following search "
+IPAD_REVIEW_SCREENS=" start browser names settings templates folders following search goToFolder "
 SCREENSHOT_DIR="$BUILD_DIR/screenshots"
 # Where the releases are published (tools/publish.sh).
 RELEASES_REPOSITORY="mag243/treewise"
@@ -838,7 +838,8 @@ ios_simulator_on() {
 # The iPad app's UI tests on the pinned simulator (ADR 0114), or only those of the filter,
 # as Class or Class/testName separated by commas; --show first opens the Simulator app, and
 # --11inch runs them on the UI review's smaller iPad on the newest iOS, --iphone runs the
-# iPhone's (IPhoneTests, ADR 0132) on the pinned iPhone and --duo the iPhone Duo's
+# iPhone's (IPhoneTests, ADR 0132) on the pinned iPhone, --iphone-newest on the newest iOS,
+# where the search field stands at the bottom (ADR 0213), and --duo the iPhone Duo's
 # (DuoTests, ADR 0133) on the pinned Duo; the iPads' runs skip both. --skip-idle skips
 # XCUITest's wait for the app to come to rest on iOS 27 and later (ADR 0115).
 cmd_iosuitest() {
@@ -853,6 +854,10 @@ cmd_iosuitest() {
       --11inch) name="$IOS_REVIEW_SIMULATOR_NAME" os="$IOS_REVIEW_SIMULATOR_OS" ;;
       --iphone)
         name="$IOS_IPHONE_SIMULATOR_NAME" os="$IOS_IPHONE_SIMULATOR_OS"
+        skip=() filter="${filter:-IPhoneTests}"
+        ;;
+      --iphone-newest)
+        name="$IOS_APPSTORE_IPHONE_SIMULATOR_NAME" os="$IOS_APPSTORE_IPHONE_SIMULATOR_OS"
         skip=() filter="${filter:-IPhoneTests}"
         ;;
       --duo)

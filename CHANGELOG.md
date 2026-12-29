@@ -7,6 +7,8 @@ the smallest, is in the commits.
 ## [Unreleased]
 
 ### New
+- **iPad and iPhone: Go to Folder.** Type a piece of a name above your favorites and locations, or press ⇧⌘G, and open any folder in your locations. Folders you opened last and favorites come first. Folders in a cloud drive are found when they are recent or a favorite.
+- **iPhone: Home, Search and Go to Folder at the bottom of every folder,** also on an iPad with its sidebar hidden. After Cut or Copy, Paste joins them, so you can go to another folder and paste there.
 - **iPad and iPhone: search in subfolders, with filters** for kind, date and size. Each result says which folder it is in. Show in Enclosing Folder in its menu takes you there, and Back returns to your results.
 - **iPad and iPhone: marks on folders** that follow a template or have a name pattern, as on the Mac. Turn them off in Settings ▸ General.
 - **iPad and iPhone: Info** in the menu of files and folders says what kind they are, how large, from when and where. For a folder it also shows its name pattern and the template it follows.

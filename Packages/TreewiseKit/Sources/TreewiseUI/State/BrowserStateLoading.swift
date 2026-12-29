@@ -59,7 +59,8 @@ extension BrowserState {
         updateWatches()
     }
 
-    /// Keeps `folder`, which a tab shows from now on, for Go to Folder (ADR 0205); a folder in an archive is reached through its archive.
+    /// Keeps `folder`, which a tab shows from now on, for Go to Folder (ADR 0205); a folder
+    /// in an archive is reached through its archive.
     private func recordRecent(_ folder: FileItem.ID) {
         guard ArchivePath(folder) == nil else { return }
         settings.recentFolders.record(folder)

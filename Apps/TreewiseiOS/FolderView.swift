@@ -64,7 +64,8 @@ struct FolderView: View {
             .modifier(
                 FolderSearch(
                     browser: browser, tab: tab, folderName: title, isCompact: isCompact,
-                    findRequests: window.findRequests, shown: $searchShown)
+                    findRequests: window.findRequests,
+                    isSmall: !window.showsSidebar && browser.clipboard != nil, shown: $searchShown)
             )
             .refreshable { await browser.refresh(pane: 0) }
             .onChange(of: isPresenting, initial: true) { window.isFolderPresenting = isPresenting }
@@ -98,6 +99,7 @@ struct FolderView: View {
             list(of: items)
                 .allowsHitTesting(!isReading)
                 .overlay { placeholder(isEmpty: items.isEmpty) }
+            SearchGoesOn(window: window, browser: browser, tab: tab.id)
         }
     }
 
@@ -113,6 +115,9 @@ struct FolderView: View {
             }
             .sheet(item: $movingTo) { request in
                 MoveToSheet(request: request, browser: browser, drops: drops)
+            }
+            .sheet(item: Bindable(window).goingToFolder) { search in
+                GoToFolderSheet(browser: browser, search: search)
             }
             .sheet(item: $sharing) { request in
                 ShareSheet(request: request)
@@ -152,6 +157,7 @@ struct FolderView: View {
             suggestNames: suggestNames, askName: { naming = $0 },
             moveTo: { movingTo = $0 },
             share: isCompact ? { sharing = ShareRequest(items: $0) } : nil,
+            goToFolder: { window.goToFolder() },
             info: { info = InfoRequest(items: $0) },
             openInNewWindow: supportsMultipleWindows ? { openInNewWindow($0) } : nil,
             showInEnclosingFolder: content.showsResults ? { showInEnclosingFolder($0) } : nil,
@@ -228,11 +234,13 @@ struct FolderView: View {
     private func toolbar(for items: [FileItem]) -> some ToolbarContent {
         if isCompact {
             CompactFolderToolbar(
-                browser: browser, settings: settings, undo: locations.undo, actions: actions,
+                window: window, browser: browser, settings: settings, undo: locations.undo,
+                actions: actions,
                 items: items, isSelecting: $isSelecting)
         } else {
             RegularFolderToolbar(
-                browser: browser, settings: settings, undo: locations.undo, actions: actions,
+                window: window, browser: browser, settings: settings, undo: locations.undo,
+                actions: actions,
                 items: items, isSelecting: $isSelecting)
         }
     }

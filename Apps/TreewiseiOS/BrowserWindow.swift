@@ -29,14 +29,46 @@ final class BrowserWindow {
     var findRequests = 0
     /// Which columns the window shows, which Show Sidebar changes (ADR 0135).
     var columnVisibility = NavigationSplitViewVisibility.automatic
+    /// The screen shown where the sidebar and the folder are one stack, as on the iPhone
+    /// (ADR 0132): the folder, until the user goes back to the locations.
+    var compactColumn = NavigationSplitViewColumn.detail
+    /// Whether the width is compact, where the sidebar is a screen of its own.
+    var isCompact = false
+    /// What Go to Folder's sheet over the folder shows, if it is open (ADR 0213).
+    var goingToFolder: GoToFolderSearch?
+    /// How many times Go to Folder was chosen while the sidebar shows, which gives its field
+    /// the keyboard.
+    var goToFolderRequests = 0
+    /// Makes a use of Go to Folder in this window, with a text typed; none without a browser.
+    @ObservationIgnored var makeGoToFolder: ((String) -> GoToFolderSearch?)?
     /// Asks for a new folder's name in the folder view, for the File menu (ADR 0135).
     @ObservationIgnored var newFolder: (() -> Void)?
 
     /// Whether the window shows a sheet or an alert, when the menus' commands and the
     /// list's keys act on nothing behind it (ADR 0135).
     var isPresenting: Bool {
-        isFolderPresenting || isShellPresenting || conflicts.question != nil
+        isFolderPresenting || isShellPresenting || goingToFolder != nil || conflicts.question != nil
             || dropRefusal != nil || addFailure != nil || naming != nil
+    }
+
+    /// Whether the sidebar shows, beside the folder or as the screen shown.
+    var showsSidebar: Bool {
+        isCompact ? compactColumn == .sidebar : columnVisibility != .detailOnly
+    }
+
+    /// Shows the favorites and locations: the sidebar, or the first screen (ADR 0213).
+    func goHome() {
+        if isCompact { compactColumn = .sidebar } else { columnVisibility = .all }
+    }
+
+    /// Goes to the sidebar's field where the sidebar shows, else opens the sheet over the
+    /// folder, with `text` typed.
+    func goToFolder(_ text: String = "") {
+        if showsSidebar, text.isEmpty {
+            goToFolderRequests += 1
+        } else {
+            goingToFolder = makeGoToFolder?(text)
+        }
     }
 
     /// Where the window opens, until its browser is made: as it was when it was last

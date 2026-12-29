@@ -1,5 +1,6 @@
 import Foundation
 import TreewiseCore
+import UIKit
 
 /// A command of the context menu: its title, symbol and what it does, so the SwiftUI list
 /// and the UIKit table show the same menu (ADR 0047, 0116).
@@ -24,6 +25,9 @@ struct ItemCommand: Identifiable {
     }
 
     var id: String { title }
+
+    /// The symbol's picture; Go to Folder's is the app's own before iOS 26 (ADR 0213).
+    var image: UIImage? { UIImage(systemName: symbol) ?? UIImage(named: symbol) }
 
     /// A submenu of `children` (ADR 0142).
     static func submenu(_ title: String, symbol: String, _ children: [ItemCommand]) -> ItemCommand {
@@ -189,6 +193,9 @@ enum ItemCommands {
 
     private static func folderCommands(_ actions: ItemActions) -> [ItemCommand] {
         [
+            ItemCommand(
+                title: String(localized: "Go to Folder…"), symbol: GoToFolderSymbol.name,
+                perform: actions.goToFolder),
             ItemCommand(
                 title: String(localized: "New Folder"), symbol: "folder.badge.plus",
                 isEnabled: actions.canAddItems, perform: actions.newFolder),

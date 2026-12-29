@@ -6,6 +6,7 @@ import TreewiseUI
 /// and Paste, New Folder, the View menu and Select, or while selecting the selection's
 /// buttons (ADR 0124, ADR 0125).
 struct RegularFolderToolbar: ToolbarContent {
+    let window: BrowserWindow
     let browser: BrowserState
     let settings: BrowserSettings
     let undo: SharedUndo
@@ -17,6 +18,9 @@ struct RegularFolderToolbar: ToolbarContent {
     private var tab: TabModel { browser.layout.focusedPane.activeTab }
 
     var body: some ToolbarContent {
+        if !window.showsSidebar, !isSelecting {
+            FolderRow(window: window, browser: browser, actions: actions)
+        }
         ToolbarItemGroup(placement: .topBarLeading) {
             Button {
                 Task { await browser.goBack(pane: 0) }

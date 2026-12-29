@@ -5,8 +5,9 @@ import TreewiseUI
 /// The folder's toolbar where the width is compact, as on the iPhone, modelled on Files
 /// (ADR 0132): the enclosing folder to go up to, one menu with the folder's commands, and
 /// while selecting, Select All and Done above and the selection's commands below, and else
-/// while items are cut or copied, Paste below.
+/// the row with Home, the search field and Go to Folder (ADR 0213).
 struct CompactFolderToolbar: ToolbarContent {
+    let window: BrowserWindow
     let browser: BrowserState
     let settings: BrowserSettings
     let undo: SharedUndo
@@ -37,34 +38,8 @@ struct CompactFolderToolbar: ToolbarContent {
                 EnclosingFolderButton(browser: browser)
             }
             ToolbarItem(placement: .topBarTrailing) { moreMenu }
-            if let clipboard = browser.clipboard {
-                ToolbarItemGroup(placement: .bottomBar) { pasteBar(clipboard) }
-            }
+            FolderRow(window: window, browser: browser, actions: actions)
         }
-    }
-
-    /// While items are cut or copied: Paste, named after what it puts here, and a button
-    /// that empties the clipboard (ADR 0132).
-    @ViewBuilder private func pasteBar(_ clipboard: ClipboardModel) -> some View {
-        Button(role: .cancel, action: browser.emptyClipboard) {
-            Label("Empty Clipboard", systemImage: "xmark.circle")
-        }
-        // The UI tests find it by it.
-        .accessibilityIdentifier("emptyClipboard")
-        Spacer()
-        Button(Self.pasteTitle(clipboard), action: actions.paste)
-            .fontWeight(.semibold)
-            .disabled(!actions.canPaste)
-            // The UI tests find it by it.
-            .accessibilityIdentifier("pasteBar")
-    }
-
-    /// Paste “Notes.md” for one item, Paste 3 Items for more.
-    private static func pasteTitle(_ clipboard: ClipboardModel) -> String {
-        if let item = clipboard.items.first, clipboard.items.count == 1 {
-            return String(localized: "Paste “\(item.name)”")
-        }
-        return String(localized: "Paste \(clipboard.items.count) Items")
     }
 
     /// Cut, Copy and Move to Trash for the selection, and the rest of its commands.
@@ -92,10 +67,20 @@ struct CompactFolderToolbar: ToolbarContent {
         SelectionActionsMenu(selected: selected, actions: actions)
     }
 
-    /// The folder's one menu: Select, New Folder, Paste and Suggest Names for the whole
+    /// The folder's one menu: Home and Go to Folder…, Select, New Folder, Paste and Suggest Names for the whole
     /// folder, Undo and Redo, and the View menu's sorting and showing.
     private var moreMenu: some View {
         Menu {
+            Section {
+                Button(action: window.goHome) {
+                    Label("Home", systemImage: "house")
+                }
+                Button {
+                    window.goToFolder()
+                } label: {
+                    GoToFolderLabel(title: "Go to Folder…")
+                }
+            }
             Section {
                 Button {
                     isSelecting = true

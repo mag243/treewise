@@ -76,6 +76,12 @@ struct TreewiseCommands: Commands {
         }
         .keyboardShortcut(.upArrow)
         .disabled(window == nil)
+        Divider()
+        Button("Go to Folder…") {
+            if acting != nil { window?.goToFolder() }
+        }
+        .keyboardShortcut(GoToFolderKey.inMenu)
+        .disabled(window == nil)
     }
 
     /// Sends a list's command to the first responder: the folder's collection view while

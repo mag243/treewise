@@ -68,6 +68,10 @@ final class Locations {
     func window(for request: WindowRequest) -> BrowserWindow {
         if let window = windows[request.id] { return window }
         let window = BrowserWindow(opening: request.opening)
+        window.makeGoToFolder = { [weak self, weak window] text in
+            guard let reader = self?.reader, let browser = window?.browser else { return nil }
+            return GoToFolderSearch(browser: browser, reader: reader, text: text)
+        }
         windows[request.id] = window
         return window
     }

@@ -23,6 +23,7 @@ struct GeneralSettings: View {
         Form {
             FileIconSettings(settings: settings)
             FolderMarkSettings(settings: settings)
+            RecentFoldersSettings(settings: settings)
             Section {
                 Toggle(
                     "Sync settings through cloud drives",
@@ -137,6 +138,31 @@ struct GeneralSettings: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+        }
+    }
+}
+
+/// Forgets the folders Go to Folder shows as recent (ADR 0213).
+private struct RecentFoldersSettings: View {
+    let settings: BrowserSettings
+
+    var body: some View {
+        Section {
+            // The whole row is the button, so a tap beside the word counts too.
+            Button {
+                settings.recentFolders.clear()
+            } label: {
+                HStack {
+                    Text("Recent folders").foregroundStyle(Color.primary)
+                    Spacer()
+                    Text("Clear")
+                }
+            }
+            .disabled(settings.recentFolders.folders.isEmpty)
+            // The UI tests find it by it.
+            .accessibilityIdentifier("clearRecentFolders")
+        } footer: {
+            Text("Go to Folder shows the folders you opened last.")
         }
     }
 }

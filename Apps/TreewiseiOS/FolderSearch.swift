@@ -29,6 +29,8 @@ struct FolderSearch: ViewModifier {
     let isCompact: Bool
     /// How many times Find was chosen, which gives the field the keyboard (ADR 0135).
     let findRequests: Int
+    /// Whether the field in the row at the bottom shrinks to its symbol (ADR 0213).
+    let isSmall: Bool
     @Binding var shown: SearchShown
     @FocusState private var isFocused: Bool
 
@@ -42,6 +44,7 @@ struct FolderSearch: ViewModifier {
                 prompt: folderName.isEmpty ? nil : Text("Search in \(folderName)")
             )
             .searchFocused($isFocused)
+            .modifier(SmallSearchField(isSmall: isSmall))
             .onChange(of: findRequests) { isFocused = true }
             // Another folder is searched anew, and its bar with the way back has to show.
             .onChange(of: tab.folder) {
@@ -80,5 +83,18 @@ struct FolderSearch: ViewModifier {
     private struct Use: Equatable {
         let isInUse: Bool
         let folder: FileItem.ID
+    }
+}
+
+/// Shrinks the search field to its symbol, from iOS 26 on, where it stands at the bottom.
+private struct SmallSearchField: ViewModifier {
+    let isSmall: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 26.0, *) {
+            content.searchToolbarBehavior(isSmall ? .minimize : .automatic)
+        } else {
+            content
+        }
     }
 }
