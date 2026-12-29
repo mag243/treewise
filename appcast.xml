@@ -3,6 +3,24 @@
     <channel>
         <title>Treewise</title>
         <item>
+            <title>1.7.1</title>
+            <pubDate>Tue, 29 Dec 2026 11:50:57 +0100</pubDate>
+            <sparkle:version>2026.1229.114802</sparkle:version>
+            <sparkle:shortVersionString>1.7.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description sparkle:format="markdown"><![CDATA[A repair release: Undo no longer makes Treewise quit, and Treewise copes better when something unexpected happens.
+
+### Improved
+- **Undo at the bottom of the window, and Undo Rename after Suggest Names,** only take back what they stand next to. Once you do something else, also in another window, they disappear.
+
+### Fixed
+- **Undo could make Treewise quit** after Follow Template, Stop Following or saving a pattern to a template, and after closing the window in which you moved or renamed something.
+- **Very long numbers,** of 19 digits or more, in a name pattern or in file names could make Treewise quit or stop its name suggestions.
+- **Robustness fixes** for moving, copying, replacing and renaming files, changing archives, name patterns in Settings and Smart Filing.
+]]></description>
+            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.7.1/Treewise-1.7.1-2026.1229.114802.zip" length="11922588" type="application/octet-stream" sparkle:edSignature="kd12IiOBpkT/g80z6r2QeN5laS3UVtkFLCr4EID4R0Y9CUslEN0MqzN/IbbB/xo0+O5H6zuzcdBnSGC8svdRBQ=="/>
+        </item>
+        <item>
             <title>1.7.0</title>
             <pubDate>Mon, 28 Dec 2026 20:17:42 +0100</pubDate>
             <sparkle:version>2026.1228.201501</sparkle:version>
@@ -267,22 +285,6 @@
 - On the Mac, a folder in the sidebar shows its disclosure triangle as soon as Treewise makes folders in it, also when it is closed in the tree, and a folder that gained folders while its parent was closed shows it when the parent opens again.
 ]]></description>
             <enclosure url="https://github.com/mag243/treewise/releases/download/v1.1.0/Treewise-1.1.0-2026.1126.143001.zip" length="7188308" type="application/octet-stream" sparkle:edSignature="6KHHo5ETiO2dWPHjtbvMHu2TpMPKvT8V9/CZgk+tvI9BwVo+Hw4Xl2zyKRncM2lQvV1ao0kZQTWH0AL0mvx7Cw=="/>
-        </item>
-        <item>
-            <title>1.0.0</title>
-            <pubDate>Sun, 22 Nov 2026 13:39:41 +0100</pubDate>
-            <sparkle:version>2026.1122.133702</sparkle:version>
-            <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
-            <description sparkle:format="markdown"><![CDATA[Treewise on the iPad, the iPhone and the iPhone Duo.
-
-### New
-- **Treewise for iPad, iPhone and iPhone Duo** in the App Store: the same folders, drag and drop, cut and paste, name suggestions and folder structure templates as on the Mac, with your settings shared through your cloud drives. On the iPhone the folder shows as a list; on the iPhone Duo, opened, as a table beside the sidebar.
-
-### Improved
-- **Whole names suggested:** when the files in a folder have the same text after their date, as `2026-07-12 Texel` and `2026-07-13 Texel`, Suggest Names and Rename with Suggestions now propose that text too, as `2026-07-15 Texel`, instead of leaving a part for you to fill in.
-]]></description>
-            <enclosure url="https://github.com/mag243/treewise/releases/download/v1.0.0/Treewise-1.0.0-2026.1122.133702.zip" length="7002004" type="application/octet-stream" sparkle:edSignature="FvOYjbbVQliE1WpYVJhNmQvIQVxhdAvBID+EWsCGxVEPSD2JscaKfryHAYDYzdROcto+3ecbaqnainv+0qboCA=="/>
         </item>
     </channel>
 </rss>
