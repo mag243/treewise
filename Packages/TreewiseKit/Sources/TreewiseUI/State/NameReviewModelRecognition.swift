@@ -13,9 +13,15 @@ extension NameReviewModel {
 
     /// Where the pattern may still be replaced by a better recognized one: not the user's
     /// own, a saved one or the user's default for selected files.
-    static let replaceableOrigins: Set<NameReviewModule.Origin> = [
+    private static let replaceableOrigins: Set<NameReviewModule.Origin> = [
         .derived, .moduleDefault, .notRecognized,
     ]
+
+    /// Whether a better recognized pattern may take the place of the one in `module`; not
+    /// while the user is typing one that cannot be used yet.
+    static func isReplaceable(_ module: NameReviewModule) -> Bool {
+        module.templateProblem == nil && replaceableOrigins.contains(module.origin)
+    }
 
     /// Reads the folder's documents for each add-on that reads contents and may work: the
     /// senders they give say how each sender is spelled, whatever the pattern (ADR 0171),
@@ -97,9 +103,7 @@ extension NameReviewModel {
     /// spelling of names that fit (ADR 0169), after recognizing the pattern of `id` again
     /// where it is `recognizing` and that pattern is still the recognized one.
     private func take(whatWasReadFor id: String, recognizing: Bool) async {
-        let replaceable = modules.first { $0.id == id }.map {
-            Self.replaceableOrigins.contains($0.origin)
-        }
+        let replaceable = modules.first { $0.id == id }.map(Self.isReplaceable)
         if recognizing, replaceable == true, await recognizeAgain(id) {
             applyIfStillRecognized(id)
         }
@@ -221,7 +225,7 @@ extension NameReviewModel {
     /// one and nothing is applied.
     private func applyIfStillRecognized(_ id: String) {
         guard outcome == nil, let index = modules.firstIndex(where: { $0.id == id }),
-            Self.replaceableOrigins.contains(modules[index].origin)
+            Self.isReplaceable(modules[index])
         else { return }
         applyRecognized(to: &modules[index])
         replan()

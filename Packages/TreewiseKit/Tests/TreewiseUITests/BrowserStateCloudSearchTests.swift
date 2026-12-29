@@ -67,6 +67,28 @@ import TreewiseTestSupport
         #expect(await ended(browser, tab))
         #expect(browser.focusedNames == ["Bills"])
     }
+
+    /// The folder was still being read as the user left it and moved a file into it.
+    @Test func aSlowOpeningDoesNotTakeAMoveBack() async throws {
+        let (browser, tab) = await cloudSearch("heat pump")
+        browser.clearSearch(in: tab)
+        fileSystem.holdNextListing()
+        let opening = Task { await browser.navigate(pane: 0, to: "invoices") }
+        while fileSystem.heldListingCount == 0 { await Task.yield() }
+        await browser.navigate(pane: 0, to: "manuals")
+        browser.setSelection(["man1"], in: tab)
+        await browser.drop(
+            browser.selectedItems, onto: try await fileSystem.item(at: "invoices"), modifiers: [],
+            resolver: ScriptedResolver(), undoManager: nil)
+        #expect(try await fileSystem.item(at: "man1").parentID == "invoices")
+        fileSystem.releaseListings()
+        await opening.value
+
+        await browser.navigate(pane: 0, to: "documents")
+        browser.setQuery("heat pump", in: tab)
+        #expect(await ended(browser, tab))
+        #expect(browser.focusedNames == ["Heat pump manual.pdf"])
+    }
 }
 
 /// Holds the readings of a folder while it is shut.

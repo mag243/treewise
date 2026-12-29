@@ -2,10 +2,10 @@ import Foundation
 
 /// What a `FolderCatalog` is told by whoever read or changed a folder elsewhere (ADR 0218).
 enum CatalogNews: Sendable {
-    /// The items of a folder, as read to show it.
-    case read([FileItem], of: FileItem.ID, at: Date)
+    /// The items of a folder, as read to show it, and when that reading began.
+    case read([FileItem], of: FileItem.ID, since: Date)
     /// What Treewise itself changed.
-    case changed(CatalogChange)
+    case changed(CatalogChange, at: Date)
 }
 
 /// What an operation of Treewise did to the folders of a list.
@@ -28,14 +28,15 @@ public struct CatalogChange: Sendable {
 }
 
 extension FolderCatalog {
-    /// Takes the items of a folder that was read to show it.
-    public func note(_ items: [FileItem], of folder: FileItem.ID) {
-        take(.read(items, of: folder, at: now()))
+    /// Takes the items of a folder that was read to show it. `began` is when that reading
+    /// began: what is known to be newer than that stays.
+    public func note(_ items: [FileItem], of folder: FileItem.ID, readSince began: Date) {
+        take(.read(items, of: folder, since: began))
     }
 
     /// Takes what Treewise changed: what went and came shows at once, and the folders are read
     /// again in this round, or in the next one.
-    public func note(_ change: CatalogChange) { take(.changed(change)) }
+    public func note(_ change: CatalogChange) { take(.changed(change, at: now())) }
 
     /// Notes that the entries of `folder` changed.
     public func markChanged(_ folder: FileItem.ID) { note(CatalogChange(folders: [folder])) }
@@ -44,12 +45,7 @@ extension FolderCatalog {
     private func take(_ news: CatalogNews) {
         hasNews = true
         guard isTakenUp else {
-            if case .read(_, let folder, _) = news {
-                early.removeAll {
-                    if case .read(_, folder, _) = $0 { true } else { false }
-                }
-            }
-            early.append(news)
+            keepEarly(news)
             return
         }
         learn(news)
@@ -57,22 +53,59 @@ extension FolderCatalog {
         tellListeners()
     }
 
+    /// Keeps `news` until then, of each folder only the newest reading, for the memory.
+    private func keepEarly(_ news: CatalogNews) {
+        if case .read(_, let folder, let began) = news {
+            let before = early.firstIndex {
+                if case .read(_, folder, _) = $0 { true } else { false }
+            }
+            if let before, case .read(_, _, let earlier) = early[before] {
+                guard earlier <= began else { return }
+                early.remove(at: before)
+            }
+        }
+        early.append(news)
+    }
+
     /// Puts `news` in the list.
     func learn(_ news: CatalogNews) {
         switch news {
-        case .read(let items, let folder, let date):
-            known.set(items, of: folder, at: date)
-            failed[folder] = nil
+        case .read(let items, let folder, let began):
+            guard !isKnown(folder, after: began) else { return }
+            set(items, of: folder, readSince: began)
             setOutdated(folder)
             if isWalking { wait(for: items, isNear: true, dueBefore: .distantPast) }
-        case .changed(let change):
-            known.apply(change).forEach(setOutdated)
-            for folder in change.folders {
+        case .changed(let change, let date):
+            for folder in change.folders.union(known.apply(change)) {
                 known.markChanged(folder)
                 failed[folder] = nil
+                changedAt[folder] = date
                 setOutdated(folder)
             }
+            if !change.arrived.isEmpty { tryAgainWhatIsNotInTheList() }
             if isWalking { near.add(Array(change.folders), dueBefore: .distantPast) }
+        }
+    }
+
+    /// Puts the items of `folder` in the list, from a reading that began at `began`.
+    func set(_ items: [FileItem], of folder: FileItem.ID, readSince began: Date) {
+        known.set(items, of: folder, at: began)
+        failed[folder] = nil
+        changedAt[folder] = nil
+    }
+
+    /// Whether something newer is known of `folder` than a reading that began at `began` gives.
+    private func isKnown(_ folder: FileItem.ID, after began: Date) -> Bool {
+        [changedAt[folder], known[folder]?.readAt].contains { $0.map { $0 > began } ?? false }
+    }
+
+    /// A folder that came may hold folders that were not found while it was away, and those
+    /// being looked for now may miss it.
+    private func tryAgainWhatIsNotInTheList() {
+        for folder in Set(failed.keys).union(underWay.keys)
+        where folder != root && known.parents[folder] == nil {
+            failed[folder] = nil
+            setOutdated(folder)
         }
     }
 

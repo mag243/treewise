@@ -31,8 +31,9 @@ extension NameReviewModel {
         guard let index = modules.firstIndex(where: { $0.id == id }) else { return }
         modules[index].exampleCandidates = candidates(
             templates, for: description, names: examples.map(\.name))
-        let origin = modules[index].origin
-        guard origin == .examples || Self.replaceableOrigins.contains(origin) else { return }
+        let isFromExamples =
+            modules[index].origin == .examples && modules[index].templateProblem == nil
+        guard isFromExamples || Self.isReplaceable(modules[index]) else { return }
         take(examplesPattern: templates.first, for: &modules[index])
         replan()
     }

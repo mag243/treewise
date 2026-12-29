@@ -60,6 +60,8 @@ public actor FolderCatalog {
     private var rest = WaitingFolders()
     var underWay: [FileItem.ID: Reader] = [:]
     var failed: [FileItem.ID: Date] = [:]
+    /// When Treewise changed a folder that was not read since.
+    var changedAt: [FileItem.ID: Date] = [:]
     private var asked: Asked?
     private var readsHidden = false
     /// Whether this round read a folder.
@@ -74,6 +76,7 @@ public actor FolderCatalog {
     struct Reader {
         var isNear: Bool
         let dueBefore: Date
+        let began: Date
         /// The version of what was known as the reading began.
         let version: Int?
         /// Whether the folder changed since, which a folder without a version cannot tell.
@@ -176,7 +179,8 @@ public actor FolderCatalog {
             guard isDue(folder, before: next.dueBefore), !isFull || known[folder] != nil
             else { continue }
             underWay[folder] = Reader(
-                isNear: isNear, dueBefore: next.dueBefore, version: known[folder]?.version)
+                isNear: isNear, dueBefore: next.dueBefore, began: now(),
+                version: known[folder]?.version)
             Task { [weak self, read] in
                 let result: Result<[FileItem], any Error>
                 do { result = .success(try await read(folder)) } catch { result = .failure(error) }
@@ -195,8 +199,7 @@ public actor FolderCatalog {
         } else {
             switch result {
             case .success(let items):
-                known.set(items, of: folder, at: now())
-                failed[folder] = nil
+                set(items, of: folder, readSince: reader.began)
                 wait(for: items, isNear: reader.isNear, dueBefore: reader.dueBefore)
                 hasRead = true
             case .failure(let error): takeFailure(error, of: folder)

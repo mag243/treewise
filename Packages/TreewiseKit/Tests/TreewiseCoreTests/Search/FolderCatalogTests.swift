@@ -128,7 +128,7 @@ import TreewiseTestSupport
 
     @Test func aFolderTheUserOpenedStartsNoReading() async {
         let catalog = catalog()
-        await catalog.note([], of: "invoices")
+        await catalog.note([], of: "invoices", readSince: disk.now)
         let progress = await catalog.progress
         #expect(progress.folders == 1)
         #expect(!progress.hasStarted)
@@ -141,7 +141,7 @@ import TreewiseTestSupport
         disk.isHeld = true
         let search = Task { await names("i", in: first) }
         while !disk.isReading { await Task.yield() }
-        await first.note([], of: "invoices")
+        await first.note([], of: "invoices", readSince: disk.now)
         await first.keep()
         let progress = await catalog(keeper: keeper).progress
         #expect(progress.hasStarted)
@@ -191,7 +191,8 @@ import TreewiseTestSupport
         let catalog = catalog()
         _ = await names("i", in: catalog)
         let folder = try await disk.tree.addFolder("Taxes", in: "invoices")
-        await catalog.note(try await disk.tree.contents(of: "invoices"), of: "invoices")
+        await catalog.note(
+            try await disk.tree.contents(of: "invoices"), of: "invoices", readSince: disk.now)
         #expect(await names("taxes", in: catalog) == [folder.name])
     }
 
@@ -241,5 +242,35 @@ import TreewiseTestSupport
         #expect(await finder.folders(matching: FolderQuery("invoices")) == ["invoices"])
         #expect(await finder.folders(matching: FolderQuery("documents")) == ["documents"])
         #expect(await finder.folders(matching: FolderQuery("i")).isEmpty, "one letter")
+    }
+
+    /// The limit is reached while a folder beside it does not answer.
+    @Test func aSearchBeyondAFullListEndsAtItsLimitWhileAFolderHangs() async throws {
+        let quick = try await disk.tree.addFolder("A", in: "invoices")
+        let slow = try await disk.tree.addFolder("B", in: "invoices")
+        for number in 1...3 { try await disk.tree.addFolder("Needle \(number)", in: quick.id) }
+        let catalog = catalog(most: 1)
+        _ = await names("zzz", in: catalog)
+        disk.hold([slow.id])
+        defer { disk.hold([]) }
+        let search = Task { [disk] in
+            var last = SubfolderSearch.Found()
+            for await found in catalog.results(
+                below: "invoices", includesHidden: false, most: 1,
+                fits: { $0.name.hasPrefix("Needle") })
+            {
+                last = found
+            }
+            return (last.items.count, disk.isReading)
+        }
+        // Lets go in the end, so that a search that waits for it fails and does not hang.
+        let release = Task { [disk] in
+            try await Task.sleep(for: .seconds(5))
+            disk.hold([])
+        }
+        let (count, isStillReading) = await search.value
+        release.cancel()
+        #expect(count == 1)
+        #expect(isStillReading, "it did not wait for the folder that hangs")
     }
 }

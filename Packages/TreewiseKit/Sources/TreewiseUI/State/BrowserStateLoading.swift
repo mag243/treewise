@@ -1,3 +1,4 @@
+import Foundation
 import TreewiseCore
 
 extension BrowserState {
@@ -27,8 +28,9 @@ extension BrowserState {
         // Watched before it is read, so that a change during the reading is heard.
         updateWatches()
         do {
+            let began = Date.now
             let items = try await fileSystem.contents(of: folder)
-            await catalogs?.holding(folder)?.note(items, of: folder)
+            await catalogs?.holding(folder)?.note(items, of: folder, readSince: began)
             let folderItem = try? await fileSystem.item(at: folder)
             let ancestry = (try? await fileSystem.ancestorIDs(of: folder)) ?? []
             let capacity = try? await fileSystem.availableCapacity(of: folder)

@@ -71,7 +71,7 @@ import TreewiseTestSupport
 
     private func review(
         _ host: ScriptedModuleHost, templates: [String: String] = [:], readsContents: Bool = true,
-        enabled: [String] = ["contents"]
+        enabled: [String] = ["contents"], typedWhileReading: String? = nil
     ) async throws -> NameReviewModel {
         let folder = try await fileSystem.item(at: "Docs")
         let store = MemoryFolderSettings()
@@ -98,6 +98,7 @@ import TreewiseTestSupport
                 },
                 readsContents: { readsContents }))
         await model.start()
+        if let typedWhileReading { await model.setTemplate("contents", to: typedWhileReading) }
         await model.waitUntilRead()
         return model
     }
@@ -148,6 +149,14 @@ import TreewiseTestSupport
     @Test func takesThePatternTheDocumentsShow() async throws {
         let model = try await review(host())
         #expect(pattern(in: model) == Self.fromContents)
+    }
+
+    /// What is typed first may not be usable yet; it stays in the field.
+    @Test func keepsAnUnfinishedPatternWhileTheDocumentsAreRead() async throws {
+        let model = try await review(host(), typedWhileReading: "{da")
+        #expect(pattern(in: model) == "{da")
+        // The one in force is the add-on's default, which is not kept as the folder's own.
+        #expect(model.settingsToKeep.templates["contents"] == nil)
     }
 
     /// Every name fits `{text}`, so no row reads its document; recognizing reads them.

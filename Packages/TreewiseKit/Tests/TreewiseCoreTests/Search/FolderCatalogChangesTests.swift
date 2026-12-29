@@ -33,7 +33,8 @@ import TreewiseTestSupport
         await first.keep()
         let before = await keeper.read()?.folders.count ?? 0
         let second = catalog(keeper: keeper)
-        await second.note(try await disk.tree.contents(of: "invoices"), of: "invoices")
+        await second.note(
+            try await disk.tree.contents(of: "invoices"), of: "invoices", readSince: disk.now)
         await second.keep()
         let after = await keeper.read()
         #expect(after?.folders.count == before)
@@ -115,5 +116,24 @@ import TreewiseTestSupport
         let names = await shown.next()?.items.map(\.name)
         #expect(names == ["Renamed 2026.pdf"])
         disk.isHeld = false
+    }
+
+    /// A folder in it was being read as it went to the Trash, and was not found.
+    @Test func whatComesBackIsReadThoughItWasNotFoundJustNow() async throws {
+        let outer = try await disk.tree.addFolder("Outer", in: "documents")
+        let inner = try await disk.tree.addFolder("Inner", in: outer.id)
+        let deepest = try await disk.tree.addFolder("Needle", in: inner.id)
+        disk.hold([inner.id])
+        let catalog = catalog()
+        let first = Task { await names("needle", in: catalog) }
+        while !disk.reads.contains(inner.id) { await Task.yield() }
+        disk.tree.remove(outer.id)
+        await catalog.note(CatalogChange(folders: ["documents"], gone: [outer.id]))
+        disk.hold([])
+        #expect(await first.value == [])
+        for item in [outer, inner, deepest] { disk.tree.add(item) }
+        disk.now += 5
+        await catalog.note(CatalogChange(folders: ["documents"], arrived: [outer]))
+        #expect(await names("needle", in: catalog) == ["Needle"])
     }
 }
