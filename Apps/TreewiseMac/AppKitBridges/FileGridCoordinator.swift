@@ -87,6 +87,7 @@ final class FileGridCoordinator: NSObject, NSCollectionViewDataSource, NSCollect
 
     func update(with view: FileGridContent) {
         guard let grid else { return }
+        if waitsForName(before: view) { return }
         actions = view.actions
         folder = view.folder
         isApplyingState = true
@@ -111,14 +112,7 @@ final class FileGridCoordinator: NSObject, NSCollectionViewDataSource, NSCollect
             view.actions.revealed()
             DispatchQueue.main.async { [weak self] in self?.reveal(index: index) }
         }
-        if let request = view.renameRequest,
-            let index = items.firstIndex(where: { $0.id == request })
-        {
-            let suggests = view.actions.renameStarted()
-            DispatchQueue.main.async { [weak self] in
-                self?.beginRename(index: index, suggests: suggests)
-            }
-        }
+        startRename(askedForBy: view)
     }
 
     /// Shows whether the pane is active, the downloads and the marks in the tiles on

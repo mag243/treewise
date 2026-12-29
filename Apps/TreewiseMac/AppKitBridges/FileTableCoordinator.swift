@@ -77,6 +77,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
 
     func update(with view: FileTableContent) {
         guard let table else { return }
+        if waitsForName(before: view) { return }
         actions = view.actions
         folder = view.folder
         isApplyingState = true
@@ -109,13 +110,7 @@ final class FileTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDe
             view.actions.revealed()
             DispatchQueue.main.async { [weak table] in table?.scrollRowToVisible(row) }
         }
-        if let request = view.renameRequest, let row = items.firstIndex(where: { $0.id == request })
-        {
-            let suggests = view.actions.renameStarted()
-            DispatchQueue.main.async { [weak self] in
-                self?.beginRename(row: row, suggests: suggests)
-            }
-        }
+        startRename(askedForBy: view)
     }
 
     /// Selects the rows of `selection`, as the state has it.

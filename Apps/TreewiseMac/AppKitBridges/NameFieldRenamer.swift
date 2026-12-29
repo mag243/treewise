@@ -9,6 +9,9 @@ import TreewiseCore
 final class NameFieldRenamer: NSObject, NameFieldEditing {
     /// The item being renamed, while its field is edited.
     private(set) var renaming: FileItem?
+    private weak var field: NSTextField?
+    /// Brings the view up to date, as it asked to while a name was being typed.
+    private var held: (@MainActor @Sendable () -> Void)?
     private let actions: () -> FileTableActions?
     private let shownName: (FileItem) -> String
     /// The view that has the focus back when the rename ends.
@@ -29,6 +32,7 @@ final class NameFieldRenamer: NSObject, NameFieldEditing {
     /// Starts renaming `item` in `field`; with `suggests`, the add-ons' proposals show.
     func begin(_ item: FileItem, in field: NSTextField, suggests: Bool) {
         renaming = item
+        self.field = field
         field.isEditable = true
         field.delegate = self
         field.stringValue = item.name
@@ -38,6 +42,38 @@ final class NameFieldRenamer: NSObject, NameFieldEditing {
         field.currentEditor()?.selectedRange = NSRange(location: 0, length: stem.length)
         NameSpelling.check(field, actions()?.checksSpelling() ?? false)
         if suggests { actions()?.suggestName(item, field) }
+    }
+
+    /// Whether `update`, which shows `items` in the view, waits until the name being typed is
+    /// done: loading the view again takes the field away, with half a name in it. It does not
+    /// wait for another folder or another rename, which end this one with the name as it is,
+    /// nor when the item is gone, which drops the name.
+    func holds(
+        showing items: [FileItem], ofSameFolder isSameFolder: Bool, startsRename: Bool,
+        _ update: @escaping @MainActor @Sendable () -> Void
+    ) -> Bool {
+        guard let item = renaming else { return false }
+        held = nil
+        if !isSameFolder || startsRename {
+            leaveField()
+        } else if !items.contains(where: { $0.id == item.id }) {
+            renaming = nil
+            leaveField()
+        } else {
+            held = update
+        }
+        return held != nil
+    }
+
+    private func leaveField() {
+        field?.window?.makeFirstResponder(home())
+    }
+
+    private func bringUpToDate() {
+        guard let update = held else { return }
+        held = nil
+        // After the field has let go of the focus.
+        DispatchQueue.main.async(execute: update)
     }
 
     func control(_ control: NSControl, textView: NSTextView, doCommandBy commandSelector: Selector)
@@ -63,7 +99,10 @@ final class NameFieldRenamer: NSObject, NameFieldEditing {
         guard let field = notification.object as? NSTextField else { return }
         field.isEditable = false
         if unselectableAfter { field.isSelectable = false }
-        defer { renaming = nil }
+        defer {
+            renaming = nil
+            bringUpToDate()
+        }
         guard let item = renaming else { return }
         let name = field.stringValue
         if name != item.name {
