@@ -6,20 +6,17 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
-## [1.7.1] - 2026-12-29 (Mac only)
+## [1.7.1] (Mac only)
+
+A repair release: Undo no longer makes Treewise quit, and Treewise copes better when something unexpected happens.
+
+### Improved
+- **Undo at the bottom of the window, and Undo Rename after Suggest Names,** only take back what they stand next to. Once you do something else, also in another window, they disappear.
 
 ### Fixed
-- Undo could make Treewise quit unexpectedly after Follow Template, Stop Following or saving a pattern to a template, and after closing the window in which you moved or renamed something.
-- Typing a name while a file arrives in the folder, such as a download, no longer gives the file half a name.
-- Replacing a folder with a folder or file from inside it no longer moves that item to the Trash as well.
-- When moving, copying or deleting stops partway, you can undo the part that was done.
-- Undo pressed twice in quick succession takes back both steps, one after the other.
-- Undo at the bottom of the window and Undo Rename after Suggest Names only take back what they stand next to. Once you do something else, also in another window, they disappear.
-- Locked files can be copied.
-- Changing an archive that you opened through a link keeps the link and can be undone.
-- Numbers of 19 digits or more in file names or in a pattern no longer stop Treewise or its name suggestions.
-- Settings ▸ Names no longer puts back an older version of a pattern that you updated in Suggest Names.
-- Turning off Smart Filing just as it finishes reading a folder no longer makes Treewise quit.
+- **Undo could make Treewise quit** after Follow Template, Stop Following or saving a pattern to a template, and after closing the window in which you moved or renamed something.
+- **Very long numbers,** of 19 digits or more, in a name pattern or in file names could make Treewise quit or stop its name suggestions.
+- **Robustness fixes** for moving, copying, replacing and renaming files, changing archives, name patterns in Settings and Smart Filing.
 
 ## [1.7.0] - 2026-12-28
 
