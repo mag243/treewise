@@ -21,8 +21,13 @@ public struct SearchCriteria: Sendable, Equatable {
         self.size = size
     }
 
+    /// How many filters are on.
+    public var filterCount: Int {
+        [kind != nil, date != nil, size != nil].count { $0 }
+    }
+
     /// Whether a filter is on.
-    public var hasFilters: Bool { kind != nil || date != nil || size != nil }
+    public var hasFilters: Bool { filterCount > 0 }
 
     /// Whether the search asks anything.
     public var isActive: Bool { hasFilters || !words.isEmpty }

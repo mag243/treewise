@@ -107,6 +107,19 @@ import TreewiseTestSupport
             browser.focusedNames == ["Invoices", "Invoice 2026-08.pdf", "Invoice 2026-09.pdf"])
     }
 
+    @Test func saysWhetherBackReturnsToASearch() async {
+        let (browser, _) = await searching("invoice")
+        #expect(!browser.backReturnsToSearch(pane: 0), "nothing lies behind it")
+        await browser.navigate(pane: 0, to: "manuals")
+        #expect(browser.backReturnsToSearch(pane: 0))
+        await browser.navigate(pane: 0, to: "invoices")
+        #expect(!browser.backReturnsToSearch(pane: 0), "a folder without a search does")
+        await browser.goBack(pane: 0)
+        #expect(browser.backReturnsToSearch(pane: 0))
+        await browser.goBack(pane: 0)
+        #expect(!browser.backReturnsToSearch(pane: 0), "the search shows again")
+    }
+
     @Test func aFolderOpenedAnewHasNoSearch() async {
         let (browser, tab) = await searching("invoice")
         await browser.navigate(pane: 0, to: "manuals")

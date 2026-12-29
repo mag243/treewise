@@ -99,4 +99,15 @@ import TreewiseCore
         #expect(SearchCriteria(kind: .pdf).isActive)
         #expect(!SearchCriteria(text: "a").hasFilters)
     }
+
+    @Test(arguments: [
+        (SearchCriteria(text: "invoice"), 0),
+        (SearchCriteria(kind: .pdf), 1),
+        (SearchCriteria(text: "a", kind: .pdf, date: .thisYear), 2),
+        (SearchCriteria(kind: .pdf, date: .thisYear, size: .overOneGB), 3),
+    ])
+    func countsTheFiltersThatAreOn(search: SearchCriteria, count: Int) {
+        #expect(search.filterCount == count)
+        #expect(search.hasFilters == (count > 0))
+    }
 }

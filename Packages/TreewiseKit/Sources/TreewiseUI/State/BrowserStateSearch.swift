@@ -149,6 +149,13 @@ extension BrowserState {
         leftSearches[tab, default: [:]][folder] = content.search.isActive ? content : nil
     }
 
+    /// Whether Back returns to a search that a pane's active tab left for the folder shown.
+    public func backReturnsToSearch(pane: Int) -> Bool {
+        guard layout.panes.indices.contains(pane) else { return false }
+        let tab = layout.panes[pane].activeTab
+        return tab.history.backStack.last.map { leftSearches[tab.id]?[$0] != nil } ?? false
+    }
+
     /// Takes back the search left in the folder a tab returned to, if there was one.
     func takeLeftSearch(of tab: TabModel.ID) -> TabContent? {
         guard let folder = layout.tab(tab)?.folder else { return nil }
