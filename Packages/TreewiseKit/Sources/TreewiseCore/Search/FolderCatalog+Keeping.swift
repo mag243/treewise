@@ -19,6 +19,8 @@ extension FolderCatalog {
     private func adopt(_ record: CatalogRecord) {
         guard record.root == root else { return }
         known.adopt(record.folders)
+        endedAt = endedAt ?? record.endedAt
+        hasStarted = hasStarted || record.hasStarted
         lastKept = now()
     }
 
@@ -29,7 +31,9 @@ extension FolderCatalog {
         isKeeping = true
         hasNews = false
         lastKept = now()
-        await keeper.write(CatalogRecord(root: root, folders: known.folders))
+        await keeper.write(
+            CatalogRecord(
+                root: root, folders: known.folders, hasStarted: hasStarted, endedAt: endedAt))
         isKeeping = false
     }
 

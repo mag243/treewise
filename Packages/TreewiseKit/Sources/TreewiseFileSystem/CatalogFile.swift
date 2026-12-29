@@ -8,7 +8,7 @@ import os
 /// in no backup and the system may clear it.
 public struct CatalogFile: CatalogKeeping {
     /// The version of the format; a file of another version is not used.
-    static let format = 1
+    static let format = 2
     private static let logger = Logger(subsystem: LogSubsystem.name, category: "CatalogFile")
     private static let ending = "plist"
 
@@ -48,7 +48,9 @@ public struct CatalogFile: CatalogKeeping {
             let stored = try? PropertyListDecoder().decode(Stored.self, from: data),
             stored.format == Self.format, stored.root == root.rawValue
         else { return nil }
-        return CatalogRecord(root: root, folders: stored.folders.map(\.folder))
+        return CatalogRecord(
+            root: root, folders: stored.folders.map(\.folder),
+            hasStarted: stored.hasStarted, endedAt: stored.endedAt)
     }
 
     public func write(_ record: CatalogRecord) async {
@@ -59,7 +61,8 @@ public struct CatalogFile: CatalogKeeping {
                 at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             let stored = Stored(
                 format: Self.format, root: root.rawValue,
-                folders: record.folders.map(StoredFolder.init))
+                folders: record.folders.map(StoredFolder.init),
+                hasStarted: record.hasStarted, endedAt: record.endedAt)
             try encoder.encode(stored).write(to: file, options: .atomic)
         } catch {
             Self.logger.error("Keeping a cloud list failed: \(error.localizedDescription)")
@@ -78,6 +81,8 @@ private struct Stored: Codable {
     let format: Int
     let root: String
     let folders: [StoredFolder]
+    let hasStarted: Bool
+    let endedAt: Date?
 }
 
 private struct StoredFolder: Codable {

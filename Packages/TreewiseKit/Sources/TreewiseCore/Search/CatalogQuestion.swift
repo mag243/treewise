@@ -3,13 +3,15 @@ import Foundation
 /// One state of a `FolderCatalog`, for a question to look at while reading goes on.
 struct CatalogState: Sendable {
     let known: FolderListings
-    let dueBefore: Date
     let failed: [FileItem.ID: Date]
     let retryBefore: Date
     let isWalking: Bool
+    let isFull: Bool
 
     /// Whether `folder` is still to be read: not known, or too old, and not just tried.
-    func isOpen(_ folder: FileItem.ID, _ listing: FolderListings.Listing?) -> Bool {
+    func isOpen(
+        _ folder: FileItem.ID, _ listing: FolderListings.Listing?, dueBefore: Date
+    ) -> Bool {
         if let tried = failed[folder], tried > retryBefore { return false }
         guard let readAt = listing?.readAt else { return true }
         return readAt < dueBefore
@@ -47,12 +49,13 @@ struct CatalogQuestion: Sendable {
         self.fits = fits
     }
 
-    /// Everything that fits in `state`.
-    mutating func answer(from state: CatalogState) -> Answer {
+    /// Everything that fits in `state`, which is the last answer once every folder was read
+    /// since `dueBefore`.
+    mutating func answer(from state: CatalogState, dueBefore: Date) -> Answer {
         var answer = Answer()
         var current: [FileItem.ID: Match] = [:]
         state.known.visit(from: folder, includesHidden: includesHidden) { folder, listing in
-            if state.isOpen(folder, listing) { answer.isLast = false }
+            if state.isOpen(folder, listing, dueBefore: dueBefore) { answer.isLast = false }
             guard let listing else { return true }
             let match: Match
             if let before = matches[folder], before.version == listing.version {
@@ -74,8 +77,8 @@ struct CatalogQuestion: Sendable {
             answer.found.isCutShort = true
             answer.isLast = true
         } else if !answer.isLast, !state.isWalking {
-            // The list is full: what is left is not read.
-            answer.found.isCutShort = true
+            // What is left is not read, as when the list is full.
+            answer.found.isCutShort = state.isFull
             answer.isLast = true
         }
         return answer

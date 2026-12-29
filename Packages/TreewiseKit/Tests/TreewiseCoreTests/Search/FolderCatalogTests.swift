@@ -76,7 +76,7 @@ import TreewiseTestSupport
     @Test func whatIsKnownIsToldBeforeItIsReadAgain() async {
         let catalog = catalog()
         _ = await names("i", in: catalog)
-        disk.now += FolderCatalog.oldest + 1
+        disk.now += FolderCatalog.oldestFiles + 1
         disk.isHeld = true
         var answers = results("invoice 2026", in: catalog).makeAsyncIterator()
         #expect(await Set(answers.next()?.items.map(\.name) ?? []) == invoices)
@@ -85,10 +85,103 @@ import TreewiseTestSupport
         #expect(disk.reads.filter { $0 == "invoices" }.count == 2)
     }
 
+    @Test func aSearchReadsOnlyItsOwnFoldersAgain() async {
+        let catalog = catalog()
+        _ = await names("i", in: catalog)
+        disk.now += FolderCatalog.oldestFiles + 1
+        let before = disk.reads.count
+        #expect(await names("invoice 2026", in: catalog, below: "invoices") == invoices)
+        #expect(disk.reads[before...] == ["invoices"])
+    }
+
+    @Test func goToFolderReadsAgainOnceADay() async throws {
+        let catalog = catalog()
+        let location = try await disk.tree.item(at: "documents")
+        let finder = CatalogFolders(location, in: catalog)
+        _ = await finder.folders(matching: FolderQuery("invoices"))
+        let first = disk.reads.count
+        disk.now += FolderCatalog.oldestFiles + 1
+        _ = await finder.folders(matching: FolderQuery("invoices"))
+        #expect(disk.reads.count == first)
+        disk.now += FolderCatalog.oldestFolders
+        _ = await finder.folders(matching: FolderQuery("invoices"))
+        #expect(disk.reads.count == 2 * first)
+    }
+
+    /// Go to Folder is content with an older list than a search under way.
+    @Test func aQuestionKeepsWaitingForWhatItAskedWhenAnotherComes() async throws {
+        let catalog = catalog()
+        _ = await names("i", in: catalog)
+        disk.now += FolderCatalog.oldestFiles + 1
+        let added = try await disk.tree.addFolder("Invoice 2026 extra", in: "invoices")
+        disk.isHeld = true
+        let search = Task { await names("invoice 2026", in: catalog) }
+        while !disk.isReading { await Task.yield() }
+        let location = try await disk.tree.item(at: "documents")
+        let folders = CatalogFolders(location, in: catalog)
+        #expect(await folders.folders(matching: FolderQuery("invoices")) == ["invoices"])
+        disk.isHeld = false
+        #expect(await search.value == invoices.union([added.name]))
+    }
+
+    @Test func aFullListReadsAgainWhatIsInIt() async {
+        let catalog = catalog(most: 1)
+        _ = await names("i", in: catalog)
+        #expect(await catalog.progress.isFull)
+        let before = disk.reads.count
+        disk.now += FolderCatalog.oldestFiles + 1
+        _ = await names("i", in: catalog)
+        #expect(disk.reads.count > before)
+    }
+
+    @Test func tellsHowFarItIsAndKeepsThat() async {
+        let keeper = MemoryKeeper()
+        let first = catalog(keeper: keeper)
+        #expect(await first.progress.folders == 0)
+        #expect(disk.reads.isEmpty, "asking reads nothing")
+        disk.isHeld = true
+        let search = Task { await names("i", in: first) }
+        while !disk.isReading { await Task.yield() }
+        #expect(await first.progress.isReading)
+        #expect(await first.progress.endedAt == nil)
+        disk.isHeld = false
+        _ = await search.value
+        let progress = await first.progress
+        #expect(progress.folders == disk.reads.count)
+        #expect(!progress.isReading)
+        #expect(progress.endedAt == disk.now)
+        await first.keep()
+        #expect(await catalog(keeper: keeper).progress == progress)
+    }
+
+    @Test func aFolderTheUserOpenedStartsNoReading() async {
+        let catalog = catalog()
+        await catalog.note([], of: "invoices")
+        let progress = await catalog.progress
+        #expect(progress.folders == 1)
+        #expect(!progress.hasStarted)
+        #expect(!progress.isReading)
+    }
+
+    @Test func aReadingCutOffIsKeptAsStarted() async {
+        let keeper = MemoryKeeper()
+        let first = catalog(keeper: keeper)
+        disk.isHeld = true
+        let search = Task { await names("i", in: first) }
+        while !disk.isReading { await Task.yield() }
+        await first.note([], of: "invoices")
+        await first.keep()
+        let progress = await catalog(keeper: keeper).progress
+        #expect(progress.hasStarted)
+        #expect(progress.endedAt == nil)
+        disk.isHeld = false
+        _ = await search.value
+    }
+
     @Test func aFolderThatCannotBeReadKeepsWhatWasKnown() async {
         let catalog = catalog()
         _ = await names("i", in: catalog)
-        disk.now += FolderCatalog.oldest + 1
+        disk.now += FolderCatalog.oldestFiles + 1
         disk.failure = .notReadable("invoices")
         #expect(await names("invoice 2026", in: catalog) == invoices)
         disk.failure = nil
@@ -102,7 +195,7 @@ import TreewiseTestSupport
         let catalog = catalog()
         _ = await names("i", in: catalog)
         disk.tree.remove("invoices")
-        disk.now += FolderCatalog.oldest + 1
+        disk.now += FolderCatalog.oldestFiles + 1
         #expect(await names("invoice", in: catalog).isEmpty)
     }
 
@@ -117,7 +210,7 @@ import TreewiseTestSupport
     @Test func aLocationOutOfReachKeepsItsList() async {
         let catalog = catalog()
         _ = await names("i", in: catalog)
-        disk.now += FolderCatalog.oldest + 1
+        disk.now += FolderCatalog.oldestFiles + 1
         disk.failure = .notFound("documents")
         #expect(await names("invoice 2026", in: catalog) == invoices)
     }
@@ -198,6 +291,7 @@ private final class SlowDisk: Sendable {
     private let state = Mutex(State())
 
     var reads: [FileItem.ID] { state.withLock { $0.reads } }
+    var isReading: Bool { state.withLock { $0.underWay > 0 } }
     var mostAtOnce: Int { state.withLock { $0.mostAtOnce } }
     var isHeld: Bool {
         get { state.withLock { $0.isHeld } }

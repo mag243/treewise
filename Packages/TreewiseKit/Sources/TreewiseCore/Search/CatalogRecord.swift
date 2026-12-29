@@ -21,11 +21,19 @@ public struct CatalogRecord: Sendable, Equatable {
     /// The location's own folder.
     public let root: FileItem.ID
     public let folders: [Folder]
+    /// Whether a question had the location read.
+    public let hasStarted: Bool
+    /// When the reading last ended; nil while the first has not.
+    public let endedAt: Date?
 
     /// Creates a record of the location `root`.
-    public init(root: FileItem.ID, folders: [Folder]) {
+    public init(
+        root: FileItem.ID, folders: [Folder], hasStarted: Bool = false, endedAt: Date? = nil
+    ) {
         self.root = root
         self.folders = folders
+        self.hasStarted = hasStarted
+        self.endedAt = endedAt
     }
 }
 
