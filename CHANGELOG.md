@@ -6,6 +6,11 @@ the smallest, is in the commits.
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-29 (Mac only)
+
+### Fixed
+- Undo could make Treewise quit unexpectedly after Follow Template, Stop Following or saving a pattern to a template, and after closing the window in which you moved or renamed something.
+
 ## [1.7.0] - 2026-12-28
 
 Any folder a few letters away, search that finds files in subfolders too, one name pattern for a folder in every year, and a calmer, more consistent look.
