@@ -73,8 +73,9 @@ enum ItemCommands {
         return sections
     }
 
-    /// Open, Open in New Window where the device shows several windows (ADR 0134), Rename,
-    /// Info, and a folder's favorite.
+    /// Open, Open in New Window where the device shows several windows (ADR 0134), Show in
+    /// Enclosing Folder for a search's result (ADR 0202), Rename, Info, and a folder's
+    /// favorite.
     private static func singleItemCommands(_ item: FileItem, _ actions: ItemActions)
         -> [[ItemCommand]]
     {
@@ -90,6 +91,12 @@ enum ItemCommands {
                 ItemCommand(
                     title: String(localized: "Open in New Window"),
                     symbol: "macwindow.badge.plus", perform: { openInNewWindow(item) }))
+        }
+        if let show = actions.showInEnclosingFolder {
+            opening.append(
+                ItemCommand(
+                    title: String(localized: "Show in Enclosing Folder"),
+                    symbol: "arrow.turn.left.up", perform: { show(item) }))
         }
         opening.append(
             ItemCommand(

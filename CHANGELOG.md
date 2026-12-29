@@ -7,6 +7,7 @@ the smallest, is in the commits.
 ## [Unreleased]
 
 ### New
+- **iPad and iPhone: search in subfolders, with filters** for kind, date and size. Each result says which folder it is in. Show in Enclosing Folder in its menu takes you there, and Back returns to your results.
 - **iPad and iPhone: marks on folders** that follow a template or have a name pattern, as on the Mac. Turn them off in Settings ▸ General.
 - **iPad and iPhone: Info** in the menu of files and folders says what kind they are, how large, from when and where. For a folder it also shows its name pattern and the template it follows.
 - **iPad and iPhone: folders for a new year.** Open an empty 2027 beside 2026, and a bar offers to create the same folders. It also tells you which folders a year lacks, and when two names look alike. ✕ closes it, for this folder or for all beside it.

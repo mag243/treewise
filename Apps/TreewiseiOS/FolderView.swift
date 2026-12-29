@@ -27,8 +27,8 @@ struct FolderView: View {
     @State private var info: InfoRequest?
     /// What Folder Structure ▸ asked for, if anything (ADR 0091).
     @State private var structureAsked = FolderStructureAsked()
-    /// Whether the search field has the keyboard, which Find gives it (ADR 0135).
-    @FocusState private var isSearchFocused: Bool
+    /// What shows of a search besides its results (ADR 0212).
+    @State private var searchShown = SearchShown()
 
     let browser: BrowserState
     let settings: BrowserSettings
@@ -48,6 +48,12 @@ struct FolderView: View {
                 PathBar(browser: browser, folder: tab.folder, drops: drops)
                 Divider()
             }
+            if searchShown.showsBar || content.search.isActive {
+                SearchBar(
+                    browser: browser, tab: tab.id, results: items.count, isCompact: isCompact,
+                    showFilters: { searchShown.showsFilters = true },
+                    find: { window.findRequests += 1 })
+            }
             TemplateBar(
                 browser: browser, folder: barFolder, items: items, undoManager: undoManager,
                 ask: { structureAsked.ask($0, browser: browser) })
@@ -65,15 +71,11 @@ struct FolderView: View {
             isCompact
                 && (isSelecting || !EnclosingFolderButton.enclosing(in: browser).isEmpty)
         )
-        .searchable(
-            text: Binding(
-                get: { content.query },
-                set: { browser.setQuery($0, in: tab.id) })
+        .modifier(
+            FolderSearch(
+                browser: browser, tab: tab, folderName: title, isCompact: isCompact,
+                findRequests: window.findRequests, shown: $searchShown)
         )
-        .searchFocused($isSearchFocused)
-        .onChange(of: window.findRequests) {
-            isSearchFocused = true
-        }
         .refreshable { await browser.refresh(pane: 0) }
         .onChange(of: isPresenting, initial: true) { window.isFolderPresenting = isPresenting }
         .onAppear { window.newFolder = { actions.newFolder() } }
@@ -134,6 +136,7 @@ struct FolderView: View {
             share: isCompact ? { sharing = ShareRequest(items: $0) } : nil,
             info: { info = InfoRequest(items: $0) },
             openInNewWindow: supportsMultipleWindows ? { openInNewWindow($0) } : nil,
+            showInEnclosingFolder: content.showsResults ? { showInEnclosingFolder($0) } : nil,
             folderStructure: { structureAsked.ask($0, browser: browser) })
     }
 
@@ -150,10 +153,12 @@ struct FolderView: View {
 
     private var list: some View {
         FolderTable(
-            browser: browser, items: items, folder: content.folder, settings: settings,
+            browser: browser, items: items, folder: content.folder,
+            showsResults: content.showsResults, settings: settings,
             actions: actions, drops: drops, isCompact: isCompact,
             isSelecting: $isSelecting, info: $info, isPresenting: window.isPresenting,
             find: { window.findRequests += 1 },
+            touched: { if searchShown.showsBar { searchShown.isLeft = true } },
             toggleSidebar: {
                 window.columnVisibility =
                     window.columnVisibility == .detailOnly ? .all : .detailOnly
@@ -163,7 +168,7 @@ struct FolderView: View {
     /// Whether the folder view shows a sheet, an alert or Quick Look (ADR 0135).
     private var isPresenting: Bool {
         naming != nil || review != nil || movingTo != nil || sharing != nil || info != nil
-            || previewed != nil || browser.failure != nil
+            || previewed != nil || browser.failure != nil || searchShown.showsFilters
     }
 
     /// Whether the width is compact, as on the iPhone (ADR 0132).
@@ -192,10 +197,12 @@ struct FolderView: View {
             ContentUnavailableView(
                 FailureMessage.text(for: failure, locale: locale),
                 systemImage: "exclamationmark.triangle")
-        } else if items.isEmpty, content.folder != nil {
+        } else if items.isEmpty, content.folder != nil, !content.isSearching {
             ContentUnavailableView(
-                ListPlaceholder.text(query: content.query, locale: locale),
-                systemImage: "folder")
+                ListPlaceholder.text(
+                    query: content.query.trimmingCharacters(in: .whitespaces),
+                    hasFilters: content.search.hasFilters, locale: locale),
+                systemImage: content.search.isActive ? "magnifyingglass" : "folder")
         }
     }
 
@@ -215,6 +222,10 @@ struct FolderView: View {
     private func openInNewWindow(_ folder: FileItem) {
         openWindow(
             value: WindowRequest(showing: browser.snapshot.showing(folder.id)))
+    }
+
+    private func showInEnclosingFolder(_ item: FileItem) {
+        Task { await browser.showInFolder(item, pane: 0) }
     }
 
     /// The files of the folder, for Quick Look to page through.

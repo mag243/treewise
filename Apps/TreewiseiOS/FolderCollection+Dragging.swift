@@ -83,10 +83,11 @@ extension FolderCollectionCoordinator: UICollectionViewDragDelegate,
         }
     }
 
-    /// The folder a drop lands in: a folder's row, else the folder shown.
+    /// The folder a drop lands in: a folder's row, else the folder shown; beside a folder's
+    /// row, results from several folders are no one place to drop in (ADR 0202).
     private func target(at path: IndexPath?) -> FileItem? {
         if let item = item(at: path), item.isContainer { return item }
-        return content?.folder
+        return content?.showsResults == true ? nil : content?.folder
     }
 
     /// The items a drag from Treewise carries, or `nil` for a drag from elsewhere.

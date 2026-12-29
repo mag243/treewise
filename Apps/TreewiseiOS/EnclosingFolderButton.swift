@@ -4,7 +4,8 @@ import TreewiseUI
 
 /// Up to the enclosing folder where the width is compact, named after it as in Files; a
 /// long press lists every enclosing folder (ADR 0132). At a location's top there is none,
-/// and the system's back button returns to the locations.
+/// and the system's back button returns to the locations. In a folder come to from a
+/// search's results it is Back, to those results (ADR 0212).
 struct EnclosingFolderButton: View {
     /// The room between the chevron and the name, as the system's back button has.
     private static let spacing: CGFloat = 4
@@ -14,21 +15,34 @@ struct EnclosingFolderButton: View {
     var body: some View {
         let enclosing = Self.enclosing(in: browser)
         if let parent = enclosing.last {
-            Menu {
-                Items(browser: browser)
-            } label: {
-                // Its own row of symbol and name, as a toolbar would show a label's symbol only.
-                HStack(spacing: Self.spacing) {
-                    Image(systemName: "chevron.backward").fontWeight(.semibold)
-                    Text(verbatim: parent.name)
+            if browser.backReturnsToSearch(pane: 0) {
+                button(named: String(localized: "Back")) { await browser.goBack(pane: 0) }
+                    // The UI tests find it by it.
+                    .accessibilityIdentifier("backToSearch")
+            } else {
+                button(named: parent.name) {
+                    await browser.navigate(pane: 0, to: FileItem.ID(parent.path))
                 }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text(verbatim: parent.name))
-            } primaryAction: {
-                Task { await browser.navigate(pane: 0, to: FileItem.ID(parent.path)) }
+                // The UI tests find it by it.
+                .accessibilityIdentifier("enclosingFolder")
             }
-            // The UI tests find it by it.
-            .accessibilityIdentifier("enclosingFolder")
+        }
+    }
+
+    /// The button with a chevron and `name`; a long press lists the enclosing folders.
+    private func button(named name: String, go: @escaping () async -> Void) -> some View {
+        Menu {
+            Items(browser: browser)
+        } label: {
+            // Its own row of symbol and name, as a toolbar would show a label's symbol only.
+            HStack(spacing: Self.spacing) {
+                Image(systemName: "chevron.backward").fontWeight(.semibold)
+                Text(verbatim: name)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: name))
+        } primaryAction: {
+            Task { await go() }
         }
     }
 

@@ -19,6 +19,11 @@ struct FolderCollection: UIViewRepresentable {
     let layout: TableColumnLayout
     let items: [FileItem]
     let folder: FileItem?
+    /// Whether the items are a search's results, from `folder` and below it (ADR 0202): each
+    /// says its folder, and only a folder's own row takes a drop.
+    let showsResults: Bool
+    /// The item to bring into sight, once it is among the items.
+    let revealRequest: FileItem.ID?
     let settings: BrowserSettings
     let actions: ItemActions
     let drops: ItemDrops
@@ -32,6 +37,8 @@ struct FolderCollection: UIViewRepresentable {
     let endSelecting: () -> Void
     /// Gives the search field the keyboard, as Find does (ADR 0135).
     let find: () -> Void
+    /// Told when a touch in the list begins, which leaves the search bar.
+    let touched: () -> Void
     /// Shows or hides the sidebar, as Show Sidebar does (ADR 0135).
     let toggleSidebar: () -> Void
     /// Whether the width is compact, where Info is a sheet.
@@ -122,15 +129,17 @@ final class FolderCollectionCoordinator: NSObject, UICollectionViewDelegate {
         cell.hoverStyle = UIHoverStyle(shape: .rect)
         let showsExtensions = content?.settings.showsExtensions ?? true
         let mark = content?.marks[id]
+        let place = place(of: item)
         if content?.isNarrow == true {
             cell.contentConfiguration = UIHostingConfiguration {
-                FolderNarrowRow(item: item, showsExtensions: showsExtensions, mark: mark)
+                FolderNarrowRow(
+                    item: item, showsExtensions: showsExtensions, mark: mark, place: place)
             }
         } else {
             cell.contentConfiguration = UIHostingConfiguration {
                 FolderTableRow(
                     item: item, showsExtensions: showsExtensions, mark: mark,
-                    layout: content?.layout ?? TableColumnLayout())
+                    layout: content?.layout ?? TableColumnLayout(), place: place)
             }
             .margins(.horizontal, FolderTableColumn.margin)
         }
@@ -161,6 +170,7 @@ final class FolderCollectionCoordinator: NSObject, UICollectionViewDelegate {
             isApplyingState = false
         }
         showSelection(of: content, in: view)
+        reveal(for: content, in: view)
         if content.info != nil {
             // After this update, as UIKit presents nothing while SwiftUI changes its views.
             DispatchQueue.main.async { [weak self] in self?.showInfo(for: content, in: view) }

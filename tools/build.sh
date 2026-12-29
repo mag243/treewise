@@ -31,9 +31,8 @@
 #   iosreview   The iPad's UI review (ADR 0115): its screens in landscape and portrait,
 #               on the pinned iPad, a smaller one on the newest iOS and the iPhone (versions.env),
 #               checked for quirks as uireview does, with a screenshot of each in
-#               build/ui-review-ipad/index.html. Followed by a screen (start, browser, names, settings, templates, folders
-#               or following),
-#               `all` for light and dark, and `--show` to watch.
+#               build/ui-review-ipad/index.html. Followed by a screen (start, browser, names, settings, templates, folders,
+#               following or search), `all` for light and dark, and `--show` to watch.
 #   appstorescreenshots  The App Store screenshots (ADR 0118, 0145) on the pinned 13-inch
 #               iPad, in English, Dutch and German, in build/appstore/screenshots/ipad/,
 #               for tools/appstore/upload.py; `--iphone` on the iPhone 16 Pro, `--duo`
@@ -220,7 +219,7 @@ APPSTORE_SCREENSHOT_TESTS="TreewiseiOSUITests/AppStoreScreenshotTests"
 APPSTORE_SCREENSHOT_DIR="$BUILD_DIR/appstore/screenshots"
 APPSTORE_ARTWORK_DIR="$BUILD_DIR/appstore/artwork"
 IPAD_REVIEW_DIR="$BUILD_DIR/ui-review-ipad"
-IPAD_REVIEW_SCREENS=" start browser names settings templates folders following "
+IPAD_REVIEW_SCREENS=" start browser names settings templates folders following search "
 SCREENSHOT_DIR="$BUILD_DIR/screenshots"
 # Where the releases are published (tools/publish.sh).
 RELEASES_REPOSITORY="mag243/treewise"

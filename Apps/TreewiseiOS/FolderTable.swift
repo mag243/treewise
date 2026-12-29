@@ -10,6 +10,8 @@ struct FolderTable: View {
     let items: [FileItem]
     /// The folder shown, which takes a drop on a file's row or beside the rows.
     let folder: FileItem?
+    /// Whether the items are a search's results from several folders (ADR 0202).
+    let showsResults: Bool
     let settings: BrowserSettings
     let actions: ItemActions
     let drops: ItemDrops
@@ -23,6 +25,8 @@ struct FolderTable: View {
     let isPresenting: Bool
     /// Gives the search field the keyboard (ADR 0135).
     let find: () -> Void
+    /// Told when a touch in the list begins, which leaves the search bar.
+    let touched: () -> Void
     /// Shows or hides the sidebar (ADR 0135).
     let toggleSidebar: () -> Void
 
@@ -31,15 +35,26 @@ struct FolderTable: View {
     /// The chosen columns that fit beside a name of `minimumNameWidth` (ADR 0125).
     private var layout: TableColumnLayout {
         settings.tableColumns.fitted(
-            into: Double(FolderTableColumn.roomForColumns(in: width)),
+            into: Double(roomForColumns),
             spacing: Double(FolderTableColumn.spacing))
+    }
+
+    /// The room for the columns the user chose, beside the name and what a result's folder takes.
+    private var roomForColumns: CGFloat {
+        FolderTableColumn.roomForColumns(in: width, showsFolder: showsResults)
     }
 
     /// Whether the rows are narrow: on a compact screen, and where not even the column
     /// that gives way last fits beside the name.
     private var isNarrow: Bool {
-        isCompact || FolderTableColumn.roomForColumns(in: width) < 0
+        isCompact || roomForColumns < 0
             || (layout.shown.isEmpty && !settings.tableColumns.shown.isEmpty)
+    }
+
+    /// The room the name has beyond its minimum.
+    private var spareWidth: CGFloat {
+        let needed = FolderTableColumn.minimumTableWidth(for: layout, showsFolder: showsResults)
+        return max(width - needed, 0)
     }
 
     var body: some View {
@@ -47,15 +62,16 @@ struct FolderTable: View {
             if !isNarrow {
                 FolderTableHeadings(
                     browser: browser, settings: settings, layout: layout,
-                    spareWidth: max(width - FolderTableColumn.minimumTableWidth(for: layout), 0))
+                    showsResults: showsResults, spareWidth: spareWidth)
                 Divider()
             }
             FolderCollection(
                 browser: browser, undoManager: actions.undoManager, isNarrow: isNarrow,
-                layout: layout, items: items, folder: folder, settings: settings, actions: actions,
+                layout: layout, items: items, folder: folder, showsResults: showsResults,
+                revealRequest: browser.revealRequest, settings: settings, actions: actions,
                 drops: drops, marks: NameServices.folderPatterns.marks(settings),
                 isSelecting: isSelecting, beginSelecting: { isSelecting = true },
-                endSelecting: { isSelecting = false }, find: find,
+                endSelecting: { isSelecting = false }, find: find, touched: touched,
                 toggleSidebar: toggleSidebar, isCompact: isCompact, info: info,
                 closeInfo: { info = nil }, isPresenting: isPresenting)
         }
@@ -68,10 +84,11 @@ struct FolderTable: View {
     }
 }
 
-/// A column of the table: the name, which takes the room the others leave, or one of the
-/// columns the user chooses and sizes (ADR 0125).
+/// A column of the table: the name, which takes the room the others leave, the folder of a
+/// search's result (ADR 0202), or one of the columns the user chooses and sizes (ADR 0125).
 enum FolderTableColumn: Hashable {
     case name
+    case folder
     case detail(FolderColumn)
 
     /// The margin before the first column and after the last.
@@ -85,20 +102,24 @@ enum FolderTableColumn: Hashable {
     /// free too, so that their columns stay under the headings.
     static let menuWidth: CGFloat = 32
 
-    /// The columns `layout` shows, the name first.
-    static func shown(in layout: TableColumnLayout) -> [FolderTableColumn] {
-        [.name] + layout.shown.map(FolderTableColumn.detail)
+    /// The width of the Folder column.
+    private static let folderWidth: CGFloat = 180
+
+    /// The columns `layout` shows, the name first, and after it a result's folder.
+    static func shown(in layout: TableColumnLayout, showsFolder: Bool) -> [FolderTableColumn] {
+        [.name] + (showsFolder ? [.folder] : []) + layout.shown.map(FolderTableColumn.detail)
     }
 
     /// The room a table `width` wide leaves for the columns beside a name of
-    /// `minimumNameWidth`, each taking its width and `spacing`.
-    static func roomForColumns(in width: CGFloat) -> CGFloat {
+    /// `minimumNameWidth` and a result's folder, each taking its width and `spacing`.
+    static func roomForColumns(in width: CGFloat, showsFolder: Bool) -> CGFloat {
         width - margin * 2 - menuWidth - spacing - minimumNameWidth
+            - (showsFolder ? folderWidth + spacing : 0)
     }
 
     /// The width the columns of `layout` need, with a name of `minimumNameWidth`.
-    static func minimumTableWidth(for layout: TableColumnLayout) -> CGFloat {
-        let columns = shown(in: layout)
+    static func minimumTableWidth(for layout: TableColumnLayout, showsFolder: Bool) -> CGFloat {
+        let columns = shown(in: layout, showsFolder: showsFolder)
         let fixed = columns.compactMap { $0.width(in: layout) }.reduce(0, +)
         return margin * 2 + spacing * CGFloat(columns.count) + menuWidth + fixed
             + minimumNameWidth
@@ -107,6 +128,7 @@ enum FolderTableColumn: Hashable {
     var sortColumn: SortColumn {
         switch self {
         case .name: .name
+        case .folder: .folder
         case .detail(let column): column.sortColumn
         }
     }
@@ -114,6 +136,7 @@ enum FolderTableColumn: Hashable {
     var title: String {
         switch self {
         case .name: String(localized: "Name")
+        case .folder: String(localized: "Folder", comment: "List column")
         case .detail(let column): Self.title(of: column)
         }
     }
@@ -134,6 +157,7 @@ enum FolderTableColumn: Hashable {
     var identifier: String {
         switch self {
         case .name: "name"
+        case .folder: "folder"
         case .detail(let column): column.rawValue
         }
     }
@@ -142,6 +166,7 @@ enum FolderTableColumn: Hashable {
     func width(in layout: TableColumnLayout) -> CGFloat? {
         switch self {
         case .name: nil
+        case .folder: Self.folderWidth
         case .detail(let column): CGFloat(layout.width(of: column))
         }
     }
@@ -164,6 +189,8 @@ struct FolderTableRow: View {
     /// What is kept for the folder that its icon has a mark for (ADR 0210).
     let mark: FolderMark?
     let layout: TableColumnLayout
+    /// Where a search's result is (ADR 0202); `nil` in a folder's own list.
+    let place: String?
 
     private let formats = ItemFormats()
 
@@ -181,6 +208,12 @@ struct FolderTableRow: View {
                 FileIcon(item: item, mark: mark?.shows)
             }
             .inColumn(.name, of: layout)
+            if let place {
+                // Cut at its start, as the folder the item is in stands last.
+                Text(verbatim: place).foregroundStyle(.secondary).lineLimit(1)
+                    .truncationMode(.head)
+                    .inColumn(.folder, of: layout)
+            }
             ForEach(layout.shown, id: \.self) { column in
                 Text(text(of: column)).foregroundStyle(.secondary).lineLimit(1)
                     .inColumn(.detail(column), of: layout)

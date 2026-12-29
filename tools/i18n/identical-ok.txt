@@ -61,3 +61,7 @@ Spreadsheet
 Video
 Privacy…
 Recent
+
+# The same word in Dutch.
+Filters
+Filters (%lld)

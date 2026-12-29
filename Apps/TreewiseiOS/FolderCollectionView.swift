@@ -43,6 +43,7 @@ final class FolderCollectionView: UICollectionView {
         isPointerTouch = touches.first?.type == .indirectPointer
         pointerModifiers = event?.modifierFlags ?? []
         if !isFirstResponder { becomeFirstResponder() }
+        keys?.content?.touched()
         super.touchesBegan(touches, with: event)
     }
 

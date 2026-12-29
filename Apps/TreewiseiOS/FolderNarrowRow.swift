@@ -12,6 +12,8 @@ struct FolderNarrowRow: View {
     let showsExtensions: Bool
     /// What is kept for the folder that its icon has a mark for (ADR 0210).
     let mark: FolderMark?
+    /// Where a search's result is (ADR 0202); `nil` in a folder's own list.
+    var place: String?
 
     private let formats = ItemFormats()
 
@@ -24,6 +26,14 @@ struct FolderNarrowRow: View {
                     .lineLimit(1)
                     .truncationMode(.middle)
                     .saysFolderMark(mark)
+                if let place {
+                    // Cut at its start, as the folder the item is in stands last.
+                    Text(verbatim: place)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .truncationMode(.head)
+                }
                 Text(subtitle)
                     .font(.caption)
                     .foregroundStyle(.secondary)

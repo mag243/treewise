@@ -13,11 +13,13 @@ struct FolderTableHeadings: View {
     let settings: BrowserSettings
     /// The chosen columns that fit (ADR 0125).
     let layout: TableColumnLayout
+    /// Whether the list shows a search's results, which have a Folder column (ADR 0202).
+    let showsResults: Bool
     /// The room the name has beyond its minimum, which a column may take as it widens.
     let spareWidth: CGFloat
 
     var body: some View {
-        let columns = FolderTableColumn.shown(in: layout)
+        let columns = FolderTableColumn.shown(in: layout, showsFolder: showsResults)
         HStack(spacing: FolderTableColumn.spacing) {
             ForEach(Array(columns.enumerated()), id: \.element) { index, column in
                 heading(column)
@@ -39,14 +41,19 @@ struct FolderTableHeadings: View {
         .padding(.vertical, Self.padding)
     }
 
+    /// How the list is sorted: by folder only while it shows results.
+    private var sort: ItemSort {
+        browser.shownSort(of: browser.layout.focusedPane.activeTabID, pane: 0)
+    }
+
     private func heading(_ column: FolderTableColumn) -> some View {
         Button {
             browser.sort(by: column.sortColumn)
         } label: {
             HStack(spacing: 4) {
                 Text(column.title).fontWeight(.semibold)
-                if browser.sort.column == column.sortColumn {
-                    Image(systemName: browser.sort.ascending ? "chevron.up" : "chevron.down")
+                if sort.column == column.sortColumn {
+                    Image(systemName: sort.ascending ? "chevron.up" : "chevron.down")
                         .font(.caption)
                 }
             }

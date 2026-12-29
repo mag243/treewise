@@ -38,6 +38,8 @@ struct ItemActions {
     /// Opens a folder in a window of its own, where the device shows several (ADR 0134);
     /// `nil` elsewhere.
     var openInNewWindow: ((FileItem) -> Void)?
+    /// Shows a search's result in its own folder (ADR 0202); `nil` where no results show.
+    var showInEnclosingFolder: ((FileItem) -> Void)?
     /// Opens Save as Template… or New Folders from Template's sheet (ADR 0091); `nil` where
     /// the folder view has no sheet for them.
     var folderStructure: ((FolderStructureRequest) -> Void)?
