@@ -66,12 +66,15 @@ struct FolderRow: ToolbarContent {
         .accessibilityIdentifier("emptyClipboard")
     }
 
-    /// Paste, named after what it puts here (ADR 0132). Beside the search field's symbol a
-    /// narrow row has no room for that name and would put Paste away in a menu, so it says
-    /// only Paste there, and VoiceOver the whole.
+    /// Paste, named after what it puts here (ADR 0132). A compact width has no room for that
+    /// name beside the other buttons, so it says only Paste there, and VoiceOver the whole.
     private func paste(_ clipboard: ClipboardModel) -> some View {
         Button(action: actions.paste) {
-            if isNarrow { Text("Paste") } else { Text(Self.pasteTitle(clipboard)) }
+            if window.isCompact {
+                Text("Paste")
+            } else {
+                Text(Self.pasteTitle(clipboard, shortened: true))
+            }
         }
         .accessibilityLabel(Self.pasteTitle(clipboard))
         .fontWeight(.semibold)
@@ -80,15 +83,11 @@ struct FolderRow: ToolbarContent {
         .accessibilityIdentifier("pasteBar")
     }
 
-    /// Whether the search field stands in the row too, in a compact width.
-    private var isNarrow: Bool {
-        if #available(iOS 26.0, *) { window.isCompact } else { false }
-    }
-
     /// Paste “Notes.md” for one item, Paste 3 Items for more.
-    private static func pasteTitle(_ clipboard: ClipboardModel) -> String {
+    private static func pasteTitle(_ clipboard: ClipboardModel, shortened: Bool = false) -> String {
         if let item = clipboard.items.first, clipboard.items.count == 1 {
-            return String(localized: "Paste “\(item.name)”")
+            let name = shortened ? ShortName.text(item.name) : item.name
+            return String(localized: "Paste “\(name)”")
         }
         return String(localized: "Paste \(clipboard.items.count) Items")
     }

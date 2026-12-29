@@ -24,7 +24,8 @@
 #               smaller iPad on the newest iOS instead, and `--iphone` runs the iPhone's
 #               UI tests (IPhoneTests) on the pinned iPhone (ADR 0132), `--iphone-newest`
 #               on the newest iOS (ADR 0213), and `--duo` the iPhone Duo's (DuoTests) on
-#               the pinned Duo (ADR 0133); `--ios 26.5` on the review's iPad on that iOS, made the first time from an installed runtime;
+#               the pinned Duo (ADR 0133); `--ios 26.5` on the review's iPad on that
+#               iOS, made the first time from an installed runtime;
 #               `--skip-idle` skips XCUITest's wait for the app to come to rest on iOS 27
 #               and later, which takes a minute while a context menu is open (ADR 0115),
 #               for a quick look; a run without it is the one that counts.

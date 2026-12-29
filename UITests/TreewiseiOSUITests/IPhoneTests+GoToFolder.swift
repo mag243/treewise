@@ -101,4 +101,30 @@ extension IPhoneTests {
         photos.tap()
         XCTAssertTrue(app.navigationBars["Photos"].waitForExistence(timeout: Self.wait))
     }
+
+    @MainActor
+    func testALongNameCopiedLeavesTheRowItsButtons() {
+        let app = openDocuments()
+        app.buttons["moreMenu"].firstMatch.tap()
+        app.buttons["New Folder"].firstMatch.tap()
+        let field = app.textFields["name"].firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: Self.wait))
+        let name = "A long name for the photos of all summers"
+        field.typeText(name)
+        app.buttons["Create"].firstMatch.tap()
+        XCTAssertTrue(row(name, in: app).waitForExistence(timeout: Self.wait))
+        row(name, in: app).press(forDuration: 1)
+        app.buttons["Copy"].firstMatch.tap()
+        let paste = app.toolbars.buttons["pasteBar"].firstMatch
+        XCTAssertTrue(paste.waitForExistence(timeout: Self.wait))
+        let window = app.windows.firstMatch.frame
+        var last = window.minX
+        for id in ["home", "goToFolder", "pasteBar", "emptyClipboard"] {
+            let button = app.toolbars.buttons[id].firstMatch
+            XCTAssertTrue(button.exists && button.isHittable, id)
+            XCTAssertGreaterThanOrEqual(button.frame.minX, last, id)
+            last = button.frame.maxX
+        }
+        XCTAssertLessThanOrEqual(last, window.maxX)
+    }
 }
