@@ -10,13 +10,17 @@ struct SettingsSheet: View {
     let undoManager: UndoManager
     /// Adds the sample files (ADR 0178); `nil` while they are not offered.
     let addSamples: (() -> Void)?
+    let cloudLists: [CloudCatalogs.List]
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         TabView {
             Tab(String(localized: "General"), systemImage: "gearshape") {
                 NavigationStack {
-                    GeneralSettings(settings: settings, addSamples: addSamples).toolbar { done }
+                    GeneralSettings(
+                        settings: settings, cloudLists: cloudLists, addSamples: addSamples
+                    )
+                    .toolbar { done }
                 }
             }
             Tab(String(localized: "Names"), systemImage: "textformat") {

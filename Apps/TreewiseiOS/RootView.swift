@@ -83,7 +83,8 @@ struct RootView: View {
         .sheet(isPresented: $isShowingSettings) {
             SettingsSheet(
                 settings: locations.settings, undoManager: locations.undo.manager,
-                addSamples: locations.offersSamples ? { addSamples() } : nil)
+                addSamples: locations.offersSamples ? { addSamples() } : nil,
+                cloudLists: locations.cloudLists)
         }
         .modifier(LocationNameAlert(locations: locations, window: window))
         .alert(

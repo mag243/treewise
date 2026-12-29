@@ -6,7 +6,16 @@ import UIKit
 /// The lists of the added locations that are slow to read, as those in a cloud drive
 /// (ADR 0218). A list stays while its location does, whatever else is added or removed.
 struct CloudCatalogs {
+    /// The list of one location, with the name the location goes by.
+    struct List: Identifiable {
+        let name: String
+        let catalog: FolderCatalog
+        var id: FileItem.ID { catalog.root }
+    }
+
     private var catalogs: [FileItem.ID: FolderCatalog] = [:]
+    /// The lists in the order of the locations.
+    private(set) var lists: [List] = []
     /// Where the lists are kept between two runs of the app.
     private let folder: URL
 
@@ -21,7 +30,10 @@ struct CloudCatalogs {
     /// not added any more. A folder inside another slow one is in that one's list.
     /// `isComplete` says whether these are all the folders that were added; while one is out
     /// of reach, the lists on disk stay.
-    mutating func follow(_ folders: [URL], isComplete: Bool, reader: LocalFileSystem) {
+    /// `labels` are the names the user gave locations.
+    mutating func follow(
+        _ folders: [URL], labels: [URL: String], isComplete: Bool, reader: LocalFileSystem
+    ) {
         let slow = folders.map { FileItem.ID($0.standardizedFileURL.path) }
             .filter { TestRun.hasCloudDrives || !reader.readsQuickly($0) }
         let outermost = slow.filter { folder in
@@ -30,6 +42,13 @@ struct CloudCatalogs {
         catalogs = Dictionary(
             outermost.map { ($0, catalogs[$0] ?? catalog(of: $0, reader: reader)) },
             uniquingKeysWith: { first, _ in first })
+        lists = folders.compactMap { folder in
+            catalogs[FileItem.ID(folder.standardizedFileURL.path)].map {
+                List(
+                    name: LocalFileSystem.Locations.shownName(
+                        ofAdded: folder, label: labels[folder]), catalog: $0)
+            }
+        }
         if isComplete { CatalogFile.emptyAll(in: folder, except: outermost) }
     }
 

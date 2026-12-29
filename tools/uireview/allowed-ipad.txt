@@ -215,3 +215,53 @@ pattern-question-portrait-iphone | outsideWindow | image ""  # iOS's sheet shado
 follow-portrait-11inch | outsideWindow | image ""  # iPadOS's sheet shadow
 follow-menu-portrait-iphone | outsideWindow | image ""  # iOS's menu shadow
 follow-menu-landscape-iphone | outsideWindow | image ""  # iOS's menu shadow
+# General with cloud drives is longer than any screen: its rows scroll beneath the bars. The
+# walk scrolls general-sync and general-cloud, where which rows are there differs by a few points.
+general-cloud-landscape-iphone | outsideWindow | *  # scrolls under the bars
+general-cloud-landscape-iphone | overlap | *  # scrolls under the bars
+general-cloud-portrait-iphone | outsideWindow | *  # scrolls under the bars
+general-cloud-portrait-iphone | overlap | *  # scrolls under the bars
+general-landscape-11inch | overlap | text "Treewise keeps a list of your cloud drives’ folders on this "  # scrolls under the tab bar
+general-landscape-11inch | overlap | switch "syncsSettings"  # scrolls under the tab bar
+general-landscape-11inch | overlap | text "Sync settings through cloud drives"  # scrolls under the tab bar
+general-landscape-11inch | overlap | switch "1"  # scrolls under the tab bar
+general-landscape-11inch | cutShort | text "Show a mark on folders with a name pattern"  # shows whole
+general-landscape-11inch | cutShort | text "Show a mark on folders that follow a template"  # shows whole
+general-landscape-iphone | outsideWindow | text "cloudList-Documents"  # scrolls under the tab bar
+general-landscape-iphone | overlap | text "CLOUD DRIVE SEARCH"  # scrolls under the tab bar
+general-landscape-iphone | overlap | text "cloudList-Documents"  # scrolls under the tab bar
+general-landscape-iphone | overlap | text "Documents"  # scrolls under the tab bar
+general-landscape-iphone | overlap | text "Starts when you search"  # scrolls under the tab bar
+general-landscape | overlap | button "gearshape"  # scrolls under the tab bar
+general-landscape | overlap | image "gearshape.fill"  # scrolls under the tab bar
+general-landscape | overlap | button "textformat"  # scrolls under the tab bar
+general-landscape | overlap | button "folder.badge.gearshape"  # scrolls under the tab bar
+general-landscape | overlap | button "info.circle"  # scrolls under the tab bar
+general-landscape | cutShort | text "Show a mark on folders with a name pattern"  # shows whole
+general-landscape | cutShort | text "Show a mark on folders that follow a template"  # shows whole
+general-portrait-11inch | overlap | text "Treewise keeps a list of your cloud drives’ folders on this "  # scrolls under the tab bar
+general-portrait-11inch | overlap | switch "syncsSettings"  # scrolls under the tab bar
+general-portrait-11inch | overlap | text "Sync settings through cloud drives"  # scrolls under the tab bar
+general-portrait-11inch | overlap | switch "1"  # scrolls under the tab bar
+general-portrait-11inch | cutShort | text "Show a mark on folders with a name pattern"  # shows whole
+general-portrait-11inch | cutShort | text "Show a mark on folders that follow a template"  # shows whole
+general-portrait-iphone | outsideWindow | text "Turn a drive off to keep Treewise’s settings out of it on th"  # scrolls under the tab bar
+general-portrait-iphone | overlap | button "Start Syncing from This iPad"  # scrolls under the tab bar
+general-portrait-iphone | overlap | text "Keeps your patterns, templates and folder settings the same "  # scrolls under the tab bar
+general-portrait | overlap | button "gearshape"  # scrolls under the tab bar
+general-portrait | overlap | image "gearshape.fill"  # scrolls under the tab bar
+general-portrait | overlap | button "textformat"  # scrolls under the tab bar
+general-portrait | overlap | button "folder.badge.gearshape"  # scrolls under the tab bar
+general-portrait | overlap | button "info.circle"  # scrolls under the tab bar
+general-portrait | cutShort | text "Show a mark on folders with a name pattern"  # shows whole
+general-portrait | cutShort | text "Show a mark on folders that follow a template"  # shows whole
+general-sync-landscape-11inch | outsideWindow | *  # scrolls under the bars
+general-sync-landscape-11inch | overlap | *  # scrolls under the bars
+general-sync-landscape-11inch | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole
+general-sync-landscape | overlap | *  # scrolls under the bars
+general-sync-landscape | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole
+general-sync-portrait-11inch | outsideWindow | *  # scrolls under the bars
+general-sync-portrait-11inch | overlap | *  # scrolls under the bars
+general-sync-portrait-11inch | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole
+general-sync-portrait | overlap | *  # scrolls under the bars
+general-sync-portrait | cutShort | text "Starts once Treewise on a Mac syncs this drive."  # shows whole

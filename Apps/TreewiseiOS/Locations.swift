@@ -259,6 +259,9 @@ final class Locations {
         settings.lastSession = SessionSnapshot(window: browser.snapshot)
     }
 
+    /// The lists of the locations in the cloud, for Settings (ADR 0218).
+    var cloudLists: [CloudCatalogs.List] { catalogs.lists }
+
     /// Reads the added folders and confines a provider to them.
     private func readFolders() async {
         let folders = await added.folders()
@@ -274,7 +277,8 @@ final class Locations {
         let reader = LocalFileSystem(locations: locations)
         self.reader = reader
         catalogs.follow(
-            folders, isComplete: await added.unavailable().isEmpty, reader: reader)
+            folders, labels: labels, isComplete: await added.unavailable().isEmpty,
+            reader: reader)
         await IPadSync.start(settings: settings, folders: folders, names: labels)
         await refreshSamplesOffer()
     }

@@ -191,19 +191,23 @@ final class IPhoneReviewTests: XCTestCase {
     @MainActor
     func testSettings() throws {
         try eachReviewVariant { variant in
-            let app = launch(state: UUID().uuidString)
+            let app = launch(state: UUID().uuidString, cloudDrives: true)
             XCTAssertTrue(row("Notes.md", in: app).waitForExistence(timeout: Self.timeout))
             app.navigationBars["Documents"].buttons.firstMatch.tap()
             app.buttons["settings"].firstMatch.tap()
-            let syncs = app.switches["syncsSettings"].firstMatch
-            XCTAssertTrue(syncs.waitForExistence(timeout: Self.timeout))
+            let look = app.buttons["fileIconLook"].firstMatch
+            XCTAssertTrue(look.waitForExistence(timeout: Self.timeout))
             review(app, as: "general", variant: variant)
-            app.buttons["fileIconLook"].firstMatch.tap()
+            let list = app.descendants(matching: .any)["cloudList-Work"].firstMatch
+            scroll(to: list, in: app)
+            review(app, as: "general-cloud", variant: variant)
+            scroll(to: look, up: true, in: app)
+            look.tap()
             let looks = app.navigationBars["File Icons"]
             XCTAssertTrue(looks.waitForExistence(timeout: Self.timeout))
             review(app, as: "file-icons", variant: variant)
             looks.buttons.firstMatch.tap()
-            XCTAssertTrue(syncs.waitForExistence(timeout: Self.timeout))
+            XCTAssertTrue(look.waitForExistence(timeout: Self.timeout))
             app.buttons["Names"].firstMatch.tap()
             let saved = app.buttons["savedPatterns"].firstMatch
             XCTAssertTrue(saved.waitForExistence(timeout: Self.timeout))

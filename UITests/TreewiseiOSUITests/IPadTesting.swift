@@ -51,6 +51,19 @@ extension XCTestCase {
         start.press(forDuration: 0.05, thenDragTo: end)
     }
 
+    /// Scrolls the screen in front, down or up, until `element` can be tapped: a form makes
+    /// its rows only near where it shows.
+    @MainActor
+    func scroll(to element: XCUIElement, up: Bool = false, in app: XCUIApplication) {
+        let (from, to) = up ? (0.4, 0.65) : (0.65, 0.4)
+        for _ in 0..<8 where !(element.exists && element.isHittable) {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: from)).press(
+                forDuration: 0.05,
+                thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: to)))
+        }
+        XCTAssertTrue(element.isHittable, "scrolled to")
+    }
+
     @MainActor
     func sidebar(of app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)["locations"].firstMatch

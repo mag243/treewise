@@ -127,23 +127,28 @@ final class IPadReviewTests: XCTestCase {
             toolbarButton("Done", in: app).tap()
             review(app, as: "favorites", variant: variant)
 
+            readCloudLists(in: app)
             openSettings(in: app)
-            let syncs = app.switches["syncsSettings"].firstMatch
-            XCTAssertTrue(syncs.waitForExistence(timeout: Self.timeout))
+            let look = app.buttons["fileIconLook"].firstMatch
+            XCTAssertTrue(look.waitForExistence(timeout: Self.timeout))
+            review(app, as: "general", variant: variant)
+            let start = app.buttons["Start Syncing from This iPad"].firstMatch
+            scroll(to: start, in: app)
             // One drive starts syncing from here, so the list shows a drive that takes
             // part beside one that waits for a Mac.
-            app.buttons["Start Syncing from This iPad"].firstMatch.tap()
+            start.tap()
             app.buttons["Create Folder"].firstMatch.tap()
             XCTAssertTrue(
                 app.switches["Documents"].firstMatch.waitForExistence(timeout: Self.timeout),
                 "the drive takes part")
-            review(app, as: "general", variant: variant)
-            app.buttons["fileIconLook"].firstMatch.tap()
+            review(app, as: "general-sync", variant: variant)
+            scroll(to: look, up: true, in: app)
+            look.tap()
             let looks = app.navigationBars["File Icons"]
             XCTAssertTrue(looks.waitForExistence(timeout: Self.timeout))
             review(app, as: "file-icons", variant: variant)
             looks.buttons.firstMatch.tap()
-            XCTAssertTrue(syncs.waitForExistence(timeout: Self.timeout))
+            XCTAssertTrue(look.waitForExistence(timeout: Self.timeout))
             app.buttons["Names"].firstMatch.tap()
             let saved = app.buttons["savedPatterns"].firstMatch
             XCTAssertTrue(saved.waitForExistence(timeout: Self.timeout))
@@ -156,6 +161,19 @@ final class IPadReviewTests: XCTestCase {
             review(app, as: "about", variant: variant)
             app.terminate()
         }
+    }
+
+    /// Has the cloud drives' folders read, where the sidebar shows its field, so that Settings
+    /// counts them (ADR 0218).
+    @MainActor
+    private func readCloudLists(in app: XCUIApplication) {
+        let field = app.textFields["goToFolderField"].firstMatch
+        guard field.exists, field.isHittable else { return }
+        field.tap()
+        field.typeText("photos")
+        XCTAssertTrue(
+            app.buttons["goToFolder-Photos"].firstMatch.waitForExistence(timeout: Self.timeout))
+        app.buttons["Cancel"].firstMatch.tap()
     }
 
     /// The folder templates (ADR 0143, M6e): Settings' Templates tab, a template's tree and

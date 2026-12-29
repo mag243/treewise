@@ -8,6 +8,7 @@ import TreewiseUI
 /// files, while they are offered (ADR 0178).
 struct GeneralSettings: View {
     let settings: BrowserSettings
+    let cloudLists: [CloudCatalogs.List]
     /// Adds the sample files; `nil` while they are not offered.
     let addSamples: (() -> Void)?
     /// How far a drive stands in from the switch it belongs to, and the space between the
@@ -24,6 +25,7 @@ struct GeneralSettings: View {
             FileIconSettings(settings: settings)
             FolderMarkSettings(settings: settings)
             RecentFoldersSettings(settings: settings)
+            CloudSearchSettings(lists: cloudLists)
             Section {
                 Toggle(
                     "Sync settings through cloud drives",
