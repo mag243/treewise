@@ -9,25 +9,31 @@ extension FolderCatalog {
     func takeUp() async {
         if takingUp == nil {
             takingUp = Task { [weak self, keeper] in
-                guard let record = await keeper?.read() else { return }
+                let record = await keeper?.read()
                 await self?.adopt(record)
             }
         }
         await takingUp?.value
     }
 
-    private func adopt(_ record: CatalogRecord) {
-        guard record.root == root else { return }
-        known.adopt(record.folders)
-        endedAt = endedAt ?? record.endedAt
-        hasStarted = hasStarted || record.hasStarted
-        lastKept = now()
+    private func adopt(_ record: CatalogRecord?) {
+        if let record, record.root == root {
+            known.adopt(record.folders)
+            endedAt = record.endedAt
+            hasStarted = record.hasStarted
+            lastKept = now()
+        }
+        isTakenUp = true
+        early.forEach(learn)
+        early = []
     }
 
     /// Keeps the list now, when it changed since it was kept, as when the app leaves the
-    /// front.
+    /// front. What was kept is taken up first, so none of it is lost.
     public func keep() async {
-        guard let keeper, hasNews, !isKeeping else { return }
+        guard let keeper, hasNews else { return }
+        await takeUp()
+        guard !isKeeping else { return }
         isKeeping = true
         hasNews = false
         lastKept = now()

@@ -184,9 +184,10 @@ extension BrowserState {
             await renameInArchive(item, at: place, to: name, undoManager: undoManager)
             return
         }
-        let result = await perform(name: Self.actionName("Rename"), undoManager: undoManager) {
-            try await $0.rename(item, to: name)
-        }
+        let result = await perform(
+            name: Self.actionName("Rename"), undoManager: undoManager,
+            touching: Set([item.parentID].compactMap(\.self))
+        ) { try await $0.rename(item, to: name) }
         if let renamed = result?.items.first {
             await relocateFavorites([(item.id, renamed.id)])
             replaceResult(item.id, with: renamed)
@@ -306,8 +307,8 @@ extension BrowserState {
     /// Performs an operation, registers its undo and reads the folders shown again; on a
     /// failure, `whenFailing` runs before the failure shows, so that what an alert offers
     /// with it is there as the alert is built. The folders its items are in now, and
-    /// `touching`, where it took items from, are told as changed, by it and by its undo
-    /// (ADR 0112). Returns `nil` when the operation failed before it changed anything; one that
+    /// `touching`, where it took the items it handled from, are told as changed, by it and by
+    /// its undo (ADR 0112). Returns `nil` when the operation failed before it changed anything; one that
     /// failed later has its failure in the result.
     @discardableResult
     func perform(
@@ -324,7 +325,8 @@ extension BrowserState {
             let touched = touching.union(result.items.compactMap(\.parentID))
             registerUndo(
                 Task { result.undo }, name: name, undoManager: undoManager, touching: touched)
-            await noteChanged(touched)
+            await noteChanged(
+                touched, gone: touching.isEmpty ? [] : Set(result.handled), arrived: result.items)
             await reloadShownFolders()
             return result
         } catch {
@@ -339,10 +341,13 @@ extension BrowserState {
     }
 
     /// Tells every window, and the lists of slow locations, that the entries of `folders`
-    /// changed.
-    func noteChanged(_ folders: Set<FileItem.ID>) async {
+    /// changed. The lists leave out what is `gone` and show what `arrived` before the
+    /// provider answers.
+    func noteChanged(
+        _ folders: Set<FileItem.ID>, gone: Set<FileItem.ID> = [], arrived: [FileItem] = []
+    ) async {
         folderChanges.note(folders)
-        await catalogs?.markChanged(folders)
+        await catalogs?.note(CatalogChange(folders: folders, gone: gone, arrived: arrived))
     }
 
     func selectInFocusedTab(_ items: [FileItem]) {

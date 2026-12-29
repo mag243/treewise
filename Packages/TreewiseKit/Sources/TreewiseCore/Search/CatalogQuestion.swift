@@ -4,18 +4,26 @@ import Foundation
 struct CatalogState: Sendable {
     let known: FolderListings
     let failed: [FileItem.ID: Date]
-    let retryBefore: Date
     let isWalking: Bool
     let isFull: Bool
 
     /// Whether `folder` is still to be read: not known, or too old, and not just tried.
     func isOpen(
-        _ folder: FileItem.ID, _ listing: FolderListings.Listing?, dueBefore: Date
+        _ folder: FileItem.ID, _ listing: FolderListings.Listing?, _ limits: CatalogLimits
     ) -> Bool {
-        if let tried = failed[folder], tried > retryBefore { return false }
+        if let tried = failed[folder], tried > limits.retryBefore { return false }
         guard let readAt = listing?.readAt else { return true }
-        return readAt < dueBefore
+        return readAt < limits.dueBefore
     }
+}
+
+/// From when on what is known is new enough. A question keeps its own, so a folder that
+/// cannot be read is tried once for it, however long it lasts.
+struct CatalogLimits: Sendable {
+    /// What was read before this is read again.
+    let dueBefore: Date
+    /// What could not be read is tried again when that was before this.
+    let retryBefore: Date
 }
 
 /// A question to a `FolderCatalog`. It keeps what fits of each folder, so that only folders
@@ -26,6 +34,8 @@ struct CatalogQuestion: Sendable {
         /// Whether something may differ from the answer before.
         var isNew = false
         var isLast = true
+        /// The nearest folders a full list does not hold, for the question to read itself.
+        var unlisted: [FileItem.ID] = []
     }
 
     private struct Match: Sendable {
@@ -36,26 +46,31 @@ struct CatalogQuestion: Sendable {
     let folder: FileItem.ID
     let includesHidden: Bool
     let most: Int
+    let readsUnlisted: Bool
     let fits: @Sendable (FileItem) -> Bool
     private var matches: [FileItem.ID: Match] = [:]
 
     init(
-        folder: FileItem.ID, includesHidden: Bool, most: Int,
+        folder: FileItem.ID, includesHidden: Bool, most: Int, readsUnlisted: Bool,
         fits: @escaping @Sendable (FileItem) -> Bool
     ) {
         self.folder = folder
         self.includesHidden = includesHidden
         self.most = most
+        self.readsUnlisted = readsUnlisted
         self.fits = fits
     }
 
     /// Everything that fits in `state`, which is the last answer once every folder was read
-    /// since `dueBefore`.
-    mutating func answer(from state: CatalogState, dueBefore: Date) -> Answer {
+    /// as `limits` asks.
+    mutating func answer(from state: CatalogState, limits: CatalogLimits) -> Answer {
         var answer = Answer()
         var current: [FileItem.ID: Match] = [:]
         state.known.visit(from: folder, includesHidden: includesHidden) { folder, listing in
-            if state.isOpen(folder, listing, dueBefore: dueBefore) { answer.isLast = false }
+            if state.isOpen(folder, listing, limits) {
+                answer.isLast = false
+                if listing == nil { answer.unlisted.append(folder) }
+            }
             guard let listing else { return true }
             let match: Match
             if let before = matches[folder], before.version == listing.version {
@@ -76,9 +91,11 @@ struct CatalogQuestion: Sendable {
             answer.found.items = Array(answer.found.items.prefix(most))
             answer.found.isCutShort = true
             answer.isLast = true
+            answer.unlisted = []
         } else if !answer.isLast, !state.isWalking {
             // What is left is not read, as when the list is full.
-            answer.found.isCutShort = state.isFull
+            if !state.isFull || !readsUnlisted { answer.unlisted = [] }
+            answer.found.isCutShort = state.isFull && answer.unlisted.isEmpty
             answer.isLast = true
         }
         return answer

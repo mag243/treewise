@@ -25,7 +25,7 @@ extension BrowserState {
                 try Task.checkCancellation()
                 try await operations.deletePermanently(id)
             }
-            return OperationResult(items: [], undo: .none)
+            return OperationResult(items: [], undo: .none, handled: ids)
         }
         guard deleted != nil else { return }
         clipboard = clipboard?.removing(Set(ids))

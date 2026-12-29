@@ -113,7 +113,9 @@ import TreewiseUI
         let outcome = await fileSystem.applyBatch([
             BatchRenameStep(item: item.id, from: "a.txt", to: "b.txt")
         ])
+        var changes = browser.folderChanges.changes().makeAsyncIterator()
         await browser.finishNameReview(outcome, undoManager: manager)
+        #expect(await changes.next() == ["documents"], "sidebars and lists hear of it")
         manager.endUndoGrouping()
         #expect(manager.canUndo)
         #expect(try await fileSystem.item(at: item.id).name == "b.txt")

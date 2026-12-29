@@ -18,9 +18,18 @@ public struct FolderCatalogs: Sendable {
         all.first { isInside(folder, $0.root) }
     }
 
-    /// Notes that the entries of `folders` changed.
-    public func markChanged(_ folders: Set<FileItem.ID>) async {
-        for folder in folders { await holding(folder)?.markChanged(folder) }
+    /// Tells each list what changed in its location.
+    public func note(_ change: CatalogChange) async {
+        for catalog in all {
+            let own = CatalogChange(
+                folders: change.folders.filter { isInside($0, catalog.root) },
+                gone: change.gone.filter { isInside($0, catalog.root) },
+                arrived: change.arrived.filter { isInside($0.id, catalog.root) })
+            guard !own.folders.isEmpty || !own.gone.isEmpty || !own.arrived.isEmpty else {
+                continue
+            }
+            await catalog.note(own)
+        }
     }
 }
 
@@ -46,7 +55,7 @@ public struct CatalogFolders: FolderFinding {
         let own = query.isSearched(in: location.name) ? [location.id] : []
         let found = catalog.results(
             below: location.id, includesHidden: false, oldest: FolderCatalog.oldestFolders,
-            most: FoldersBelow.mostFolders
+            most: FoldersBelow.mostFolders, readsUnlisted: false
         ) { SearchKind.folder.matches($0) && query.isSearched(in: $0.name) }
         return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
             let answer = Task {

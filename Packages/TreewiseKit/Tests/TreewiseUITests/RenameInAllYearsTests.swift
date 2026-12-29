@@ -125,8 +125,10 @@ import TreewiseUI
         let browser = await makeBrowser(fileSystem: fileSystem)
         let model = try await model(for: folder)
         model.newName = "Belastingdienst"
+        var changes = browser.folderChanges.changes().makeAsyncIterator()
         await browser.renameInAllYears(
             model, templates: templates, settings: settings, undoManager: nil)
+        #expect(await changes.next()?.contains("documents/Admin/2023") == true)
         #expect(try await names(in: "2023") == ["Belastingdienst"])
     }
 

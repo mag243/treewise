@@ -34,7 +34,9 @@ extension BrowserState {
                 ? await changeAlongside(model, templates: templates, settings: settings) : nil
             registerUndo(
                 Task { outcome.undo }, name: Self.actionName("Rename in All Years"),
-                undoManager: undoManager, alongside: alongside)
+                undoManager: undoManager, alongside: alongside,
+                touching: outcome.undo.foldersMovedInto)
+            await noteRenamed(outcome)
             await relocateFavorites(outcome.renamed.map { ($0.original, $0.item.id) })
             await reloadShownFolders()
         }

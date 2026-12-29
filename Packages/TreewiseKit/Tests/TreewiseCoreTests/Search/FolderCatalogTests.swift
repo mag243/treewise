@@ -1,40 +1,12 @@
 import Foundation
-import Synchronization
 import Testing
 import TreewiseTestSupport
 
 @testable import TreewiseCore
 
 /// The list of the folders in a location that is slow to read (ADR 0218).
-@Suite struct FolderCatalogTests {
-    private let disk = SlowDisk()
-
-    private func catalog(
-        most: Int = FolderCatalog.mostItems, keeper: (any CatalogKeeping)? = nil
-    ) -> FolderCatalog {
-        FolderCatalog(
-            root: "documents", interval: .zero, most: most, now: { [disk] in disk.now },
-            keeper: keeper, read: { [disk] in try await disk.read($0) })
-    }
-
-    private func names(
-        _ text: String, in catalog: FolderCatalog, below folder: FileItem.ID = "documents"
-    ) async -> Set<String> {
-        var last = SubfolderSearch.Found()
-        for await found in results(text, in: catalog, below: folder) { last = found }
-        #expect(last.isWhole)
-        return Set(last.items.map(\.name))
-    }
-
-    private func results(
-        _ text: String, in catalog: FolderCatalog, below folder: FileItem.ID = "documents"
-    ) -> AsyncStream<SubfolderSearch.Found> {
-        catalog.results(below: folder, includesHidden: false) {
-            $0.name.localizedCaseInsensitiveContains(text)
-        }
-    }
-
-    private let invoices: Set = ["Invoice 2026-08.pdf", "Invoice 2026-09.pdf"]
+@Suite struct FolderCatalogTests: CatalogTesting {
+    let disk = SlowDisk()
 
     @Test func findsWhatAWalkFinds() async {
         let catalog = catalog()
@@ -253,9 +225,13 @@ import TreewiseTestSupport
         #expect(disk.reads.contains("invoices"))
     }
 
+    /// As Go to Folder asks, which has every folder looked through for each letter typed.
     @Test func aFullListEndsAndSaysThereIsMore() async {
         var last = SubfolderSearch.Found()
-        for await found in results("i", in: catalog(most: 1)) { last = found }
+        let found = catalog(most: 1).results(
+            below: "documents", includesHidden: false, readsUnlisted: false
+        ) { $0.name.localizedCaseInsensitiveContains("i") }
+        for await found in found { last = found }
         #expect(last.isCutShort)
     }
 
@@ -265,57 +241,5 @@ import TreewiseTestSupport
         #expect(await finder.folders(matching: FolderQuery("invoices")) == ["invoices"])
         #expect(await finder.folders(matching: FolderQuery("documents")) == ["documents"])
         #expect(await finder.folders(matching: FolderQuery("i")).isEmpty, "one letter")
-    }
-}
-
-/// Keeps a list in memory.
-private actor MemoryKeeper: CatalogKeeping {
-    private var record: CatalogRecord?
-    func read() -> CatalogRecord? { record }
-    func write(_ record: CatalogRecord) { self.record = record }
-}
-
-/// The standard fixture as a disk that is slow: it can hold its readings, fail them and move
-/// the time on.
-private final class SlowDisk: Sendable {
-    private struct State {
-        var reads: [FileItem.ID] = []
-        var underWay = 0
-        var mostAtOnce = 0
-        var isHeld = false
-        var failure: FileSystemError?
-        var now = Date(timeIntervalSinceReferenceDate: 0)
-    }
-
-    let tree = ChangingFileSystem()
-    private let state = Mutex(State())
-
-    var reads: [FileItem.ID] { state.withLock { $0.reads } }
-    var isReading: Bool { state.withLock { $0.underWay > 0 } }
-    var mostAtOnce: Int { state.withLock { $0.mostAtOnce } }
-    var isHeld: Bool {
-        get { state.withLock { $0.isHeld } }
-        set { state.withLock { $0.isHeld = newValue } }
-    }
-    var failure: FileSystemError? {
-        get { state.withLock { $0.failure } }
-        set { state.withLock { $0.failure = newValue } }
-    }
-    var now: Date {
-        get { state.withLock { $0.now } }
-        set { state.withLock { $0.now = newValue } }
-    }
-
-    func read(_ folder: FileItem.ID) async throws -> [FileItem] {
-        state.withLock { state in
-            state.reads.append(folder)
-            state.underWay += 1
-            state.mostAtOnce = max(state.mostAtOnce, state.underWay)
-        }
-        defer { state.withLock { $0.underWay -= 1 } }
-        for _ in 0..<10 { await Task.yield() }
-        while isHeld { await Task.yield() }
-        if let failure { throw failure }
-        return try await tree.contents(of: folder)
     }
 }

@@ -21,6 +21,13 @@ the smallest, is in the commits.
 
 ### Fixed
 - **iPad and iPhone:** the fixes of 1.7.1, among them the one for very long numbers.
+- **A folder with a locked file in it, moved to another drive,** could be left half empty. Treewise now tells you which file is locked before it changes anything.
+- **Undo after copying a locked file** works, and brings back the file it replaced.
+- **A copied folder can’t be pasted into itself.** Treewise tells you so.
+- **Suggest Names doesn’t save a pattern it can’t read,** as `{date` without its closing brace.
+- **iPad and iPhone:** a pattern typed in Suggest Names counts right away, also without Return.
+- **Changing a folder of a template that was just deleted on another device** could make Treewise quit.
+- **New names show in the sidebar right away** after Suggest Names and Rename in All Years.
 
 ## [1.7.1] - 2026-12-29 (Mac only)
 

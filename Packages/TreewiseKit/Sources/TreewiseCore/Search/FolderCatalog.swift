@@ -32,6 +32,8 @@ public actor FolderCatalog {
     public static let oldestFolders: TimeInterval = 24 * 3600
     /// How long a folder that could not be read is left alone.
     public static let retryAfter: TimeInterval = 60
+    /// How long another letter typed goes by the limits of the letter before.
+    static let keepsLimits: TimeInterval = 60
     /// The most items kept, for the memory they take.
     public static let mostItems = 200_000
 
@@ -45,16 +47,19 @@ public actor FolderCatalog {
     let keeper: (any CatalogKeeping)?
     /// The taking up of what was kept; nil until the first question.
     var takingUp: Task<Void, Never>?
+    var isTakenUp = false
+    /// What was learned before the kept list was taken up, in that order.
+    var early: [CatalogNews] = []
     /// Whether something was read since the list was kept.
     var hasNews = false
     var isKeeping = false
     var lastKept = Date.distantPast
     var known = FolderListings()
     /// The folders to read: those below the folder asked about last, then the others.
-    private var near = WaitingFolders()
+    var near = WaitingFolders()
     private var rest = WaitingFolders()
-    private var underWay: [FileItem.ID: Reader] = [:]
-    private var failed: [FileItem.ID: Date] = [:]
+    var underWay: [FileItem.ID: Reader] = [:]
+    var failed: [FileItem.ID: Date] = [:]
     private var asked: Asked?
     private var readsHidden = false
     /// Whether this round read a folder.
@@ -66,18 +71,20 @@ public actor FolderCatalog {
     private var listeners: [UUID: AsyncStream<Void>.Continuation] = [:]
 
     /// A folder being read.
-    private struct Reader {
+    struct Reader {
         var isNear: Bool
         let dueBefore: Date
         /// The version of what was known as the reading began.
         let version: Int?
+        /// Whether the folder changed since, which a folder without a version cannot tell.
+        var isOutdated = false
     }
 
-    /// What was asked last, and from when on what is known is new enough for it.
+    /// What was asked last, and what is new enough for it.
     private struct Asked {
         let folder: FileItem.ID
         let oldest: TimeInterval
-        let dueBefore: Date
+        let limits: CatalogLimits
     }
 
     /// Creates an empty list of the folders of `root`. `read` is called for several folders
@@ -96,45 +103,30 @@ public actor FolderCatalog {
         self.read = read
     }
 
-    // MARK: - What Treewise learns elsewhere
-
-    /// Takes the items of a folder that was read to show it.
-    public func note(_ items: [FileItem], of folder: FileItem.ID) {
-        known.set(items, of: folder, at: now())
-        failed[folder] = nil
-        hasNews = true
-        if isWalking { wait(for: items, isNear: true, dueBefore: .distantPast) }
-        readNext()
-        tellListeners()
-    }
-
-    /// Notes that the entries of `folder` changed: it is read again in this round, or in the
-    /// next one.
-    public func markChanged(_ folder: FileItem.ID) {
-        known.markChanged(folder)
-        if isWalking { near.add([folder], dueBefore: .distantPast) }
-        readNext()
-    }
-
     // MARK: - Reading
 
     var isWalking: Bool { !underWay.isEmpty || !near.isEmpty || !rest.isEmpty }
 
     /// Reads what is not known, or older than `oldest`, below `folder` first, and then what is
     /// not known in the rest of the location. A round under way goes on, and only takes
-    /// another folder first. Returns from when on what is known is new enough.
+    /// another folder first. Returns what is new enough, which stays the same for the next
+    /// letters typed.
     func refresh(
         from folder: FileItem.ID, includesHidden: Bool, oldest: TimeInterval
-    ) -> Date {
+    ) -> CatalogLimits {
+        let limits = CatalogLimits(
+            dueBefore: now().addingTimeInterval(-oldest),
+            retryBefore: now().addingTimeInterval(-Self.retryAfter))
         if isWalking, let asked, asked.folder == folder, asked.oldest == oldest,
+            limits.dueBefore.timeIntervalSince(asked.limits.dueBefore) < Self.keepsLimits,
             readsHidden || !includesHidden
         {
-            return asked.dueBefore
+            return asked.limits
         }
         hasStarted = true
         readsHidden = includesHidden || (isWalking && readsHidden)
-        let dueBefore = now().addingTimeInterval(-oldest)
-        asked = Asked(folder: folder, oldest: oldest, dueBefore: dueBefore)
+        let dueBefore = limits.dueBefore
+        asked = Asked(folder: folder, oldest: oldest, limits: limits)
         var first = WaitingFolders()
         first.add(due(below: folder, isNear: true, dueBefore: dueBefore), dueBefore: dueBefore)
         // What another question still waits for.
@@ -144,7 +136,7 @@ public actor FolderCatalog {
         rest.add(
             due(below: root, isNear: false, dueBefore: .distantPast), dueBefore: .distantPast)
         readNext()
-        return dueBefore
+        return limits
     }
 
     /// The folders to read from `start` on; those being read there go first from now on too.
@@ -152,10 +144,11 @@ public actor FolderCatalog {
         below start: FileItem.ID, isNear: Bool, dueBefore: Date
     ) -> [FileItem.ID] {
         var due: [FileItem.ID] = []
+        let limits = limits(dueBefore: dueBefore)
         let state = state
         known.visit(from: start, includesHidden: readsHidden) { folder, listing in
             if isNear { underWay[folder]?.isNear = true }
-            if underWay[folder] == nil, state.isOpen(folder, listing, dueBefore: dueBefore) {
+            if underWay[folder] == nil, state.isOpen(folder, listing, limits) {
                 due.append(folder)
             }
             return true
@@ -164,12 +157,18 @@ public actor FolderCatalog {
     }
 
     private func isDue(_ folder: FileItem.ID, before date: Date) -> Bool {
-        underWay[folder] == nil && state.isOpen(folder, known[folder], dueBefore: date)
+        underWay[folder] == nil && state.isOpen(folder, known[folder], limits(dueBefore: date))
+    }
+
+    /// What was tried within `retryAfter` is left alone now.
+    private func limits(dueBefore: Date) -> CatalogLimits {
+        CatalogLimits(
+            dueBefore: dueBefore, retryBefore: now().addingTimeInterval(-Self.retryAfter))
     }
 
     /// Starts reading as many folders as may be read at the same time. A full list only
     /// reads again what is in it.
-    private func readNext() {
+    func readNext() {
         while underWay.count < Self.width {
             let isNear = !near.isEmpty
             guard let next = near.take() ?? rest.take() else { return }
@@ -190,7 +189,7 @@ public actor FolderCatalog {
 
     private func take(_ result: Result<[FileItem], any Error>, of folder: FileItem.ID) {
         guard let reader = underWay.removeValue(forKey: folder) else { return }
-        if known[folder]?.version != reader.version {
+        if reader.isOutdated || known[folder]?.version != reader.version {
             // Something newer is known than what this reading began with.
             near.add([folder], dueBefore: reader.dueBefore)
         } else {
@@ -219,7 +218,7 @@ public actor FolderCatalog {
         near.add([parent], dueBefore: .distantPast)
     }
 
-    private func wait(for items: [FileItem], isNear: Bool, dueBefore: Date) {
+    func wait(for items: [FileItem], isNear: Bool, dueBefore: Date) {
         let folders = items.filter {
             FolderListings.goesInto($0, includesHidden: readsHidden)
                 && isDue($0.id, before: dueBefore)
@@ -235,15 +234,17 @@ public actor FolderCatalog {
 
     /// What `fits` in `folder` and below it, nearest first: each time all of it so far. It
     /// ends when every folder there was read, or cannot be now. Ending the iteration ends the
-    /// question; the reading goes on. What is older than `oldest` is read again.
+    /// question; the reading goes on. What is older than `oldest` is read again. Where the list
+    /// is full, `readsUnlisted` has the folders it does not hold read for this question alone.
     public nonisolated func results(
         below folder: FileItem.ID, includesHidden: Bool,
         oldest: TimeInterval = FolderCatalog.oldestFiles, most: Int = SubfolderSearch.mostResults,
-        fits: @escaping @Sendable (FileItem) -> Bool
+        readsUnlisted: Bool = true, fits: @escaping @Sendable (FileItem) -> Bool
     ) -> AsyncStream<SubfolderSearch.Found> {
         AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
             let question = CatalogQuestion(
-                folder: folder, includesHidden: includesHidden, most: most, fits: fits)
+                folder: folder, includesHidden: includesHidden, most: most,
+                readsUnlisted: readsUnlisted, fits: fits)
             let answer = Task.detached(priority: .userInitiated) {
                 await self.answer(question, oldest: oldest) { continuation.yield($0) }
                 continuation.finish()
@@ -258,15 +259,40 @@ public actor FolderCatalog {
     ) async {
         var question = asked
         await takeUp()
-        let dueBefore = await refresh(
+        let limits = await refresh(
             from: question.folder, includesHidden: question.includesHidden, oldest: oldest)
         for await _ in await news() {
-            let answer = question.answer(from: await state, dueBefore: dueBefore)
+            let answer = question.answer(from: await state, limits: limits)
             guard !Task.isCancelled else { return }
             if answer.isNew || answer.isLast { tell(answer.found) }
-            if answer.isLast { return }
+            if answer.isLast {
+                return await search(answer.unlisted, for: question, after: answer.found, tell)
+            }
             if interval > .zero { try? await Task.sleep(for: interval) }
         }
+    }
+
+    /// Adds what fits in the folders a full list does not hold to `found`.
+    private nonisolated func search(
+        _ folders: [FileItem.ID], for question: CatalogQuestion,
+        after found: SubfolderSearch.Found, _ tell: (SubfolderSearch.Found) -> Void
+    ) async {
+        guard !folders.isEmpty else { return }
+        var found = found
+        var lastTold = ContinuousClock.now
+        await UnlistedFolders(read: read, includesHidden: question.includesHidden)
+            .walk(from: folders) { items in
+                found.items += items.filter(question.fits)
+                if found.items.count > question.most {
+                    found.items = Array(found.items.prefix(question.most))
+                    found.isCutShort = true
+                } else if ContinuousClock.now - lastTold >= interval {
+                    tell(found)
+                    lastTold = .now
+                }
+                return !found.isCutShort
+            }
+        if !Task.isCancelled { tell(found) }
     }
 
     /// How far the list is, once what was kept is taken up; it reads no folder for that.
@@ -281,10 +307,7 @@ public actor FolderCatalog {
 
     /// What a question looks at.
     private var state: CatalogState {
-        CatalogState(
-            known: known, failed: failed,
-            retryBefore: now().addingTimeInterval(-Self.retryAfter), isWalking: isWalking,
-            isFull: isFull)
+        CatalogState(known: known, failed: failed, isWalking: isWalking, isFull: isFull)
     }
 
     /// Tells once at the start and then whenever something was read.
@@ -300,7 +323,7 @@ public actor FolderCatalog {
 
     private func leave(_ id: UUID) { listeners[id] = nil }
 
-    private func tellListeners() {
+    func tellListeners() {
         for listener in listeners.values { listener.yield() }
     }
 }

@@ -127,9 +127,18 @@ extension BrowserState {
         guard !outcome.renamed.isEmpty || outcome.failure?.leftUnderTemporaryName != nil
         else { return nil }
         let step = registerUndo(
-            Task { outcome.undo }, name: Self.actionName("Rename"), undoManager: undoManager)
+            Task { outcome.undo }, name: Self.actionName("Rename"), undoManager: undoManager,
+            touching: outcome.undo.foldersMovedInto)
+        await noteRenamed(outcome)
         await relocateFavorites(outcome.renamed.map { ($0.original, $0.item.id) })
         await reloadShownFolders()
         return step
+    }
+
+    /// Tells in which folders a batch renamed items (ADR 0112).
+    func noteRenamed(_ outcome: BatchRenameOutcome) async {
+        await noteChanged(
+            outcome.undo.foldersMovedInto, gone: Set(outcome.renamed.map(\.original)),
+            arrived: outcome.renamed.map(\.item))
     }
 }

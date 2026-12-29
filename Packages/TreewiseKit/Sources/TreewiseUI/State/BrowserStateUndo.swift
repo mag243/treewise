@@ -25,9 +25,8 @@ extension BrowserState {
         undoManager.registerUndo(withTarget: self) { [browser = self] _ in
             browser.transferNote = nil
             let inverse = UndoQueue.of(undoManager).run {
-                let redo = await browser.performUndo(record.value)
+                let redo = await browser.performUndo(record.value, touching: touching)
                 await alongside?.undo()
-                await browser.noteChanged(touching)
                 return redo
             }
             browser.registerUndo(
@@ -40,8 +39,11 @@ extension BrowserState {
         return mark
     }
 
-    /// Performs an undo record and returns the record that redoes it.
-    private func performUndo(_ record: UndoRecord) async -> UndoRecord {
+    /// Performs an undo record and returns the record that redoes it. What changed is told
+    /// before the folders shown are read again, as a search under way starts again with that.
+    private func performUndo(
+        _ record: UndoRecord, touching: Set<FileItem.ID>
+    ) async -> UndoRecord {
         guard let operations else { return .none }
         do {
             let result = try await operations.undo(record)
@@ -52,10 +54,13 @@ extension BrowserState {
                 await relocateFavorites(
                     Array(zip(relocations.map(\.item), result.items.map(\.id))))
             }
+            removeResults(record.takenAway.subtracting(result.items.map(\.id)))
+            await noteChanged(touching, gone: record.takenAway, arrived: result.items)
             await reloadShownFolders()
             return result.undo
         } catch {
             failure = FileSystemError(error)
+            await noteChanged(touching)
             await reloadShownFolders()
             return .none
         }

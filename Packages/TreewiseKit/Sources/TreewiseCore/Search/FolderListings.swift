@@ -33,7 +33,7 @@ struct FolderListings: Sendable {
         let gone = (listings[folder]?.items ?? []).filter {
             $0.isContainer && !present.contains($0.id)
         }
-        for item in gone { forget(item.id) }
+        for item in gone { _ = forget(item.id) }
         for item in sorted where item.isContainer { parents[item.id] = folder }
         count += sorted.count - (listings[folder]?.items.count ?? 0)
         listings[folder] = Listing(items: sorted, readAt: date, version: newVersion())
@@ -47,6 +47,26 @@ struct FolderListings: Sendable {
         listings[folder] = listing
     }
 
+    /// Takes what went and came out of and into the listings of the folders it was in. Of a
+    /// folder that came, also in the place of one with its name, nothing is known yet.
+    /// Returns the folders forgotten.
+    mutating func apply(_ change: CatalogChange) -> [FileItem.ID] {
+        let arrived = Dictionary(grouping: change.arrived) { $0.parentID }
+        let replaced = change.gone.union(change.arrived.map(\.id))
+        let forgotten = replaced.flatMap { forget($0) }
+        for folder in change.folders.union(change.arrived.compactMap(\.parentID)) {
+            guard var listing = listings[folder] else { continue }
+            let new = arrived[folder] ?? []
+            let items = listing.items.filter { !replaced.contains($0.id) } + new
+            count += items.count - listing.items.count
+            listing.items = items.sorted { $0.id.rawValue < $1.id.rawValue }
+            listing.version = newVersion()
+            listings[folder] = listing
+            for item in new where item.isContainer { parents[item.id] = folder }
+        }
+        return forgotten
+    }
+
     /// The folders known, to keep them.
     var folders: [CatalogRecord.Folder] {
         listings.map {
@@ -54,9 +74,12 @@ struct FolderListings: Sendable {
         }
     }
 
-    /// Takes folders kept earlier, but for those known by now.
+    /// Takes folders kept earlier.
+    ///
+    /// Precondition: nothing is known yet.
     mutating func adopt(_ folders: [CatalogRecord.Folder]) {
-        for folder in folders where listings[folder.id] == nil {
+        precondition(listings.isEmpty, "nothing is known yet")
+        for folder in folders {
             set(folder.items, of: folder.id, at: folder.readAt)
         }
     }
@@ -81,14 +104,18 @@ struct FolderListings: Sendable {
         }
     }
 
-    private mutating func forget(_ folder: FileItem.ID) {
+    /// Forgets `folder` and all below it, and returns the folders forgotten.
+    private mutating func forget(_ folder: FileItem.ID) -> [FileItem.ID] {
         var gone = [folder]
+        var forgotten: [FileItem.ID] = []
         while let next = gone.popLast() {
+            forgotten.append(next)
             parents[next] = nil
             guard let listing = listings.removeValue(forKey: next) else { continue }
             count -= listing.items.count
             gone += listing.items.filter(\.isContainer).map(\.id)
         }
+        return forgotten
     }
 
     private mutating func newVersion() -> Int {
