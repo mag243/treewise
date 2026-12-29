@@ -43,6 +43,43 @@ struct FolderView: View {
     private var items: [FileItem] { browser.visibleItems(of: tab.id) }
 
     var body: some View {
+        // Sorted once for everything that shows them: a search may give thousands.
+        let items = items
+        withSheets(folder(showing: items), for: items)
+    }
+
+    /// The folder's list with its bars and toolbar.
+    private func folder(showing items: [FileItem]) -> some View {
+        rows(of: items)
+            .navigationTitle(isSelecting ? selectedTitle : title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { toolbar(for: items) }
+            .modifier(EnclosingFolderButton.TitleMenu(browser: browser, isShown: isCompact))
+            // The enclosing folder takes the back button's place below a location's top, as
+            // the button that selects every item does while the user selects.
+            .navigationBarBackButtonHidden(
+                isCompact
+                    && (isSelecting || !EnclosingFolderButton.enclosing(in: browser).isEmpty)
+            )
+            .modifier(
+                FolderSearch(
+                    browser: browser, tab: tab, folderName: title, isCompact: isCompact,
+                    findRequests: window.findRequests, shown: $searchShown)
+            )
+            .refreshable { await browser.refresh(pane: 0) }
+            .onChange(of: isPresenting, initial: true) { window.isFolderPresenting = isPresenting }
+            .onAppear { window.newFolder = { actions.newFolder() } }
+            .onChange(of: tab.folder) { isSelecting = false }
+            .onChange(of: isSelecting) {
+                if !isSelecting { browser.setSelection([], in: tab.id) }
+            }
+            .safeAreaInset(edge: .bottom) {
+                ProgressBar(browser: browser, isAsking: conflicts.question != nil)
+            }
+    }
+
+    /// The list, under the bars above it.
+    private func rows(of items: [FileItem]) -> some View {
         VStack(spacing: 0) {
             if !isCompact {
                 PathBar(browser: browser, folder: tab.folder, drops: drops)
@@ -55,67 +92,48 @@ struct FolderView: View {
                     find: { window.findRequests += 1 })
             }
             TemplateBar(
-                browser: browser, folder: barFolder, items: items, undoManager: undoManager,
+                browser: browser, folder: barFolder, items: barFolder == nil ? [] : items,
+                undoManager: undoManager,
                 ask: { structureAsked.ask($0, browser: browser) })
-            list
+            list(of: items)
                 .allowsHitTesting(!isReading)
-                .overlay { placeholder }
+                .overlay { placeholder(isEmpty: items.isEmpty) }
         }
-        .navigationTitle(isSelecting ? selectedTitle : title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar { toolbar }
-        .modifier(EnclosingFolderButton.TitleMenu(browser: browser, isShown: isCompact))
-        // The enclosing folder takes the back button's place below a location's top, as
-        // the button that selects every item does while the user selects.
-        .navigationBarBackButtonHidden(
-            isCompact
-                && (isSelecting || !EnclosingFolderButton.enclosing(in: browser).isEmpty)
-        )
-        .modifier(
-            FolderSearch(
-                browser: browser, tab: tab, folderName: title, isCompact: isCompact,
-                findRequests: window.findRequests, shown: $searchShown)
-        )
-        .refreshable { await browser.refresh(pane: 0) }
-        .onChange(of: isPresenting, initial: true) { window.isFolderPresenting = isPresenting }
-        .onAppear { window.newFolder = { actions.newFolder() } }
-        .onChange(of: tab.folder) { isSelecting = false }
-        .onChange(of: isSelecting) {
-            if !isSelecting { browser.setSelection([], in: tab.id) }
-        }
-        .safeAreaInset(edge: .bottom) {
-            ProgressBar(browser: browser, isAsking: conflicts.question != nil)
-        }
-        .quickLookPreview($previewed, in: previewableFiles)
-        .onChange(of: browser.renameRequest, initial: true) { askNameForRenameRequest() }
-        .sheet(item: $naming) { request in
-            NameSheet(
-                request: request, browser: browser, undoManager: undoManager,
-                openOverview: { actions.suggestNames(for: [$0]) })
-        }
-        .sheet(item: $movingTo) { request in
-            MoveToSheet(request: request, browser: browser, drops: drops)
-        }
-        .sheet(item: $sharing) { request in
-            ShareSheet(request: request)
-                .presentationDetents([.medium, .large])
-        }
-        .modifier(
-            FolderStructureSheets(
-                asked: structureAsked, browser: browser, undoManager: undoManager,
-                folders: items.filter { $0.kind == .folder }.map(\.id))
-        )
-        .sheet(isPresented: isAskingAboutConflict) {
-            if let question = conflicts.question {
-                ConflictSheet(questions: conflicts, name: question.name)
+    }
+
+    /// `folder` with what opens over it: Quick Look, the sheets and the alerts.
+    private func withSheets(_ folder: some View, for items: [FileItem]) -> some View {
+        folder
+            .quickLookPreview($previewed, in: previewed == nil ? [] : previewable(items))
+            .onChange(of: browser.renameRequest, initial: true) { askNameForRenameRequest() }
+            .sheet(item: $naming) { request in
+                NameSheet(
+                    request: request, browser: browser, undoManager: undoManager,
+                    openOverview: { actions.suggestNames(for: [$0]) })
             }
-        }
-        .modifier(PermanentDeleteAlert(browser: browser, failureText: failureText))
-        .fullScreenCover(item: $review) { shown in
-            NameReviewSheet(
-                model: shown.model, browser: browser, settings: settings,
-                undoManager: undoManager)
-        }
+            .sheet(item: $movingTo) { request in
+                MoveToSheet(request: request, browser: browser, drops: drops)
+            }
+            .sheet(item: $sharing) { request in
+                ShareSheet(request: request)
+                    .presentationDetents([.medium, .large])
+            }
+            .modifier(
+                FolderStructureSheets(
+                    asked: structureAsked, browser: browser, undoManager: undoManager,
+                    folders: items.filter { $0.kind == .folder }.map(\.id))
+            )
+            .sheet(isPresented: isAskingAboutConflict) {
+                if let question = conflicts.question {
+                    ConflictSheet(questions: conflicts, name: question.name)
+                }
+            }
+            .modifier(PermanentDeleteAlert(browser: browser, failureText: failureText))
+            .fullScreenCover(item: $review) { shown in
+                NameReviewSheet(
+                    model: shown.model, browser: browser, settings: settings,
+                    undoManager: undoManager)
+            }
     }
 
     /// The folder the template bar looks at: the one shown, unless a search shows others.
@@ -151,7 +169,7 @@ struct FolderView: View {
         browser.failure.map { FailureMessage.text(for: $0, locale: locale) } ?? ""
     }
 
-    private var list: some View {
+    private func list(of items: [FileItem]) -> some View {
         FolderTable(
             browser: browser, items: items, folder: content.folder,
             showsResults: content.showsResults, settings: settings,
@@ -188,7 +206,7 @@ struct FolderView: View {
         isReading ? PathBar.name(of: tab.folder, in: browser) : content.folder?.name ?? ""
     }
 
-    @ViewBuilder private var placeholder: some View {
+    @ViewBuilder private func placeholder(isEmpty: Bool) -> some View {
         if browser.isReadingSlowly(tab.id) {
             ReadingPlaceholder(name: title)
         } else if isReading {
@@ -197,7 +215,7 @@ struct FolderView: View {
             ContentUnavailableView(
                 FailureMessage.text(for: failure, locale: locale),
                 systemImage: "exclamationmark.triangle")
-        } else if items.isEmpty, content.folder != nil, !content.isSearching {
+        } else if isEmpty, content.folder != nil, !content.isSearching {
             ContentUnavailableView(
                 ListPlaceholder.text(
                     query: content.query.trimmingCharacters(in: .whitespaces),
@@ -206,7 +224,8 @@ struct FolderView: View {
         }
     }
 
-    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
+    @ToolbarContentBuilder
+    private func toolbar(for items: [FileItem]) -> some ToolbarContent {
         if isCompact {
             CompactFolderToolbar(
                 browser: browser, settings: settings, undo: locations.undo, actions: actions,
@@ -229,7 +248,7 @@ struct FolderView: View {
     }
 
     /// The files of the folder, for Quick Look to page through.
-    private var previewableFiles: [URL] {
+    private func previewable(_ items: [FileItem]) -> [URL] {
         items.filter { !$0.isContainer }.map { URL(fileURLWithPath: $0.id.rawValue) }
     }
 

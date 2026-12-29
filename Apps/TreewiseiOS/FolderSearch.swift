@@ -70,6 +70,8 @@ struct FolderSearch: ViewModifier {
         guard shown.isLeft || (isCompact && !shown.isInUse) else { return }
         try? await Task.sleep(for: Self.barStays)
         guard !Task.isCancelled else { return }
+        // On iPadOS 18 the field stays in use, with Cancel beside it, after a touch in the list.
+        if !isCompact, !browser.content(of: tab.id).search.isActive { shown.isInUse = false }
         if !shown.isInUse { shown.showsBar = false }
         shown.isLeft = false
     }

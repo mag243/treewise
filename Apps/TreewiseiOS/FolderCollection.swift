@@ -85,6 +85,10 @@ final class FolderCollectionCoordinator: NSObject, UICollectionViewDelegate {
     private(set) var content: FolderCollection?
     private var dataSource: UICollectionViewDiffableDataSource<Int, FileItem.ID>?
     private var itemsByID: [FileItem.ID: FileItem] = [:]
+    /// The rows given last, in order, with the marks they show and what they all depend on.
+    private var idsShown: [FileItem.ID]?
+    private var marksShown: [FileItem.ID: FolderMark] = [:]
+    private var rowsLook: RowsLook?
     /// Set while the view follows the state, so its own selection is not sent back.
     private var isApplyingState = false
     /// Where the arrow keys move the selection from (ADR 0135).
@@ -155,15 +159,7 @@ final class FolderCollectionCoordinator: NSObject, UICollectionViewDelegate {
             DispatchQueue.main.async { view.becomeFirstResponder() }
         }
         self.content = content
-        itemsByID = Dictionary(content.items.map { ($0.id, $0) }) { first, _ in first }
-        var snapshot = NSDiffableDataSourceSnapshot<Int, FileItem.ID>()
-        snapshot.appendSections([0])
-        snapshot.appendItems(content.items.map(\.id))
-        // An item may change under the same identity, as when it is renamed or its size
-        // changes, and every row changes when the folder turns narrow or wide.
-        let shown = Set(dataSource?.snapshot().itemIdentifiers ?? [])
-        snapshot.reconfigureItems(content.items.map(\.id).filter(shown.contains))
-        dataSource?.apply(snapshot, animatingDifferences: !isFirst)
+        showRows(of: content, animated: !isFirst)
         if view.isEditing != content.isSelecting {
             isApplyingState = true
             view.isEditing = content.isSelecting
@@ -177,14 +173,41 @@ final class FolderCollectionCoordinator: NSObject, UICollectionViewDelegate {
         }
     }
 
+    /// Gives the list its rows, and draws those again that changed: an item may change under
+    /// the same identity, as when it is renamed or its size changes. A search's results come
+    /// by the thousand, so rows that stay as they are are left alone.
+    private func showRows(of content: FolderCollection, animated: Bool) {
+        let look = RowsLook(content)
+        let isLookChanged = look != rowsLook
+        rowsLook = look
+        let before = itemsByID
+        let marksBefore = marksShown
+        itemsByID = Dictionary(content.items.map { ($0.id, $0) }) { first, _ in first }
+        marksShown = content.marks
+        let ids = content.items.map(\.id)
+        let changed = ids.filter { id in
+            guard let item = before[id] else { return false }
+            return isLookChanged || item != itemsByID[id] || marksBefore[id] != marksShown[id]
+        }
+        guard !changed.isEmpty || ids != idsShown else { return }
+        idsShown = ids
+        var snapshot = NSDiffableDataSourceSnapshot<Int, FileItem.ID>()
+        snapshot.appendSections([0])
+        snapshot.appendItems(ids)
+        snapshot.reconfigureItems(changed)
+        dataSource?.apply(snapshot, animatingDifferences: animated && !content.showsResults)
+    }
+
     private func showSelection(of content: FolderCollection, in view: UICollectionView) {
         let tab = content.browser.layout.focusedPane.activeTabID
         let selected = content.browser.content(of: tab).selection
+        let selectedRows = Set(view.indexPathsForSelectedItems ?? [])
+        guard !selected.isEmpty || !selectedRows.isEmpty else { return }
         isApplyingState = true
         defer { isApplyingState = false }
         for (index, item) in content.items.enumerated() {
             let path = IndexPath(item: index, section: 0)
-            let isSelected = view.indexPathsForSelectedItems?.contains(path) ?? false
+            let isSelected = selectedRows.contains(path)
             if selected.contains(item.id), !isSelected {
                 view.selectItem(at: path, animated: false, scrollPosition: [])
             } else if !selected.contains(item.id), isSelected {
