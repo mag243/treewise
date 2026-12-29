@@ -5,11 +5,6 @@ import os
 
 /// What `FileCopier` does with locks, and with copies and sources that have to go.
 extension FileCopier {
-    /// The flags that keep a file from being removed: Locked in Finder's Get Info, and the
-    /// system's own.
-    private static let keepingFlags = UInt32(
-        UF_IMMUTABLE | UF_APPEND | SF_IMMUTABLE | SF_APPEND | SF_RESTRICTED)
-
     /// Runs `move`, which gives a copy its name. The copy of a locked file is locked too, and
     /// a locked file takes no other name: it is unlocked for as long as that takes.
     static func unlocking(
@@ -20,10 +15,9 @@ extension FileCopier {
         if wasLocked { lock(destination) }
     }
 
-    /// Whether a file is Locked, as Finder's Get Info calls it.
+    /// Whether a file is Locked, as Finder's Get Info calls it; of a link, the link itself.
     static func isLocked(_ file: URL) -> Bool {
-        let attributes = try? FileManager.default.attributesOfItem(atPath: file.path)
-        return attributes?[.immutable] as? Bool == true
+        (status(of: file)?.st_flags ?? 0) & UInt32(UF_IMMUTABLE) != 0
     }
 
     /// Unlocks a locked file Treewise made or takes back.
@@ -40,10 +34,10 @@ extension FileCopier {
     static func lock(_ file: URL) { setLocked(true, file) }
 
     private static func setLocked(_ isLocked: Bool, _ file: URL) {
-        do {
-            try FileManager.default.setAttributes([.immutable: isLocked], ofItemAtPath: file.path)
-        } catch {
-            logger.error("A file's lock could not be changed: \(error.localizedDescription)")
+        guard let flags = status(of: file)?.st_flags else { return }
+        let lock = UInt32(UF_IMMUTABLE)
+        if lchflags(file.path, isLocked ? flags | lock : flags & ~lock) != 0 {
+            logger.error("A file's lock could not be changed, errno \(errno)")
         }
     }
 
@@ -74,11 +68,10 @@ extension FileCopier {
         if status.st_mode & S_IFMT == S_IFDIR { chmod(copy.path, S_IRWXU) }
     }
 
-    /// The first item in `source`, or `source` itself, that cannot be removed: a locked one, or
-    /// one in a folder that may not be changed. Removing a folder stops there, with what came
-    /// before it gone.
+    /// The first item in `source`, or `source` itself, that may not be removed: a locked one, one
+    /// an access list protects, or one in a folder that may not be changed. Removing a folder
+    /// stops there, with what came before it gone.
     static func itemThatStays(in source: URL) -> URL? {
-        guard access(source.deletingLastPathComponent().path, W_OK) == 0 else { return source }
         if stays(source) { return source }
         let entries = FileManager.default.enumerator(at: source, includingPropertiesForKeys: nil)
         while let entry = entries?.nextObject() as? URL {
@@ -87,11 +80,13 @@ extension FileCopier {
         return nil
     }
 
+    /// Asks the system, which knows the flags, the permissions and the access lists of the item
+    /// and of its folder. Only a clear no counts: not every volume can tell.
     private static func stays(_ item: URL) -> Bool {
-        guard let status = status(of: item) else { return false }
-        if status.st_flags & keepingFlags != 0 { return true }
-        guard status.st_mode & S_IFMT == S_IFDIR else { return false }
-        return access(item.path, W_OK | X_OK) != 0
+        guard faccessat(AT_FDCWD, item.path, _DELETE_OK, AT_SYMLINK_NOFOLLOW) != 0 else {
+            return false
+        }
+        return errno == EACCES || errno == EPERM
     }
 
     /// Removes the source of a verified copy (ADR 0004). When that stops partway, for a reason
@@ -100,16 +95,50 @@ extension FileCopier {
     /// Postcondition: either the source is gone, or it is whole and the copy is gone; when it
     /// cannot be made whole, the copy stays.
     static func remove(_ source: URL, copiedTo copy: URL) throws {
+        let folders = folderStates(in: source)
         do {
             try FileManager.default.removeItem(at: source)
         } catch {
             do {
                 try refill(source, from: copy)
+                restore(folders)
                 if footprint(of: source) == footprint(of: copy) { removePartial(copy) }
             } catch {
                 logger.error("A source is not whole again: \(error.localizedDescription)")
             }
             throw error
+        }
+    }
+
+    /// A folder's permissions and dates, which a copy of a folder does not have.
+    private struct FolderState {
+        let folder: URL
+        let status: stat
+    }
+
+    /// The states of `source` and the folders in it, the deepest last.
+    private static func folderStates(in source: URL) -> [FolderState] {
+        var states: [FolderState] = []
+        func add(_ item: URL) {
+            guard let status = status(of: item), status.st_mode & S_IFMT == S_IFDIR else { return }
+            states.append(FolderState(folder: item, status: status))
+        }
+        add(source)
+        let entries = FileManager.default.enumerator(at: source, includingPropertiesForKeys: nil)
+        while let entry = entries?.nextObject() as? URL { add(entry) }
+        return states
+    }
+
+    /// Gives folders back their permissions and dates, the deepest first, as a change in a
+    /// folder dates it anew.
+    private static func restore(_ states: [FolderState]) {
+        for state in states.reversed() {
+            var times = [state.status.st_atimespec, state.status.st_mtimespec]
+            if chmod(state.folder.path, state.status.st_mode & 0o7777) != 0
+                || utimensat(AT_FDCWD, state.folder.path, &times, AT_SYMLINK_NOFOLLOW) != 0
+            {
+                logger.error("A folder's state could not be put back, errno \(errno)")
+            }
         }
     }
 

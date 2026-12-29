@@ -21,7 +21,7 @@ the smallest, is in the commits.
 
 ### Fixed
 - **iPad and iPhone:** the fixes of 1.7.1, among them the one for very long numbers.
-- **A folder with a locked file in it, moved to another drive,** could be left half empty. Treewise now tells you which file is locked before it changes anything.
+- **A folder with a locked or protected file in it, moved to another drive,** could be left half empty. Treewise now tells you which file can’t be moved before it changes anything.
 - **Undo after copying a locked file** works, and brings back the file it replaced.
 - **A copied folder can’t be pasted into itself.** Treewise tells you so.
 - **Suggest Names doesn’t save a pattern it can’t read,** as `{date` without its closing brace.

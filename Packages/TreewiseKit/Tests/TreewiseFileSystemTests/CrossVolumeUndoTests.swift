@@ -159,38 +159,65 @@
             }
         }
 
-        /// An access list that forbids deleting shows only when the source is removed.
-        @Test func aSourceThatStopsPartwayIsWholeAgain() async throws {
+        /// An access list may protect a folder, as macOS does with Movies, or a file in it. That
+        /// is seen before anything is copied or removed.
+        @Test(arguments: ["Item", "Item/Inner", "Item/Inner/b"])
+        func aProtectedItemIsRefusedBeforeItIsMoved(_ kept: String) async throws {
             let directory = try TempDirectory()
             try await withVolume(in: directory) { volume in
                 let from = directory.url("disk")
                 try manager.createDirectory(at: from, withIntermediateDirectories: true)
                 let source = try make(.folder, in: from)
-                let kept = source.appendingPathComponent("Inner/b")
-                try Self.chmod("+a", "everyone deny delete", kept)
-                try Self.chmod(
-                    "+a", "everyone deny delete_child", kept.deletingLastPathComponent())
-                defer { try? Self.chmod("-R", "-N", from) }
-                let before = try tree(from)
+                let protected = from.appendingPathComponent(kept)
+                // The right to empty the folder it is in would be enough.
+                try ItemProtection.protect(protected)
+                try ItemProtection.protectEntries(of: protected.deletingLastPathComponent())
+                defer { ItemProtection.clear(from) }
+                let numbers = try fileNumbers(from)
                 let runner = FileOperationRunner()
 
-                await #expect(throws: (any Error).self) {
+                do {
                     try await runner.transfer(
                         [try await runner.item(at: FileItem.ID(source.path))],
                         to: FileItem.ID(volume.path), mode: .move, resolver: ScriptedResolver())
+                    Issue.record("it was moved")
+                } catch FileSystemError.notWritable(let stays) {
+                    // Those beside it are kept in the folder as well.
+                    let folder = URL(fileURLWithPath: stays.rawValue).deletingLastPathComponent()
+                    let kept = protected.deletingLastPathComponent()
+                    #expect(folder.lastPathComponent == kept.lastPathComponent)
                 }
-                #expect(try tree(from) == before)
+                #expect(try fileNumbers(from) == numbers, "the same files, not copies of them")
                 let copy = volume.appendingPathComponent("Item").path
                 #expect(!manager.fileExists(atPath: copy))
             }
         }
 
-        private static func chmod(_ change: String, _ rule: String, _ file: URL) throws {
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/bin/chmod")
-            process.arguments = [change, rule, file.path]
-            try process.run()
-            process.waitUntilExit()
+        /// A folder that takes no changes keeps only what is in it.
+        @Test func anEmptyFolderThatMayNotChangeIsMoved() async throws {
+            let directory = try TempDirectory()
+            try await withVolume(in: directory) { volume in
+                let empty = directory.url("disk/Item/Empty")
+                try manager.createDirectory(at: empty, withIntermediateDirectories: true)
+                try manager.setAttributes([.posixPermissions: 0o555], ofItemAtPath: empty.path)
+                let source = empty.deletingLastPathComponent()
+                let runner = FileOperationRunner()
+                try await runner.transfer(
+                    [try await runner.item(at: FileItem.ID(source.path))],
+                    to: FileItem.ID(volume.path), mode: .move, resolver: ScriptedResolver())
+                #expect(!manager.fileExists(atPath: source.path))
+            }
+        }
+
+        /// The number the disk gives each file, which a copy does not have.
+        private func fileNumbers(_ folder: URL) throws -> [String: UInt64] {
+            var numbers: [String: UInt64] = [:]
+            for path in try manager.subpathsOfDirectory(atPath: folder.path) {
+                let file = folder.appendingPathComponent(path).path
+                numbers[path] =
+                    try manager.attributesOfItem(atPath: file)[.systemFileNumber] as? UInt64
+            }
+            return numbers
         }
     }
 #endif
