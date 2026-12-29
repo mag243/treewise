@@ -25,6 +25,8 @@ struct FolderView: View {
     @State private var sharing: ShareRequest?
     /// The items Info shows, if any (ADR 0210).
     @State private var info: InfoRequest?
+    /// The items the user is asked to delete for good; empty while not asked (ADR 0128).
+    @State private var deleting: [FileItem] = []
     /// What Folder Structure ▸ asked for, if anything (ADR 0091).
     @State private var structureAsked = FolderStructureAsked()
     /// What shows of a search besides its results (ADR 0212).
@@ -69,7 +71,7 @@ struct FolderView: View {
             )
             .refreshable { await browser.refresh(pane: 0) }
             .onChange(of: isPresenting, initial: true) { window.isFolderPresenting = isPresenting }
-            .onAppear { window.newFolder = { actions.newFolder() } }
+            .onChange(of: window.newFolderRequests) { actions.newFolder() }
             .onChange(of: tab.folder) { isSelecting = false }
             .onChange(of: isSelecting) {
                 if !isSelecting { browser.setSelection([], in: tab.id) }
@@ -133,7 +135,10 @@ struct FolderView: View {
                     ConflictSheet(questions: conflicts, name: question.name)
                 }
             }
-            .modifier(PermanentDeleteAlert(browser: browser, failureText: failureText))
+            .modifier(
+                PermanentDeleteAlert(
+                    browser: browser, failureText: failureText, deleting: $deleting)
+            )
             .fullScreenCover(item: $review) { shown in
                 NameReviewSheet(
                     model: shown.model, browser: browser, settings: settings,
@@ -177,7 +182,7 @@ struct FolderView: View {
 
     private func list(of items: [FileItem]) -> some View {
         FolderTable(
-            browser: browser, items: items, folder: content.folder,
+            browser: browser, items: items, folder: content.folder, opened: tab.folder,
             showsResults: content.showsResults, settings: settings,
             actions: actions, drops: drops, isCompact: isCompact,
             isSelecting: $isSelecting, info: $info, isPresenting: window.isPresenting,
@@ -192,7 +197,8 @@ struct FolderView: View {
     /// Whether the folder view shows a sheet, an alert or Quick Look (ADR 0135).
     private var isPresenting: Bool {
         naming != nil || review != nil || movingTo != nil || sharing != nil || info != nil
-            || previewed != nil || browser.failure != nil || searchShown.showsFilters
+            || previewed != nil || browser.failure != nil || !deleting.isEmpty
+            || searchShown.showsFilters || structureAsked.isPresenting
     }
 
     /// Whether the width is compact, as on the iPhone (ADR 0132).

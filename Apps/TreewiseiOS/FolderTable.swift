@@ -10,6 +10,8 @@ struct FolderTable: View {
     let items: [FileItem]
     /// The folder shown, which takes a drop on a file's row or beside the rows.
     let folder: FileItem?
+    /// The folder opened, which may still be read while `folder` shows.
+    let opened: FileItem.ID
     /// Whether the items are a search's results from several folders (ADR 0202).
     let showsResults: Bool
     let settings: BrowserSettings
@@ -67,7 +69,8 @@ struct FolderTable: View {
             }
             FolderCollection(
                 browser: browser, undoManager: actions.undoManager, isNarrow: isNarrow,
-                layout: layout, items: items, folder: folder, showsResults: showsResults,
+                layout: layout, items: items, folder: folder, opened: opened,
+                showsResults: showsResults,
                 revealRequest: browser.revealRequest, settings: settings, actions: actions,
                 drops: drops, marks: NameServices.folderPatterns.marks(settings),
                 isSelecting: isSelecting, beginSelecting: { isSelecting = true },

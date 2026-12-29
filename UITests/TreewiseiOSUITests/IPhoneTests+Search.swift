@@ -67,4 +67,20 @@ extension IPhoneTests {
         XCTAssertTrue(row("Notes.md", in: app).waitForExistence(timeout: Self.wait))
         XCTAssertTrue(app.eventually { !app.buttons["searchFilters"].exists }, "the bar goes")
     }
+
+    /// A folder in the cloud takes a while to read; who types a search meanwhile goes on.
+    @MainActor
+    func testTheSearchFieldKeepsTheKeyboardAsTheFolderIsRead() {
+        let app = launch(state: UUID().uuidString, slowFolder: "Projects")
+        XCTAssertTrue(row("Projects", in: app).waitForExistence(timeout: Self.wait))
+        row("Projects", in: app).tap()
+        XCTAssertTrue(app.navigationBars["Projects"].waitForExistence(timeout: Self.wait))
+        app.searchFields.firstMatch.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: Self.wait), "it opens")
+        XCTAssertFalse(row("Budget.txt", in: app).exists, "still reading")
+        XCTAssertTrue(row("Budget.txt", in: app).waitForExistence(timeout: Self.wait))
+        app.searchFields.firstMatch.typeText("bud")
+        XCTAssertEqual(app.searchFields.firstMatch.value as? String, "bud")
+        XCTAssertTrue(app.keyboards.firstMatch.exists, "the keyboard stays")
+    }
 }

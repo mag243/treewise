@@ -24,6 +24,8 @@ import UniformTypeIdentifiers
 /// - `-TreewiseTestCloudDrives YES`: the added folders count as the roots of cloud drives,
 ///   so Settings' General tab lists them and their folders are kept in a list (ADR 0218), as
 ///   the simulator has no cloud drive.
+/// - `-TreewiseTestSlowFolder <folder>`: the folder of that name takes seconds to read, in a
+///   window that only reads (`SlowFolder`).
 /// - `-TreewiseTestAppearance dark`: the app in dark mode, for the UI review's dark screens,
 ///   as the simulator does not pass a change of the device's appearance on to the app.
 struct TestRun {
@@ -33,6 +35,7 @@ struct TestRun {
     private static let demoArgument = "TreewiseTestDemo"
     private static let appearanceArgument = "TreewiseTestAppearance"
     private static let cloudDrivesArgument = "TreewiseTestCloudDrives"
+    private static let slowFolderArgument = "TreewiseTestSlowFolder"
     private static let recentTargetArgument = "TreewiseTestRecentTarget"
     private static let samplesInDocumentsArgument = "TreewiseTestSamplesInDocuments"
     /// The folder in the app's Documents folder that holds the runs' sample files.
@@ -45,6 +48,15 @@ struct TestRun {
             UserDefaults.standard.bool(forKey: cloudDrivesArgument)
         #else
             false
+        #endif
+    }
+
+    /// The name of the folder that takes long to read; always nil in a Release build.
+    static var slowFolder: String? {
+        #if DEBUG
+            UserDefaults.standard.string(forKey: slowFolderArgument)
+        #else
+            nil
         #endif
     }
 

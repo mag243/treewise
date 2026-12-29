@@ -19,6 +19,8 @@ struct FolderCollection: UIViewRepresentable {
     let layout: TableColumnLayout
     let items: [FileItem]
     let folder: FileItem?
+    /// The folder opened, which may still be read while `folder` shows.
+    let opened: FileItem.ID
     /// Whether the items are a search's results, from `folder` and below it (ADR 0202): each
     /// says its folder, and only a folder's own row takes a drop.
     let showsResults: Bool
@@ -151,9 +153,10 @@ final class FolderCollectionCoordinator: NSObject, UICollectionViewDelegate {
 
     func update(with content: FolderCollection, in view: UICollectionView) {
         let isFirst = self.content == nil
-        // The list takes the keyboard when it shows another folder, as a tap in the sidebar
-        // leaves it there, and as a sheet or an alert closes (ADR 0135).
-        let isAnotherFolder = self.content?.folder?.id != content.folder?.id
+        // The list takes the keyboard when another folder is opened, as a tap in the sidebar
+        // leaves it there, and as a sheet or an alert closes (ADR 0135). Not once the folder
+        // is read: the user may be typing a search by then.
+        let isAnotherFolder = self.content?.opened != content.opened
         let isUncovered = self.content?.isPresenting == true && !content.isPresenting
         if isAnotherFolder || isUncovered {
             DispatchQueue.main.async { view.becomeFirstResponder() }

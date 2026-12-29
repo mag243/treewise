@@ -35,6 +35,8 @@ final class FolderStructureAsked {
     var shown: FolderStructureRequest?
     /// Why the structure could not be copied, while that is said.
     var problem: String?
+    /// Whether a sheet or that alert shows.
+    var isPresenting: Bool { shown != nil || problem != nil }
 
     func ask(_ request: FolderStructureRequest, browser: BrowserState) {
         guard case .copy(let folder) = request else {

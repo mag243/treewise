@@ -29,7 +29,7 @@ struct TreewiseCommands: Commands {
         }
         .keyboardShortcut("n")
         Button("New Folder") {
-            if acting?.canAddItems == true { window?.newFolder?() }
+            if acting?.canAddItems == true { window?.newFolderRequests += 1 }
         }
         .keyboardShortcut("n", modifiers: [.command, .shift])
         .disabled(window == nil)

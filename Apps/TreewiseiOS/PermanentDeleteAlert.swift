@@ -9,7 +9,7 @@ struct PermanentDeleteAlert: ViewModifier {
     /// Why the last operation failed, as the alert says it.
     let failureText: String
     /// The items the user is asked to delete for good; empty while not asked.
-    @State private var deleting: [FileItem] = []
+    @Binding var deleting: [FileItem]
 
     func body(content: Content) -> some View {
         content

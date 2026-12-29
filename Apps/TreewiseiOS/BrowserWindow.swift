@@ -41,8 +41,9 @@ final class BrowserWindow {
     var goToFolderRequests = 0
     /// Makes a use of Go to Folder in this window, with a text typed; none without a browser.
     @ObservationIgnored var makeGoToFolder: ((String) -> GoToFolderSearch?)?
-    /// Asks for a new folder's name in the folder view, for the File menu (ADR 0135).
-    @ObservationIgnored var newFolder: (() -> Void)?
+    /// How many times the File menu's New Folder was chosen; each time the folder view asks
+    /// for a name (ADR 0135).
+    var newFolderRequests = 0
 
     /// Whether the window shows a sheet or an alert, when the menus' commands and the
     /// list's keys act on nothing behind it (ADR 0135).

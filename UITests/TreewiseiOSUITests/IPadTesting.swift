@@ -12,7 +12,7 @@ extension XCTestCase {
     func launch(
         state name: String, fixture: Bool = true, removing: String? = nil,
         recentTarget: String? = nil, samplesInDocuments: Bool = false, dark: Bool = false,
-        cloudDrives: Bool = false
+        cloudDrives: Bool = false, slowFolder: String? = nil
     ) -> XCUIApplication {
         QuiescenceShortcut.installIfAsked()
         let app = XCUIApplication()
@@ -24,6 +24,7 @@ extension XCTestCase {
             app.launchArguments += ["-TreewiseTestSamplesInDocuments", "YES"]
         }
         if cloudDrives { app.launchArguments += ["-TreewiseTestCloudDrives", "YES"] }
+        if let slowFolder { app.launchArguments += ["-TreewiseTestSlowFolder", slowFolder] }
         if let removing { app.launchArguments += ["-TreewiseTestRemove", removing] }
         if let recentTarget {
             app.launchArguments += ["-TreewiseTestRecentTarget", recentTarget]

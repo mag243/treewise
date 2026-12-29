@@ -182,6 +182,41 @@ final class LocationsTests: XCTestCase {
         alert.buttons["Save"].tap()
     }
 
+    /// Each window gets a new browser when a location changes; ⇧⌘N asks that one.
+    @MainActor
+    func testTheNewFolderKeyLooksInTheFolderShownAfterALocationChanged() {
+        let app = launch(state: UUID().uuidString)
+        sidebar(of: app).staticTexts["Documents"].tap()
+        XCTAssertTrue(row("Notes.md", in: app).waitForExistence(timeout: Self.timeout))
+        rename(sidebar(of: app).staticTexts["Work"], to: "Office", in: app)
+        let office = sidebar(of: app).staticTexts["Office"]
+        XCTAssertTrue(office.waitForExistence(timeout: Self.timeout))
+        office.tap()
+        XCTAssertTrue(row("Report.txt", in: app).waitForExistence(timeout: Self.timeout))
+        // The sidebar has the keyboard after a tap in it; one below the rows gives it to the list.
+        app.descendants(matching: .any)["folderTable"].firstMatch
+            .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        let name = askForNewFolder(in: app)
+        app.navigationBars["New Folder"].buttons["Create"].tap()
+        XCTAssertTrue(row("untitled folder", in: app).waitForExistence(timeout: Self.timeout))
+        XCTAssertTrue(app.eventually { !name.exists })
+        askForNewFolder(in: app)
+        XCTAssertEqual(name.value as? String, "untitled folder 2")
+    }
+
+    /// Presses ⇧⌘N until the sheet asks a name, as the simulator loses a key now and then.
+    @MainActor
+    @discardableResult
+    private func askForNewFolder(in app: XCUIApplication) -> XCUIElement {
+        let name = app.textFields["name"]
+        for _ in 0..<4 where !name.exists {
+            app.typeKey("n", modifierFlags: [.command, .shift])
+            _ = name.waitForExistence(timeout: 3)
+        }
+        XCTAssertTrue(name.exists, "the sheet asks a name")
+        return name
+    }
+
     /// New Folder asks for the name while a search is typed (audit 2026-11, A21; ADR 0130).
     @MainActor
     func testNewFolderAsksANameWhileASearchIsTyped() {

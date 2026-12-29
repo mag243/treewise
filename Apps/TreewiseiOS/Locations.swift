@@ -305,9 +305,11 @@ final class Locations {
             ?? settings.lastSession?.groups.first.map {
                 $0.tabs[$0.selectedTab]
             }
+        let files = FileOperationRunner(
+            locations: confined, folderSettings: NameServices.folderSettings)
         let state = BrowserState(
-            fileSystem: FileOperationRunner(
-                locations: confined, folderSettings: NameServices.folderSettings),
+            fileSystem: TestRun.slowFolder.map { SlowFolder(fileSystem: files, name: $0) }
+                ?? files,
             watcher: DirectoryWatcher(), startFolder: FileItem.ID(first.standardizedFileURL.path),
             settings: settings, clipboard: clipboard)
         if let restored = snapshot?.restored(isUsable: isUsable) {
