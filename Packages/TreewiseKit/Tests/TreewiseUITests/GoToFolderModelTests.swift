@@ -24,10 +24,12 @@ import TreewiseUI
 
     private func model(
         recent: [FileItem.ID] = Self.recent, others: [FileItem.ID] = Self.others,
-        gone: Set<FileItem.ID> = [], shown: FileItem.ID = "/Home/Downloads"
+        favorites: [FileItem.ID] = [], gone: Set<FileItem.ID> = [],
+        shown: FileItem.ID = "/Home/Downloads"
     ) -> GoToFolderModel {
         GoToFolderModel(
-            recent: recent, shown: shown, finder: Finder(folders: others), delay: .zero,
+            recent: recent, favorites: favorites, shown: shown, finder: Finder(folders: others),
+            delay: .zero,
             home: "/Home", names: { $0.rawValue.split(separator: "/").map(String.init) },
             subfolders: { _ in [] },
             isFolder: { !gone.contains($0) && !$0.rawValue.hasPrefix("/not") })
@@ -99,6 +101,29 @@ import TreewiseUI
         let model = model(gone: ["/Home/Customers/Acme"])
         await model.leaveOutGone()
         #expect(ids(model) == ["/Home/2026/Invoices"])
+    }
+
+    @Test func favoritesFollowTheRecentFoldersBeforeTypingAndWhile() async {
+        let model = model(favorites: ["/Home/Tax/Invoices", "/Home/2026/Invoices"])
+        #expect(
+            ids(model) == ["/Home/Customers/Acme", "/Home/2026/Invoices", "/Home/Tax/Invoices"])
+        #expect(model.rows.last?.group == .favorite)
+        model.text = "invoices"
+        #expect(model.rows.map(\.group) == [.recent, .favorite], "at once")
+        await model.settled()
+        #expect(model.rows.map(\.group) == [.recent, .favorite, .other])
+    }
+
+    @Test func saysThatItIsStillLooking() async {
+        let model = model()
+        #expect(!model.isLooking)
+        model.text = "invoices"
+        #expect(model.isLooking)
+        await model.settled()
+        #expect(!model.isLooking)
+        model.text = "acme"
+        model.text = ""
+        #expect(!model.isLooking)
     }
 
     @Test func aPathShowsTheFolderItNames() async {

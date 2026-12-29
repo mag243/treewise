@@ -59,13 +59,10 @@ extension BrowserState {
         updateWatches()
     }
 
-    /// Keeps `folder`, which a tab shows from now on, for Go to Folder (ADR 0205), which only
-    /// the Mac has; a folder in an archive is reached through its archive.
+    /// Keeps `folder`, which a tab shows from now on, for Go to Folder (ADR 0205); a folder in an archive is reached through its archive.
     private func recordRecent(_ folder: FileItem.ID) {
-        #if os(macOS)
-            guard ArchivePath(folder) == nil else { return }
-            settings.recentFolders.record(folder)
-        #endif
+        guard ArchivePath(folder) == nil else { return }
+        settings.recentFolders.record(folder)
     }
 
     /// Marks a tab's reading as noticed once it has gone on for `readingNoticeDelay`,

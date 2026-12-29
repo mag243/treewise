@@ -12,6 +12,8 @@ public final class GoToFolderModel {
         /// It is in the folder shown.
         case here
         case recent
+        /// It is a favorite, where these have a group of their own, as on the iPad (ADR 0213).
+        case favorite
         case other
         /// The folder a typed path names.
         case path
@@ -30,6 +32,8 @@ public final class GoToFolderModel {
 
     /// The most folders shown.
     public static let mostRows = 8
+    /// How many recent folders show before typing where the favorites show below them.
+    public static let recentAboveFavorites = 5
     /// How many of them are left to other folders when many recent ones fit.
     public static let leastOthers = 3
     /// How long typing rests before the index is asked.
@@ -42,6 +46,8 @@ public final class GoToFolderModel {
     public private(set) var marked: Int?
     /// Whether what is typed fits no folder, known once the search ended.
     public private(set) var foundNothing = false
+    /// Whether the other folders are still being looked for.
+    public private(set) var isLooking = false
     /// The pieces typed, for marking them in the names.
     public private(set) var query = FolderQuery("")
     /// The folder the window shows: a relative path starts there, and it is not offered
@@ -55,6 +61,7 @@ public final class GoToFolderModel {
     }
 
     @ObservationIgnored private var recent: [FileItem.ID]
+    @ObservationIgnored private let favorites: [FileItem.ID]
     @ObservationIgnored private var here: [FileItem.ID] = []
     /// What the text becomes when a folder a path leads to is filled in.
     @ObservationIgnored private var filledIn: [FileItem.ID: String] = [:]
@@ -70,6 +77,7 @@ public final class GoToFolderModel {
 
     /// - Parameters:
     ///   - recent: the folders shown lately, the newest first.
+    ///   - favorites: the favorites, for a list that shows them as well.
     ///   - shown: the folder the window shows.
     ///   - finder: finds the other folders.
     ///   - delay: how long typing rests before `finder` is asked.
@@ -78,13 +86,15 @@ public final class GoToFolderModel {
     ///   - subfolders: the folders in a folder, in the order they are listed.
     ///   - isFolder: whether there is a folder.
     public init(
-        recent: [FileItem.ID], shown: FileItem.ID?, finder: any FolderFinding,
+        recent: [FileItem.ID], favorites: [FileItem.ID] = [], shown: FileItem.ID?,
+        finder: any FolderFinding,
         delay: Duration = GoToFolderModel.defaultDelay,
         home: String, names: @escaping (FileItem.ID) -> [String],
         subfolders: @escaping (FileItem.ID) async -> [FileItem],
         isFolder: @escaping (FileItem.ID) async -> Bool
     ) {
         self.recent = recent
+        self.favorites = favorites
         self.shown = shown
         self.finder = finder
         self.delay = delay
@@ -162,9 +172,11 @@ public final class GoToFolderModel {
         query = FolderQuery(text)
         guard !query.isEmpty else {
             (others, foundNothing, isBehind, marked) = ([], false, false, nil)
+            isLooking = false
             return show()
         }
         isBehind = true
+        isLooking = true
         if query.isPath { others = [] } else { showFitting() }
         let (query, text) = (query, text)
         searching = Task { [weak self, finder, delay] in
@@ -191,6 +203,7 @@ public final class GoToFolderModel {
 
     private func show(_ found: [FileItem.ID]) {
         others = found
+        isLooking = false
         if isBehind { marked = nil }
         isBehind = false
         show()
@@ -202,6 +215,7 @@ public final class GoToFolderModel {
             .prefix(Self.mostRows)
         guard !Task.isCancelled else { return }
         isBehind = false
+        isLooking = false
         filledIn = Dictionary(
             found.map { ($0.id, $0.filledIn) }, uniquingKeysWith: { first, _ in first })
         rows = found.map { folder in
@@ -229,15 +243,21 @@ public final class GoToFolderModel {
         var known = Set(inShown.map(\.id))
         let lately = fitting(recent.filter { !known.contains($0) }).map { row($0, .recent) }
         known.formUnion(recent)
+        let kept = fitting(favorites.filter { !known.contains($0) }).map { row($0, .favorite) }
+        known.formUnion(favorites)
         let further = fitting(others.filter { !known.contains($0) }).map { row($0, .other) }
-        let elsewhere = min(lately.count + further.count, Self.leastOthers)
+        let own = lately + kept
+        let elsewhere = min(own.count + further.count, Self.leastOthers)
         let near = inShown.prefix(Self.mostRows - elsewhere)
         let room = max(0, Self.mostRows - near.count - min(further.count, Self.leastOthers))
-        return Array((near + lately.prefix(room) + further).prefix(Self.mostRows))
+        return Array((near + own.prefix(room) + further).prefix(Self.mostRows))
     }
 
     private func recentRows() -> [Row] {
-        recent.filter { $0 != shown }.prefix(Self.mostRows).map { row($0, .recent) }
+        let most = favorites.isEmpty ? Self.mostRows : Self.recentAboveFavorites
+        let lately = recent.filter { $0 != shown }.prefix(most)
+        let kept = favorites.filter { $0 != shown && !lately.contains($0) }
+        return lately.map { row($0, .recent) } + kept.map { row($0, .favorite) }
     }
 
     /// The folders that fit, the best first; those that fit as well stay in their order.

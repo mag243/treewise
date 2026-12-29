@@ -21,6 +21,7 @@ final class GoToFolderHeading: NSView {
         switch group {
         case .here: self.init(text: String(localized: "In This Folder"))
         case .recent: self.init(text: String(localized: "Recent"))
+        case .favorite: self.init(text: String(localized: "Favorites"))
         case .other: self.init(text: String(localized: "Other Folders"))
         case .inside(let name): self.init(text: String(localized: "In “\(name)”"))
         case .path: return nil
