@@ -14,7 +14,8 @@ public struct FileBadge: Equatable, Sendable {
     public static let longestLabel = 4
 
     /// The office formats and the installers by extension: their types conform to zip or
-    /// an archive, and a few have no type of their own on every system.
+    /// an archive, and a few have no type of their own on every system, as a Mac's
+    /// `.command` script on iOS.
     private static let extensionKinds: [String: Kind] = [
         "doc": .document, "docx": .document, "pages": .document, "rtf": .document,
         "odt": .document,
@@ -23,6 +24,7 @@ public struct FileBadge: Equatable, Sendable {
         "ppt": .presentation, "pptx": .presentation, "key": .presentation,
         "odp": .presentation,
         "exe": .executable, "msi": .executable, "pkg": .executable, "apk": .executable,
+        "command": .code,
     ]
 
     /// The kinds that follow from a type's conformance, the first match counting: a jar
