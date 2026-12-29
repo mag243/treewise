@@ -39,31 +39,36 @@ import TreewiseTestSupport
     func whatIsHiddenOrTheSystemsIsLeftOut(path: String) {
         #expect(!places.offers(path))
     }
+}
 
-    @Test func aSearchWaitsForAPieceOfTwoLetters() {
-        #expect(SpotlightFolders.predicate(for: FolderQuery("")) == nil)
-        #expect(SpotlightFolders.predicate(for: FolderQuery("a")) == nil)
-        #expect(SpotlightFolders.predicate(for: FolderQuery("a b")) == nil)
-        #expect(SpotlightFolders.predicate(for: FolderQuery("26")) != nil)
-    }
+#if os(macOS)
+    /// What Go to Folder asks Spotlight, which looks for folders on the Mac alone.
+    @Suite struct SpotlightFoldersTests {
+        @Test func aSearchWaitsForAPieceOfTwoLetters() {
+            #expect(SpotlightFolders.predicate(for: FolderQuery("")) == nil)
+            #expect(SpotlightFolders.predicate(for: FolderQuery("a")) == nil)
+            #expect(SpotlightFolders.predicate(for: FolderQuery("a b")) == nil)
+            #expect(SpotlightFolders.predicate(for: FolderQuery("26")) != nil)
+        }
 
-    /// Spotlight raises an exception for a compound of one part.
-    @Test func onePieceMakesNoCompoundOfOne() throws {
-        for text in ["invoices", "a invoices", "26 invoices", "it's*"] {
-            let whole = try #require(
-                SpotlightFolders.predicate(for: FolderQuery(text)) as? NSCompoundPredicate)
-            for case let part as NSCompoundPredicate in whole.subpredicates {
-                #expect(part.subpredicates.count > 1)
+        /// Spotlight raises an exception for a compound of one part.
+        @Test func onePieceMakesNoCompoundOfOne() throws {
+            for text in ["invoices", "a invoices", "26 invoices", "it's*"] {
+                let whole = try #require(
+                    SpotlightFolders.predicate(for: FolderQuery(text)) as? NSCompoundPredicate)
+                for case let part as NSCompoundPredicate in whole.subpredicates {
+                    #expect(part.subpredicates.count > 1)
+                }
             }
         }
-    }
 
-    @Test func aStarTypedIsAStar() throws {
-        let whole = try #require(
-            SpotlightFolders.predicate(for: FolderQuery("a*b")) as? NSCompoundPredicate)
-        #expect("\(whole)".contains("\\\\*") || "\(whole)".contains("\\*"))
+        @Test func aStarTypedIsAStar() throws {
+            let whole = try #require(
+                SpotlightFolders.predicate(for: FolderQuery("a*b")) as? NSCompoundPredicate)
+            #expect("\(whole)".contains("\\\\*") || "\(whole)".contains("\\*"))
+        }
     }
-}
+#endif
 
 /// The folders of a confined run, which Spotlight does not know, found by looking.
 @Suite struct WalkedFoldersTests {
