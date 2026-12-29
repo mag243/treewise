@@ -92,7 +92,7 @@ extension NameTemplate {
     {
         guard let match = match(name),
             let seqRange = Range(match.range(withName: seqGroup), in: name),
-            let seq = Int(name[seqRange])
+            name[seqRange].count <= mostSeriesDigits, let seq = Int(name[seqRange])
         else { return nil }
         let year = Range(match.range(withName: yearGroup), in: name).flatMap {
             TwoDigitYear.read(name[$0])
