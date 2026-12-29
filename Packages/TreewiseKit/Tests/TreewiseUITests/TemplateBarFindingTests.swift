@@ -64,12 +64,19 @@ import TreewiseUI
     }
 
     @Test func aYearThatLacksFoldersSaysHowMany() async throws {
-        let years = try await admin([("2026", ["Tax", "Bank"]), ("2027", ["Bank"])])
+        let years = try await admin([("2026", ["Tax", "Bank", "Car"]), ("2027", ["Bank"])])
         let found = try #require(await model().find(in: years[1], isEmpty: false))
-        #expect(found.finding.text(locale: Self.english) == "2027 lacks 1 folder of 2026.")
+        #expect(found.finding.text(locale: Self.english) == "2027 lacks 2 folders of 2026.")
         #expect(
             found.closing.map { $0.title(locale: Self.english) }
                 == ["Don’t Show These Folders", "Don’t Show for This Folder"])
+    }
+
+    @Test(.tags(.localization), .needsCompiledStrings)
+    func aYearThatLacksOneFolderSaysSoInTheSingular() async throws {
+        let years = try await admin([("2026", ["Tax", "Bank"]), ("2027", ["Bank"])])
+        let found = try #require(await model().find(in: years[1], isEmpty: false))
+        #expect(found.finding.text(locale: Self.english) == "2027 lacks 1 folder of 2026.")
     }
 
     @Test func aNearlyEqualNameIsAskedAboutWithTheCommonNameFirst() async throws {
