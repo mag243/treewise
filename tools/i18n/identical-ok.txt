@@ -65,3 +65,6 @@ Recent
 # The same word in Dutch.
 Filters
 Filters (%lld)
+
+# Dutch apps and websites say Home for the first screen; German says Start.
+Home
