@@ -197,12 +197,14 @@ extension SmartFilingKeeper {
                 knowledge.followedSource ?? folder.source, folders: tree.folders)
         }.value
         await keep(knowledge.followedSource, of: folder)
+        let kept = await dependencies.store.kept(ofFolder: id)
+        // Found after the last wait: the folder may be off the list by then.
         guard let index = learned.firstIndex(where: { $0.id == id }) else { return }
         scopes[id] = scope
         learned[index].knowledge = knowledge
         learned[index].tree = tree
         learned[index].status = .ready
-        learned[index].kept = await dependencies.store.kept(ofFolder: id)
+        learned[index].kept = kept
         await leaveOutCopies(in: knowledge, of: learned[index].folder)
     }
 

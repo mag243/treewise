@@ -82,11 +82,7 @@ final class SettingsUndo {
         // An undo manager keeps no target alive, and the sheet that made this one is gone by
         // then: the step itself holds it.
         undoManager.registerUndo(withTarget: self) { [undo = self] _ in
-            let earlier = undo.changing
-            undo.changing = Task {
-                await earlier?.value
-                await step.undo()
-            }
+            undo.changing = UndoQueue.of(undoManager).run { await step.undo() }
             undo.register(step.reversed, named: name, undoManager)
         }
         undoManager.setActionName(name)

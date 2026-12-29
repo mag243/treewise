@@ -7,7 +7,8 @@ extension BrowserState {
     /// `UndoManager` calls its handlers synchronously and expects the redo to
     /// be registered during the undo, while the undo itself is async. So each
     /// handler starts the inverse in a task and at once registers the next
-    /// step, which waits for that task's record (ADR 0018).
+    /// step, which waits for that task's record (ADR 0018). The inverses run one after
+    /// another (`UndoQueue`).
     ///
     /// `alongside` is what the same step changes beside the files, undone after them and
     /// redone after them (ADR 0139). `touching` are the folders whose entries the step
@@ -21,7 +22,7 @@ extension BrowserState {
         // history outlives the window it was made in.
         undoManager.registerUndo(withTarget: self) { [browser = self] _ in
             browser.transferNote = nil
-            let inverse = Task { @MainActor in
+            let inverse = UndoQueue.of(undoManager).run {
                 let redo = await browser.performUndo(record.value)
                 await alongside?.undo()
                 browser.folderChanges.note(touching)
