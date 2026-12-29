@@ -4,6 +4,23 @@ public protocol FolderFinding: Sendable {
     /// particular order; whether the other pieces fit above it is for the caller to check.
     /// None for a query without a piece of two letters, which would find nearly every folder.
     func folders(matching query: FolderQuery) async -> [FileItem.ID]
+
+    /// The same folders as they are found: each time all so far. It ends when all were
+    /// looked at; ending the iteration ends the question.
+    func results(matching query: FolderQuery) -> AsyncStream<[FileItem.ID]>
+}
+
+extension FolderFinding {
+    /// All at once, for a finder that knows them all.
+    public func results(matching query: FolderQuery) -> AsyncStream<[FileItem.ID]> {
+        AsyncStream { continuation in
+            let answer = Task {
+                continuation.yield(await folders(matching: query))
+                continuation.finish()
+            }
+            continuation.onTermination = { _ in answer.cancel() }
+        }
+    }
 }
 
 extension FolderQuery {

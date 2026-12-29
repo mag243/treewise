@@ -185,9 +185,12 @@ public final class GoToFolderModel {
             if query.isPath {
                 await self?.showPath(text)
             } else {
-                let found = await finder.folders(matching: query)
+                for await found in finder.results(matching: query) {
+                    guard !Task.isCancelled else { return }
+                    self?.show(found)
+                }
                 guard !Task.isCancelled else { return }
-                self?.show(found)
+                self?.endSearch()
             }
         }
     }
@@ -201,8 +204,14 @@ public final class GoToFolderModel {
         show()
     }
 
+    /// Shows the other folders found so far; what shows stays while none fits yet.
     private func show(_ found: [FileItem.ID]) {
         others = found
+        showFitting()
+    }
+
+    /// Shows what fits now that every folder was looked at.
+    private func endSearch() {
         isLooking = false
         if isBehind { marked = nil }
         isBehind = false

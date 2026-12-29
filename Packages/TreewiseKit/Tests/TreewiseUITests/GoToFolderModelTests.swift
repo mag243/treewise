@@ -126,6 +126,30 @@ import TreewiseUI
         #expect(!model.isLooking)
     }
 
+    /// Tells two folders one after the other, and more only when the test says so.
+    private struct SlowFinder: FolderFinding {
+        let answers: AsyncStream<[FileItem.ID]>
+        func folders(matching query: FolderQuery) async -> [FileItem.ID] { [] }
+        func results(matching query: FolderQuery) -> AsyncStream<[FileItem.ID]> { answers }
+    }
+
+    @Test func showsOtherFoldersWhileItIsStillLooking() async {
+        let (answers, more) = AsyncStream<[FileItem.ID]>.makeStream()
+        let model = GoToFolderModel(
+            recent: [], shown: nil, finder: SlowFinder(answers: answers), delay: .zero,
+            home: "/Home", names: { $0.rawValue.split(separator: "/").map(String.init) },
+            subfolders: { _ in [] }, isFolder: { _ in true })
+        model.text = "invoices"
+        more.yield(["/Home/2025/Invoices"])
+        while model.rows.isEmpty { await Task.yield() }
+        #expect(model.isLooking)
+        more.yield(["/Home/2025/Invoices", "/Home/2026/Invoices"])
+        more.finish()
+        await model.settled()
+        #expect(ids(model) == ["/Home/2025/Invoices", "/Home/2026/Invoices"])
+        #expect(!model.isLooking)
+    }
+
     @Test func aPathShowsTheFolderItNames() async {
         let model = model()
         model.text = "~/Downloads"

@@ -23,7 +23,7 @@ import TreewiseTestSupport
 
     @Test func looksThroughTheFoldersOnce() async throws {
         let finder = try await finder()
-        await finder.prepare()
+        _ = await finder.folders(matching: FolderQuery("invoices"))
         let reads = fileSystem.reads
         #expect(reads > 1)
         _ = await finder.folders(matching: FolderQuery("manuals"))
@@ -34,13 +34,57 @@ import TreewiseTestSupport
         let finder = try await finder(["documents", "invoices"])
         #expect(await finder.folders(matching: FolderQuery("invoices")) == ["invoices"])
     }
+
+    @Test func aLocationInTheCloudIsLeftOut() async throws {
+        fileSystem.slow = ["documents"]
+        let finder = try await finder(["documents", "projects"])
+        #expect(await finder.folders(matching: FolderQuery("invoices")).isEmpty)
+        #expect(await finder.folders(matching: FolderQuery("documents")).isEmpty)
+        #expect(await finder.folders(matching: FolderQuery("projects")) == ["projects"])
+    }
+
+    @Test func tellsWhatItFoundWhileItIsStillLooking() async throws {
+        let (finder, held) = try await heldFinder()
+        var answers = finder.results(matching: FolderQuery("documents invoices"))
+            .makeAsyncIterator()
+        #expect(await answers.next() == ["documents"])
+        held.releaseListings()
+        #expect(await answers.next() == ["documents", "invoices"])
+        #expect(await answers.next() == nil)
+    }
+
+    @Test func stoppingEndsAQuestionThatWaits() async throws {
+        let (finder, held) = try await heldFinder()
+        var answers = finder.results(matching: FolderQuery("documents")).makeAsyncIterator()
+        #expect(await answers.next() == ["documents"])
+        await finder.stop()
+        #expect(await answers.next() == nil)
+        held.releaseListings()
+        #expect(await finder.folders(matching: FolderQuery("invoices")).isEmpty)
+    }
+
+    /// A finder whose first listing waits.
+    private func heldFinder() async throws -> (FoldersBelow, ChangingFileSystem) {
+        let held = ChangingFileSystem()
+        let root = try await held.item(at: "documents")
+        held.holdNextListing()
+        return (FoldersBelow(roots: [root], fileSystem: held, interval: .zero), held)
+    }
 }
 
 /// The standard fixture, which counts how often a folder is read.
 private final class CountingFileSystem: FileSystemProviding {
     private let tree = Fixture.standard
     private let count = Mutex(0)
+    private let slowFolders = Mutex<Set<FileItem.ID>>([])
     var reads: Int { count.withLock { $0 } }
+    /// The folders that do not read quickly.
+    var slow: Set<FileItem.ID> {
+        get { slowFolders.withLock { $0 } }
+        set { slowFolders.withLock { $0 = newValue } }
+    }
+
+    func readsQuickly(_ folder: FileItem.ID) -> Bool { !slow.contains(folder) }
 
     func contents(of folder: FileItem.ID) async throws -> [FileItem] {
         count.withLock { $0 += 1 }
