@@ -18,7 +18,7 @@ the smallest, is in the commits.
 ### Fixed
 - **iPad and iPhone:** the fixes of 1.7.1, among them the one for very long numbers.
 
-## [1.7.1] (Mac only)
+## [1.7.1] - 2026-12-29 (Mac only)
 
 A repair release: Undo no longer makes Treewise quit, and Treewise copes better when something unexpected happens.
 
