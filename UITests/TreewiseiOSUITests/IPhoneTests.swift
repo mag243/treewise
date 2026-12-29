@@ -222,4 +222,19 @@ final class IPhoneTests: XCTestCase {
         year.tap()
         XCTAssertEqual(name.value as? String, "Receipts {year}")
     }
+
+    /// About names the device it runs on.
+    @MainActor
+    func testAboutNamesTheIPhone() {
+        let app = openDocuments()
+        app.navigationBars["Documents"].buttons.firstMatch.tap()
+        app.buttons["settings"].firstMatch.tap()
+        let about = app.buttons["About"].firstMatch
+        XCTAssertTrue(about.waitForExistence(timeout: Self.timeout))
+        about.tap()
+        let text = app.staticTexts.matching(
+            NSPredicate(format: "label ENDSWITH 'made for the iPhone.'")
+        ).firstMatch
+        XCTAssertTrue(text.waitForExistence(timeout: Self.timeout))
+    }
 }

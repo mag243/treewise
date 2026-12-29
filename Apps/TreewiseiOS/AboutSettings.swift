@@ -1,9 +1,10 @@
 import SwiftUI
 import UIKit
 
-/// Settings' About tab (ADR 0143), the Mac's About panel on the iPad, which has no app menu
-/// to hold one: the icon, the name, the version and build, what Treewise is, its links and
-/// its licence. The iPad app uses no parts of others, so it has no acknowledgements.
+/// Settings' About tab (ADR 0143), the Mac's About panel on the iPad and the iPhone, which
+/// have no app menu to hold one: the icon, the name, the version and build, what Treewise
+/// is, its links and its licence. The iOS app uses no parts of others, so it has no
+/// acknowledgements.
 struct AboutSettings: View {
     private static let website = "https://treewise.m-domain.me/"
     private static let source = "https://github.com/mag243/treewise"
@@ -53,11 +54,18 @@ struct AboutSettings: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .textSelection(.enabled)
-            Text("A file manager that works like Windows Explorer, made for the iPad.")
+            Text(Self.description)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Self.headerSpacing)
         }
+    }
+
+    /// What Treewise is, with the device it runs on.
+    private static var description: LocalizedStringKey {
+        DeviceKind.isPhone
+            ? "A file manager that works like Windows Explorer, made for the iPhone."
+            : "A file manager that works like Windows Explorer, made for the iPad."
     }
 
     private func link(_ title: LocalizedStringKey, to address: String) -> some View {
