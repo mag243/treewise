@@ -101,6 +101,9 @@ public indirect enum UndoRecord: Sendable, Hashable {
     case archiveVersion(ArchiveVersion)
     /// Undo several steps, in this order.
     case sequence([UndoRecord])
+    /// Undo several steps in this order, or none of them: between two of them an item has a
+    /// name no list shows.
+    case together([UndoRecord])
 }
 
 /// What an operation did: the items it produced, and how to undo it.
@@ -111,11 +114,21 @@ public struct OperationResult: Sendable {
     public var undo: UndoRecord
     /// Whether the resolver stopped the operation before every item was handled.
     public var stopped: Bool
+    /// The items it handled, under their identities before it; for a transfer in the order
+    /// of `items`. Empty where the operation does not say.
+    public var handled: [FileItem.ID]
+    /// What ended the operation after it had done a part, which `undo` takes back.
+    public var failure: FileSystemError?
 
     /// Creates a result.
-    public init(items: [FileItem], undo: UndoRecord, stopped: Bool = false) {
+    public init(
+        items: [FileItem], undo: UndoRecord, stopped: Bool = false, handled: [FileItem.ID] = [],
+        failure: FileSystemError? = nil
+    ) {
         self.items = items
         self.undo = undo
         self.stopped = stopped
+        self.handled = handled
+        self.failure = failure
     }
 }

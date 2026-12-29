@@ -92,6 +92,29 @@ import TreewiseTestSupport
             }
         }
 
+        /// A locked file cannot be removed, so moving it would leave it on both volumes.
+        @Test func aLockedFileIsNotMovedToAnotherVolume() async throws {
+            let directory = try TempDirectory()
+            let source = try directory.makeFile("Notes.md", contents: "hello")
+            let manager = FileManager.default
+            try manager.setAttributes([.immutable: true], ofItemAtPath: source.path)
+            defer { try? manager.setAttributes([.immutable: false], ofItemAtPath: source.path) }
+            try await withVolume(in: directory) { volume in
+                let runner = FileOperationRunner()
+                let notes = try await runner.item(at: FileItem.ID(source.path))
+
+                await #expect(throws: FileSystemError.self) {
+                    try await runner.transfer(
+                        [notes], to: FileItem.ID(volume.path), mode: .move,
+                        resolver: ScriptedResolver())
+                }
+
+                #expect(manager.fileExists(atPath: source.path))
+                let copy = volume.appendingPathComponent("Notes.md")
+                #expect(!manager.fileExists(atPath: copy.path))
+            }
+        }
+
         @Test func keepsTheSourceWhenTheCopyFails() async throws {
             let directory = try TempDirectory()
             let source = directory.url("Large.bin")

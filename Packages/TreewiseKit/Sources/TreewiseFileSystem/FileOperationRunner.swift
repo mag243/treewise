@@ -213,6 +213,10 @@ public actor FileOperationRunner: FileOperating {
     ) async throws {
         let source = url(item.id)
         try await FileCopier.run(control: control) {
+            // A locked source cannot go once it is copied, which would leave it twice.
+            guard !FileCopier.isLocked(source) else {
+                throw FileSystemError.mapping(CocoaError(.fileWriteNoPermission), for: item.id)
+            }
             let target = folder.appendingPathComponent(name)
             do {
                 try FileCoordination.read(source, andWrite: target, control: control) {

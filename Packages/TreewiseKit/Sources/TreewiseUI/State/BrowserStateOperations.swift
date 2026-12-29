@@ -212,10 +212,11 @@ extension BrowserState {
             touching: Set(items.compactMap(\.parentID)),
             whenFailing: { offerToDeletePermanently(items, after: $0) },
             { try await $0.moveToTrash(ids) })
-        guard trashed != nil else { return }
-        clipboard = clipboard?.removing(Set(ids))
-        removeResults(Set(ids))
-        moveTabs(awayFrom: items)
+        guard let trashed else { return }
+        let gone = Set(trashed.handled)
+        clipboard = clipboard?.removing(gone)
+        removeResults(gone)
+        moveTabs(awayFrom: items.filter { gone.contains($0.id) })
         await reloadShownFolders()
     }
 
@@ -260,20 +261,17 @@ extension BrowserState {
             }
         }
         if mode == .move, let result {
-            removeResults(Set(items.map(\.id)).subtracting(result.items.map(\.id)))
-            clipboard = clipboard?.removing(
-                Set(items.map(\.id)).subtracting(result.items.map(\.id)))
-            // A stopped move has fewer results, and then which went where is unknown.
-            if result.items.count == items.count {
-                await relocateFavorites(Array(zip(items.map(\.id), result.items.map(\.id))))
-            }
+            let left = Set(result.handled).subtracting(result.items.map(\.id))
+            removeResults(left)
+            clipboard = clipboard?.removing(left)
+            await relocateFavorites(Array(zip(result.handled, result.items.map(\.id))))
         }
         if layout.focusedPane.activeTab.folder == folder { selectInFocusedTab(result?.items ?? []) }
         if let result, !result.items.isEmpty {
             settings.recentTargets.record(target: folder, sources: items.compactMap(\.parentID))
             await noteTransfer(of: result.items, to: folder, mode: mode)
         }
-        return result != nil
+        return result != nil && result?.failure == nil
     }
 
     /// Runs `work` as the window's transfer, after every transfer queued before it: a
@@ -309,7 +307,8 @@ extension BrowserState {
     /// failure, `whenFailing` runs before the failure shows, so that what an alert offers
     /// with it is there as the alert is built. The folders its items are in now, and
     /// `touching`, where it took items from, are told as changed, by it and by its undo
-    /// (ADR 0112). Returns `nil` when the operation failed.
+    /// (ADR 0112). Returns `nil` when the operation failed before it changed anything; one that
+    /// failed later has its failure in the result.
     @discardableResult
     func perform(
         name: String, undoManager: UndoManager?, touching: Set<FileItem.ID> = [],
@@ -320,7 +319,8 @@ extension BrowserState {
         transferNote = nil
         do {
             let result = try await operation(operations)
-            failure = nil
+            if let failure = result.failure { whenFailing(failure) }
+            failure = result.failure
             let touched = touching.union(result.items.compactMap(\.parentID))
             registerUndo(
                 Task { result.undo }, name: name, undoManager: undoManager, touching: touched)

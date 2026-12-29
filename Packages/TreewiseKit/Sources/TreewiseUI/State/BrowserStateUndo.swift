@@ -39,7 +39,7 @@ extension BrowserState {
         guard let operations else { return .none }
         do {
             let result = try await operations.undo(record)
-            failure = nil
+            failure = result.failure
             if case .relocate(let relocations) = record,
                 relocations.count == result.items.count
             {
