@@ -117,9 +117,22 @@ private struct SmartFilingRunner {
         let item = try await operations.item(at: move.item.id)
         let (folder, isMade) = try await folder(at: move.path, below: move.root)
         if isMade, let settings = move.nameSettings { made[folder] = settings }
-        guard let name = try await name(for: move, item, in: folder) else { return false }
-        let landed = try await operations.move(
-            item, into: folder, as: name, onFile: report, control: control)
+        guard let place = try await place(for: move, item, in: folder) else { return false }
+        let landed: FileItem
+        do {
+            landed = try await operations.move(
+                item, into: folder, as: place.name, onFile: report, control: control)
+        } catch {
+            // The file replaced is back when the one in its place does not arrive; one that
+            // cannot come back now stays in the undo record.
+            if let replaced = place.replaced,
+                (try? await operations.restore(replaced)) == nil
+            {
+                undo.append(.restore([replaced]))
+            }
+            throw error
+        }
+        if let replaced = place.replaced { undo.append(.restore([replaced])) }
         filed.append(landed)
         undo.append(
             .relocate([Relocation(item: landed.id, folder: origin, name: item.name)]))
@@ -154,28 +167,29 @@ private struct SmartFilingRunner {
         return (folder, isNew)
     }
 
-    /// The name `item` gets in `folder`; nil when the user stopped.
-    private mutating func name(
+    /// The name `item` gets in `folder`, and the file in the Trash that had it; nil when the
+    /// user stopped.
+    private func place(
         for move: SmartFilingMove, _ item: FileItem, in folder: FileItem.ID
-    ) async throws -> String? {
+    ) async throws -> (name: String, replaced: TrashedItem?)? {
         let key = ConflictResolver.comparisonKey(move.name)
         let there = try await operations.itemsByName(in: folder).values
         guard
             let taken = there.first(where: {
                 $0.id != item.id && ConflictResolver.comparisonKey($0.name) == key
             })
-        else { return move.name }
+        else { return (move.name, nil) }
         var incoming = item
         incoming.name = move.name
         switch await resolver.decide(existing: taken, incoming: incoming) {
         case .stop:
             return nil
         case .keepBoth:
-            return ConflictResolver.availableName(
+            let name = ConflictResolver.availableName(
                 for: move.name, kind: item.kind, among: there.map(\.name))
+            return (name, nil)
         case .replace:
-            undo.append(.restore([try await operations.trash(taken.id)]))
-            return move.name
+            return (move.name, try await operations.trash(taken.id))
         }
     }
 

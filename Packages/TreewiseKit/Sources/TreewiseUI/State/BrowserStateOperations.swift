@@ -34,42 +34,6 @@ extension BrowserState {
         return !items.isEmpty && items.allSatisfy(\.isCopyable)
     }
 
-    /// Puts the selection on the clipboard to be moved (⌘X), unless an item
-    /// of it cannot be moved.
-    public func cutSelection() {
-        guard canCutSelection else { return }
-        clipboard = ClipboardModel(items: selectedItems, mode: .cut)
-    }
-
-    /// Puts the selection on the clipboard to be copied (⌘C), unless an item
-    /// of it cannot be copied.
-    public func copySelection() {
-        guard canCopySelection else { return }
-        clipboard = ClipboardModel(items: selectedItems, mode: .copy)
-    }
-
-    /// Pastes the clipboard into the focused pane's folder (⌘V): cut items
-    /// move and leave the clipboard empty, copied items stay on it.
-    public func paste(resolver: any ConflictResolving, undoManager: UndoManager?) async {
-        guard let clipboard, canAddItems else { return }
-        let folder = layout.focusedPane.activeTab.folder
-        let done = await transfer(
-            clipboard.items, to: folder,
-            mode: await pasteMode(of: clipboard.items, into: folder, cut: clipboard.mode == .cut),
-            resolver: resolver, undoManager: undoManager)
-        if done && clipboard.mode == .cut { self.clipboard = nil }
-    }
-
-    /// Pastes items from outside Treewise, such as files copied in Finder, into
-    /// the focused pane's folder; they are always copied.
-    public func pasteItems(
-        _ items: [FileItem], resolver: any ConflictResolving, undoManager: UndoManager?
-    ) async {
-        guard canAddItems else { return }
-        let folder = layout.focusedPane.activeTab.folder
-        await transfer(items, to: folder, mode: .copy, resolver: resolver, undoManager: undoManager)
-    }
-
     /// Drops items on a folder: they move or copy as the drag rules decide
     /// (ADR 0003); nothing happens where they may not be dropped.
     public func drop(
@@ -84,29 +48,6 @@ extension BrowserState {
         else { return }
         await transfer(
             items, to: target.id, mode: mode, resolver: resolver, undoManager: undoManager)
-    }
-
-    /// Moves the items on the clipboard into the focused pane's folder, also
-    /// when they were copied, and empties the clipboard: ⌥⌘V (ADR 0022).
-    public func moveHere(resolver: any ConflictResolving, undoManager: UndoManager?) async {
-        guard let clipboard, canAddItems else { return }
-        let folder = layout.focusedPane.activeTab.folder
-        let done = await transfer(
-            clipboard.items, to: folder,
-            mode: await pasteMode(of: clipboard.items, into: folder, cut: true),
-            resolver: resolver, undoManager: undoManager)
-        if done { self.clipboard = nil }
-    }
-
-    /// How items land in a folder: cut items move, unless that would cross
-    /// the edge of an archive (ADR 0078).
-    private func pasteMode(of items: [FileItem], into folder: FileItem.ID, cut: Bool) async
-        -> TransferMode
-    {
-        guard let target = try? await fileSystem.item(at: folder) else {
-            return cut ? .move : .copy
-        }
-        return TransferPlanner.pasteMode(of: items, onto: target, cut: cut)
     }
 
     /// Stops the running transfer after the item in progress; a partial copy
@@ -235,8 +176,9 @@ extension BrowserState {
         }
     }
 
+    /// Whether every item was moved or copied.
     @discardableResult
-    private func transfer(
+    func transfer(
         _ items: [FileItem], to folder: FileItem.ID, mode: TransferMode,
         resolver: any ConflictResolving,
         undoManager: UndoManager?
@@ -251,8 +193,9 @@ extension BrowserState {
         }
         let name = Self.actionName(mode == .move ? "Move" : "Copy")
         let control = TransferControl()
+        var step: UndoMark?
         let result = await runInTurn(control: control, progress: nil) {
-            await self.perform(
+            let done = await self.performStep(
                 name: name, undoManager: undoManager,
                 touching: mode == .move ? Set(items.compactMap(\.parentID)) : []
             ) { operations in
@@ -260,6 +203,8 @@ extension BrowserState {
                     items, to: folder, mode: mode, resolver: resolver,
                     progress: self.reporter(), control: control)
             }
+            step = done?.step
+            return done?.result
         }
         if mode == .move, let result {
             let left = Set(result.handled).subtracting(result.items.map(\.id))
@@ -270,9 +215,10 @@ extension BrowserState {
         if layout.focusedPane.activeTab.folder == folder { selectInFocusedTab(result?.items ?? []) }
         if let result, !result.items.isEmpty {
             settings.recentTargets.record(target: folder, sources: items.compactMap(\.parentID))
-            await noteTransfer(of: result.items, to: folder, mode: mode)
+            await noteTransfer(of: result.items, to: folder, mode: mode, step: step)
         }
-        return result != nil && result?.failure == nil
+        guard let result else { return false }
+        return result.failure == nil && !result.stopped
     }
 
     /// Runs `work` as the window's transfer, after every transfer queued before it: a
@@ -316,6 +262,19 @@ extension BrowserState {
         whenFailing: (FileSystemError) -> Void = { _ in },
         _ operation: (any FileOperating) async throws -> OperationResult
     ) async -> OperationResult? {
+        await performStep(
+            name: name, undoManager: undoManager, touching: touching, whenFailing: whenFailing,
+            operation
+        )?.result
+    }
+
+    /// Performs an operation as `perform` does, and says which step of the undo history it is;
+    /// one that changed nothing is none.
+    private func performStep(
+        name: String, undoManager: UndoManager?, touching: Set<FileItem.ID>,
+        whenFailing: (FileSystemError) -> Void = { _ in },
+        _ operation: (any FileOperating) async throws -> OperationResult
+    ) async -> (result: OperationResult, step: UndoMark?)? {
         guard let operations else { return nil }
         transferNote = nil
         do {
@@ -323,12 +282,15 @@ extension BrowserState {
             if let failure = result.failure { whenFailing(failure) }
             failure = result.failure
             let touched = touching.union(result.items.compactMap(\.parentID))
-            registerUndo(
-                Task { result.undo }, name: name, undoManager: undoManager, touching: touched)
+            let step =
+                result.undo.isEmpty
+                ? nil
+                : registerUndo(
+                    Task { result.undo }, name: name, undoManager: undoManager, touching: touched)
             await noteChanged(
                 touched, gone: touching.isEmpty ? [] : Set(result.handled), arrived: result.items)
             await reloadShownFolders()
-            return result
+            return (result, step)
         } catch {
             let failure = FileSystemError(error)
             whenFailing(failure)

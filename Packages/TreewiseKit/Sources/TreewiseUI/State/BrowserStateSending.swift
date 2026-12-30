@@ -26,14 +26,14 @@ extension BrowserState {
             resolver: resolver, undoManager: undoManager)
     }
 
-    /// Says where `items` went, unless a half of the window shows it.
+    /// Says where `items` went by `step`, unless a half of the window shows it.
     func noteTransfer(
-        of items: [FileItem], to folder: FileItem.ID, mode: TransferMode
+        of items: [FileItem], to folder: FileItem.ID, mode: TransferMode, step: UndoMark?
     ) async {
         guard !layout.panes.contains(where: { $0.activeTab.folder == folder }),
             let target = try? await fileSystem.item(at: folder)
         else { return }
-        transferStep = lastStep
+        transferStep = step
         transferNote = TransferNote(
             mode: mode, item: items.count == 1 ? items[0].name : nil, count: items.count,
             folder: folder, folderName: target.name)

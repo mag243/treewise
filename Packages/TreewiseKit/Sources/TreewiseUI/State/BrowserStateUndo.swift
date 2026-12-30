@@ -34,9 +34,7 @@ extension BrowserState {
                 touching: touching)
         }
         undoManager.setActionName(name)
-        let mark = UndoQueue.note(stepOf: undoManager)
-        lastStep = mark
-        return mark
+        return UndoQueue.note(stepOf: undoManager)
     }
 
     /// Performs an undo record and returns the record that redoes it. What changed is told
@@ -48,14 +46,11 @@ extension BrowserState {
         do {
             let result = try await operations.undo(record)
             failure = result.failure
-            if case .relocate(let relocations) = record,
-                relocations.count == result.items.count
-            {
-                await relocateFavorites(
-                    Array(zip(relocations.map(\.item), result.items.map(\.id))))
-            }
-            removeResults(record.takenAway.subtracting(result.items.map(\.id)))
-            await noteChanged(touching, gone: record.takenAway, arrived: result.items)
+            await relocateFavorites(result.moved.map { ($0.from, $0.to) })
+            // What could not go back is where it was.
+            let gone = Set(result.moved.map(\.from) + result.handled)
+            removeResults(gone.subtracting(result.items.map(\.id)))
+            await noteChanged(touching, gone: gone, arrived: result.items)
             await reloadShownFolders()
             return result.undo
         } catch {

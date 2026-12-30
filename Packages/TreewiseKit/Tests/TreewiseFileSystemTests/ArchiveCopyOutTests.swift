@@ -203,7 +203,7 @@
 
                 #expect(result.items.map(\.name) == ["a copy.txt"])
                 #expect(try text(directory, "to/a copy.txt") == "hello")
-                guard case .sequence(let steps) = result.undo, case .trash(let ids)? = steps.first
+                guard case .each(let steps) = result.undo, case .trash(let ids)? = steps.first
                 else {
                     Issue.record("undo moves the copy to the Trash")
                     return

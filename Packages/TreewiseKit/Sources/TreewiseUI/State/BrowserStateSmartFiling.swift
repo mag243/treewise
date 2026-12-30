@@ -101,8 +101,8 @@ extension BrowserState {
         if let problem { failure = problem }
         if let store { await give(made, catalog: catalog, in: store) }
         guard let result else { return nil }
-        clipboard = clipboard?.removing(Set(moves.map(\.item.id)))
         // A stopped run has fewer results, filed in the order they were given.
+        clipboard = clipboard?.removing(Set(zip(moves, result.items).map(\.0.item.id)))
         await relocateFavorites(
             zip(moves, result.items).map { ($0.item.id, $1.id) })
         return result
@@ -126,7 +126,7 @@ extension BrowserState {
 
 extension OperationResult {
     /// Whether there is nothing to undo.
-    fileprivate var changedNothing: Bool { items.isEmpty && undo == .sequence([]) }
+    fileprivate var changedNothing: Bool { items.isEmpty && undo.isEmpty }
 }
 
 extension NameReviewModel {

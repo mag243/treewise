@@ -73,6 +73,48 @@ import TreewiseTestSupport
         #expect(!(try await names(in: "documents").contains("untitled folder")))
     }
 
+    @Test func undoGoesOnPastAnItemThatCannotGoBack() async throws {
+        let trashed = try await fileSystem.moveToTrash(["doc1", "doc2", "invoices"])
+        fileSystem.refuse(["doc2"])
+        let undone = try await fileSystem.undo(trashed.undo)
+        #expect(undone.failure == .notWritable("doc2"))
+        #expect(undone.items.map(\.id) == ["doc1", "invoices"])
+        fileSystem.refuse([])
+        try await fileSystem.undo(undone.undo)
+        #expect(!(try await names(in: "documents").contains("Invoices")), "redone")
+    }
+
+    @Test(arguments: [TransferMode.move, .copy])
+    func undoOfATransferGoesOnPastAnItem(mode: TransferMode) async throws {
+        var items: [FileItem] = []
+        for id: FileItem.ID in ["doc1", "doc2", "invoices"] {
+            items.append(try await fileSystem.item(at: id))
+        }
+        let before = try await names(in: "projects")
+        let done = try await fileSystem.transfer(
+            items, to: "projects", mode: mode, resolver: ScriptedResolver())
+        fileSystem.refuse([done.items[1].id])
+        let undone = try await fileSystem.undo(done.undo)
+        #expect(undone.failure == .notWritable(done.items[1].id))
+        #expect(try await names(in: "projects") == (before + ["Notes.md"]).sorted())
+        fileSystem.refuse([])
+        try await fileSystem.undo(undone.undo)
+        #expect(try await names(in: "projects") == (before + items.map(\.name)).sorted())
+    }
+
+    @Test func aReplacedItemStaysInTheTrashWhenTheOneInItsPlaceCannotGo() async throws {
+        let notes = try await fileSystem.item(at: "doc2")
+        try await fileSystem.transfer(
+            [notes], to: "projects", mode: .copy, resolver: ScriptedResolver())
+        let replaced = try await fileSystem.transfer(
+            [notes], to: "projects", mode: .move, resolver: ScriptedResolver(.replace))
+        fileSystem.refuse(["doc2"])
+        await #expect(throws: FileSystemError.notWritable("doc2")) {
+            try await fileSystem.undo(replaced.undo)
+        }
+        #expect(try await names(in: "projects").filter { $0 == "Notes.md" }.count == 1)
+    }
+
     @Test func undoesMovingToTheTrash() async throws {
         let trashed = try await fileSystem.moveToTrash(["invoices"])
         #expect(!(try await names(in: "documents").contains("Invoices")))

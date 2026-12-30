@@ -83,6 +83,22 @@ import TreewiseTestSupport
         #expect(try mac.read().skipped.isEmpty)
     }
 
+    /// A provider uploads a file written again, and the other devices read it again.
+    @Test func whatIsInItsFileAlreadyIsNotWrittenAgain() throws {
+        let drive = try TempDirectory()
+        let mac = SyncFolder(driveRoot: drive.url, device: SyncDevice(id: "mac", name: "Mac"))
+        try mac.write([Self.record("Clients", device: "mac")])
+        let file = drive.url.appending(path: ".treewise.settings/devices/mac.json").path
+        let number = { try FileManager.default.attributesOfItem(atPath: file)[.systemFileNumber] }
+        let before = try number() as? Int
+
+        try mac.write([Self.record("Clients", device: "mac")])
+        #expect(try number() as? Int == before)
+
+        try mac.write([Self.record("Photos", device: "mac")])
+        #expect(try number() as? Int != before)
+    }
+
     // MARK: - Which folder (ADR 0144)
 
     @Test func aDeviceThatMakesNoFolderWaitsAndWritesNothing() throws {

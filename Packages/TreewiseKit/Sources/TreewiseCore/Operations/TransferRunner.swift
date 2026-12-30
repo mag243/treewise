@@ -35,12 +35,12 @@ struct TransferRunner {
         var landed: [Landed] = []
         var undo: [UndoRecord] = []
 
-        /// The undo record runs the steps backwards, so a replaced item comes back
-        /// only after the item that replaced it has moved out.
+        /// The undo record runs the steps backwards, so an item goes back into a folder after
+        /// that folder came back. One that cannot go back leaves the others to go.
         func result(stopped: Bool = false, failure: FileSystemError? = nil) -> OperationResult {
             let landed = landed.sorted { $0.index < $1.index }
             return OperationResult(
-                items: landed.map(\.item), undo: .sequence(undo.reversed()), stopped: stopped,
+                items: landed.map(\.item), undo: .each(undo.reversed()), stopped: stopped,
                 handled: landed.map(\.source), failure: failure)
         }
     }

@@ -44,37 +44,58 @@ extension FileOperating {
     /// `FolderTemplatePlan` plans them against what is there now: nothing is replaced or
     /// moved. Undo puts every folder made in the Trash, as one step.
     ///
+    /// A folder that cannot be made ends it, with those made before it in the result's undo.
+    ///
     /// Precondition: `tree` has passed `FolderTree.check()`.
+    ///
+    /// - Throws: when no folder was made yet.
     public func createFolders(making tree: FolderTree, in folder: FileItem.ID) async throws
         -> FolderTemplateOutcome
     {
         let there = try await folderContents(for: FolderTree(name: "", folders: [tree]), in: folder)
         let plan = FolderTemplatePlan(making: tree, in: there)
-        var ids: [[String]: FileItem.ID] = [[]: folder]
-        var topmost: [FileItem] = []
-        var made: [[String]: FileItem.ID] = [:]
-        for entry in plan.entries {
-            let parentPath = Array(entry.path.dropLast())
-            guard let parent = ids[parentPath], let name = entry.path.last else { continue }
-            switch entry.state {
-            case .new:
-                try Task.checkCancellation()
-                let folder = try await createFolder(in: parent, named: name)
-                ids[entry.path] = folder.id
-                made[entry.path] = folder.id
-                if !plan.isNew(parentPath) { topmost.append(folder) }
-            case .existing:
-                ids[entry.path] = try await contents(of: parent).first {
-                    $0.kind == .folder && $0.name == name
-                }?.id
-            case .leftOut:
-                continue
-            }
+        var making = MakingFolders(ids: [[]: folder])
+        var failure: FileSystemError?
+        do {
+            for entry in plan.entries { try await make(entry, of: plan, in: &making) }
+        } catch {
+            guard !making.made.isEmpty else { throw error }
+            failure = FileSystemError(error)
         }
         return FolderTemplateOutcome(
-            result: OperationResult(items: topmost, undo: .trash(topmost.map(\.id))),
-            madeCount: made.count, leftOut: plan.leftOut, made: made)
+            result: OperationResult(
+                items: making.topmost, undo: .trash(making.topmost.map(\.id)), failure: failure),
+            madeCount: making.made.count, leftOut: plan.leftOut, made: making.made)
     }
+
+    private func make(
+        _ entry: FolderTemplatePlan.Entry, of plan: FolderTemplatePlan,
+        in making: inout MakingFolders
+    ) async throws {
+        let parentPath = Array(entry.path.dropLast())
+        guard let parent = making.ids[parentPath], let name = entry.path.last else { return }
+        switch entry.state {
+        case .new:
+            try Task.checkCancellation()
+            let folder = try await createFolder(in: parent, named: name)
+            making.ids[entry.path] = folder.id
+            making.made[entry.path] = folder.id
+            if !plan.isNew(parentPath) { making.topmost.append(folder) }
+        case .existing:
+            making.ids[entry.path] = try await contents(of: parent).first {
+                $0.kind == .folder && $0.name == name
+            }?.id
+        case .leftOut:
+            return
+        }
+    }
+}
+
+/// The folders of a template as they are made: by their path, and those not in another one made.
+private struct MakingFolders {
+    var ids: [[String]: FileItem.ID]
+    var topmost: [FileItem] = []
+    var made: [[String]: FileItem.ID] = [:]
 }
 
 extension FolderTemplatePlan {

@@ -193,4 +193,20 @@ import TreewiseUI
         await browser.reloadFavorites()
         #expect(browser.isFavorite(work.id))
     }
+
+    @Test func aFavoriteFollowsUndoingAMove() async throws {
+        let directory = try TempDirectory()
+        let (browser, work) = try await browserOnDisk(in: directory)
+        let undoManager = UndoManager()
+        let archive = try await browser.fileSystem.item(
+            at: FileItem.ID(directory.url("home/Archive").standardizedFileURL.path))
+        await browser.send(
+            [work], to: archive.id, mode: .move, resolver: ScriptedResolver(),
+            undoManager: undoManager)
+        #expect(!browser.isFavorite(work.id))
+
+        undoManager.undo()
+
+        #expect(await eventuallyOnDisk { browser.isFavorite(work.id) })
+    }
 }

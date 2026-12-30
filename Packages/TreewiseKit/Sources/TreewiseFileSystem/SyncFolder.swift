@@ -107,7 +107,8 @@ public struct SyncFolder: Sendable {
         return made
     }
 
-    /// Writes this device's file with `records`, making the folders it needs.
+    /// Writes this device's file with `records`, making the folders it needs, unless it
+    /// holds them already.
     ///
     /// - Throws: `Problem.notStarted` or `Problem.renamed` when there is no folder to write
     ///   in; `DeviceSyncFile.Problem.newerFormat` when its file there was written by a
@@ -120,7 +121,8 @@ public struct SyncFolder: Sendable {
         try FileCoordination.write(ownFile) { url in
             if let existing = try? Data(contentsOf: url) {
                 do {
-                    _ = try DeviceSyncFile.decoded(from: existing)
+                    // Written again, a provider would upload it and the others read it again.
+                    if try DeviceSyncFile.decoded(from: existing) == file { return }
                 } catch let problem as DeviceSyncFile.Problem {
                     throw problem
                 } catch {

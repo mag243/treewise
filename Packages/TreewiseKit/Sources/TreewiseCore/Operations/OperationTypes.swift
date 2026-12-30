@@ -102,20 +102,25 @@ public indirect enum UndoRecord: Sendable, Hashable {
     case restore([TrashedItem])
     /// Put an archive back as it was (ADR 0078).
     case archiveVersion(ArchiveVersion)
-    /// Undo several steps, in this order.
+    /// Undo several steps, in this order, up to one that fails: a later one needs those before.
     case sequence([UndoRecord])
+    /// Undo several steps that do not need each other, in this order; one that fails leaves
+    /// the others to be done.
+    case each([UndoRecord])
     /// Undo several steps in this order, or none of them: between two of them an item has a
     /// name no list shows.
     case together([UndoRecord])
 
-    /// The items it takes away from where they are.
-    public var takenAway: Set<FileItem.ID> {
+    /// Whether there is nothing in it to undo.
+    public var isEmpty: Bool {
         switch self {
-        case .none, .restore, .archiveVersion: []
-        case .relocate(let relocations): Set(relocations.map(\.item))
-        case .trash(let ids): Set(ids)
-        case .sequence(let records), .together(let records):
-            records.reduce(into: []) { $0.formUnion($1.takenAway) }
+        case .none: true
+        case .archiveVersion: false
+        case .relocate(let relocations): relocations.isEmpty
+        case .trash(let ids): ids.isEmpty
+        case .restore(let trashed): trashed.isEmpty
+        case .sequence(let records), .each(let records), .together(let records):
+            records.allSatisfy(\.isEmpty)
         }
     }
 
@@ -124,10 +129,18 @@ public indirect enum UndoRecord: Sendable, Hashable {
         switch self {
         case .none, .trash, .restore, .archiveVersion: []
         case .relocate(let relocations): Set(relocations.map(\.folder))
-        case .sequence(let records), .together(let records):
+        case .sequence(let records), .each(let records), .together(let records):
             records.reduce(into: []) { $0.formUnion($1.foldersMovedInto) }
         }
     }
+}
+
+/// An item that moved or got another name, under its identities before and after.
+public struct MovedItem: Sendable, Hashable {
+    /// Its identity before.
+    public let from: FileItem.ID
+    /// Its identity after.
+    public let to: FileItem.ID
 }
 
 /// What an operation did: the items it produced, and how to undo it.
@@ -141,6 +154,8 @@ public struct OperationResult: Sendable {
     /// The items it handled, under their identities before it; for a transfer in the order
     /// of `items`. Empty where the operation does not say.
     public var handled: [FileItem.ID]
+    /// What an undo or redo moved back, in that order; empty for other operations.
+    public var moved: [MovedItem] = []
     /// What ended the operation after it had done a part, which `undo` takes back.
     public var failure: FileSystemError?
 

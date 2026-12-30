@@ -60,4 +60,20 @@ import TreewiseTestSupport
         #expect(try await names(in: household.id) == ["2027"])
         #expect(try await names(in: year.id).isEmpty)
     }
+
+    @Test func whatWasMadeBeforeAFailureIsKeptAndUndone() async throws {
+        fileSystem.refuse([], foldersNamed: ["Tax"])
+        let outcome = try await fileSystem.createFolders(making: Self.tree, in: household.id)
+        #expect(outcome.result.failure != nil)
+        #expect(outcome.madeCount == 3)
+        try await fileSystem.undo(outcome.result.undo)
+        #expect(try await names(in: household.id).isEmpty)
+    }
+
+    @Test func throwsWhenNoFolderCouldBeMade() async throws {
+        fileSystem.refuse([], foldersNamed: ["2027"])
+        await #expect(throws: FileSystemError.notWritable(household.id)) {
+            try await fileSystem.createFolders(making: Self.tree, in: household.id)
+        }
+    }
 }

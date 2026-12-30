@@ -132,4 +132,20 @@ import TreewiseTestSupport
             ).names[item.id]?.text ?? ""
         #expect(name == item.name)
     }
+
+    @Test func whatWasNotFiledStaysCut() async throws {
+        _ = try await makeFolder()
+        let browser = await makeBrowser(fileSystem: fileSystem)
+        browser.setSelection(["doc1", "doc2"], in: browser.layout.focusedPane.activeTabID)
+        browser.cutSelection()
+        fileSystem.refuse(["doc2"])
+        let items = [
+            try await fileSystem.item(at: "doc1"), try await fileSystem.item(at: "doc2"),
+        ]
+        await browser.file(
+            items.map {
+                SmartFilingMove(item: $0, root: "documents", path: ["Salary"], name: $0.name)
+            }, resolver: ScriptedResolver(), undoManager: nil)
+        #expect(browser.clipboard?.items.map(\.id) == ["doc2"])
+    }
 }

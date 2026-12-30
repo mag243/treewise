@@ -24,6 +24,11 @@ the smallest, is in the commits.
 - **A folder with a locked or protected file in it, moved to another drive,** could be left half empty. Treewise now tells you which file can’t be moved before it changes anything.
 - **Undo after copying a locked file** works, and brings back the file it replaced.
 - **A copied folder can’t be pasted into itself.** Treewise tells you so.
+- **Undo goes on when one item can’t go back.** The others still do, and Treewise tells you why that one didn’t.
+- **Undo after moving a favorite folder** brings the favorite back too.
+- **Stop when a name is taken** keeps what you cut on the clipboard, and leaves no Undo that does nothing.
+- **Pasting twice while a long move is still running** no longer asks to replace a file with itself.
+- **New Folders from Template that stops partway** can be undone.
 - **Suggest Names doesn’t save a pattern it can’t read,** as `{date` without its closing brace.
 - **iPad and iPhone:** a pattern typed in Suggest Names counts right away, also without Return.
 - **Changing a folder of a template that was just deleted on another device** could make Treewise quit.

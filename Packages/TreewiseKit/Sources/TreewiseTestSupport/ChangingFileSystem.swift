@@ -12,6 +12,7 @@ public final class ChangingFileSystem: FileOperating {
         var trash: [FileItem.ID: [FileItem]] = [:]
         var nextNumber = 1
         var failure: (any Error)?
+        var refusals = Refusals()
         var isHeld = false
         var passes = 0
         var changesStarted = 0
@@ -151,11 +152,6 @@ public final class ChangingFileSystem: FileOperating {
         if Task.isCancelled { throw FileSystemError.cancelled }
     }
 
-    /// The items in the Trash, by their identity there.
-    public var trashedIDs: Set<FileItem.ID> {
-        state.withLock { Set($0.trash.keys) }
-    }
-
     public func contents(of folder: FileItem.ID) async throws -> [FileItem] {
         // Read before waiting, as a slow listing shows what was there when it began.
         let (tree, isHeld) = state.withLock { state in
@@ -257,6 +253,7 @@ public final class ChangingFileSystem: FileOperating {
         }
         return try state.withLock { state in
             if let failure = state.failure { throw failure }
+            try state.refusals.check(item.id)
             let target = try Self.existing(folder, in: state.tree)
             let moved = state.tree.subtree(item.id).map { original -> FileItem in
                 var changed = original
@@ -276,6 +273,7 @@ public final class ChangingFileSystem: FileOperating {
     public func trash(_ id: FileItem.ID) async throws -> TrashedItem {
         try state.withLock { state in
             if let failure = state.failure { throw failure }
+            try state.refusals.check(id)
             let subtree = state.tree.subtree(id)
             guard !subtree.isEmpty else { throw FileSystemError.notFound(id) }
             let trashID = state.newID("trash")
@@ -288,6 +286,7 @@ public final class ChangingFileSystem: FileOperating {
     public func restore(_ trashed: TrashedItem) async throws -> FileItem {
         try state.withLock { state in
             if let failure = state.failure { throw failure }
+            try state.refusals.check(trashed.originalID)
             guard let subtree = state.trash.removeValue(forKey: trashed.trashID),
                 let root = subtree.first
             else {
@@ -301,6 +300,9 @@ public final class ChangingFileSystem: FileOperating {
     public func createFolder(in folder: FileItem.ID, named name: String) async throws -> FileItem {
         try state.withLock { state in
             if let failure = state.failure { throw failure }
+            guard !state.refusals.names.contains(name) else {
+                throw FileSystemError.notWritable(folder)
+            }
             let parent = try Self.existing(folder, in: state.tree)
             let created = FileItem(
                 id: state.newID("folder"), name: name, kind: .folder, parentID: folder,
@@ -322,6 +324,17 @@ public final class ChangingFileSystem: FileOperating {
 }
 
 extension ChangingFileSystem {
+    /// The items in the Trash, by their identity there.
+    public var trashedIDs: Set<FileItem.ID> {
+        state.withLock { Set($0.trash.keys) }
+    }
+
+    /// Makes every later change of the items `ids`, in the Trash by where they were, and every
+    /// new folder with one of `names` throw, while other changes succeed.
+    public func refuse(_ ids: Set<FileItem.ID>, foldersNamed names: Set<String> = []) {
+        state.withLock { $0.refusals = Refusals(ids: ids, names: names) }
+    }
+
     /// Deletes an item for good (ADR 0128), unless changes fail.
     public func deletePermanently(_ id: FileItem.ID) async throws {
         try state.withLock { state in
@@ -329,5 +342,15 @@ extension ChangingFileSystem {
             guard !state.tree.subtree(id).isEmpty else { throw FileSystemError.notFound(id) }
             state.tree = state.tree.removing(id)
         }
+    }
+}
+
+/// What a `ChangingFileSystem` does not change.
+private struct Refusals {
+    var ids: Set<FileItem.ID> = []
+    var names: Set<String> = []
+
+    func check(_ id: FileItem.ID) throws {
+        if ids.contains(id) { throw FileSystemError.notWritable(id) }
     }
 }

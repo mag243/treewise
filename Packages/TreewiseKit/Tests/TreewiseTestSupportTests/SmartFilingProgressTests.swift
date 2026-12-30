@@ -38,4 +38,18 @@ import TreewiseTestSupport
         let seen = try await progress(of: ["doc2"], to: "projects")
         #expect(seen.allSatisfy { $0.totalBytes == 0 })
     }
+
+    /// The file replaced is back when the one in its place does not arrive.
+    @Test func aFailedReplacePutsTheFileBack() async throws {
+        let notes = try await fileSystem.item(at: "doc2")
+        let taken = try await fileSystem.copy(notes, into: "projects", as: "Notes.md")
+        fileSystem.refuse(["doc2"])
+        let outcome = await fileSystem.file(
+            [SmartFilingMove(item: notes, root: "projects", path: [], name: "Notes.md")],
+            resolver: ScriptedResolver(.replace))
+        #expect(outcome.failure == .notWritable("doc2"))
+        #expect(try await fileSystem.contents(of: "projects").contains { $0.id == taken.id })
+        #expect(fileSystem.trashedIDs.isEmpty)
+        #expect(outcome.result.undo.isEmpty)
+    }
 }

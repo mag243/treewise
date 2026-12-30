@@ -91,4 +91,22 @@ import TreewiseTestSupport
             UndoAlongside(undo: {}, redo: {}), named: "Save to Template", undoManager)
         #expect(!step.isNext)
     }
+
+    /// The other window's step comes while the folders of this one are still read.
+    @Test func undoOfTheNoteIsNotTheStepMadeMeanwhile() async throws {
+        let browser = await browser()
+        let other = await makeBrowser(fileSystem: fileSystem, at: "documents")
+        fileSystem.holdChanges()
+        let sending = Task { try await sendNotes(.move, in: browser) }
+        #expect(await eventually { fileSystem.changesStarted == 1 })
+        fileSystem.holdNextListing()
+        fileSystem.releaseChanges()
+        #expect(await eventually { fileSystem.heldListingCount == 1 })
+        browser.registerUndo(
+            Task { .none }, name: "Another", undoManager: undoManager)
+        _ = other
+        fileSystem.releaseListings()
+        try await sending.value
+        #expect(browser.transferStep?.isNext == false)
+    }
 }

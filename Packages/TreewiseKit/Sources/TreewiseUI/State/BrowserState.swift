@@ -59,8 +59,6 @@ public final class BrowserState {
     public internal(set) var transferNote: TransferNote?
     /// The step `transferNote` tells of (ADR 0215).
     public internal(set) var transferStep: UndoMark?
-    /// The step this window registered last.
-    @ObservationIgnored var lastStep: UndoMark?
     /// An item the list should start renaming, such as a new folder; the
     /// list sets it back to `nil` when it starts.
     public var renameRequest: FileItem.ID?
@@ -85,7 +83,7 @@ public final class BrowserState {
     /// What add-ons found in contents before, which the app sets; without it, a review
     /// reads every file's contents again (ADR 0059).
     @ObservationIgnored public var contentValues: (any ContentValuesKeeping)?
-    @ObservationIgnored private let sharedClipboard: SharedClipboard
+    @ObservationIgnored let sharedClipboard: SharedClipboard
     /// The folders whose entries this window's operations changed, which the windows that
     /// share it hear (ADR 0112).
     @ObservationIgnored public let folderChanges: FolderChanges
