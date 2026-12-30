@@ -113,14 +113,12 @@ final class Locations {
         for window in windows.values { window.browser?.pauseWatching() }
         catalogs.keepBeforeStopping()
         goOnWithTransfers()
-        CloudTest.shared.pause()
     }
 
     /// Reads every window's folders again and watches them again (ADR 0120), until the app
     /// leaves the front once more.
     func resumeWatching() {
         isInFront = true
-        CloudTest.shared.resume()
         Task {
             for window in windows.values where isInFront {
                 await window.browser?.resumeWatching()

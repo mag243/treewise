@@ -26,8 +26,6 @@ struct GeneralSettings: View {
             FolderMarkSettings(settings: settings)
             RecentFoldersSettings(settings: settings)
             CloudSearchSettings(lists: cloudLists)
-            CloudTestSettings(
-                lists: cloudLists, includesHidden: settings.showsHiddenFiles)
             Section {
                 Toggle(
                     "Sync settings through cloud drives",
