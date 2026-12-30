@@ -53,30 +53,28 @@ import TreewiseUI
         #expect(model.markedRow?.id == "/Home/2026/Invoices")
     }
 
-    private struct EndlessFinder: FolderFinding {
+    /// Tells what the test gives it, and ends when the test says so.
+    private struct GivenFinder: FolderFinding {
+        let found: AsyncStream<[FileItem.ID]>
         func folders(matching query: FolderQuery) async -> [FileItem.ID] { [] }
-        func results(matching query: FolderQuery) -> AsyncStream<[FileItem.ID]> {
-            AsyncStream { continuation in
-                let task = Task {
-                    try? await Task.sleep(for: .milliseconds(100))
-                    continuation.yield(["/Home/2025/Invoices"])
-                    try? await Task.sleep(for: .seconds(3))
-                    continuation.finish()
-                }
-                continuation.onTermination = { _ in task.cancel() }
-            }
-        }
+        func results(matching query: FolderQuery) -> AsyncStream<[FileItem.ID]> { found }
     }
 
     @Test func returnTakesTheFirstMatchWhileTheSearchGoesOn() async {
+        let (found, search) = AsyncStream.makeStream(of: [FileItem.ID].self)
         let model = GoToFolderModel(
-            recent: [], favorites: [], shown: "/Home", finder: EndlessFinder(), delay: .zero,
+            recent: [], favorites: [], shown: "/Home", finder: GivenFinder(found: found),
+            delay: .zero,
             home: "/Home", names: { $0.rawValue.split(separator: "/").map(String.init) },
             subfolders: { _ in [] }, isFolder: { _ in true })
         model.text = "invoices"
-        let clock = ContinuousClock()
-        let took = await clock.measure { _ = await model.chosenRow() }
-        #expect(took < .seconds(1))
+        var chosen: FileItem.ID?
+        let pressed = Task { chosen = await model.chosenRow()?.id }
+        search.yield(["/Home/2025/Invoices"])
+        #expect(await eventually { chosen == "/Home/2025/Invoices" })
+        #expect(model.isLooking, "the search goes on")
+        search.finish()
+        await pressed.value
     }
 
     @Test func everyPieceHasToFitTheOthersToo() async {

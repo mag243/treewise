@@ -57,9 +57,11 @@
             #expect(await finder.found(["claude"]) == nil)
         }
 
+        /// The shell never answers by itself, however long the test waits its turn on a busy
+        /// machine; `exec` leaves no sleep behind once it is stopped.
         @Test func aShellThatHangsIsStoppedAndAnswersNothing() async throws {
             let finder = ProgramFinder(
-                shell: try shell(before: "sleep 30"), timeout: .milliseconds(300))
+                shell: try shell(before: "exec sleep 600"), timeout: .milliseconds(300))
             #expect(await finder.found(["claude"]) == nil)
         }
 
