@@ -147,11 +147,11 @@ private struct CloudTestView: View {
             } label: {
                 Text(verbatim: "Copy Report")
             }
-            Text(verbatim: test.text)
+            Text(verbatim: test.textWithNames)
                 .font(.footnote.monospaced())
                 .accessibilityIdentifier("cloudTestReport")
         } footer: {
-            Text(verbatim: "The report names no files or folders.")
+            Text(verbatim: "Copy Report leaves out the names of files and folders.")
         }
     }
 }

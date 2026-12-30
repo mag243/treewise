@@ -90,6 +90,7 @@ final class GeneralSettingsTests: XCTestCase {
         XCTAssertTrue(
             app.eventually { report.label.contains("names alone") && listen.isEnabled },
             report.label)
+        XCTAssertTrue(report.label.contains("Projects"), "a slow folder is named")
         listen.tap()
         let compare = app.buttons["cloudTestCompare"].firstMatch
         XCTAssertTrue(compare.waitForExistence(timeout: Self.timeout))
@@ -103,6 +104,7 @@ final class GeneralSettingsTests: XCTestCase {
         XCTAssertTrue(app.eventually { report.label.contains("Really gone: 0") }, report.label)
         XCTAssertTrue(report.label.contains("Really new: 1"), report.label)
         XCTAssertTrue(report.label.contains("new, depth 1: told"), report.label)
+        XCTAssertTrue(report.label.contains("Added"), "what is new is named")
     }
 
     /// Opens the measurement, below the settings that show at first.

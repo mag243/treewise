@@ -5,8 +5,8 @@ import UIKit
 
 /// The measurement of a cloud drive in a test version (plan M25): how long a whole reading
 /// takes, whether more folders at a time make it shorter, and which changes made elsewhere
-/// iOS tells. Its report has counts, depths and times only, so it can be sent on; it names no
-/// file or folder. It goes on while Settings is closed.
+/// iOS tells. The report shows which folders are slow and which items changed; the copy to send
+/// on names none of them. It goes on while Settings is closed.
 @MainActor
 @Observable
 final class CloudTest {
@@ -21,6 +21,12 @@ final class CloudTest {
     /// How many of the slowest folders the report has.
     private static let shownSlowest = 3
 
+    /// A line of the report, with the folder or item it is about, for the screen alone.
+    struct Line {
+        let text: String
+        var path: String?
+    }
+
     enum Activity { case idle, scanning, listening, comparing }
 
     /// Whom iOS is to tell of changes: a presenter of the drive, or one of each folder too.
@@ -31,7 +37,7 @@ final class CloudTest {
     }
 
     private(set) var activity = Activity.idle
-    private(set) var report: [String] = []
+    private(set) var report: [Line] = []
     /// How many folders the reading under way has read.
     private(set) var count = 0
     private var work: Task<Void, Never>?
@@ -42,8 +48,16 @@ final class CloudTest {
     private var listeningSince = ContinuousClock.now
     private var leftTheFront = false
 
-    /// The report as text, for the clipboard.
-    var text: String { ([Self.heading] + report).joined(separator: "\n") }
+    /// The report without names, for the clipboard.
+    var text: String { ([Self.heading] + report.map(\.text)).joined(separator: "\n") }
+
+    /// The report with the names, for the screen.
+    var textWithNames: String {
+        let lines = report.map { line in
+            line.path.map { "\(line.text)\n    \($0)" } ?? line.text
+        }
+        return ([Self.heading] + lines).joined(separator: "\n")
+    }
 
     private static var heading: String {
         let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
@@ -104,7 +118,8 @@ final class CloudTest {
             add(
                 "  slow: depth \(Self.depth(of: reading.folder.rawValue, below: list.catalog.root)),"
                     + " \(reading.items) items, began at \(Self.seconds(reading.start)),"
-                    + " took \(Self.seconds(reading.time))")
+                    + " took \(Self.seconds(reading.time))",
+                about: Self.path(of: reading.folder.rawValue, below: list.catalog.root))
         }
         return scan
     }
@@ -123,7 +138,8 @@ final class CloudTest {
                 let all = await Self.time { _ = try? await list.read(reading.folder) }
                 add(
                     "  again, \(reading.items) items: names alone \(Self.seconds(names)),"
-                        + " all \(Self.seconds(all))")
+                        + " all \(Self.seconds(all))",
+                    about: Self.path(of: reading.folder.rawValue, below: list.catalog.root))
             }
             finish()
         }
@@ -195,7 +211,9 @@ final class CloudTest {
             let answer =
                 told.contains(path)
                 ? "told" : told.contains(folder) ? "its folder told" : "NOT told"
-            add("  \(word), depth \(Self.depth(of: path, below: root)): \(answer)")
+            add(
+                "  \(word), depth \(Self.depth(of: path, below: root)): \(answer)",
+                about: Self.path(of: path, below: root))
         }
     }
 
@@ -206,7 +224,16 @@ final class CloudTest {
         add(
             "  +\(Self.seconds(event.time - listeningSince)): \(event.kind.rawValue),"
                 + " depth \(Self.depth(of: event.path, below: root)),"
-                + " told to depth \(Self.depth(of: event.listener, below: root))")
+                + " told to depth \(Self.depth(of: event.listener, below: root))",
+            about: Self.path(of: event.path, below: root))
+    }
+
+    /// The names from the drive down to `path`.
+    private static func path(of path: String, below root: FileItem.ID) -> String {
+        let depth = depth(of: path, below: root)
+        guard depth > 0 else { return "the drive itself" }
+        return CloudTestListener.plain(path).split(separator: "/").suffix(depth)
+            .joined(separator: " › ")
     }
 
     private static func depth(of path: String, below root: FileItem.ID) -> Int {
@@ -256,7 +283,9 @@ final class CloudTest {
         UIApplication.shared.isIdleTimerDisabled = false
     }
 
-    private func add(_ line: String) { report.append(line) }
+    private func add(_ text: String, about path: String? = nil) {
+        report.append(Line(text: text, path: path))
+    }
 
     private static func seconds(_ time: Duration) -> String {
         time.formatted(
