@@ -35,6 +35,7 @@ the smallest, is in the commits.
 - **iPad and iPhone: two questions about a name that is taken** no longer answer each other.
 - **iPad: closing a window that asks about a name that is taken** stops that copy or move, instead of leaving it waiting.
 - **iPhone: the progress of a copy** also shows on the first screen.
+- **iPad and iPhone: a copy or move goes on for a while** when you leave Treewise, as long as iOS allows, and continues when you come back.
 - **iPad and iPhone: the number of selected items** no longer counts those a search hides.
 - **iPad and iPhone: reading a folder in Dropbox leaves no copies** of the apps and other packages in it, such as `Name (2).app`.
 - **Suggest Names doesn’t save a pattern it can’t read,** as `{date` without its closing brace.

@@ -250,6 +250,17 @@ extension BrowserState {
         return result
     }
 
+    /// Whether a transfer runs or waits its turn, one that is paused included.
+    public var isTransferring: Bool { queuedTransfer != nil }
+
+    /// Waits until the transfers under way and those queued behind them have ended.
+    public func transfersEnded() async {
+        while let queued = queuedTransfer {
+            _ = await queued.value
+            if queuedTransfer == queued { queuedTransfer = nil }
+        }
+    }
+
     /// Performs an operation, registers its undo and reads the folders shown again; on a
     /// failure, `whenFailing` runs before the failure shows, so that what an alert offers
     /// with it is there as the alert is built. The folders its items are in now, and

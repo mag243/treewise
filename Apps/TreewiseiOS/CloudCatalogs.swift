@@ -1,7 +1,6 @@
 import Foundation
 import TreewiseCore
 import TreewiseFileSystem
-import UIKit
 
 /// The lists of the added locations that are slow to read, as those in a cloud drive
 /// (ADR 0218). A list stays while its location does, whatever else is added or removed.
@@ -72,17 +71,8 @@ struct CloudCatalogs {
     /// Keeps every list as the app leaves the front, in the time the system gives for that.
     @MainActor
     func keepBeforeStopping() {
-        let application = UIApplication.shared
-        var time = UIBackgroundTaskIdentifier.invalid
-        let end: @MainActor @Sendable () -> Void = {
-            guard time != .invalid else { return }
-            application.endBackgroundTask(time)
-            time = .invalid
-        }
-        time = application.beginBackgroundTask(withName: "Cloud folders", expirationHandler: end)
-        Task {
+        BackgroundTime.use(for: "Cloud folders") {
             for catalog in catalogs.values { await catalog.keep() }
-            end()
         }
     }
 

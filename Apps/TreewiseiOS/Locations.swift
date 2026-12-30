@@ -112,6 +112,7 @@ final class Locations {
         isInFront = false
         for window in windows.values { window.browser?.pauseWatching() }
         catalogs.keepBeforeStopping()
+        goOnWithTransfers()
         CloudTest.shared.pause()
     }
 
@@ -342,6 +343,17 @@ final class Locations {
 }
 
 extension Locations {
+    /// Lets copies and moves go on in the time the system gives an app that leaves the front;
+    /// one that is paused does not ask for it.
+    private func goOnWithTransfers() {
+        let browsers = windows.values.compactMap(\.browser)
+            .filter { $0.isTransferring && !$0.isPaused }
+        guard !browsers.isEmpty else { return }
+        BackgroundTime.use(for: "Copy") {
+            for browser in browsers { await browser.transfersEnded() }
+        }
+    }
+
     /// The name of a location the user did not name, where its folder's own name says
     /// nothing (ADR 0119): On My iPad or On My iPhone, and Cloud for a folder named by a
     /// UUID; and the sample files' in the app's language (ADR 0178), as their folder has
