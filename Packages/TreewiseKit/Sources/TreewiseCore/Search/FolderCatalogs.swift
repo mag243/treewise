@@ -54,7 +54,7 @@ public struct CatalogFolders: FolderFinding {
         guard !query.searchedPieces.isEmpty else { return AsyncStream { $0.finish() } }
         let own = query.isSearched(in: location.name) ? [location.id] : []
         let found = catalog.results(
-            below: location.id, includesHidden: false, oldest: FolderCatalog.oldestFolders,
+            below: location.id, includesHidden: false,
             most: FoldersBelow.mostFolders, readsUnlisted: false
         ) { SearchKind.folder.matches($0) && query.isSearched(in: $0.name) }
         return AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in

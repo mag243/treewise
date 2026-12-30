@@ -25,11 +25,9 @@ public actor FolderCatalog {
 
     /// How many folders are read at the same time.
     public static let width = 6
-    /// How old what is known of the files in a folder may be before a search there has it
-    /// read again.
-    public static let oldestFiles: TimeInterval = 3600
-    /// The same for the names of folders, which change less often, for Go to Folder.
-    public static let oldestFolders: TimeInterval = 24 * 3600
+    /// How old what is known of a folder may be before a question has it read again. A whole
+    /// drive takes about a second, and the answer does not wait for it.
+    public static let oldest: TimeInterval = 60
     /// How long a folder that could not be read is left alone.
     public static let retryAfter: TimeInterval = 60
     /// How long another letter typed goes by the limits of the letter before.
@@ -241,7 +239,7 @@ public actor FolderCatalog {
     /// is full, `readsUnlisted` has the folders it does not hold read for this question alone.
     public nonisolated func results(
         below folder: FileItem.ID, includesHidden: Bool,
-        oldest: TimeInterval = FolderCatalog.oldestFiles, most: Int = SubfolderSearch.mostResults,
+        oldest: TimeInterval = FolderCatalog.oldest, most: Int = SubfolderSearch.mostResults,
         readsUnlisted: Bool = true, fits: @escaping @Sendable (FileItem) -> Bool
     ) -> AsyncStream<SubfolderSearch.Found> {
         AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in

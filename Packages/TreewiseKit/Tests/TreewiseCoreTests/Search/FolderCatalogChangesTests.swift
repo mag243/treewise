@@ -62,7 +62,7 @@ import TreewiseTestSupport
         disk.hold(["manuals"])
         let catalog = catalog()
         #expect(await ending("invoice 2026", in: catalog, below: "invoices") == invoices)
-        disk.now += FolderCatalog.oldestFiles * 10
+        disk.now += FolderCatalog.oldest * 10
         let added = try await disk.tree.addFolder("Invoice 2026 extra", in: "invoices")
         let found = await ending("invoice 2026", in: catalog, below: "invoices")
         #expect(found == invoices.union([added.name]))

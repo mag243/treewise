@@ -48,7 +48,7 @@ import TreewiseTestSupport
     @Test func whatIsKnownIsToldBeforeItIsReadAgain() async {
         let catalog = catalog()
         _ = await names("i", in: catalog)
-        disk.now += FolderCatalog.oldestFiles + 1
+        disk.now += FolderCatalog.oldest + 1
         disk.isHeld = true
         var answers = results("invoice 2026", in: catalog).makeAsyncIterator()
         #expect(await Set(answers.next()?.items.map(\.name) ?? []) == invoices)
@@ -60,38 +60,41 @@ import TreewiseTestSupport
     @Test func aSearchReadsOnlyItsOwnFoldersAgain() async {
         let catalog = catalog()
         _ = await names("i", in: catalog)
-        disk.now += FolderCatalog.oldestFiles + 1
+        disk.now += FolderCatalog.oldest + 1
         let before = disk.reads.count
         #expect(await names("invoice 2026", in: catalog, below: "invoices") == invoices)
         #expect(disk.reads[before...] == ["invoices"])
     }
 
-    @Test func goToFolderReadsAgainOnceADay() async throws {
+    @Test func goToFolderReadsTheWholeLocationAgainAfterAMinute() async throws {
         let catalog = catalog()
         let location = try await disk.tree.item(at: "documents")
         let finder = CatalogFolders(location, in: catalog)
         _ = await finder.folders(matching: FolderQuery("invoices"))
         let first = disk.reads.count
-        disk.now += FolderCatalog.oldestFiles + 1
+        disk.now += 59
         _ = await finder.folders(matching: FolderQuery("invoices"))
         #expect(disk.reads.count == first)
-        disk.now += FolderCatalog.oldestFolders
+        disk.now += 2
         _ = await finder.folders(matching: FolderQuery("invoices"))
         #expect(disk.reads.count == 2 * first)
     }
 
-    /// Go to Folder is content with an older list than a search under way.
+    /// The other is content with an older list than the search under way.
     @Test func aQuestionKeepsWaitingForWhatItAskedWhenAnotherComes() async throws {
         let catalog = catalog()
         _ = await names("i", in: catalog)
-        disk.now += FolderCatalog.oldestFiles + 1
+        disk.now += FolderCatalog.oldest + 1
         let added = try await disk.tree.addFolder("Invoice 2026 extra", in: "invoices")
         disk.isHeld = true
         let search = Task { await names("invoice 2026", in: catalog) }
         while !disk.isReading { await Task.yield() }
-        let location = try await disk.tree.item(at: "documents")
-        let folders = CatalogFolders(location, in: catalog)
-        #expect(await folders.folders(matching: FolderQuery("invoices")) == ["invoices"])
+        var other: [FileItem.ID] = []
+        let older = catalog.results(
+            below: "documents", includesHidden: false, oldest: 10 * FolderCatalog.oldest
+        ) { $0.id == "invoices" }
+        for await found in older { other = found.items.map(\.id) }
+        #expect(other == ["invoices"])
         disk.isHeld = false
         #expect(await search.value == invoices.union([added.name]))
     }
@@ -101,7 +104,7 @@ import TreewiseTestSupport
         _ = await names("i", in: catalog)
         #expect(await catalog.progress.isFull)
         let before = disk.reads.count
-        disk.now += FolderCatalog.oldestFiles + 1
+        disk.now += FolderCatalog.oldest + 1
         _ = await names("i", in: catalog)
         #expect(disk.reads.count > before)
     }
@@ -153,7 +156,7 @@ import TreewiseTestSupport
     @Test func aFolderThatCannotBeReadKeepsWhatWasKnown() async {
         let catalog = catalog()
         _ = await names("i", in: catalog)
-        disk.now += FolderCatalog.oldestFiles + 1
+        disk.now += FolderCatalog.oldest + 1
         disk.failure = .notReadable("invoices")
         #expect(await names("invoice 2026", in: catalog) == invoices)
         disk.failure = nil
@@ -167,7 +170,7 @@ import TreewiseTestSupport
         let catalog = catalog()
         _ = await names("i", in: catalog)
         disk.tree.remove("invoices")
-        disk.now += FolderCatalog.oldestFiles + 1
+        disk.now += FolderCatalog.oldest + 1
         #expect(await names("invoice", in: catalog).isEmpty)
     }
 
@@ -182,7 +185,7 @@ import TreewiseTestSupport
     @Test func aLocationOutOfReachKeepsItsList() async {
         let catalog = catalog()
         _ = await names("i", in: catalog)
-        disk.now += FolderCatalog.oldestFiles + 1
+        disk.now += FolderCatalog.oldest + 1
         disk.failure = .notFound("documents")
         #expect(await names("invoice 2026", in: catalog) == invoices)
     }
