@@ -72,6 +72,13 @@ private struct CloudTestView: View {
             }
             .disabled(test.activity != .idle)
             .accessibilityIdentifier("cloudTestSpeed")
+            Button {
+                test.explain(list, includesHidden: includesHidden)
+            } label: {
+                Text(verbatim: "Explain Slow Folders")
+            }
+            .disabled(test.activity != .idle)
+            .accessibilityIdentifier("cloudTestExplain")
             if test.activity == .scanning || test.activity == .comparing {
                 HStack {
                     ProgressView()
@@ -85,7 +92,7 @@ private struct CloudTestView: View {
         } footer: {
             Text(
                 verbatim:
-                    "Scan Whole Drive reads every folder again and says how long it took. Compare Speeds does so four times, with more folders at a time. Keep Treewise open meanwhile."
+                    "Scan Whole Drive reads every folder again and says how long it took. Compare Speeds does so four times, with more folders at a time. Explain Slow Folders reads the three slowest once more, alone. Keep Treewise open meanwhile."
             )
         }
     }

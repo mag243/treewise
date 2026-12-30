@@ -77,7 +77,7 @@ final class GeneralSettingsTests: XCTestCase {
             XCTAssertTrue(
                 app.eventually {
                     report.exists && speed.isEnabled
-                        && report.label.components(separatedBy: "Whole drive: 3 folders in ").count
+                        && report.label.components(separatedBy: "whole: 3 folders in ").count
                             == time
                 }, "each tap reads the whole drive again")
         }
@@ -86,6 +86,10 @@ final class GeneralSettingsTests: XCTestCase {
 
         let listen = app.buttons["cloudTestListen"].firstMatch
         XCTAssertTrue(app.eventually { listen.isEnabled }, "all readings ended")
+        app.buttons["cloudTestExplain"].firstMatch.tap()
+        XCTAssertTrue(
+            app.eventually { report.label.contains("names alone") && listen.isEnabled },
+            report.label)
         listen.tap()
         let compare = app.buttons["cloudTestCompare"].firstMatch
         XCTAssertTrue(compare.waitForExistence(timeout: Self.timeout))

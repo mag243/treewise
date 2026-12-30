@@ -18,6 +18,8 @@ final class CloudTest {
     private static let usualWidth = FolderCatalog.width
     /// The most lines on changes heard, as a provider may tell many.
     private static let mostEvents = 200
+    /// How many of the slowest folders the report has.
+    private static let shownSlowest = 3
 
     enum Activity { case idle, scanning, listening, comparing }
 
@@ -34,6 +36,7 @@ final class CloudTest {
     private(set) var count = 0
     private var work: Task<Void, Never>?
     private var before: DriveScan?
+    private var drives: [FileItem.ID] = []
     private var heard: [CloudTestListener.Event] = []
     private var listeners: [CloudTestListener] = []
     private var listeningSince = ContinuousClock.now
@@ -78,7 +81,9 @@ final class CloudTest {
             below: list.catalog.root, includesHidden: includesHidden, fits: { _ in false })
         { count = await catalog.progress.folders }
         let time = ContinuousClock.now - started
-        add("Whole drive: \(await catalog.progress.folders) folders in \(Self.seconds(time))")
+        add(
+            "Drive \(number(of: list)), whole: \(await catalog.progress.folders) folders"
+                + " in \(Self.seconds(time))")
     }
 
     private func scan(
@@ -90,12 +95,48 @@ final class CloudTest {
             root: list.catalog.root, width: width, includesHidden: includesHidden,
             read: list.read, progress: { [weak self] in await self?.show($0) })
         add(
-            "\(width) at a time: \(scan.folders) folders, \(scan.items) items,"
+            "Drive \(number(of: list)), \(width) at a time: \(scan.folders) folders, \(scan.items) items,"
                 + " \(scan.failures) failed, in \(Self.seconds(scan.duration));"
                 + " one folder: middle \(Self.seconds(scan.medianReading)),"
-                + " slowest \(Self.seconds(scan.slowestReading)),"
+                + " most read after \(Self.seconds(scan.mostReadAfter)),"
                 + " together \(Self.seconds(scan.readingInAll))")
+        for reading in scan.slowest(Self.shownSlowest) {
+            add(
+                "  slow: depth \(Self.depth(of: reading.folder.rawValue, below: list.catalog.root)),"
+                    + " \(reading.items) items, began at \(Self.seconds(reading.start)),"
+                    + " took \(Self.seconds(reading.time))")
+        }
         return scan
+    }
+
+    /// Reads the slowest folders again, one at a time: their names alone, as a listing asks
+    /// the system, and then all Treewise shows of them. It tells the provider's time from the
+    /// time the items take.
+    func explain(_ list: CloudCatalogs.List, includesHidden: Bool) {
+        begin(.scanning) { [self] in
+            let scan = await scan(list, width: Self.usualWidth, includesHidden: includesHidden)
+            for reading in scan.slowest(Self.shownSlowest) where !Task.isCancelled {
+                let folder = URL(fileURLWithPath: reading.folder.rawValue, isDirectory: true)
+                let names = await Self.time {
+                    _ = try? FileManager.default.contentsOfDirectory(atPath: folder.path)
+                }
+                let all = await Self.time { _ = try? await list.read(reading.folder) }
+                add(
+                    "  again, \(reading.items) items: names alone \(Self.seconds(names)),"
+                        + " all \(Self.seconds(all))")
+            }
+            finish()
+        }
+    }
+
+    private nonisolated static func time(_ job: @Sendable () async -> Void) async -> Duration {
+        await ContinuousClock().measure { await job() }
+    }
+
+    /// Which of the drives it is, in the order they were measured, as the report names none.
+    private func number(of list: CloudCatalogs.List) -> Int {
+        if !drives.contains(list.id) { drives.append(list.id) }
+        return (drives.firstIndex(of: list.id) ?? 0) + 1
     }
 
     private func show(_ count: Int) { self.count = count }
@@ -104,23 +145,28 @@ final class CloudTest {
 
     /// Reads the drive once, to know its folders and to compare with, and then listens.
     func listen(to list: CloudCatalogs.List, scope: Scope, includesHidden: Bool) {
+        let root = list.catalog.root
+        heard = []
+        listeningSince = .now
+        // Before the reading, or a change made during it would count as not told.
+        add(listenerOf: root, below: root)
         begin(.scanning) { [self] in
             let scan = await scan(list, width: Self.usualWidth, includesHidden: includesHidden)
             guard !Task.isCancelled else { return finish() }
             before = scan
-            heard = []
-            let root = list.catalog.root
             let folders = scope == .drive ? [] : scan.listings.keys.filter { $0 != root }
-            listeners = ([root] + folders).map { folder in
-                CloudTestListener(folder: folder) { [weak self] event in
-                    Task { @MainActor in self?.hear(event, below: root) }
-                }
-            }
-            listeners.forEach(NSFileCoordinator.addFilePresenter)
-            listeningSince = .now
+            for folder in folders { add(listenerOf: folder, below: root) }
             activity = .listening
             add("Listening to \(listeners.count) folders (\(scope.rawValue.lowercased()))")
         }
+    }
+
+    private func add(listenerOf folder: FileItem.ID, below root: FileItem.ID) {
+        let listener = CloudTestListener(folder: folder) { [weak self] event in
+            Task { @MainActor in self?.hear(event, below: root) }
+        }
+        listeners.append(listener)
+        NSFileCoordinator.addFilePresenter(listener)
     }
 
     /// Ends listening, reads the drive again and says of each change found whether iOS had
@@ -154,7 +200,7 @@ final class CloudTest {
     }
 
     private func hear(_ event: CloudTestListener.Event, below root: FileItem.ID) {
-        guard activity == .listening else { return }
+        guard !listeners.isEmpty else { return }
         heard.append(event)
         guard heard.count <= Self.mostEvents else { return }
         add(

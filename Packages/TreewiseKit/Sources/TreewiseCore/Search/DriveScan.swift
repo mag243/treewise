@@ -9,19 +9,41 @@ public struct DriveScan: Sendable {
     public let failures: Int
     /// What is in each folder that was read.
     public let listings: [FileItem.ID: Set<FileItem.ID>]
-    /// How long each folder took, those that failed too.
-    public let readTimes: [Duration]
+    /// The reading of each folder in the order they ended, those that failed too.
+    public let readings: [Reading]
+
+    /// How long one folder took.
+    public struct Reading: Sendable {
+        public let folder: FileItem.ID
+        /// How many items the folder holds; 0 when it could not be read.
+        public let items: Int
+        /// When it began, from the start of the scan.
+        public let start: Duration
+        public let time: Duration
+    }
+
+    /// The share of the folders that counts as most, in `mostReadAfter`.
+    private static let most = 0.99
 
     /// How many folders were read.
     public var folders: Int { listings.count }
     /// How many items those folders hold.
     public var items: Int { listings.values.reduce(0) { $0 + $1.count } }
     public var medianReading: Duration {
-        readTimes.sorted().dropFirst(readTimes.count / 2).first ?? .zero
+        readings.map(\.time).sorted().dropFirst(readings.count / 2).first ?? .zero
     }
-    public var slowestReading: Duration { readTimes.max() ?? .zero }
     /// The time of all readings together, more than `duration` when several run at a time.
-    public var readingInAll: Duration { readTimes.reduce(.zero, +) }
+    public var readingInAll: Duration { readings.reduce(.zero) { $0 + $1.time } }
+    /// When 99 of every 100 folders were read.
+    public var mostReadAfter: Duration {
+        let ends = readings.map { $0.start + $0.time }.sorted()
+        return ends.prefix(Int((Double(ends.count) * Self.most).rounded(.up))).last ?? .zero
+    }
+
+    /// The `count` folders that took longest, the slowest first.
+    public func slowest(_ count: Int) -> [Reading] {
+        Array(readings.sorted { $0.time > $1.time }.prefix(count))
+    }
 
     /// The items not there at `earlier`, of the folders that both scans read.
     public func new(since earlier: DriveScan) -> Set<FileItem.ID> {
@@ -29,12 +51,6 @@ public struct DriveScan: Sendable {
             guard let before = earlier.listings[listing.key] else { return }
             new.formUnion(listing.value.subtracting(before))
         }
-    }
-
-    private struct Reading: Sendable {
-        let folder: FileItem.ID
-        let items: [FileItem]?
-        let time: Duration
     }
 
     /// Reads `root` and all folders below it, `width` at a time and the nearest first.
@@ -52,20 +68,20 @@ public struct DriveScan: Sendable {
         var next = 0
         var failures = 0
         var listings: [FileItem.ID: Set<FileItem.ID>] = [:]
-        var readTimes: [Duration] = []
-        await withTaskGroup(of: Reading.self) { group in
+        var readings: [Reading] = []
+        await withTaskGroup(of: (Reading, [FileItem]?).self) { group in
             func readNext() {
                 guard next < waiting.count, !Task.isCancelled else { return }
                 let folder = waiting[next]
                 next += 1
-                group.addTask { await time(folder, read) }
+                group.addTask { await time(folder, since: started, read) }
             }
             readNext()
             var underWay = 1
-            while let reading = await group.next() {
+            while let (reading, items) = await group.next() {
                 underWay -= 1
-                readTimes.append(reading.time)
-                if let items = reading.items {
+                readings.append(reading)
+                if let items {
                     listings[reading.folder] = Set(items.map(\.id))
                     waiting += items.filter {
                         FolderListings.goesInto($0, includesHidden: includesHidden)
@@ -82,14 +98,18 @@ public struct DriveScan: Sendable {
         }
         return DriveScan(
             duration: ContinuousClock.now - started, failures: failures, listings: listings,
-            readTimes: readTimes)
+            readings: readings)
     }
 
     private static func time(
-        _ folder: FileItem.ID, _ read: FolderCatalog.Reading
-    ) async -> Reading {
-        let started = ContinuousClock.now
+        _ folder: FileItem.ID, since start: ContinuousClock.Instant,
+        _ read: FolderCatalog.Reading
+    ) async -> (Reading, [FileItem]?) {
+        let began = ContinuousClock.now
         let items = try? await read(folder)
-        return Reading(folder: folder, items: items, time: ContinuousClock.now - started)
+        let reading = Reading(
+            folder: folder, items: items?.count ?? 0, start: began - start,
+            time: ContinuousClock.now - began)
+        return (reading, items)
     }
 }

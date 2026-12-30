@@ -18,7 +18,7 @@ import TreewiseTestSupport
         #expect(scan.folders == disk.reads.count)
         #expect(Set(disk.reads).count == disk.reads.count)
         #expect(disk.reads.contains("invoices"))
-        #expect(scan.readTimes.count == scan.folders)
+        #expect(scan.readings.count == scan.folders)
         #expect(scan.failures == 0)
     }
 
@@ -53,12 +53,25 @@ import TreewiseTestSupport
         #expect(await scan(width: 6).new(since: before) == [])
     }
 
-    @Test func givesTheMiddleAndTheSlowestReading() {
+    @Test func givesTheMiddleAndTheSlowestReadings() {
         let scan = DriveScan(
             duration: .seconds(5), failures: 0, listings: [:],
-            readTimes: [.seconds(3), .seconds(1), .seconds(9)])
+            readings: [reading("a", 0, 3), reading("b", 0, 1), reading("c", 1, 9)])
         #expect(scan.medianReading == .seconds(3))
-        #expect(scan.slowestReading == .seconds(9))
+        #expect(scan.slowest(2).map(\.folder) == ["c", "a"])
         #expect(scan.readingInAll == .seconds(13))
+    }
+
+    @Test func saysWhenMostFoldersWereRead() {
+        let quick = (0..<99).map { reading(FileItem.ID("\($0)"), 0, 1) }
+        let scan = DriveScan(
+            duration: .seconds(20), failures: 0, listings: [:],
+            readings: [reading("slow", 0, 20)] + quick)
+        #expect(scan.mostReadAfter == .seconds(1))
+    }
+
+    private func reading(_ folder: FileItem.ID, _ start: Int, _ time: Int) -> DriveScan.Reading {
+        DriveScan.Reading(
+            folder: folder, items: 0, start: .seconds(start), time: .seconds(time))
     }
 }
