@@ -1,5 +1,6 @@
 import SwiftUI
 import TreewiseCore
+import TreewiseUI
 
 /// The question of `ConflictQuestions`: the taken name, Keep Both, Replace
 /// and Stop, and "Apply to All", with the Mac's words.

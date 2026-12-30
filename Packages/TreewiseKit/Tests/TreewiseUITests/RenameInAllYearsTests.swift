@@ -60,6 +60,19 @@ import TreewiseUI
         #expect(model.places.map(model.label(of:)) == ["2024 › q1", "2025 › Q1"])
     }
 
+    /// A location has no folder above it that the app may read (ADR 0045): that year is all
+    /// there is.
+    @Test func renamesInTheYearAloneWhereItIsALocation() async throws {
+        fileSystem.add(
+            FileItem(id: "/v/2026", name: "2026", kind: .folder, parentID: nil, volume: "v"))
+        let tax = FileItem(
+            id: "/v/2026/Tax", name: "Tax", kind: .folder, parentID: "/v/2026", volume: "v")
+        fileSystem.add(tax)
+        let model = try await model(for: tax)
+        model.newName = "Taxes"
+        #expect(model.renames.map(\.item) == ["/v/2026/Tax"])
+    }
+
     @Test func startsFromTheOldNameWithNothingToRename() async throws {
         let model = try await model(for: try await years())
         #expect(model.newName == "Belastingsdienst")

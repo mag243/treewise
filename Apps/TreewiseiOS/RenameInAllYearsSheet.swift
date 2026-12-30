@@ -18,6 +18,8 @@ struct RenameInAllYearsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var sizeClass
 
+    @State private var isRenaming = false
+
     var body: some View {
         NavigationStack {
             Group {
@@ -40,7 +42,7 @@ struct RenameInAllYearsSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(renameTitle) { Task { await rename() } }
-                        .disabled(model?.canRename != true)
+                        .disabled(model?.canRename != true || isRenaming)
                         .accessibilityIdentifier("renameInAllYearsRename")
                 }
             }
@@ -71,12 +73,14 @@ struct RenameInAllYearsSheet: View {
                 await NameServices.folderSettings.settings(forFolderAt: $0.rawValue)?.madeFrom
                     ?? []
             })
-        if model == nil { dismiss() }
+        if model == nil { failure = String(localized: "The folder’s structure could not be read.") }
         if let proposedName { model?.newName = proposedName }
     }
 
     private func rename() async {
-        guard let model else { return }
+        guard let model, !isRenaming else { return }
+        isRenaming = true
+        defer { isRenaming = false }
         let result = await browser.renameInAllYears(
             model, templates: NameServices.templateList, settings: NameServices.folderSettings,
             undoManager: undoManager)

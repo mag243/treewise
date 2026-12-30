@@ -47,14 +47,6 @@ final class TemplatesSettingsTests: XCTestCase {
         }
     }
 
-    @MainActor
-    private func openTemplatesTab(in app: XCUIApplication) {
-        app.buttons["settings"].firstMatch.tap()
-        let tab = app.buttons["Templates"].firstMatch
-        XCTAssertTrue(tab.waitForExistence(timeout: Self.timeout), "Settings has a Templates tab")
-        tab.tap()
-    }
-
     /// Deleting a template from the list deletes it, also where Treewise's own folder has no
     /// Trash, as on the iPad: it stays gone when the list is read again.
     @MainActor

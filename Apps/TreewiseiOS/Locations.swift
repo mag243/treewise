@@ -54,6 +54,8 @@ final class Locations {
     @ObservationIgnored private var loading: Task<Void, Never>?
     /// The window the user was last in, whose folder the next launch starts at.
     @ObservationIgnored private var lastActive: UUID?
+    /// Whether the app is in front, so its folders may be watched (ADR 0120).
+    private var isInFront = true
 
     init(testRun: TestRun? = .current) {
         let support =
@@ -104,16 +106,24 @@ final class Locations {
     /// Stops watching every window's folders while the app is in the background
     /// (ADR 0120).
     func pauseWatching() {
+        isInFront = false
         for window in windows.values { window.browser?.pauseWatching() }
         catalogs.keepBeforeStopping()
         CloudTest.shared.pause()
     }
 
-    /// Reads every window's folders again and watches them again (ADR 0120).
-    func resumeWatching() async {
+    /// Reads every window's folders again and watches them again (ADR 0120), until the app
+    /// leaves the front once more.
+    func resumeWatching() {
+        isInFront = true
         CloudTest.shared.resume()
-        for window in windows.values { await window.browser?.resumeWatching() }
-        await refreshSamplesOffer()
+        Task {
+            for window in windows.values where isInFront {
+                await window.browser?.resumeWatching()
+            }
+            await refreshSamplesOffer()
+            if isInFront { await IPadSync.resume() }
+        }
     }
 
     private func load() async {
@@ -145,6 +155,7 @@ final class Locations {
     func forget(_ bookmark: Bookmark) async {
         await added.forget(bookmark)
         unavailable = await added.unavailable()
+        if unavailable.isEmpty { catalogs.forgetOthers() }
     }
 
     /// Adds a folder the user picked and shows it.
@@ -229,6 +240,7 @@ final class Locations {
     func remove(_ location: FileItem) async {
         await added.remove(URL(fileURLWithPath: location.id.rawValue))
         await rebuildAll()
+        catalogs.forget(location.id)
     }
 
     /// Adds a UI test's fixture folders, its favorites and its recent targets, when its run
@@ -324,7 +336,9 @@ final class Locations {
         window.browser = state
         await state.start()
     }
+}
 
+extension Locations {
     /// The name of a location the user did not name, where its folder's own name says
     /// nothing (ADR 0119): On My iPad or On My iPhone, and Cloud for a folder named by a
     /// UUID; and the sample files' in the app's language (ADR 0178), as their folder has

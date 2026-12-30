@@ -55,6 +55,14 @@ struct CloudCatalogs {
         if isComplete { CatalogFile.emptyAll(in: folder, except: outermost) }
     }
 
+    /// Empties the list on disk of a location the user removed.
+    func forget(_ root: FileItem.ID) { CatalogFile(root: root, in: folder).empty() }
+
+    /// Empties the lists on disk of locations that are not added any more.
+    ///
+    /// Precondition: no added folder is out of reach.
+    func forgetOthers() { CatalogFile.emptyAll(in: folder, except: Array(catalogs.keys)) }
+
     private func catalog(of root: FileItem.ID, reader: LocalFileSystem) -> FolderCatalog {
         FolderCatalog(root: root, keeper: CatalogFile(root: root, in: folder)) {
             try await reader.contentsOnOwnThread(of: $0)

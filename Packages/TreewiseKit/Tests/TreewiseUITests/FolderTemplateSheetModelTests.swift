@@ -124,7 +124,18 @@ import TreewiseUI
         #expect(
             sheet.entries.map(\.path) == [["2027"], ["2027", "Summary 2027"], ["2027", "Tax"]])
         #expect(sheet.entries.first?.state == .existing)
-        #expect(sheet.folderMadeIn == "/v/Household")
+    }
+
+    /// A location has no folder above it that the app may read (ADR 0045).
+    @Test func fillsAYearsFolderThatIsALocation() async throws {
+        let year = FileItem(id: "/v/2027", name: "2027", kind: .folder, parentID: nil, volume: "v")
+        fileSystem.add(year)
+        try await folder("2027/Tax")
+        let sheet = await sheet(Self.year, .filling(year))
+        #expect(
+            sheet.entries.map(\.path) == [["2027"], ["2027", "Summary 2027"], ["2027", "Tax"]])
+        #expect(sheet.toMakeCount == 1)
+        #expect(sheet.canCreate)
     }
 
     @Test func takesTheYearOfTheFoldersPathDeeperDown() async throws {
@@ -155,7 +166,7 @@ import TreewiseUI
         let tree = FolderTree(
             name: "2027", folders: [FolderTree(name: "Receipts"), FolderTree(name: "Tax")])
         let outcome = await browser.createFolders(
-            making: tree, in: "documents", undoManager: undoManager)
+            making: tree, at: .inside("documents"), undoManager: undoManager)
         #expect(outcome?.madeCount == 3)
         #expect(browser.focusedNames.contains("2027"))
         #expect(undoManager.undoActionName == "New Folders from Template")

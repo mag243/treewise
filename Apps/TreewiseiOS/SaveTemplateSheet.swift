@@ -12,6 +12,9 @@ struct SaveTemplateSheet: View {
     @State private var name = ""
     @State private var tree: FolderTree?
     @State private var problem: String?
+    /// Why the template could not be saved, while it is shown.
+    @State private var saveProblem: String?
+    @State private var isSaving = false
     /// Whether the folder follows the template saved (ADR 0199).
     @State private var follows = false
     /// The template it follows now.
@@ -60,7 +63,7 @@ struct SaveTemplateSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: askToSave)
-                        .disabled(tree == nil || trimmedName.isEmpty)
+                        .disabled(tree == nil || trimmedName.isEmpty || isSaving)
                 }
             }
             .confirmationDialog(
@@ -74,6 +77,7 @@ struct SaveTemplateSheet: View {
             }
         }
         .sheetFitsContent()
+        .modifier(TemplateProblemAlert(problem: $saveProblem))
         .task { await read() }
     }
 
@@ -111,15 +115,21 @@ struct SaveTemplateSheet: View {
     private func save() {
         guard let tree else { return }
         let (name, follows) = (trimmedName, follows)
+        isSaving = true
         Task {
+            defer { isSaving = false }
             let list = NameServices.templateList
             await list.save(tree, as: name)
+            if let refused = list.problem {
+                saveProblem = TemplateProblemText.text(for: refused)
+                return
+            }
+            dismiss()
             guard follows, let saved = list.template(named: name) else { return }
             await NameServices.templateBar(for: browser).remember(
                 made: folder, from: saved.id, yearBefore: nil)
             await NameServices.folderSettings.dropCopies(of: [saved])
             NameServices.templateFoldersChanged.tell()
         }
-        dismiss()
     }
 }

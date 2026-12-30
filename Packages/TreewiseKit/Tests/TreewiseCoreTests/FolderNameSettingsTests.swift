@@ -134,7 +134,7 @@ import TreewiseTestSupport
                 FolderTree(name: "Tax", names: Self.names),
                 FolderTree(name: "Invoices", names: Self.names),
             ])
-        let outcome = try await fileSystem.createFolders(making: tree, in: documents.id)
+        let outcome = try await fileSystem.createFolders(making: tree, at: .inside(documents.id))
         await store.give(namesOf: tree, to: outcome.made, catalog: ["advanced", "free"])
         let invoices = try #require(outcome.made[["2027", "Invoices"]])
         #expect(

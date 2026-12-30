@@ -12,6 +12,10 @@ struct TemplateEditor: View {
     let settings: BrowserSettings
     let id: String
     let undoManager: UndoManager
+    /// Why the name typed was not taken as the user went back, which the list says.
+    @Binding var refusedOnLeaving: String?
+    /// Why a change was not taken, while it is shown.
+    @State private var problem: String?
     @State private var name = ""
     @State private var editing: TemplateTreeRows.Row?
     @State private var isExporting = false
@@ -25,7 +29,7 @@ struct TemplateEditor: View {
         List {
             Section {
                 TextField(String(localized: "Name"), text: $name)
-                    .onSubmit(renameTemplate)
+                    .onSubmit { renameTemplate { problem = $0 } }
                     .accessibilityIdentifier("templateName")
             }
             if let template {
@@ -61,7 +65,8 @@ struct TemplateEditor: View {
             defaultFilename: String(localized: "\(template?.name ?? "") Folder Template")
         ) { _ in }
         .onAppear { name = template?.name ?? "" }
-        .onDisappear(perform: renameTemplate)
+        .onDisappear { renameTemplate { refusedOnLeaving = $0 } }
+        .modifier(TemplateProblemAlert(problem: $problem))
     }
 
     private func folder(_ row: TemplateTreeRows.Row, in root: FolderTree) -> some View {
@@ -112,7 +117,7 @@ struct TemplateEditor: View {
         }
         if row.tree.names != nil {
             Button("Remove Name Settings", systemImage: "textformat") {
-                Task { await model.removeNames(at: row.path, of: id, undoManager: undoManager) }
+                change { await model.removeNames(at: row.path, of: id, undoManager: undoManager) }
             }
         }
         if !row.path.isEmpty {
@@ -129,23 +134,39 @@ struct TemplateEditor: View {
         }
     }
 
-    private func renameTemplate() {
+    /// Gives the template the name typed, or takes that back and tells `refused` why not.
+    private func renameTemplate(_ refused: @escaping (String) -> Void) {
         guard let template, name != template.name else { return }
         let newName = name
-        Task { await model.rename(id, to: newName, undoManager: undoManager) }
+        Task {
+            await model.rename(id, to: newName, undoManager: undoManager)
+            guard let problem = model.problem else { return }
+            name = template.name
+            refused(TemplateProblemText.text(for: problem))
+        }
+    }
+
+    /// Makes a change, and says why when the template does not take it.
+    private func change(_ change: @escaping () async -> Void) {
+        Task {
+            await change()
+            problem = model.problem.map(TemplateProblemText.text(for:))
+        }
     }
 
     private func add(in row: TemplateTreeRows.Row) {
         let name = String(localized: "untitled folder")
-        Task { await model.addFolder(in: row.path, of: id, named: name, undoManager: undoManager) }
+        change {
+            await model.addFolder(in: row.path, of: id, named: name, undoManager: undoManager)
+        }
     }
 
     private func remove(_ row: TemplateTreeRows.Row) {
-        Task { await model.removeFolder(row.path, of: id, undoManager: undoManager) }
+        change { await model.removeFolder(row.path, of: id, undoManager: undoManager) }
     }
 
     private func move(_ row: TemplateTreeRows.Row, into target: TemplateTreeRows.Row) {
-        Task {
+        change {
             await model.moveFolder(row.path, into: target.path, of: id, undoManager: undoManager)
         }
     }

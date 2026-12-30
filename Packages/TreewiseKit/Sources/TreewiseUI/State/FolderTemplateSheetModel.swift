@@ -10,13 +10,7 @@ import TreewiseCore
 @Observable
 public final class FolderTemplateSheetModel {
     /// Where the tree goes.
-    public enum Place: Hashable, Sendable {
-        /// The root is made inside this folder.
-        case inside(FileItem.ID)
-        /// This folder, already there, is filled under its own name: only the folders below
-        /// the root are made, as for a year's folder or the bar (ADR 0095, ADR 0097).
-        case filling(FileItem)
-    }
+    public typealias Place = FolderTemplatePlace
 
     /// Why Create Folders cannot make the tree.
     public enum Problem: Hashable, Sendable {
@@ -167,25 +161,16 @@ public final class FolderTemplateSheetModel {
 
     private func show(_ made: FolderTree?, _ found: Problem?, _ asked: Int) async {
         guard asked == generation else { return }
-        guard let made, let folder = folderMadeIn else {
+        guard let made else {
             problem = found
             tree = nil
             entries = []
             return
         }
-        let there = await read(made, in: folder)
+        let plan = try? await fileSystem.folderTemplatePlan(making: made, at: place)
         guard asked == generation else { return }
         problem = found
         tree = made
-        entries = FolderTemplatePlan(making: made, in: there).entries
-    }
-
-    /// The folder Create Folders makes the tree in: the one chosen, or the one above the
-    /// folder filled.
-    public var folderMadeIn: FileItem.ID? {
-        switch place {
-        case .inside(let folder): folder
-        case .filling(let folder): folder.parentID
-        }
+        entries = (plan ?? FolderTemplatePlan(making: made, in: FolderContents())).entries
     }
 }

@@ -30,10 +30,7 @@ struct TreewiseiOSApp: App {
                 locations.pauseWatching()
                 IPadSync.pause()
             case .active:
-                Task {
-                    await locations.resumeWatching()
-                    await IPadSync.resume()
-                }
+                locations.resumeWatching()
             default: break
             }
         }

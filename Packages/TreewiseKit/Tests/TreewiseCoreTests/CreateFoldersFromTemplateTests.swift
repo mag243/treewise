@@ -29,7 +29,8 @@ import TreewiseTestSupport
     }
 
     @Test func makesTheWholeTree() async throws {
-        let outcome = try await fileSystem.createFolders(making: Self.tree, in: household.id)
+        let outcome = try await fileSystem.createFolders(
+            making: Self.tree, at: .inside(household.id))
         #expect(outcome.madeCount == 6)
         let year = try await folder("2027", in: household.id)
         #expect(try await names(in: year.id) == ["Insurance", "Receipts", "Tax"])
@@ -45,7 +46,8 @@ import TreewiseTestSupport
             FileItem(
                 id: "insurance-file", name: "Insurance", kind: .file, parentID: year.id,
                 volume: year.volume))
-        let outcome = try await fileSystem.createFolders(making: Self.tree, in: household.id)
+        let outcome = try await fileSystem.createFolders(
+            making: Self.tree, at: .inside(household.id))
         #expect(outcome.madeCount == 2)
         #expect(outcome.leftOut == [["2027", "Insurance"]])
         #expect(try await names(in: year.id) == ["Insurance", "Receipts", "Tax"])
@@ -54,7 +56,8 @@ import TreewiseTestSupport
 
     @Test func undoesEveryFolderMadeAtOnceAndKeepsWhatWasThere() async throws {
         let year = try await fileSystem.createFolder(in: household.id, named: "2027")
-        let outcome = try await fileSystem.createFolders(making: Self.tree, in: household.id)
+        let outcome = try await fileSystem.createFolders(
+            making: Self.tree, at: .inside(household.id))
         #expect(Set(outcome.result.items.map(\.name)) == ["Insurance", "Receipts", "Tax"])
         _ = try await fileSystem.undo(outcome.result.undo)
         #expect(try await names(in: household.id) == ["2027"])
@@ -63,7 +66,8 @@ import TreewiseTestSupport
 
     @Test func whatWasMadeBeforeAFailureIsKeptAndUndone() async throws {
         fileSystem.refuse([], foldersNamed: ["Tax"])
-        let outcome = try await fileSystem.createFolders(making: Self.tree, in: household.id)
+        let outcome = try await fileSystem.createFolders(
+            making: Self.tree, at: .inside(household.id))
         #expect(outcome.result.failure != nil)
         #expect(outcome.madeCount == 3)
         try await fileSystem.undo(outcome.result.undo)
@@ -73,7 +77,7 @@ import TreewiseTestSupport
     @Test func throwsWhenNoFolderCouldBeMade() async throws {
         fileSystem.refuse([], foldersNamed: ["2027"])
         await #expect(throws: FileSystemError.notWritable(household.id)) {
-            try await fileSystem.createFolders(making: Self.tree, in: household.id)
+            try await fileSystem.createFolders(making: Self.tree, at: .inside(household.id))
         }
     }
 }

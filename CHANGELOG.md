@@ -29,6 +29,11 @@ the smallest, is in the commits.
 - **Stop when a name is taken** keeps what you cut on the clipboard, and leaves no Undo that does nothing.
 - **Pasting twice while a long move is still running** no longer asks to replace a file with itself.
 - **New Folders from Template that stops partway** can be undone.
+- **iPad and iPhone: Treewise says why** a template doesn’t take a new name or folder, can’t be saved, or can’t make its folders. In Edit Folder, what you typed stays.
+- **iPad and iPhone: a year’s folder that is itself a location** can be filled from a template, and Rename in All Years works in it.
+- **iPad and iPhone: two questions about a name that is taken** no longer answer each other.
+- **iPhone: the progress of a copy** also shows on the first screen.
+- **iPad and iPhone: the number of selected items** no longer counts those a search hides.
 - **Suggest Names doesn’t save a pattern it can’t read,** as `{date` without its closing brace.
 - **iPad and iPhone:** a pattern typed in Suggest Names counts right away, also without Return.
 - **Changing a folder of a template that was just deleted on another device** could make Treewise quit.

@@ -77,14 +77,14 @@ public final class RenameInAllYearsModel {
             templatesGuessed: kept.isEmpty)
     }
 
-    /// Every year's own folder beside `year`, its own included, by year; nil when they cannot
-    /// be read.
+    /// Every year's own folder beside `year`, its own included, by year; `year` alone where it
+    /// is a location, with nothing above it to read (ADR 0045); nil when they cannot be read.
     static func years(beside year: FileItem.ID, in fileSystem: any FileSystemProviding) async
         -> [FileItem.ID]?
     {
-        guard let parent = try? await fileSystem.item(at: year).parentID,
-            let beside = try? await fileSystem.contents(of: parent)
-        else { return nil }
+        guard let item = try? await fileSystem.item(at: year) else { return nil }
+        guard let parent = item.parentID else { return [year] }
+        guard let beside = try? await fileSystem.contents(of: parent) else { return nil }
         return beside.filter { $0.kind == .folder && YearFolders.year(named: $0.name) != nil }
             .sorted { $0.name < $1.name }.map(\.id)
     }

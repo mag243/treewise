@@ -37,6 +37,23 @@ extension FileSystemProviding {
         }
         return FolderContents(folders: folders, files: files)
     }
+
+    /// What making `tree` at `place` comes to, beside what is there now. A folder filled is
+    /// read itself, as the folder above it may be out of reach (ADR 0045).
+    public func folderTemplatePlan(making tree: FolderTree, at place: FolderTemplatePlace)
+        async throws -> FolderTemplatePlan
+    {
+        let there =
+            switch place {
+            case .inside(let folder):
+                try await folderContents(for: FolderTree(name: "", folders: [tree]), in: folder)
+            case .filling(let folder):
+                FolderContents(folders: [
+                    tree.name: try await folderContents(for: tree, in: folder.id)
+                ])
+            }
+        return FolderTemplatePlan(making: tree, in: there)
+    }
 }
 
 extension FileOperating {
@@ -49,12 +66,15 @@ extension FileOperating {
     /// Precondition: `tree` has passed `FolderTree.check()`.
     ///
     /// - Throws: when no folder was made yet.
-    public func createFolders(making tree: FolderTree, in folder: FileItem.ID) async throws
+    public func createFolders(making tree: FolderTree, at place: FolderTemplatePlace) async throws
         -> FolderTemplateOutcome
     {
-        let there = try await folderContents(for: FolderTree(name: "", folders: [tree]), in: folder)
-        let plan = FolderTemplatePlan(making: tree, in: there)
-        var making = MakingFolders(ids: [[]: folder])
+        let plan = try await folderTemplatePlan(making: tree, at: place)
+        var making =
+            switch place {
+            case .inside(let folder): MakingFolders(ids: [[]: folder])
+            case .filling(let folder): MakingFolders(ids: [[tree.name]: folder.id])
+            }
         var failure: FileSystemError?
         do {
             for entry in plan.entries { try await make(entry, of: plan, in: &making) }

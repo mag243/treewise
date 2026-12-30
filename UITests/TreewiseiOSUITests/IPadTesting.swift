@@ -12,7 +12,7 @@ extension XCTestCase {
     func launch(
         state name: String, fixture: Bool = true, removing: String? = nil,
         recentTarget: String? = nil, samplesInDocuments: Bool = false, dark: Bool = false,
-        cloudDrives: Bool = false, slowFolder: String? = nil
+        cloudDrives: Bool = false, slowFolder: String? = nil, readOnly: String? = nil
     ) -> XCUIApplication {
         QuiescenceShortcut.installIfAsked()
         let app = XCUIApplication()
@@ -25,6 +25,7 @@ extension XCTestCase {
         }
         if cloudDrives { app.launchArguments += ["-TreewiseTestCloudDrives", "YES"] }
         if let slowFolder { app.launchArguments += ["-TreewiseTestSlowFolder", slowFolder] }
+        if let readOnly { app.launchArguments += ["-TreewiseTestReadOnly", readOnly] }
         if let removing { app.launchArguments += ["-TreewiseTestRemove", removing] }
         if let recentTarget {
             app.launchArguments += ["-TreewiseTestRecentTarget", recentTarget]
@@ -106,6 +107,15 @@ extension XCTestCase {
         app.textFields["name"].typeText(name)
         sheet.buttons["Create"].tap()
         XCTAssertTrue(row(name, in: app).waitForExistence(timeout: 10), "\(name) is made")
+    }
+
+    /// Opens Settings' Templates tab.
+    @MainActor
+    func openTemplatesTab(in app: XCUIApplication) {
+        app.buttons["settings"].firstMatch.tap()
+        let tab = app.buttons["Templates"].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 10), "Settings has a Templates tab")
+        tab.tap()
     }
 
     /// A folder of the template shown in Settings; its row reads its name and, below it, its pattern.

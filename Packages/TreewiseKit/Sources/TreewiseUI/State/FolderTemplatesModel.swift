@@ -31,7 +31,7 @@ public final class FolderTemplatesModel {
     /// The templates, ordered by name.
     public private(set) var templates: [FolderTemplate] = []
     /// Why the last change was not taken, until the next one is.
-    public private(set) var problem: Problem?
+    public internal(set) var problem: Problem?
 
     private let store: any FolderTemplateStoring
     /// Told each time the templates are others than before.
@@ -70,6 +70,7 @@ public final class FolderTemplatesModel {
 
     /// Renames a template; an empty name, or one another template has, is not taken.
     public func rename(_ id: String, to name: String, undoManager: UndoManager?) async {
+        problem = nil
         let trimmed = FileName.onOneLine(name).trimmingCharacters(in: .whitespaces)
         guard !trimmed.isEmpty else { return refuse(.emptyName) }
         guard !templates.contains(where: { $0.id != id && $0.name == trimmed }) else {
@@ -242,6 +243,7 @@ public final class FolderTemplatesModel {
         undoManager: UndoManager?,
         _ change: (FolderTree) throws -> (tree: FolderTree, path: [String])
     ) async -> [String]? {
+        problem = nil
         guard var template = templates.first(where: { $0.id == id }),
             paths.allSatisfy({ template.root.folder(at: $0) != nil })
         else { return nil }

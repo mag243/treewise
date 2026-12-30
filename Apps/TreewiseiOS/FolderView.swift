@@ -130,14 +130,13 @@ struct FolderView: View {
                     asked: structureAsked, browser: browser, undoManager: undoManager,
                     folders: items.filter { $0.kind == .folder }.map(\.id))
             )
-            .sheet(isPresented: isAskingAboutConflict) {
-                if let question = conflicts.question {
-                    ConflictSheet(questions: conflicts, name: question.name)
-                }
+            .sheet(item: conflictAsked) { question in
+                ConflictSheet(questions: conflicts, name: question.name)
             }
             .modifier(
                 PermanentDeleteAlert(
-                    browser: browser, failureText: failureText, deleting: $deleting)
+                    browser: browser, failureText: failureText,
+                    isCovered: structureAsked.isCovering, deleting: $deleting)
             )
             .fullScreenCover(item: $review) { shown in
                 NameReviewSheet(
@@ -169,10 +168,9 @@ struct FolderView: View {
             folderStructure: { structureAsked.ask($0, browser: browser) })
     }
 
-    private var isAskingAboutConflict: Binding<Bool> {
-        Binding(
-            get: { conflicts.question != nil },
-            set: { if !$0 { conflicts.answer(.stop, appliesToAll: false) } })
+    /// The sheet closes by its buttons alone, which answer.
+    private var conflictAsked: Binding<ConflictQuestions.Question?> {
+        Binding(get: { conflicts.question }, set: { _ in })
     }
 
     /// Why the last operation failed, as the Mac says it.
@@ -208,9 +206,10 @@ struct FolderView: View {
     /// folder left (ADR 0121).
     private var isReading: Bool { browser.isReading(tab.id) }
 
-    /// How many items are selected, while the user selects.
+    /// How many of the items shown are selected, while the user selects: a search may hide
+    /// some, which no command acts on.
     private var selectedTitle: String {
-        String(localized: "\(content.selection.count) Selected")
+        String(localized: "\(browser.selectedItems.count) Selected")
     }
 
     /// The folder's name, from the path while it is being read.

@@ -56,6 +56,12 @@ struct LocationsSidebar: View {
             goingTo != nil ? .inline : sizeClass == .compact ? .large : .automatic
         )
         .toolbar { toolbar }
+        .safeAreaInset(edge: .bottom) {
+            // Beside the folder, the folder shows it.
+            if sizeClass == .compact, let browser = window.browser {
+                ProgressBar(browser: browser, isAsking: window.conflicts.question != nil)
+            }
+        }
     }
 
     @ViewBuilder private var places: some View {

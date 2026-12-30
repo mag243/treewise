@@ -46,9 +46,9 @@ enum FolderTemplateSheet {
             let offers = sheet?.offers == true
             let beside = sheet?.beside
             window.endSheet(sheetWindow)
-            guard create, let tree = model.tree, let folder = model.folderMadeIn else { return }
+            guard create, let tree = model.tree else { return }
             let made = Made(
-                tree: tree, folder: folder, offering: offers ? making.templateID : nil,
+                tree: tree, place: making.place, offering: offers ? making.templateID : nil,
                 origin: making.templateID, yearBefore: making.yearBefore)
             Task {
                 await make(made, browser: browser, window: window, undoManager: undoManager)
@@ -101,7 +101,7 @@ enum FolderTemplateSheet {
     /// What Create Folders makes, and the template it offers in the folder's new folders.
     private struct Made {
         let tree: FolderTree
-        let folder: FileItem.ID
+        let place: FolderTemplatePlace
         let offering: String?
         /// The saved template the folders come from, and the year's folder they were read
         /// from, which the root made remembers (ADR 0141).
@@ -114,18 +114,17 @@ enum FolderTemplateSheet {
     ) async {
         guard
             let outcome = await browser.createFolders(
-                making: made.tree, in: made.folder, undoManager: undoManager)
+                making: made.tree, at: made.place, undoManager: undoManager)
         else { return }
         await FolderTemplatesService.giveNames(of: made.tree, to: outcome.made)
         if made.origin != nil || made.yearBefore != nil {
-            let root = FileItem.ID(made.folder.rawValue + "/" + made.tree.name)
             await FolderTemplatesService.bar(for: browser).remember(
-                made: root, from: made.origin, yearBefore: made.yearBefore)
+                made: made.place.root(of: made.tree), from: made.origin, yearBefore: made.yearBefore
+            )
         }
         NotificationCenter.default.post(name: foldersMade, object: nil)
-        if let templateID = made.offering {
-            await FolderTemplatesService.bar(for: browser).offer(
-                templateID, in: made.folder)
+        if let templateID = made.offering, case .inside(let folder) = made.place {
+            await FolderTemplatesService.bar(for: browser).offer(templateID, in: folder)
         }
         let message = String(localized: "Created \(outcome.madeCount) folders.")
         browser.statusMessage = message

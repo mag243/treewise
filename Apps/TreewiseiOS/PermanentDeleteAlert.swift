@@ -8,6 +8,8 @@ struct PermanentDeleteAlert: ViewModifier {
     let browser: BrowserState
     /// Why the last operation failed, as the alert says it.
     let failureText: String
+    /// Whether a sheet covers the folder: an alert under it would not show, so it waits.
+    let isCovered: Bool
     /// The items the user is asked to delete for good; empty while not asked.
     @Binding var deleting: [FileItem]
 
@@ -33,7 +35,9 @@ struct PermanentDeleteAlert: ViewModifier {
     }
 
     private var isShowingFailure: Binding<Bool> {
-        Binding(get: { browser.failure != nil }, set: { if !$0 { browser.clearFailure() } })
+        Binding(
+            get: { browser.failure != nil && !isCovered },
+            set: { if !$0 { browser.clearFailure() } })
     }
 
     private var isConfirming: Binding<Bool> {

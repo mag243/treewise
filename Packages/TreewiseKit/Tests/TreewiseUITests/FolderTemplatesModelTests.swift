@@ -57,6 +57,14 @@ import TreewiseUI
         #expect(await store.templates().map(\.name) == ["Client", "Household Year"])
     }
 
+    @Test func anEarlierProblemIsGoneOnceTheNextChangeBegins() async {
+        let model = await model()
+        await model.rename("year", to: "Client", undoManager: undoManager)
+        await model.addFolder(
+            in: ["Gone"], of: "year", named: "Inside", undoManager: undoManager)
+        #expect(model.problem == nil)
+    }
+
     /// Another device took the folder away while its menu was open here.
     @Test func aFolderThatIsGoneChangesNothing() async {
         let model = await model()

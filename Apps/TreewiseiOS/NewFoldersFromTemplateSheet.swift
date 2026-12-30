@@ -18,6 +18,7 @@ struct NewFoldersFromTemplateSheet: View {
     @State private var beside: FoldersThatFit?
     /// The folders a file's name left out, said once the others are made.
     @State private var leftOut: [[String]] = []
+    @State private var isCreating = false
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -40,7 +41,7 @@ struct NewFoldersFromTemplateSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Create Folders") { Task { await create() } }
-                        .disabled(model?.canCreate != true)
+                        .disabled(model?.canCreate != true || isCreating)
                 }
             }
             .alert(
@@ -106,14 +107,18 @@ struct NewFoldersFromTemplateSheet: View {
     }
 
     private func create() async {
-        guard let model, let tree = model.tree, let madeIn = model.folderMadeIn,
+        guard !isCreating, let model, let tree = model.tree else { return }
+        isCreating = true
+        defer { isCreating = false }
+        // Why it failed, or ended partway, the folder says once the sheet is gone.
+        guard
             let outcome = await browser.createFolders(
-                making: tree, in: madeIn, undoManager: undoManager)
-        else { return }
+                making: tree, at: model.place, undoManager: undoManager)
+        else { return dismiss() }
         await NameServices.giveNames(of: tree, to: outcome.made)
         let bar = NameServices.templateBar(for: browser)
         await bar.remember(
-            made: FileItem.ID(madeIn.rawValue + "/" + tree.name), from: request.template?.id,
+            made: model.place.root(of: tree), from: request.template?.id,
             yearBefore: request.yearBefore)
         await NameServices.folderSettings.dropCopies(of: NameServices.templateList.templates)
         if let beside, let template = request.template {

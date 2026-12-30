@@ -39,6 +39,20 @@ import TreewiseTestSupport
         #expect(await CatalogFile(root: root, in: lists).read() == record)
     }
 
+    @Test func emptiesTheListOfOneLocation() async throws {
+        let (gone, kept) = (
+            CatalogFile(root: root, in: lists), CatalogFile(root: "/other", in: lists)
+        )
+        let record = try await record()
+        await gone.write(record)
+        await kept.write(CatalogRecord(root: "/other", folders: [], hasStarted: true))
+        gone.empty()
+        #expect(await gone.read() == nil)
+        #expect(await kept.read() != nil)
+        CatalogFile(root: "/never", in: lists).empty()
+        #expect(try FileManager.default.contentsOfDirectory(atPath: lists.path).count == 2)
+    }
+
     @Test func givesNothingForAnotherLocationOrABrokenFile() async throws {
         let file = CatalogFile(root: root, in: lists)
         #expect(await file.read() == nil)

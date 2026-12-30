@@ -15,7 +15,7 @@ struct TemplatesSettings: View {
     /// A template the file holds that is here already, for Replace or Keep Both (ADR 0141).
     @State private var sameTemplate: (here: FolderTemplate, file: FolderTemplate)?
     @State private var isShowingProblem = false
-    /// Why the template could not be deleted or duplicated, while it is shown.
+    /// Why a change to a template was not taken, while it is shown.
     @State private var changeProblem: String?
 
     var body: some View {
@@ -30,7 +30,7 @@ struct TemplatesSettings: View {
                 NavigationLink {
                     TemplateEditor(
                         model: model, settings: settings, id: template.id,
-                        undoManager: undoManager)
+                        undoManager: undoManager, refusedOnLeaving: $changeProblem)
                 } label: {
                     row(template)
                 }
@@ -87,9 +87,17 @@ struct TemplatesSettings: View {
             titleVisibility: .visible, presenting: sameTemplate
         ) { found in
             Button("Replace") {
-                Task { await model.replace(withImported: found.file, undoManager: undoManager) }
+                Task {
+                    await model.replace(withImported: found.file, undoManager: undoManager)
+                    changeProblem = model.problem.map(TemplateProblemText.text(for:))
+                }
             }
-            Button("Keep Both") { Task { await model.keepBoth(found.file) } }
+            Button("Keep Both") {
+                Task {
+                    await model.keepBoth(found.file)
+                    changeProblem = model.problem.map(TemplateProblemText.text(for:))
+                }
+            }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("Replace it with the version in the file, or keep both?")
@@ -97,13 +105,7 @@ struct TemplatesSettings: View {
         .alert(String(localized: "The file is no template"), isPresented: $isShowingProblem) {
             Button("OK", role: .cancel) {}
         }
-        .alert(
-            changeProblem ?? "",
-            isPresented: Binding(
-                get: { changeProblem != nil }, set: { if !$0 { changeProblem = nil } })
-        ) {
-            Button("OK", role: .cancel) {}
-        }
+        .modifier(TemplateProblemAlert(problem: $changeProblem))
         .task { await model.load() }
     }
 

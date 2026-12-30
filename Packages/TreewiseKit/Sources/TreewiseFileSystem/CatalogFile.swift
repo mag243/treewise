@@ -33,15 +33,22 @@ public struct CatalogFile: CatalogKeeping {
             at: folder, includingPropertiesForKeys: [.fileSizeKey])
         for file in files ?? []
         where file.pathExtension == ending && !kept.contains(file.lastPathComponent) {
-            guard (try? file.resourceValues(forKeys: [.fileSizeKey]))?.fileSize != 0
-            else { continue }
-            do {
-                try Data().write(to: file)
-            } catch {
-                logger.error("Emptying a cloud list failed: \(error.localizedDescription)")
-            }
+            empty(file)
         }
     }
+
+    private static func empty(_ file: URL) {
+        guard let size = try? file.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > 0
+        else { return }
+        do {
+            try Data().write(to: file)
+        } catch {
+            logger.error("Emptying a cloud list failed: \(error.localizedDescription)")
+        }
+    }
+
+    /// Empties the list, if there is one, as its location was removed.
+    public func empty() { Self.empty(file) }
 
     public func read() async -> CatalogRecord? {
         guard let data = try? Data(contentsOf: file),

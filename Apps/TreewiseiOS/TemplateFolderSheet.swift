@@ -18,6 +18,9 @@ struct TemplateFolderSheet: View {
     @State private var pattern = ""
     /// Whether Remove took the name settings off.
     @State private var isRemoved = false
+    /// Why the template does not take the change, while it is shown.
+    @State private var refused: String?
+    @State private var isSaving = false
     /// The add-ons for names and their fields, and those that are off (ADR 0157, ADR 0159).
     @State private var addOns: [CompletionKeywords.AddOnFields] = []
     @State private var offAddOns: [CompletionKeywords.AddOnFields] = []
@@ -55,7 +58,8 @@ struct TemplateFolderSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done", action: save)
                         .disabled(
-                            name.trimmingCharacters(in: .whitespaces).isEmpty || problem != nil)
+                            name.trimmingCharacters(in: .whitespaces).isEmpty || problem != nil
+                                || isSaving)
                 }
             }
         }
@@ -69,6 +73,7 @@ struct TemplateFolderSheet: View {
             addOns = split.on
             offAddOns = split.off
         }
+        .modifier(TemplateProblemAlert(problem: $refused))
         .presentationDetents([.medium, .large])
         // It would stand over the title.
         .presentationDragIndicator(.hidden)
@@ -155,13 +160,16 @@ struct TemplateFolderSheet: View {
 
     private func save() {
         let (name, change) = (name, change)
+        isSaving = true
         Task {
+            defer { isSaving = false }
             await model.changeFolder(
                 row.path, of: id,
                 to: .init(
                     name: name, pattern: change, newAddOn: AddOnDescription.defaultModuleID),
                 undoManager: undoManager)
+            refused = model.problem.map(TemplateProblemText.text(for:))
+            if refused == nil { dismiss() }
         }
-        dismiss()
     }
 }

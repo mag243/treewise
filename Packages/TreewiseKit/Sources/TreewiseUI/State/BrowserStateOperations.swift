@@ -103,13 +103,13 @@ extension BrowserState {
     /// and says what it made and left out.
     @discardableResult
     public func createFolders(
-        making tree: FolderTree, in folder: FileItem.ID, undoManager: UndoManager?
+        making tree: FolderTree, at place: FolderTemplatePlace, undoManager: UndoManager?
     ) async -> FolderTemplateOutcome? {
         var outcome: FolderTemplateOutcome?
         _ = await perform(
             name: Self.actionName("New Folders from Template"), undoManager: undoManager
         ) {
-            let made = try await $0.createFolders(making: tree, in: folder)
+            let made = try await $0.createFolders(making: tree, at: place)
             outcome = made
             return made.result
         }

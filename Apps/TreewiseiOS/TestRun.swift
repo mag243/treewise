@@ -26,6 +26,7 @@ import UniformTypeIdentifiers
 ///   the simulator has no cloud drive.
 /// - `-TreewiseTestSlowFolder <folder>`: the folder of that name takes seconds to read, in a
 ///   window that only reads (`SlowFolder`).
+/// - `-TreewiseTestReadOnly <path>`: the fixture's folder there takes nothing new.
 /// - `-TreewiseTestAppearance dark`: the app in dark mode, for the UI review's dark screens,
 ///   as the simulator does not pass a change of the device's appearance on to the app.
 struct TestRun {
@@ -33,6 +34,7 @@ struct TestRun {
     private static let fixtureArgument = "TreewiseTestFixture"
     private static let removeArgument = "TreewiseTestRemove"
     private static let demoArgument = "TreewiseTestDemo"
+    private static let readOnlyArgument = "TreewiseTestReadOnly"
     private static let appearanceArgument = "TreewiseTestAppearance"
     private static let cloudDrivesArgument = "TreewiseTestCloudDrives"
     private static let slowFolderArgument = "TreewiseTestSlowFolder"
@@ -185,6 +187,11 @@ struct TestRun {
             folders.append(location)
         }
         try seedTemplate()
+        if let path = UserDefaults.standard.string(forKey: Self.readOnlyArgument) {
+            try manager.setAttributes(
+                [.posixPermissions: 0o555],
+                ofItemAtPath: folder.appendingPathComponent(path).path)
+        }
         return folders
     }
 

@@ -80,8 +80,7 @@ enum SaveTemplateSheet {
         let templates = FolderTemplatesService.templates
         guard templates.template(named: name) != nil else {
             Task {
-                await templates.save(tree, as: name)
-                await link()
+                await save(tree, to: name, on: window, then: link)
             }
             return
         }
@@ -93,9 +92,21 @@ enum SaveTemplateSheet {
         alert.beginSheetModal(for: window) { response in
             guard response == .alertFirstButtonReturn else { return }
             Task {
-                await templates.save(tree, as: name)
-                await link()
+                await save(tree, to: name, on: window, then: link)
             }
+        }
+    }
+
+    private static func save(
+        _ tree: FolderTree, to name: String, on window: NSWindow,
+        then link: @MainActor () async -> Void
+    ) async {
+        let templates = FolderTemplatesService.templates
+        await templates.save(tree, as: name)
+        if let problem = templates.problem {
+            tell(TemplateProblemText.text(for: problem), on: window)
+        } else {
+            await link()
         }
     }
 

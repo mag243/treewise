@@ -20,7 +20,7 @@ import TreewiseUI
 
         await browser.createFolders(
             making: FolderTree(name: "2028", folders: [FolderTree(name: "Tax")]),
-            in: "projects", undoManager: nil)
+            at: .inside("projects"), undoManager: nil)
 
         #expect(await changes.next() == ["projects"])
     }
@@ -77,7 +77,8 @@ import TreewiseUI
         var other = shared.changes().makeAsyncIterator()
 
         await browser.createFolders(
-            making: FolderTree(name: "Client", folders: []), in: "projects", undoManager: nil)
+            making: FolderTree(name: "Client", folders: []), at: .inside("projects"),
+            undoManager: nil)
 
         #expect(await other.next() == ["projects"])
     }

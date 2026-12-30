@@ -32,11 +32,18 @@ enum FolderStructureRequest: Identifiable {
 @Observable
 final class FolderStructureAsked {
     /// The sheet shown, if any.
-    var shown: FolderStructureRequest?
+    var shown: FolderStructureRequest? {
+        didSet { if shown != nil { isCovering = true } }
+    }
+    /// Whether a sheet is over the folder, until it is gone from the screen.
+    private(set) var isCovering = false
     /// Why the structure could not be copied, while that is said.
     var problem: String?
     /// Whether a sheet or that alert shows.
     var isPresenting: Bool { shown != nil || problem != nil }
+
+    /// Notes that the sheet is gone from the screen.
+    func sheetIsGone() { isCovering = shown != nil }
 
     func ask(_ request: FolderStructureRequest, browser: BrowserState) {
         guard case .copy(let folder) = request else {
@@ -70,7 +77,7 @@ struct FolderStructureSheets: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: $asked.shown) { request in
+            .sheet(item: $asked.shown, onDismiss: asked.sheetIsGone) { request in
                 switch request {
                 case .save(let folder):
                     SaveTemplateSheet(folder: folder, browser: browser)

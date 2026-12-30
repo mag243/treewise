@@ -55,6 +55,7 @@ extension FolderTemplatesModel {
     public func changeFolder(
         _ path: [String], of id: String, to wanted: FolderChange, undoManager: UndoManager?
     ) async -> NameTemplate.Problem? {
+        problem = nil
         let name = wanted.name
         var change = wanted.pattern
         if case .set(let typed) = change {
