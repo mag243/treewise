@@ -92,9 +92,12 @@ final class Locations {
         await rebuild(window)
     }
 
-    /// Forgets a window the user closed; its browser stops watching.
+    /// Forgets a window the user closed; its browser stops watching, and an operation that
+    /// asks something there stops.
     func close(_ request: WindowRequest) {
-        windows.removeValue(forKey: request.id)?.browser?.stop()
+        let window = windows.removeValue(forKey: request.id)
+        window?.browser?.stop()
+        window?.conflicts.close()
         if lastActive == request.id { lastActive = nil }
     }
 

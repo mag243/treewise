@@ -19,6 +19,7 @@ public final class ConflictQuestions {
 
     private var questions: [Question] = []
     private var asked = 0
+    private var isClosed = false
 
     public init() {}
 
@@ -40,8 +41,16 @@ public final class ConflictQuestions {
             returning: Answer(decision: decision, appliesToAll: appliesToAll))
     }
 
+    /// Answers Stop to every question, also to those asked from now on: the window that would
+    /// show them is closed.
+    public func close() {
+        isClosed = true
+        while !questions.isEmpty { answer(.stop, appliesToAll: true) }
+    }
+
     private func ask(about item: FileItem) async -> Answer {
-        await withCheckedContinuation { continuation in
+        guard !isClosed else { return Answer(decision: .stop, appliesToAll: true) }
+        return await withCheckedContinuation { continuation in
             asked += 1
             questions.append(Question(id: asked, name: item.name, answer: continuation))
         }

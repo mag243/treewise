@@ -33,6 +33,7 @@ the smallest, is in the commits.
 - **iPad and iPhone: Suggest Names says so when renaming stops halfway,** as on the Mac.
 - **iPad and iPhone: a year’s folder that is itself a location** can be filled from a template, and Rename in All Years works in it.
 - **iPad and iPhone: two questions about a name that is taken** no longer answer each other.
+- **iPad: closing a window that asks about a name that is taken** stops that copy or move, instead of leaving it waiting.
 - **iPhone: the progress of a copy** also shows on the first screen.
 - **iPad and iPhone: the number of selected items** no longer counts those a search hides.
 - **iPad and iPhone: reading a folder in Dropbox leaves no copies** of the apps and other packages in it, such as `Name (2).app`.

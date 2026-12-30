@@ -43,4 +43,20 @@ import TreewiseUI
         questions.answer(.stop, appliesToAll: false)
         #expect(await second.value == .stop)
     }
+
+    /// Nobody can answer in a window that is closed, so nothing is replaced and no operation
+    /// goes on waiting.
+    @Test func aClosedWindowStopsWhatWaitsAndWhatAsksLater() async {
+        let first = asking(about: "a.txt")
+        #expect(await eventually { questions.question != nil })
+        let second = asking(about: "b.txt")
+        #expect(await eventually { questions.waitingCount == 1 })
+
+        questions.close()
+
+        #expect(await first.value == .stop)
+        #expect(await second.value == .stop)
+        #expect(questions.question == nil)
+        #expect(await asking(about: "c.txt").value == .stop)
+    }
 }
