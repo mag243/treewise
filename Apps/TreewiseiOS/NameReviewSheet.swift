@@ -26,6 +26,8 @@ struct NameReviewSheet: View {
     @State private var asked: PatternQuestionAsked?
     /// Whether Rename is at work, so that a second tap does nothing.
     @State private var isKeeping = false
+    /// The renaming that stopped halfway, while that is said.
+    @State private var stopped: BatchRenameOutcome?
     /// Whether the question was answered, and not cancelled.
     @State private var isAnswered = false
 
@@ -81,6 +83,7 @@ struct NameReviewSheet: View {
                 }
             }
         }
+        .modifier(NameReviewStoppedAlert(stopped: $stopped) { dismiss() })
         .onDisappear { model.stop() }
     }
 
@@ -200,7 +203,7 @@ struct NameReviewSheet: View {
         // Before the renaming registers its Undo, so Undo takes back the names first.
         if !outcome.renamed.isEmpty { await save(question) }
         await browser.finishNameReview(outcome, undoManager: undoManager)
-        dismiss()
+        if outcome.failure == nil { dismiss() } else { stopped = outcome }
     }
 
     private func save(_ question: PatternQuestion?) async {

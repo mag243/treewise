@@ -38,6 +38,27 @@ final class NameReviewTests: XCTestCase {
         XCTAssertTrue(notes.waitForExistence(timeout: Self.timeout), "undone")
     }
 
+    /// A folder that takes no other names stops the renaming, and the overview says so.
+    @MainActor
+    func testARenamingThatStopsSaysSo() {
+        let app = launch(state: UUID().uuidString, readOnly: "Documents")
+        sidebar(of: app).staticTexts["Documents"].tap()
+        let notes = row("Notes.md", in: app)
+        XCTAssertTrue(notes.waitForExistence(timeout: Self.timeout))
+        notes.press(forDuration: 1)
+        app.buttons["Suggest Names…"].firstMatch.tap()
+        let approve = app.buttons["approve-Notes.md"].firstMatch
+        XCTAssertTrue(app.eventually { approve.exists && approve.isEnabled })
+        approve.tap()
+        app.navigationBars.buttons["Rename"].tap()
+
+        let alert = app.alerts["0 items renamed"].firstMatch
+        XCTAssertTrue(alert.waitForExistence(timeout: Self.timeout), "it says that it stopped")
+        alert.buttons["OK"].tap()
+        XCTAssertTrue(app.eventually { !approve.exists }, "then the overview closes")
+        XCTAssertTrue(notes.exists)
+    }
+
     /// The whole folder's overview from the View menu, also where no empty space is left below
     /// the rows for the folder's own menu.
     @MainActor

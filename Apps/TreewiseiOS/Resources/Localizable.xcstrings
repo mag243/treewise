@@ -6639,6 +6639,54 @@
           }
         }
       }
+    },
+    "%lld items renamed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Objekte umbenannt"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld onderdelen hernoemd"
+          }
+        }
+      }
+    },
+    "Stopped: a name could not be given, and the rest stayed as it was." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestoppt: Ein Name konnte nicht vergeben werden, der Rest blieb unverändert."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestopt: een naam kon niet worden gegeven, en de rest bleef zoals het was."
+          }
+        }
+      }
+    },
+    "Stopped: a name could not be given. A file is left as %@; Undo Rename puts it back." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestoppt: Ein Name konnte nicht vergeben werden. Eine Datei heißt jetzt %@; „Umbenennen widerrufen“ stellt sie wieder her."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestopt: een naam kon niet worden gegeven. Een bestand heet nu %@; Herstel naamswijziging zet het terug."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
