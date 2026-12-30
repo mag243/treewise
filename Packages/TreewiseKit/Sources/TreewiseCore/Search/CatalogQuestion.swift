@@ -31,7 +31,7 @@ struct CatalogLimits: Sendable {
 struct CatalogQuestion: Sendable {
     struct Answer {
         var found = SubfolderSearch.Found(isWhole: true)
-        /// Whether something may differ from the answer before.
+        /// Whether what was found may differ from the answer before.
         var isNew = false
         var isLast = true
         /// The nearest folders a full list does not hold, for the question to read itself.
@@ -73,19 +73,23 @@ struct CatalogQuestion: Sendable {
             }
             guard let listing else { return true }
             let match: Match
-            if let before = matches[folder], before.version == listing.version {
+            let before = matches[folder]
+            if let before, before.version == listing.version {
                 match = before
             } else {
                 match = Match(
                     version: listing.version,
                     items: listing.items.filter { (includesHidden || !$0.isHidden) && fits($0) })
-                answer.isNew = true
+                if match.items != before?.items ?? [] { answer.isNew = true }
             }
             current[folder] = match
             answer.found.items += match.items
             return answer.found.items.count <= most
         }
-        if current.count != matches.count { answer.isNew = true }
+        // A folder that is gone takes along what fitted in it.
+        if matches.contains(where: { current[$0.key] == nil && !$0.value.items.isEmpty }) {
+            answer.isNew = true
+        }
         matches = current
         if answer.found.items.count > most {
             answer.found.items = Array(answer.found.items.prefix(most))
