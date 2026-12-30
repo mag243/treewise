@@ -1,7 +1,7 @@
 import SwiftUI
 import TreewiseCore
 
-/// The row in Settings' General tab that opens `CloudTest`, only with a cloud drive among the
+/// The rows in Settings' General tab that open `CloudTest`, only with a cloud drive among the
 /// locations. Its texts are in English only: it is in a test version alone (plan M25).
 struct CloudTestSettings: View {
     let lists: [CloudCatalogs.List]
@@ -17,6 +17,12 @@ struct CloudTestSettings: View {
                 }
                 // The UI tests find it by it.
                 .accessibilityIdentifier("cloudTest")
+                NavigationLink {
+                    CloudPackageTestView(lists: lists)
+                } label: {
+                    Text(verbatim: "Cloud Package Test")
+                }
+                .accessibilityIdentifier("cloudPackageTest")
             } footer: {
                 Text(verbatim: "Only in this test version.")
             }
@@ -24,7 +30,7 @@ struct CloudTestSettings: View {
     }
 }
 
-/// Starts the two measurements and shows their report.
+/// Starts the measurements and shows their report.
 private struct CloudTestView: View {
     let lists: [CloudCatalogs.List]
     let includesHidden: Bool
@@ -41,7 +47,7 @@ private struct CloudTestView: View {
                 speed(list)
                 changes(list)
             }
-            if !test.report.isEmpty { report }
+            CloudTestReport()
         }
         .navigationTitle(Text(verbatim: "Cloud Drive Test"))
         .navigationBarTitleDisplayMode(.inline)
@@ -138,20 +144,5 @@ private struct CloudTestView: View {
             Text(verbatim: "Stop")
         }
         .buttonStyle(.borderless)
-    }
-
-    private var report: some View {
-        Section {
-            Button {
-                UIPasteboard.general.string = test.text
-            } label: {
-                Text(verbatim: "Copy Report")
-            }
-            Text(verbatim: test.textWithNames)
-                .font(.footnote.monospaced())
-                .accessibilityIdentifier("cloudTestReport")
-        } footer: {
-            Text(verbatim: "Copy Report leaves out the names of files and folders.")
-        }
     }
 }

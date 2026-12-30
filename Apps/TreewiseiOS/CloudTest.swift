@@ -5,8 +5,8 @@ import UIKit
 
 /// The measurement of a cloud drive in a test version (plan M25): how long a whole reading
 /// takes, whether more folders at a time make it shorter, and which changes made elsewhere
-/// iOS tells. The report shows which folders are slow and which items changed; the copy to send
-/// on names none of them. It goes on while Settings is closed.
+/// iOS tells. The report names the folders that are slow and the items that changed. It goes on
+/// while Settings is closed.
 @MainActor
 @Observable
 final class CloudTest {
@@ -21,13 +21,13 @@ final class CloudTest {
     /// How many of the slowest folders the report has.
     private static let shownSlowest = 3
 
-    /// A line of the report, with the folder or item it is about, for the screen alone.
+    /// A line of the report, with the folder or item it is about.
     struct Line {
         let text: String
         var path: String?
     }
 
-    enum Activity { case idle, scanning, listening, comparing }
+    enum Activity { case idle, scanning, listening, comparing, steps }
 
     /// Whom iOS is to tell of changes: a presenter of the drive, or one of each folder too.
     enum Scope: String, CaseIterable, Identifiable {
@@ -48,11 +48,8 @@ final class CloudTest {
     private var listeningSince = ContinuousClock.now
     private var leftTheFront = false
 
-    /// The report without names, for the clipboard.
-    var text: String { ([Self.heading] + report.map(\.text)).joined(separator: "\n") }
-
-    /// The report with the names, for the screen.
-    var textWithNames: String {
+    /// The report, as it shows and for the clipboard.
+    var text: String {
         let lines = report.map { line in
             line.path.map { "\(line.text)\n    \($0)" } ?? line.text
         }
@@ -141,6 +138,39 @@ final class CloudTest {
                         + " all \(Self.seconds(all))",
                     about: Self.path(of: reading.folder.rawValue, below: list.catalog.root))
             }
+            finish()
+        }
+    }
+
+    // MARK: - Packages
+
+    /// How long a copy gets to appear after each step; none in a UI test.
+    private static let copyAppears: Duration = TestRun.current == nil ? .seconds(12) : .zero
+
+    /// Reads the folder the user made for it in steps, to find which one makes copies.
+    func findWhatCopies(_ list: CloudCatalogs.List) {
+        let name = CloudPackageTest.folderName
+        let root = URL(fileURLWithPath: list.catalog.root.rawValue, isDirectory: true)
+        let folder = root.appendingPathComponent(name, isDirectory: true)
+        count = 0
+        begin(.steps) { [self] in
+            // Off the main thread, as the provider may take seconds to answer.
+            let there = await Task.detached { CloudPackageTest.names(in: folder) }.value
+            guard !there.isEmpty else {
+                add("Packages: make a folder “\(name)” at the top of the drive, with one package")
+                return finish()
+            }
+            add("Packages: \(there.count) items in “\(name)”")
+            let test = CloudPackageTest(folder: folder, wait: Self.copyAppears) {
+                _ = try? await list.read(FileItem.ID(folder.path))
+            }
+            await test.run { [self] finding in
+                count += 1
+                add(
+                    "  \(finding.step): \(Self.seconds(finding.time)), \(finding.new.count) new",
+                    about: finding.new.isEmpty ? nil : finding.new.joined(separator: ", "))
+            }
+            add("Packages: done")
             finish()
         }
     }

@@ -107,16 +107,54 @@ final class GeneralSettingsTests: XCTestCase {
         XCTAssertTrue(report.label.contains("Added"), "what is new is named")
     }
 
-    /// Opens the measurement, below the settings that show at first.
+    /// The steps that find what makes copies of a package, in a folder of the user's own.
+    @MainActor
+    func testReadsATestFolderInSteps() {
+        let app = launch(state: UUID().uuidString, cloudDrives: true)
+        sidebar(of: app).staticTexts["Documents"].tap()
+        XCTAssertTrue(row("Notes.md", in: app).waitForExistence(timeout: Self.timeout))
+        openCloudPackageTest(in: app)
+        let steps = app.buttons["cloudTestPackages"].firstMatch
+        let report = app.staticTexts["cloudTestReport"].firstMatch
+        steps.tap()
+        XCTAssertTrue(app.eventually { report.exists && report.label.contains("make a folder") })
+        app.navigationBars["Cloud Package Test"].buttons.firstMatch.tap()
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(app.eventually { !app.buttons["Done"].exists })
+        addFolder("Treewise Test", in: app)
+        row("Treewise Test", in: app).tap()
+        XCTAssertTrue(app.navigationBars["Treewise Test"].waitForExistence(timeout: Self.timeout))
+        addFolder("Demo.app", in: app)
+
+        openCloudPackageTest(in: app)
+        steps.tap()
+        XCTAssertTrue(app.eventually { report.label.contains("Packages: done") }, report.label)
+        XCTAssertEqual(
+            report.label.components(separatedBy: ", 0 new").count, 16, "fifteen steps, no copies")
+    }
+
+    /// Opens the measurement of a whole drive.
     @MainActor
     private func openCloudTest(in app: XCUIApplication) {
+        openTest("cloudTest", showing: app.staticTexts["1. Speed"].firstMatch, in: app)
+    }
+
+    /// Opens the steps that read one folder.
+    @MainActor
+    private func openCloudPackageTest(in app: XCUIApplication) {
+        openTest(
+            "cloudPackageTest", showing: app.buttons["cloudTestPackages"].firstMatch, in: app)
+    }
+
+    /// Opens a page of the test version, below the settings that show at first.
+    @MainActor
+    private func openTest(_ row: String, showing content: XCUIElement, in app: XCUIApplication) {
         app.buttons["settings"].firstMatch.tap()
-        let test = app.buttons["cloudTest"].firstMatch
+        let test = app.buttons[row].firstMatch
         XCTAssertTrue(app.buttons["Done"].firstMatch.waitForExistence(timeout: Self.timeout))
         for _ in 0..<3 where !test.exists || !test.isHittable { app.swipeUp() }
         test.tap()
-        XCTAssertTrue(
-            app.staticTexts["1. Speed"].firstMatch.waitForExistence(timeout: Self.timeout))
+        XCTAssertTrue(content.waitForExistence(timeout: Self.timeout))
     }
 
     @MainActor
