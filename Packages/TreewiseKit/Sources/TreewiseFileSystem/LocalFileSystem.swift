@@ -12,6 +12,13 @@ public struct LocalFileSystem: FileSystemProviding {
         .volumeLocalizedNameKey, .isHiddenKey, .localizedNameKey,
     ]
 
+    /// The resource values an item inside a cloud folder is read with: a provider fetches a
+    /// whole package to say whether it is one or what its kind is called, and left a copy of
+    /// it each time (ADR 0219).
+    static let cloudItemKeys = resourceKeys.subtracting([
+        .isPackageKey, .localizedTypeDescriptionKey,
+    ])
+
     /// The resource values read for each item of a folder: the per-file facts,
     /// without the kind text and the volume, which are slow to read per file
     /// and the same for most items of a folder (ADR 0016), and without whether it is a
@@ -161,10 +168,15 @@ public struct LocalFileSystem: FileSystemProviding {
     /// kept around would go on showing an ejected volume or a removed folder.
     func makeItem(id: FileItem.ID, kind forcedKind: ItemKind? = nil) throws -> FileItem {
         let url = url(of: id)
-        let values = try url.resourceValues(forKeys: Self.resourceKeys)
+        // About a folder in the cloud its name answers (ADR 0219).
+        let isInCloud = Self.ancestry(id).contains(where: isCloudFolder)
+        let values = try url.resourceValues(
+            forKeys: isInCloud ? Self.cloudItemKeys : Self.resourceKeys)
         let kind =
             forcedKind
-            ?? kind(of: id, values: values, isVolumeRoot: id.rawValue == values.volume?.path)
+            ?? kind(
+                of: id, values: values, isVolumeRoot: id.rawValue == values.volume?.path,
+                isInCloud: isInCloud)
         var item = FileItem(
             id: id,
             name: name(of: id, kind: kind, values: values),
@@ -173,7 +185,8 @@ public struct LocalFileSystem: FileSystemProviding {
             volume: VolumeID(values.volume?.path ?? "/"),
             modified: values.contentModificationDate,
             size: values.isRegularFile == true ? values.fileSize.map(Int64.init) : nil,
-            kindDescription: values.localizedTypeDescription,
+            kindDescription: isInCloud
+                ? cloudKindText(of: url, values: values) : values.localizedTypeDescription,
             isHidden: values.isHidden ?? lastComponent(of: id).hasPrefix("."))
         item.created = values.creationDate
         item.added = values.addedToDirectoryDate
@@ -204,10 +217,15 @@ public struct LocalFileSystem: FileSystemProviding {
         FileItem.ID(folder.rawValue == "/" ? "/" + name : folder.rawValue + "/" + name)
     }
 
-    func kind(of id: FileItem.ID, values: URLResourceValues, isVolumeRoot: Bool) -> ItemKind {
+    /// `isInCloud` says that the item is inside a cloud folder, where the name of a folder
+    /// tells whether it is a package (ADR 0219).
+    func kind(
+        of id: FileItem.ID, values: URLResourceValues, isVolumeRoot: Bool, isInCloud: Bool
+    ) -> ItemKind {
         if values.isSymbolicLink == true { return .file }
         if values.isPackage == true { return .package }
         guard values.isDirectory == true else { return .file }
+        if isInCloud, PackageName.isPackage(lastComponent(of: id)) { return .package }
         if isVolumeRoot { return .volume }
         if isCloudFolder(id) { return .cloud }
         if id == homeFolder { return .home }

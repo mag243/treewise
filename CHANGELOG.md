@@ -34,6 +34,7 @@ the smallest, is in the commits.
 - **iPad and iPhone: two questions about a name that is taken** no longer answer each other.
 - **iPhone: the progress of a copy** also shows on the first screen.
 - **iPad and iPhone: the number of selected items** no longer counts those a search hides.
+- **iPad and iPhone: reading a folder in Dropbox leaves no copies** of the apps and other packages in it, such as `Name (2).app`.
 - **Suggest Names doesn’t save a pattern it can’t read,** as `{date` without its closing brace.
 - **iPad and iPhone:** a pattern typed in Suggest Names counts right away, also without Return.
 - **Changing a folder of a template that was just deleted on another device** could make Treewise quit.

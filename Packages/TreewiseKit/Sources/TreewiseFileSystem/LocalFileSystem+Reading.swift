@@ -80,20 +80,24 @@ extension LocalFileSystem {
         guard var values = try? child.resourceValues(forKeys: Self.listingKeys) else {
             return nil
         }
-        if values.isDirectory == true {
+        // In the cloud a folder's name says whether it is a package (ADR 0219).
+        if values.isDirectory == true, !reading.asksCloudStatus {
             guard let folderValues = try? child.resourceValues(forKeys: Self.folderListingKeys)
             else { return nil }
             values = folderValues
         }
         // A mount point is on a volume of its own: read it in full.
         if values.isVolume == true { return try? makeItem(id: id) }
-        let kind = kind(of: id, values: values, isVolumeRoot: false)
+        let kind = kind(
+            of: id, values: values, isVolumeRoot: false, isInCloud: reading.asksCloudStatus)
         var item = FileItem(
             id: id, name: name(of: id, kind: kind, values: values), kind: kind,
             parentID: reading.folder, volume: VolumeID(reading.volume?.path ?? "/"),
             modified: values.contentModificationDate,
             size: values.isRegularFile == true ? values.fileSize.map(Int64.init) : nil,
-            kindDescription: reading.kindTexts.text(for: child, values: values),
+            kindDescription: reading.asksCloudStatus && values.isDirectory == true
+                ? PackageName.kindText(of: fileName)
+                : reading.kindTexts.text(for: child, values: values),
             isHidden: values.isHidden ?? fileName.hasPrefix("."))
         item.created = values.creationDate
         item.added = values.addedToDirectoryDate
@@ -104,5 +108,13 @@ extension LocalFileSystem {
             reading.statusTime += clock.now - started
         }
         return item
+    }
+
+    /// The kind of an item inside a cloud folder: a folder's by its name, a file's as the
+    /// system says it (ADR 0219).
+    func cloudKindText(of url: URL, values: URLResourceValues) -> String? {
+        if values.isDirectory == true { return PackageName.kindText(of: url.lastPathComponent) }
+        return (try? url.resourceValues(forKeys: [.localizedTypeDescriptionKey]))?
+            .localizedTypeDescription
     }
 }

@@ -1,5 +1,4 @@
 import Foundation
-import UniformTypeIdentifiers
 
 /// Where Go to Folder looks for folders (ADR 0205): the user's own folders, the cloud folders
 /// and the other drives. Nearly all folders on a Mac are in Library, which is not looked in.
@@ -29,15 +28,8 @@ struct FolderSearchPlaces: Sendable {
             if path == root { return true }
             guard path.hasPrefix(root + String(Self.separator)) else { return false }
             return path.dropFirst(root.count).split(separator: Self.separator).allSatisfy {
-                !$0.hasPrefix(".") && !Self.isPackage(String($0))
+                !$0.hasPrefix(".") && !PackageName.isPackage(String($0))
             }
         }
-    }
-
-    private static func isPackage(_ name: String) -> Bool {
-        let suffix = (name as NSString).pathExtension
-        guard !suffix.isEmpty else { return false }
-        return UTType(filenameExtension: suffix, conformingTo: .package).map { !$0.isDynamic }
-            ?? false
     }
 }
