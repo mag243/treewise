@@ -51,7 +51,7 @@ struct CloudPackageTestView: View {
         } footer: {
             Text(
                 verbatim:
-                    "Make a folder “\(CloudPackageTest.folderName)” at the top of the drive, with a copy of one package in it. This reads only that folder, in \(CloudPackageTest.stepCount) steps, and waits after each for copies to appear: about four minutes. Keep Treewise open meanwhile."
+                    "Make a folder “\(CloudPackageTest.folderName)” at the top of the drive, with a copy of one package in it. This reads only that folder, in \(CloudPackageTest.stepCount) steps, and waits after each for copies to appear: about three minutes. Keep Treewise open meanwhile."
             )
         }
     }

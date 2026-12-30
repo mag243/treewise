@@ -1,8 +1,8 @@
 import Foundation
 import TreewiseCore
 
-/// Finds which reading makes a provider keep a copy of a package, as an app is, in a test
-/// version (plan M25). It reads one folder in steps, from the least to all that Treewise
+/// Checks that no reading of Treewise makes a provider keep a copy of a package, as an app is,
+/// in a test version (plan M25, ADR 0219). It reads one folder in steps, from the least to all that Treewise
 /// reads, and after each step looks for items that were not there before.
 struct CloudPackageTest {
     /// The folder it reads, which the user makes at the top of the drive.
@@ -21,14 +21,14 @@ struct CloudPackageTest {
         let run: @Sendable (URL) async -> Void
     }
 
-    /// What Treewise asks of each item in a cloud folder, one at a time.
+    /// What Treewise asks of each item in a cloud folder, one at a time. Whether it is a
+    /// package and what its kind is called are not among them: those made copies.
     private static let keys: [(name: String, key: URLResourceKey)] = [
         ("is a folder", .isDirectoryKey), ("is a file", .isRegularFileKey),
         ("is a link", .isSymbolicLinkKey), ("is a volume", .isVolumeKey),
         ("date changed", .contentModificationDateKey), ("date made", .creationDateKey),
         ("date added", .addedToDirectoryDateKey), ("size", .fileSizeKey),
         ("hidden", .isHiddenKey),
-        ("package", .isPackageKey), ("kind text", .localizedTypeDescriptionKey),
     ]
 
     /// How many steps there are: the names, each key, and three more.
@@ -67,7 +67,7 @@ struct CloudPackageTest {
                 }
             }
         }
-        let all = Self.keys.dropLast(2).map(\.key)
+        let all = Self.keys.map(\.key)
         return [Step(name: "names") { _ = Self.names(in: $0) }] + single + [
             Step(name: "listing with all of these") {
                 _ = try? FileManager.default.contentsOfDirectory(

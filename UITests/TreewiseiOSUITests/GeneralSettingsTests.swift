@@ -130,7 +130,7 @@ final class GeneralSettingsTests: XCTestCase {
         steps.tap()
         XCTAssertTrue(app.eventually { report.label.contains("Packages: done") }, report.label)
         XCTAssertEqual(
-            report.label.components(separatedBy: ", 0 new").count, 16, "fifteen steps, no copies")
+            report.label.components(separatedBy: ", 0 new").count, 14, "thirteen steps, no copies")
     }
 
     /// Opens the measurement of a whole drive.
