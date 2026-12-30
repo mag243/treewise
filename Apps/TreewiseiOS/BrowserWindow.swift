@@ -57,6 +57,9 @@ final class BrowserWindow {
         isCompact ? compactColumn == .sidebar : columnVisibility != .detailOnly
     }
 
+    /// Whether a folder shows: on the iPhone the first screen takes its place.
+    var showsFolder: Bool { !isCompact || compactColumn != .sidebar }
+
     /// Shows the favorites and locations: the sidebar, or the first screen (ADR 0213).
     func goHome() {
         if isCompact { compactColumn = .sidebar } else { columnVisibility = .all }
