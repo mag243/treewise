@@ -10,6 +10,8 @@ struct CloudCatalogs {
     struct List: Identifiable {
         let name: String
         let catalog: FolderCatalog
+        /// Reads one folder of the location, for `CloudTest`.
+        let read: FolderCatalog.Reading
         var id: FileItem.ID { catalog.root }
     }
 
@@ -46,7 +48,8 @@ struct CloudCatalogs {
             catalogs[FileItem.ID(folder.standardizedFileURL.path)].map {
                 List(
                     name: LocalFileSystem.Locations.shownName(
-                        ofAdded: folder, label: labels[folder]), catalog: $0)
+                        ofAdded: folder, label: labels[folder]), catalog: $0,
+                    read: { try await reader.contentsOnOwnThread(of: $0) })
             }
         }
         if isComplete { CatalogFile.emptyAll(in: folder, except: outermost) }

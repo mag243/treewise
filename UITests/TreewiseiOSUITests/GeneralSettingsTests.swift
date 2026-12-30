@@ -62,6 +62,57 @@ final class GeneralSettingsTests: XCTestCase {
             "the count and when the reading ended")
     }
 
+    /// The measurement of a cloud drive, in a test version alone (plan M25): each reading ends
+    /// with its times, and a folder made while it listens is found and was told.
+    @MainActor
+    func testMeasuresACloudDrive() {
+        let app = launch(state: UUID().uuidString, cloudDrives: true)
+        XCTAssertTrue(
+            sidebar(of: app).staticTexts["Documents"].waitForExistence(timeout: Self.timeout))
+        openCloudTest(in: app)
+        let report = app.staticTexts["cloudTestReport"].firstMatch
+        let speed = app.buttons["cloudTestSpeed"].firstMatch
+        for time in 2...3 {
+            app.buttons["cloudTestScan"].firstMatch.tap()
+            XCTAssertTrue(
+                app.eventually {
+                    report.exists && speed.isEnabled
+                        && report.label.components(separatedBy: "Whole drive: 3 folders in ").count
+                            == time
+                }, "each tap reads the whole drive again")
+        }
+        speed.tap()
+        XCTAssertTrue(app.eventually { report.exists && report.label.contains("24 at a time: 3") })
+
+        let listen = app.buttons["cloudTestListen"].firstMatch
+        XCTAssertTrue(app.eventually { listen.isEnabled }, "all readings ended")
+        listen.tap()
+        let compare = app.buttons["cloudTestCompare"].firstMatch
+        XCTAssertTrue(compare.waitForExistence(timeout: Self.timeout))
+        app.navigationBars["Cloud Drive Test"].buttons.firstMatch.tap()
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(app.eventually { !app.buttons["Done"].exists })
+        addFolder("Added", in: app)
+
+        openCloudTest(in: app)
+        compare.tap()
+        XCTAssertTrue(app.eventually { report.label.contains("Really gone: 0") }, report.label)
+        XCTAssertTrue(report.label.contains("Really new: 1"), report.label)
+        XCTAssertTrue(report.label.contains("new, depth 1: told"), report.label)
+    }
+
+    /// Opens the measurement, below the settings that show at first.
+    @MainActor
+    private func openCloudTest(in app: XCUIApplication) {
+        app.buttons["settings"].firstMatch.tap()
+        let test = app.buttons["cloudTest"].firstMatch
+        XCTAssertTrue(app.buttons["Done"].firstMatch.waitForExistence(timeout: Self.timeout))
+        for _ in 0..<3 where !test.exists || !test.isHittable { app.swipeUp() }
+        test.tap()
+        XCTAssertTrue(
+            app.staticTexts["1. Speed"].firstMatch.waitForExistence(timeout: Self.timeout))
+    }
+
     @MainActor
     private func list(of drive: String, in app: XCUIApplication) -> XCUIElement {
         app.descendants(matching: .any)["cloudList-\(drive)"].firstMatch

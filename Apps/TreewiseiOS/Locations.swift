@@ -106,10 +106,12 @@ final class Locations {
     func pauseWatching() {
         for window in windows.values { window.browser?.pauseWatching() }
         catalogs.keepBeforeStopping()
+        CloudTest.shared.pause()
     }
 
     /// Reads every window's folders again and watches them again (ADR 0120).
     func resumeWatching() async {
+        CloudTest.shared.resume()
         for window in windows.values { await window.browser?.resumeWatching() }
         await refreshSamplesOffer()
     }
